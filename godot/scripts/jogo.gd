@@ -18,7 +18,7 @@ var OX := 57.0
 var OY := 200.0
 const LOJA_Y := 600.0
 const NIVEL_MAX := 5
-const VERSAO := "2026-11-23a"   # aparece em Ajustes: diz qual versão está no aparelho
+const VERSAO := "2026-12-06a"   # aparece em Ajustes: diz qual versão está no aparelho
 const FASES := 4             # ondas por capítulo; a 4ª tem chefe
 const DANO_MONSTROS := 1.12
 const ABISMO_VIDA := 2.2   # 14/11: o Abismo estava fácil (ficou fora do reforço dos capítulos)
@@ -2194,8 +2194,9 @@ func sombra_chao(c: Vector2, rx: float, a := 0.55) -> void:
 
 
 func desenhar_fundo(veu := 0.38) -> void:
-	# a pintura da Cratera do Cisma, escurecida para o que vem por cima aparecer
-	draw_texture_rect(fundo, Rect2(0, 0, LARG, ALT), false)
+	# a pintura do mundo (6/12: cada mundo com o seu, feitos no Gemini; sem
+	# imagem própria, a Cratera do Cisma), escurecida para o que vem por cima aparecer
+	draw_texture_rect(textura_fundo(), Rect2(0, 0, LARG, ALT), false)
 	draw_rect(Rect2(0, 0, LARG, ALT), Color(0.03, 0.02, 0.06, veu))
 	draw_texture_rect(vinheta, Rect2(0, 0, LARG, ALT), false)
 	# névoa roxa lenta sobre a cratera
@@ -9244,3 +9245,23 @@ func formulario(titulo: String, nota: String, campos: Array, botoes: Array) -> D
 	DisplayServer.virtual_keyboard_hide()
 	camada.queue_free()
 	return r
+
+
+# ------------------------------------------------------------ fundos dos mundos (6/12)
+# Imagens em assets/fundos/mundo-NN.jpg (originais em pedidos-de-arte/originais).
+# Aparecem na batalha e na tela inicial; mundo sem imagem usa a Cratera.
+var tex_fundos := {}
+
+
+func textura_fundo() -> Texture2D:
+	var w := 0
+	if tela == "jogo":
+		w = mundo_de(capitulo)
+	elif tela == "inicio":
+		w = mundo_de(cap_atual())
+	if w <= 1:
+		return fundo
+	if not tex_fundos.has(w):
+		var cam := "res://assets/fundos/mundo-%02d.jpg" % w
+		tex_fundos[w] = load(cam) if ResourceLoader.exists(cam) else fundo
+	return tex_fundos[w]

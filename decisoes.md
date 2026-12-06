@@ -749,3 +749,16 @@
   de teste), para instalar direto no celular sem publicar. Como gerar:
   `godot/ferramentas/APK-ANDROID.md`.
 - **Por quê:** o Rone quer ver o app antes de publicar no Google Play.
+
+## 06/12/2026: fundos dos mundos (imagens do Gemini)
+
+- **Era:** a batalha usava o mesmo fundo (a Cratera do Cisma) nos 76
+  capítulos.
+- **Passou a ser** (versão 2026-12-06a): cada mundo com imagem própria usa o
+  seu fundo na batalha e na tela inicial; sem imagem, continua a Cratera.
+  Chegaram os mundos 3, 4, 5, 6, 7, 8, 11 e 12, feitos pelo Rone no Gemini
+  com os pedidos de `pedidos-de-arte/`. Os originais ficam em
+  `pedidos-de-arte/originais/` como vieram; no jogo (`godot/assets/fundos/`)
+  vão recortados para a tela e, os claros demais, escurecidos para os quadros
+  continuarem legíveis. Faltam os mundos 2, 9, 10 e 13 a 19.
+- **Por quê:** o Rone quer melhorar o jogo usando o Gemini para as imagens.
