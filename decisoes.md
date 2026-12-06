@@ -766,3 +766,8 @@
   Agora têm fundo próprio os mundos 3 a 8 e 11 a 19; faltam 2, 9, 10 e 13
   (o 1 usa a Cratera, que já é dele). As imagens claras (17 e 19) foram
   escurecidas no jogo para os quadros continuarem legíveis.
+- **Complemento (06/12, versão 2026-12-06c):** chegaram os mundos 2 e 9. A
+  imagem do 2 veio com uma faixa escura retangular no meio (o Gemini levou
+  ao pé da letra o "centro mais escuro"); a faixa foi tirada clareando o
+  meio de volta. Guardados o original e a versão sem faixa. Falta só
+  pedir o 10 e o 13.
