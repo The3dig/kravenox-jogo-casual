@@ -754,7 +754,7 @@
 
 - **Era:** a batalha usava o mesmo fundo (a Cratera do Cisma) nos 76
   capítulos.
-- **Passou a ser** (versão 2026-12-06a): cada mundo com imagem própria usa o
+- **Passou a ser** (versão 2026-12-06a, completado na 2026-12-06b): cada mundo com imagem própria usa o
   seu fundo na batalha e na tela inicial; sem imagem, continua a Cratera.
   Chegaram os mundos 3, 4, 5, 6, 7, 8, 11 e 12, feitos pelo Rone no Gemini
   com os pedidos de `pedidos-de-arte/`. Os originais ficam em
@@ -762,3 +762,7 @@
   vão recortados para a tela e, os claros demais, escurecidos para os quadros
   continuarem legíveis. Faltam os mundos 2, 9, 10 e 13 a 19.
 - **Por quê:** o Rone quer melhorar o jogo usando o Gemini para as imagens.
+- **Complemento (06/12, versão 2026-12-06b):** chegaram os mundos 14 a 19.
+  Agora têm fundo próprio os mundos 3 a 8 e 11 a 19; faltam 2, 9, 10 e 13
+  (o 1 usa a Cratera, que já é dele). As imagens claras (17 e 19) foram
+  escurecidas no jogo para os quadros continuarem legíveis.
