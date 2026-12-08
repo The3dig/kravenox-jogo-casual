@@ -18,7 +18,7 @@ var OX := 57.0
 var OY := 200.0
 const LOJA_Y := 600.0
 const NIVEL_MAX := 5
-const VERSAO := "2026-12-06c"   # aparece em Ajustes: diz qual versão está no aparelho
+const VERSAO := "2026-12-08a"   # aparece em Ajustes: diz qual versão está no aparelho
 const FASES := 4             # ondas por capítulo; a 4ª tem chefe
 const DANO_MONSTROS := 1.12
 const ABISMO_VIDA := 2.2   # 14/11: o Abismo estava fácil (ficou fora do reforço dos capítulos)
@@ -3751,13 +3751,22 @@ func desenhar_inicio() -> void:
 	var c := cap_atual()
 	var w := mundo_de(c)
 	# fundo: a ilustração do mundo do capítulo, cobrindo a tela
-	var t := arte_mundo(w)
+	# (8/12: com o fundo vertical do mundo, quando existe; antes esticava a
+	# faixa pequena do mapa, que ficava borrada)
 	var alt := ALT * 0.78
-	var larg := alt * t.get_width() / t.get_height()
-	draw_texture_rect(t, Rect2(LARG / 2 - larg / 2 + sin(tempo * 0.15) * 20, 0, larg, alt), false)
-	degrade(Rect2(0, 0, LARG, 200), Color(0.02, 0.01, 0.04, 0.85), Color(0.02, 0.01, 0.04, 0.0))
-	degrade(Rect2(0, alt * 0.55, LARG, alt * 0.45 + 2), Color(0.02, 0.01, 0.04, 0.0), Color(0.03, 0.02, 0.05, 1.0))
-	draw_rect(Rect2(0, alt, LARG, ALT - alt), Color(0.03, 0.02, 0.05, 1.0))
+	var tf := textura_fundo()
+	if tf != fundo or w == 1:
+		draw_texture_rect(tf, Rect2(0, 0, LARG, ALT), false)
+		draw_rect(Rect2(0, 0, LARG, ALT), Color(0.03, 0.02, 0.06, 0.25))
+		degrade(Rect2(0, 0, LARG, 200), Color(0.02, 0.01, 0.04, 0.85), Color(0.02, 0.01, 0.04, 0.0))
+		degrade(Rect2(0, ALT * 0.62, LARG, ALT * 0.38), Color(0.02, 0.01, 0.04, 0.0), Color(0.03, 0.02, 0.05, 0.95))
+	else:
+		var t := arte_mundo(w)
+		var larg := alt * t.get_width() / t.get_height()
+		draw_texture_rect(t, Rect2(LARG / 2 - larg / 2 + sin(tempo * 0.15) * 20, 0, larg, alt), false)
+		degrade(Rect2(0, 0, LARG, 200), Color(0.02, 0.01, 0.04, 0.85), Color(0.02, 0.01, 0.04, 0.0))
+		degrade(Rect2(0, alt * 0.55, LARG, alt * 0.45 + 2), Color(0.02, 0.01, 0.04, 0.0), Color(0.03, 0.02, 0.05, 1.0))
+		draw_rect(Rect2(0, alt, LARG, ALT - alt), Color(0.03, 0.02, 0.05, 1.0))
 	if modo == "pesadelo":
 		draw_rect(Rect2(0, 0, LARG, ALT), Color(0.35, 0.0, 0.02, 0.22))
 	# barra do alto: o Kravenox, o poder e os fragmentos

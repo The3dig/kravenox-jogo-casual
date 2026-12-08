@@ -771,3 +771,7 @@
   ao pé da letra o "centro mais escuro"); a faixa foi tirada clareando o
   meio de volta. Guardados o original e a versão sem faixa. Falta só
   pedir o 10 e o 13.
+- **Complemento (08/12, versão 2026-12-08a):** a tela inicial ainda esticava
+  a faixa pequena do mapa (480×200) e o fundo ficava uma mancha borrada
+  (print do Rone no capítulo 11). Agora ela usa o fundo vertical do mundo,
+  nítido; mundo ainda sem fundo próprio continua com a faixa.
