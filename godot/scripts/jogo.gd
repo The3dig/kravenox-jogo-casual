@@ -11,12 +11,14 @@
 extends Node2D
 
 const LARG := 480.0
-const ALT := 820.0
+const ALT_BASE := 820.0
+var ALT := ALT_BASE        # altura útil: cresce nos celulares compridos (22/12, antes sobravam tarjas pretas)
+var TELA := Rect2(0, 0, LARG, ALT_BASE)   # tudo o que aparece, com as sobras dos lados, de cima e de baixo
 var TAM := 84.0
 var PASSO_GRADE := 94.0
 var OX := 57.0
 var OY := 200.0
-const LOJA_Y := 600.0
+var LOJA_Y := 600.0      # onde começa o painel da loja: ALT - 220
 const NIVEL_MAX := 5
 const VERSAO := "2026-12-08a"   # aparece em Ajustes: diz qual versão está no aparelho
 const FASES := 4             # ondas por capítulo; a 4ª tem chefe
@@ -98,18 +100,40 @@ const FORMAS_KX := [
 	[46, "Poder Terrível"], [58, "Soberano do Reino Quebrado"],
 ]
 const CONQUISTAS := [
-	{"id": "mundo1", "nome": "Vença o Mundo 1", "tipo": "feitos", "meta": 4, "premio": 10},
-	{"id": "caps20", "nome": "Vença 20 capítulos", "tipo": "feitos", "meta": 20, "premio": 25},
-	{"id": "livro1", "nome": "Vença o Livro I (35 capítulos)", "tipo": "feitos", "meta": 35, "premio": 50},
-	{"id": "fim", "nome": "Vença os 76 capítulos", "tipo": "feitos", "meta": 76, "premio": 120},
-	{"id": "m500", "nome": "Espante 500 monstros", "tipo": "mortes", "meta": 500, "premio": 10},
-	{"id": "m5000", "nome": "Espante 5000 monstros", "tipo": "mortes", "meta": 5000, "premio": 40},
-	{"id": "chefes", "nome": "Derrote 10 chefes", "tipo": "chefes", "meta": 10, "premio": 15},
-	{"id": "fusoes", "nome": "Funda itens 30 vezes", "tipo": "fusoes", "meta": 30, "premio": 12},
-	{"id": "nv5", "nome": "Leve um item ao nível 5", "tipo": "nivel5", "meta": 1, "premio": 15},
-	{"id": "torre", "nome": "Defenda a torre 10 vezes", "tipo": "bonus", "meta": 10, "premio": 20},
-	{"id": "pesadelo", "nome": "Vença um capítulo no Pesadelo", "tipo": "feitos_p", "meta": 1, "premio": 15},
-	{"id": "asas", "nome": "Alcance a forma Asas do Cisma", "tipo": "nivel", "meta": 36, "premio": 30},
+	{"id": "mundo1", "nome": "Vença o Mundo 1", "tipo": "feitos", "meta": 4, "premio": 10, "ic": "batalha"},
+	{"id": "caps20", "nome": "Vença 20 capítulos", "tipo": "feitos", "meta": 20, "premio": 25, "ic": "batalha"},
+	{"id": "livro1", "nome": "Vença o Livro I (35 capítulos)", "tipo": "feitos", "meta": 35, "premio": 50, "ic": "livro"},
+	{"id": "caps55", "nome": "Vença 55 capítulos", "tipo": "feitos", "meta": 55, "premio": 60, "ic": "batalha"},
+	{"id": "fim", "nome": "Vença os 76 capítulos", "tipo": "feitos", "meta": 76, "premio": 120, "ic": "coroa"},
+	{"id": "est30", "nome": "Junte 30 estrelas", "tipo": "estrelas", "meta": 30, "premio": 20, "ic": "estrelaOuro"},
+	{"id": "est100", "nome": "Junte 100 estrelas", "tipo": "estrelas", "meta": 100, "premio": 50, "ic": "estrelaOuro"},
+	{"id": "est228", "nome": "Junte 228 estrelas", "tipo": "estrelas", "meta": 228, "premio": 150, "ic": "estrelaOuro"},
+	{"id": "m500", "nome": "Espante 500 monstros", "tipo": "mortes", "meta": 500, "premio": 10, "ic": "caveira"},
+	{"id": "m5000", "nome": "Espante 5000 monstros", "tipo": "mortes", "meta": 5000, "premio": 40, "ic": "caveira"},
+	{"id": "m25000", "nome": "Espante 25000 monstros", "tipo": "mortes", "meta": 25000, "premio": 100, "ic": "caveira"},
+	{"id": "chefes", "nome": "Derrote 10 chefes", "tipo": "chefes", "meta": 10, "premio": 15, "ic": "colosso"},
+	{"id": "chefes60", "nome": "Derrote 60 chefes", "tipo": "chefes", "meta": 60, "premio": 35, "ic": "colosso"},
+	{"id": "chefes250", "nome": "Derrote 250 chefes", "tipo": "chefes", "meta": 250, "premio": 80, "ic": "colosso"},
+	{"id": "fusoes", "nome": "Funda itens 30 vezes", "tipo": "fusoes", "meta": 30, "premio": 12, "ic": "dado"},
+	{"id": "fusoes300", "nome": "Funda itens 300 vezes", "tipo": "fusoes", "meta": 300, "premio": 45, "ic": "dado"},
+	{"id": "nv5", "nome": "Leve um item ao nível 5", "tipo": "nivel5", "meta": 1, "premio": 15, "ic": "melhorias"},
+	{"id": "nv5x15", "nome": "Leve 15 itens ao nível 5", "tipo": "nivel5", "meta": 15, "premio": 40, "ic": "melhorias"},
+	{"id": "lendas", "nome": "Acenda os 6 poderes lendários", "tipo": "lendarias", "meta": 6, "premio": 60, "ic": "coroa"},
+	{"id": "combinas", "nome": "Descubra as 8 combinações", "tipo": "sinergias", "meta": 8, "premio": 40, "ic": "grimorio"},
+	{"id": "torre", "nome": "Defenda a torre 10 vezes", "tipo": "bonus", "meta": 10, "premio": 20, "ic": "torre"},
+	{"id": "torre60", "nome": "Defenda a torre 60 vezes", "tipo": "bonus", "meta": 60, "premio": 50, "ic": "torre"},
+	{"id": "furias", "nome": "Solte a Fúria 40 vezes", "tipo": "furias", "meta": 40, "premio": 25, "ic": "fogueira"},
+	{"id": "combo", "nome": "Faça um combo de 20", "tipo": "combo", "meta": 20, "premio": 25, "ic": "corrida"},
+	{"id": "modos", "nome": "Jogue 20 partidas nos Modos", "tipo": "modos", "meta": 20, "premio": 25, "ic": "modos"},
+	{"id": "missoes", "nome": "Cumpra 30 missões do dia", "tipo": "missoes", "meta": 30, "premio": 40, "ic": "missoes"},
+	{"id": "desafios", "nome": "Vença 10 Desafios do Dia", "tipo": "desafios", "meta": 10, "premio": 40, "ic": "desafio"},
+	{"id": "abismo1", "nome": "Faça 1 milhão de dano no Abismo", "tipo": "abismo", "meta": 1000000, "premio": 40, "ic": "abismo"},
+	{"id": "pesadelo", "nome": "Vença um capítulo no Pesadelo", "tipo": "feitos_p", "meta": 1, "premio": 15, "ic": "pactos"},
+	{"id": "pesadelo20", "nome": "Vença 20 capítulos no Pesadelo", "tipo": "feitos_p", "meta": 20, "premio": 60, "ic": "pactos"},
+	{"id": "pesadelo76", "nome": "Vença os 76 no Pesadelo", "tipo": "feitos_p", "meta": 76, "premio": 200, "ic": "pactos"},
+	{"id": "asas", "nome": "Alcance a forma Asas do Cisma", "tipo": "nivel", "meta": 36, "premio": 30, "ic": "formas"},
+	{"id": "soberano", "nome": "Alcance a forma Soberano", "tipo": "nivel", "meta": 58, "premio": 60, "ic": "formas"},
+	{"id": "skins8", "nome": "Tenha 8 skins", "tipo": "skins", "meta": 8, "premio": 40, "ic": "colecao"},
 ]
 
 # ---- evoluções de 9/11/2026 (ideias-evolucao.md) ----
@@ -367,6 +391,9 @@ var ultimo_som := {}
 func _ready() -> void:
 	randomize()
 	robo = "--robo" in OS.get_cmdline_user_args() or "--robo" in OS.get_cmdline_args()
+	get_viewport().size_changed.connect(ajustar_tela)
+	get_tree().quit_on_go_back = false   # o botão voltar do Android é tratado em voltar_do_aparelho()
+	ajustar_tela()
 	fonte = load("res://fontes/alegreya-sans-bold.ttf")
 	var cinzel := FontVariation.new()
 	cinzel.base_font = load("res://fontes/cinzel.ttf")
@@ -418,57 +445,102 @@ func _ready() -> void:
 	novo_jogo()
 
 
+# 22/12: volumes separados e guardados (antes, desligar o som não ficava salvo).
+var vol_musica := 80
+var vol_efeitos := 90
+var mudo := false
+
+
 func preparar_som() -> void:
 	musica = AudioStreamPlayer.new()
-	musica.volume_db = -7.0
 	add_child(musica)
 	for n in EFEITOS:
 		efeitos_som[n] = load("res://sons/%s.wav" % n)
-	for _i in 8:
+	for _i in 10:
 		var v := AudioStreamPlayer.new()
-		v.volume_db = -9.0
 		add_child(v)
 		vozes.append(v)
+	if OS.has_feature("web"):
+		# No navegador a música toca pelo próprio navegador (ver ferramentas/musica-web.js):
+		# o motor guardava uma cópia inteira de cada música na memória a cada troca e
+		# nunca soltava, e o Safari do iPhone acabava reiniciando o jogo. Assim fica só
+		# a música que está tocando, e cada uma é baixada só quando precisa.
+		js_musica = JavaScriptBridge.get_interface("kxMus")
+	aplicar_volumes()
+
+
+var js_musica = null
+
+
+func volume_db_musica() -> float:
+	return -5.0 + linear_to_db(maxf(0.001, vol_musica / 100.0))
+
+
+func aplicar_volumes() -> void:
+	som_ligado = not mudo and vol_musica > 0
+	efeitos_ligados = not mudo and vol_efeitos > 0
+	for v in vozes:
+		v.volume_db = -7.0 + linear_to_db(maxf(0.001, vol_efeitos / 100.0))
+	if js_musica != null:
+		js_musica.volume(db_to_linear(volume_db_musica()) if som_ligado else 0.0)
+	if not som_ligado:
+		musica.stop()
+		faixa = ""
+	elif not robo:
+		if tw_musica and tw_musica.is_valid():
+			tw_musica.kill()
+		musica.volume_db = volume_db_musica()
+		tocar_musica(musica_certa())
+
+
+func guardar_volumes() -> void:
+	prog["vol_musica"] = vol_musica
+	prog["vol_efeitos"] = vol_efeitos
+	prog["mudo"] = mudo
+	salvar()
 
 
 var tw_musica: Tween
 
 
 func tocar_musica(nome: String) -> void:
-	if nome == faixa or robo:
+	if nome == faixa or robo or not som_ligado:
 		return
 	faixa = nome
-	var st: AudioStreamOggVorbis = load("res://musica/%s.ogg" % nome)
-	st.loop = nome in TRILHAS_EM_LACO or nome in MUSICA_MUNDO
-	st.loop_offset = 0.5   # o mesmo ponto de volta que o RPG usa (music/index.json)
-	if not som_ligado:
-		musica.stream = st
+	var laco: bool = nome in TRILHAS_EM_LACO or nome in MUSICA_MUNDO
+	if js_musica != null:
+		js_musica.tocar(nome, laco)
 		return
+	if OS.has_feature("web"):
+		return
+	var st: AudioStreamOggVorbis = load("res://musica/%s.ogg" % nome)
+	st.loop = laco
+	st.loop_offset = 0.0
 	# troca com fade: a música que está tocando abaixa, a nova sobe
 	if tw_musica and tw_musica.is_valid():
 		tw_musica.kill()
 	var tw := create_tween()
 	tw_musica = tw
 	if musica.playing:
-		tw.tween_property(musica, "volume_db", -40.0, 0.6)
+		tw.tween_property(musica, "volume_db", -40.0, 0.5)
 	tw.tween_callback(func():
 		musica.stream = st
 		musica.volume_db = -40.0
 		musica.play())
-	tw.tween_property(musica, "volume_db", -7.0, 0.8)
+	tw.tween_property(musica, "volume_db", volume_db_musica(), 0.8)
 
 
-func som(nome: String) -> void:
-	if robo or not efeitos_ligados:
+func som(nome: String, tom := 1.0) -> void:
+	if robo or not efeitos_ligados or not efeitos_som.has(nome):
 		return
-	var agora := Time.get_ticks_msec()
-	if agora - int(ultimo_som.get(nome, -1000)) < 70:
+	var t_ms := Time.get_ticks_msec()
+	if t_ms - int(ultimo_som.get(nome, -1000)) < 70:
 		return
-	ultimo_som[nome] = agora
+	ultimo_som[nome] = t_ms
 	for v in vozes:
 		if not v.playing:
 			v.stream = efeitos_som[nome]
-			v.pitch_scale = randf_range(0.94, 1.06)
+			v.pitch_scale = tom * randf_range(0.96, 1.05)
 			v.play()
 			return
 
@@ -495,12 +567,8 @@ func musica_certa() -> String:
 
 
 func ligar_som(sim: bool) -> void:
-	som_ligado = sim
-	if sim:
-		faixa = ""
-		tocar_musica(musica_certa())
-	else:
-		musica.stop()
+	mudo = not sim
+	aplicar_volumes()
 
 
 # As artes são grandes e aparecem pequenas: mipmaps deixam o contorno liso.
@@ -603,6 +671,11 @@ func carregar_progresso() -> void:
 	prog["fragmentos"] = int(prog["fragmentos"])
 	modo = str(prog.get("modo", "normal"))
 	vibracao_ligada = bool(prog.get("vibracao", true))
+	vol_musica = clampi(int(prog.get("vol_musica", 80)), 0, 100)
+	vol_efeitos = clampi(int(prog.get("vol_efeitos", 90)), 0, 100)
+	mudo = bool(prog.get("mudo", false))
+	if musica != null:
+		aplicar_volumes()
 	if not prog.get("abismo_v3", false):
 		# 15/11: a partida do Abismo começada antes do reforço continuava e
 		# subia o recorde de novo; agora ela é descartada e o recorde zera.
@@ -648,7 +721,65 @@ func feito(c: int) -> bool:
 	return prog["feitos"].has(str(c))
 
 
+# ============================================================ estrelas dos capítulos (22/12)
+# Cada capítulo tem 3 estrelas: vencer o chefe, terminar a fase do chefe com
+# metade da vida e defender a torre. A cada 12 estrelas, um Baú das Estrelas.
+# Ficam guardadas como soma: 1 (venceu) + 2 (vida) + 4 (torre).
+const ESTRELAS_POR_BAU := 12
+var estrelas_novas := 0    # as que saíram nesta partida (para a tela do fim)
+
+
+func marca_estrelas(c: int, md := "") -> int:
+	if md == "":
+		md = modo
+	if md == "pesadelo":
+		return int(prog.get("estrelas_p", {}).get(str(c), 0)) | (1 if prog.get("feitos_p", {}).has(str(c)) else 0)
+	return int(prog.get("estrelas", {}).get(str(c), 0)) | (1 if feito(c) else 0) | (4 if prog.get("bonus", {}).has(str(c)) else 0)
+
+
+func conta_estrelas(m: int) -> int:
+	return (m & 1) + (m >> 1 & 1) + (m >> 2 & 1)
+
+
+func total_estrelas() -> int:
+	var n := 0
+	for c in range(1, TOTAL_CAPITULOS + 1):
+		n += conta_estrelas(marca_estrelas(c, "normal")) + conta_estrelas(marca_estrelas(c, "pesadelo"))
+	return n
+
+
+func baus_estrela() -> int:
+	return maxi(0, total_estrelas() / ESTRELAS_POR_BAU - int(prog.get("baus_est", 0)))
+
+
+func ganhar_estrela(bit: int) -> void:
+	if tipo_partida != "capitulo":
+		return
+	if marca_estrelas(capitulo) & bit == 0:
+		estrelas_novas |= bit
+	var ch := "estrelas_p" if modo == "pesadelo" else "estrelas"
+	var d: Dictionary = prog.get(ch, {})
+	d[str(capitulo)] = int(d.get(str(capitulo), 0)) | bit
+	prog[ch] = d
+
+
+func abrir_bau_estrela() -> void:
+	var k := int(prog.get("baus_est", 0)) + 1
+	prog["baus_est"] = k
+	ganhar(12 + 2 * k, "BAÚ DAS ESTRELAS")
+	popup["extra"] = tx("%d estrelas juntadas") % (k * ESTRELAS_POR_BAU)
+
+
+func estrelas_do_capitulo(c: int, centro: Vector2, tam: float) -> void:
+	var m := marca_estrelas(c)
+	for k in 3:
+		var tem_e := m & (1 << k) != 0
+		var p := centro + Vector2((k - 1) * tam * 1.12, (absf(k - 1) * tam * 0.14))
+		icone_ui("estrelaOuro", p, tam * (1.12 if k == 1 else 1.0), Color.WHITE if tem_e else Color(0.16, 0.13, 0.2, 0.85))
+
+
 func fim_capitulo(venceu: bool) -> void:
+	estrelas_novas = 0
 	if tipo_partida == "abismo":
 		fim_abismo()
 		return
@@ -673,6 +804,10 @@ func fim_capitulo(venceu: bool) -> void:
 	else:
 		premio_fim = maxi(0, onda - 1) * dobro
 	if venceu:
+		ganhar_estrela(1)
+		if hp >= hp_max * 0.5:
+			ganhar_estrela(2)
+			contar_missao("vida")
 		premio_fim += nivel_obra("biblioteca")
 		var pts := pontos_pacto()
 		if pts > 0:
@@ -781,15 +916,151 @@ func retomar_partida() -> void:
 
 
 func _notification(what: int) -> void:
-	# o app foi para segundo plano: guarda (vale entre as ondas)
+	# o app foi para segundo plano: guarda (vale entre as ondas) e pausa a luta
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST:
 		salvar_partida()
 		subir_save(true)
+		if pode_pausar():
+			pausado = true
+	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		voltar_do_aparelho()
+
+
+# ============================================================ pausa (22/12)
+var pausado := false
+
+
+func pode_pausar() -> bool:
+	if tela == "jogo":
+		return estado == "onda"
+	return tela == "especial" and str(esp.get("fim", "x")) == "" and str(esp.get("id", "")) != "duelo"
+
+
+func ret_pausa(n: int) -> Rect2:
+	return Rect2(LARG / 2 - 130, ALT / 2 + 14 + n * 58, 260, 50)
+
+
+# Botão voltar do Android: fecha a janela, pausa a luta ou volta uma tela.
+func voltar_do_aparelho() -> void:
+	if tem_formulario():
+		return
+	if not popup.is_empty():
+		popup = {}
+	elif tela == "jogo" or tela == "especial":
+		if pausado:
+			sair_da_luta()
+		else:
+			abrir_pausa()
+	elif tela == "abertura" or tela == "inicio":
+		if tempo < sair_ate:
+			salvar()
+			get_tree().quit()
+		else:
+			sair_ate = tempo + 3.0
+			popup = {"titulo": "SAIR", "texto": "Toque em voltar de novo para fechar o jogo."}
+	elif tela == "leitura":
+		ir_para(leitura_volta)
+	elif tela in ["formas", "conquistas", "grimorio", "cronicas", "ecos", "bestiario", "colecao"]:
+		ir_para("kravenox")
+	elif tela in ["ranking", "ordem", "sugestoes", "duelo"]:
+		if tela == "duelo":
+			sair_duelo()
+		ir_para("online")
+	else:
+		ir_para("inicio")
+
+
+var sair_ate := -1.0
+
+
+func abrir_pausa() -> void:
+	if str(esp.get("fim", "")) != "" and tela == "especial" or tela == "jogo" and estado in ["vitoria", "derrota"]:
+		sair_da_luta()
+		return
+	pausado = true
+	reiniciar_ate = -1.0
+	som("gema")
+
+
+func sair_da_luta() -> void:
+	pausado = false
+	if tela == "especial":
+		if esp["fim"] != "":
+			ir_para("modos")
+		else:
+			terminar_modo(false)   # sair no meio conta o que já fez
+		return
+	guardar_pote()
+	if tipo_partida != "capitulo" or em_risco:
+		ir_para("inicio")
+		return
+	destaque_cap = capitulo   # volta para o mundo deste capítulo
+	ir_para("mundos")
+
+
+func desenhar_pausa() -> void:
+	if not pausado:
+		return
+	draw_rect(TELA, Color(0.02, 0.01, 0.04, 0.72))
+	var r := Rect2(34, ALT / 2 - 168, LARG - 68, 384)
+	placa9("painel", r, 24)
+	placa9("fita", Rect2(LARG / 2 - 120, r.position.y - 25, 240, 52), 18)
+	letreiro("PAUSA", Vector2(LARG / 2, r.position.y), 26, 190)
+	for v in [["Música", vol_musica, 0], ["Efeitos", vol_efeitos, 1]]:
+		var rv := ret_volume_pausa(v[2])
+		escrever_esq(v[0], Vector2(62, rv.get_center().y + 6), 17, BRANCO)
+		barra_cheia(Rect2(rv.position + Vector2(0, 5), rv.size - Vector2(0, 10)), v[1] / 100.0, Color8(255, 200, 100), Color8(150, 90, 30))
+		medalha(Vector2(rv.position.x + 6 + (rv.size.x - 12) * v[1] / 100.0, rv.get_center().y), 30, "medalha_atual")
+	var t := tx(CAPITULOS[capitulo - 1]) if tela == "jogo" and tipo_partida == "capitulo" else ""
+	if t != "":
+		escrever_caber(tx("Capítulo %d · %s") % [capitulo, t], Vector2(LARG / 2, r.position.y + 48), 15, Color8(206, 198, 216), r.size.x - 40, false)
+	botao_ic(ret_pausa(0), "Continuar", VERMELHO, "batalha", true)
+	if pode_reiniciar():
+		botao_ic(ret_pausa(1), "Toque de novo para confirmar" if tempo < reiniciar_ate else "Recomeçar", AZUL, "recomecar", tempo < reiniciar_ate)
+		botao_ic(ret_pausa(2), "Sair", CINZA, "voltar")
+	else:
+		botao_ic(ret_pausa(1), "Sair e guardar o que fez" if tela == "especial" else "Sair", CINZA, "voltar")
+
+
+func ret_volume_pausa(n: int) -> Rect2:
+	return Rect2(146, ALT / 2 - 92 + n * 42, 230, 30)
+
+
+func toque_pausa(p: Vector2) -> void:
+	for n in 2:
+		var rv := ret_volume_pausa(n)
+		if rv.grow(8).has_point(p):
+			var v := clampi(int(round((p.x - rv.position.x - 6) / (rv.size.x - 12) * 20.0)) * 5, 0, 100)
+			if n == 0:
+				vol_musica = v
+			else:
+				vol_efeitos = v
+			mudo = false
+			aplicar_volumes()
+			guardar_volumes()
+			som("gema")
+			return
+	som("toque")
+	if ret_pausa(0).has_point(p):
+		pausado = false
+	elif pode_reiniciar():
+		if ret_pausa(1).has_point(p):
+			if tempo < reiniciar_ate:
+				pausado = false
+				reiniciar_partida()
+			else:
+				reiniciar_ate = tempo + 3.0
+		elif ret_pausa(2).has_point(p):
+			sair_da_luta()
+	elif ret_pausa(1).has_point(p):
+		sair_da_luta()
 
 
 func ir_para(t: String) -> void:
 	tela = t
 	t_tela = 0.0
+	pausado = false
+	rol_vel = 0.0
 	if t == "inicio":
 		checar_novidades()
 		if not conta_pedida:
@@ -858,10 +1129,11 @@ func montar_caminho() -> void:
 			ANEL.append(g)
 			k = ANEL.size() - 1
 		ROTA.append(k)
-	PASSO_GRADE = minf(94.0, minf(460.0 / cols, 390.0 / lins))
+	var area := LOJA_Y - 210.0   # a altura entre o placar e a loja
+	PASSO_GRADE = minf(94.0, minf(460.0 / cols, area / lins))
 	TAM = PASSO_GRADE - 10.0
 	OX = (LARG - (cols - 1) * PASSO_GRADE - TAM) / 2.0
-	OY = 196.0 + (390.0 - ((lins - 1) * PASSO_GRADE + TAM)) / 2.0
+	OY = 196.0 + (area - ((lins - 1) * PASSO_GRADE + TAM)) * 0.46
 	# ponto de espera: o meio das casas vazias de dentro do caminho
 	var soma := Vector2.ZERO
 	var n := 0
@@ -1218,6 +1490,8 @@ func ativar(i: int, repete := false) -> void:
 		return
 	if not repete:
 		combo += 1
+		if not robo and combo > int(prog.get("total", {}).get("combo", 0)):
+			contar_total("combo", combo - int(prog.get("total", {}).get("combo", 0)))
 		combo_t = 2.5
 	var nv: int = q["nv"]
 	var lend: bool = q.get("lend", false)
@@ -1421,7 +1695,9 @@ func _process(delta: float) -> void:
 	atualizar_duelo(delta)
 	if tela == "duelo":
 		atualizar_sala(delta)
-	if tela == "jogo" or tela == "especial":
+	if (tela == "jogo" or tela == "especial") and pausado:
+		tempo += delta
+	elif tela == "jogo" or tela == "especial":
 		if tela == "jogo":
 			# acelerado (2× ou 4×): vários passos pequenos, para os tiros não atravessarem os monstros
 			for _i in vel_jogo:
@@ -1429,12 +1705,121 @@ func _process(delta: float) -> void:
 		else:
 			atualizar_esp(minf(delta, 0.05))
 		tremor = maxf(0.0, tremor - delta * 2.5)
-		position = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * tremor * 7.0 if tremor > 0 else Vector2.ZERO
 	else:
-		position = Vector2.ZERO
+		tremor = 0.0
 		tempo += delta
+	position = pos_tela + (Vector2(randf_range(-1, 1), randf_range(-1, 1)) * tremor * 7.0 if tremor > 0 else Vector2.ZERO)
+	atualizar_enfeites(delta)
+	# 22/12: nos menus parados, 30 quadros por segundo (gasta metade da bateria)
+	t_parado += delta
+	var vivo := tela in ["jogo", "especial", "abertura"] or t_parado < 2.5 or t_tela < 1.0 or not voos.is_empty()
+	Engine.max_fps = 60 if vivo else 30
 	tocar_musica(musica_certa())
 	queue_redraw()
+
+
+# ------------------------------------------------------------ tela inteira (22/12)
+# O jogo é desenhado em 480 de largura. A altura (ALT) acompanha o celular, de
+# 820 a 1060; em telas largas o jogo fica no meio e o cenário preenche os lados.
+# As áreas do entalhe e da barrinha do iPhone ficam livres de botões.
+var pos_tela := Vector2.ZERO
+var margens := Vector2.ZERO      # em cima e embaixo, em pontos do jogo
+var t_parado := 0.0
+var dedo := Vector2(-999, -999)  # onde o dedo está (para o botão afundar)
+var dedo_t := 9.0
+var dedo_baixo := false
+var voos := []                   # fragmentos voando até o contador
+var frag_vis := -1.0             # número que aparece no contador (sobe contando)
+var hp_vis := 0.0                # a parte clara da barra: a vida que acabou de sair
+
+
+func ler_margens(v: Vector2) -> Vector2:
+	if OS.has_feature("web"):
+		var t = JavaScriptBridge.eval("""(function(){try{var d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)';document.body.appendChild(d);var s=getComputedStyle(d);var r=parseFloat(s.paddingTop||0)+'|'+parseFloat(s.paddingBottom||0)+'|'+window.innerHeight;d.remove();return r}catch(e){return ''}})()""")
+		var p := str(t).split("|") if t != null else PackedStringArray()
+		if p.size() == 3 and float(p[2]) > 0:
+			var k := v.y / float(p[2])
+			return Vector2(float(p[0]) * k, float(p[1]) * k * 0.6)
+		return Vector2.ZERO
+	if OS.has_feature("mobile"):
+		var s := DisplayServer.get_display_safe_area()
+		var w := DisplayServer.window_get_size()
+		if s.size.y > 0 and w.y > 0 and w.y > w.x:
+			var k := v.y / w.y
+			return Vector2(maxf(0, s.position.y) * k, maxf(0, w.y - s.end.y) * k * 0.6)
+	return Vector2.ZERO
+
+
+func ajustar_tela() -> void:
+	var v := get_viewport_rect().size
+	if v.x < 10 or v.y < 10:
+		return
+	margens = ler_margens(v)
+	var livre := v.y - margens.x - margens.y
+	var e := minf(1.0, livre / ALT_BASE)
+	var alt := floorf(clampf(livre / e, ALT_BASE, 1060.0))
+	scale = Vector2(e, e)
+	pos_tela = Vector2((v.x - LARG * e) / 2.0, margens.x + maxf(0.0, (livre - alt * e) / 2.0)).round()
+	position = pos_tela
+	TELA = Rect2(-pos_tela / e, v / e)
+	if absf(alt - ALT) > 0.5:
+		medidas(alt)
+
+
+func medidas(alt: float) -> void:
+	ALT = alt
+	LOJA_Y = ALT - 220.0
+	var sobra := ALT - ALT_BASE
+	SALA = Rect2(24, 150, 432, 540 + sobra)
+	QUARTO = Rect2(90, 300 + sobra * 0.5, 300, 250)
+	PORTA_C = Vector2(240, QUARTO.position.y)
+	REF_SLOTS = []
+	for l in 2:
+		for c in 3:
+			REF_SLOTS.append(Vector2(150 + c * 90, QUARTO.position.y + 80 + l * 80))
+	cache_botoes = {}
+	cache_menu = {}
+	if tela == "jogo":
+		montar_caminho()
+
+
+# Coisas só de enfeite que andam em qualquer tela.
+func atualizar_enfeites(dt: float) -> void:
+	dedo_t += dt
+	if estado != "derrota" and estado != "vitoria":
+		t_fim = 0.0
+	hp_vis = hp if hp_vis < hp else move_toward(hp_vis, hp, hp_max * 0.6 * dt)
+	if not dedo_baixo and absf(rol_vel) > 12.0 and tela != "jogo" and tela != "especial":
+		rol_por(rol_ver() + rol_vel * dt)
+		rol_vel *= pow(0.035, dt)
+		t_parado = 0.0
+	var alvo := float(prog.get("fragmentos", 0))
+	if frag_vis < 0:
+		frag_vis = alvo
+	for x in voos:
+		x["t"] += dt
+	var antes := voos.size()
+	voos = voos.filter(func(x): return x["t"] < x["d"])
+	if voos.size() < antes:
+		som("gema")
+	if voos.is_empty():
+		frag_vis = move_toward(frag_vis, alvo, maxf(4.0, absf(alvo - frag_vis) * 6.0) * dt * 2.0)
+
+
+func voar_fragmentos(de: Vector2, n: int) -> void:
+	for k in clampi(n, 3, 12):
+		voos.append({"a": de + Vector2(randf_range(-50, 50), randf_range(-24, 24)), "m": Vector2(randf_range(40, 440), randf_range(160, 420)), "t": -0.05 * k, "d": 0.75})
+
+
+func desenhar_voos() -> void:
+	var z := Vector2(LARG - 84, 34)
+	for x in voos:
+		if x["t"] < 0:
+			continue
+		var f: float = x["t"] / x["d"]
+		f = f * f * (3 - 2 * f)
+		var p: Vector2 = (x["a"] as Vector2).lerp(x["m"], f).lerp((x["m"] as Vector2).lerp(z, f), f)
+		cristal(p, 10.0 - 3.0 * f, VERMELHO)
 
 
 var k_bote := false     # Bote: o quadro onde o salto cai dispara duas vezes
@@ -1707,7 +2092,9 @@ func atualizar(dt: float) -> void:
 			bau_de_fase()
 			if not prog.has("bonus"):
 				prog["bonus"] = {}
-			prog["bonus"][str(capitulo)] = true
+			if modo != "pesadelo":
+				prog["bonus"][str(capitulo)] = true
+			ganhar_estrela(4)
 			premio_bonus = int(round((2 + mundo_de(capitulo)) * (2 if pesadelo_ativo() else 1) * mult_pacto()))
 			contar_missao("bonus")
 			contar_total("bonus")
@@ -1761,39 +2148,46 @@ func descanso_entre_ondas() -> int:
 
 
 # ------------------------------------------------------------ toque
+var cache_botoes := {}
+var cache_menu := {}
+
+
 func botoes() -> Dictionary:
+	if not cache_botoes.is_empty():
+		return cache_botoes
 	var b := {}
+	cache_botoes = b
 	for i in 3:
-		b["loja%d" % i] = Rect2(26 + i * 148, LOJA_Y + 52, 132, 104)
-	b["trocar"] = Rect2(24, ALT - 62, 130, 46)
-	b["lixo"] = Rect2(170, ALT - 62, 60, 46)
-	b["onda"] = Rect2(246, ALT - 62, 210, 46)
-	b["vel"] = Rect2(LARG - 70, 92, 54, 36)
-	b["som"] = Rect2(LARG - 116, 92, 40, 36)
-	b["voltar"] = Rect2(10, 10, 36, 32)
-	b["reiniciar"] = Rect2(LARG - 126, 136, 110, 28)
-	b["denovo"] = Rect2(LARG / 2 - 120, ALT / 2 + 30, 240, 54)
-	b["mundos"] = Rect2(LARG / 2 - 120, ALT / 2 + 96, 240, 48)
-	b["arriscar"] = Rect2(LARG / 2 - 120, ALT / 2 + 156, 240, 48)
+		b["loja%d" % i] = Rect2(20 + i * 149, LOJA_Y + 44, 142, 110)
+	b["trocar"] = Rect2(16, ALT - 60, 132, 48)
+	b["lixo"] = Rect2(154, ALT - 60, 82, 48)
+	b["onda"] = Rect2(242, ALT - 60, 222, 48)
+	b["vel"] = Rect2(LARG - 64, 88, 52, 38)
+	b["som"] = Rect2(LARG - 108, 88, 40, 38)
+	b["voltar"] = Rect2(10, 9, 42, 36)
+	b["reiniciar"] = Rect2(LARG - 134, 134, 122, 32)
+	b["denovo"] = Rect2(LARG / 2 - 130, ALT / 2 + 92, 260, 58)
+	b["mundos"] = Rect2(LARG / 2 - 130, ALT / 2 + 160, 260, 50)
+	b["arriscar"] = Rect2(LARG / 2 - 130, ALT / 2 + 220, 260, 50)
 	for i in 3:
-		b["esc%d" % i] = Rect2(28, 330 + i * 124, LARG - 56, 112)
+		b["esc%d" % i] = Rect2(26, ALT / 2 - 80 + i * 126, LARG - 52, 114)
 	return b
 
 
 func _unhandled_input(ev: InputEvent) -> void:
+	anotar_dedo(ev)
+	if pausado and (tela == "jogo" or tela == "especial"):
+		if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT and ev.pressed:
+			toque_pausa(make_input_local(ev).position)
+		return
 	if tela == "especial":
 		entrada_esp(ev)
 		return
 	if ev is InputEventMouseButton:
 		var p: Vector2 = make_input_local(ev).position
-		if tela == "mundos" and ev.pressed and ev.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
-			rolagem = clampf(rolagem + (60.0 if ev.button_index == MOUSE_BUTTON_WHEEL_DOWN else -60.0), 0.0, rolagem_max())
-			return
-		if tela == "passe" and ev.pressed and ev.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
-			rol_passe = clampf(rol_passe + (60.0 if ev.button_index == MOUSE_BUTTON_WHEEL_DOWN else -60.0), 0.0, rol_passe_max())
-			return
-		if tela == "loja" and ev.pressed and ev.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
-			rol_loja = clampf(rol_loja + (60.0 if ev.button_index == MOUSE_BUTTON_WHEEL_DOWN else -60.0), 0.0, rol_loja_max())
+		if ev.pressed and ev.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+			if rol_max() > 0:
+				rol_por(rol_ver() + (70.0 if ev.button_index == MOUSE_BUTTON_WHEEL_DOWN else -70.0))
 			return
 		if ev.button_index != MOUSE_BUTTON_LEFT:
 			return
@@ -1807,38 +2201,92 @@ func _unhandled_input(ev: InputEvent) -> void:
 		# nos menus o toque vale ao soltar, para o mapa poder rolar com o dedo
 		if ev.pressed:
 			toque_ini = p
-			toque_rola = rolagem
-			toque_rol_loja = rol_loja
-			toque_rol_passe = rol_passe
+			toque_rola = rol_ver()
+			rol_vel = 0.0
 			arrastou = false
 		elif not arrastou:
 			clique_menu(p)
+		elif tela == "ajustes":
+			guardar_volumes()
 	elif ev is InputEventMouseMotion and tela == "jogo" and not arrasto.is_empty():
 		var p: Vector2 = make_input_local(ev).position
 		if p.distance_to(toque_ini) > 10:
 			arrasto["moveu"] = true
 		arrasto["p"] = p
-	elif ev is InputEventMouseMotion and tela == "mundos" and (ev.button_mask & MOUSE_BUTTON_MASK_LEFT):
+	elif ev is InputEventMouseMotion and tela != "jogo" and (ev.button_mask & MOUSE_BUTTON_MASK_LEFT):
+		# as listas rolam com o dedo e continuam deslizando um pouco ao soltar
 		var p: Vector2 = make_input_local(ev).position
-		if p.distance_to(toque_ini) > 10:
-			arrastou = true
-		if arrastou:
-			rolagem = clampf(toque_rola - (p.y - toque_ini.y), 0.0, rolagem_max())
-	elif ev is InputEventMouseMotion and tela == "passe" and (ev.button_mask & MOUSE_BUTTON_MASK_LEFT):
-		var p: Vector2 = make_input_local(ev).position
-		if p.distance_to(toque_ini) > 10:
-			arrastou = true
-		if arrastou:
-			rol_passe = clampf(toque_rol_passe - (p.y - toque_ini.y), 0.0, rol_passe_max())
-	elif ev is InputEventMouseMotion and tela == "loja" and (ev.button_mask & MOUSE_BUTTON_MASK_LEFT):
-		# a lista da loja rola com o dedo
-		var p: Vector2 = make_input_local(ev).position
-		if p.distance_to(toque_ini) > 10:
-			arrastou = true
-		if arrastou:
-			rol_loja = clampf(toque_rol_loja - (p.y - toque_ini.y), 0.0, rol_loja_max())
+		if popup.is_empty():
+			if tela == "ajustes" and arrastar_volume(p):
+				arrastou = true
+				return
+			if p.distance_to(toque_ini) > 10 and rol_max() > 0:
+				arrastou = true
+			if arrastou and rol_max() > 0:
+				var novo := toque_rola - (p.y - toque_ini.y)
+				rol_vel = lerpf(rol_vel, (novo - rol_ver()) / maxf(0.008, get_process_delta_time()), 0.4)
+				rol_por(novo)
 	elif ev is InputEventKey and ev.pressed and ev.keycode == KEY_SPACE and tela == "jogo" and estado == "loja":
 		iniciar_onda()
+
+
+# ------------------------------------------------------------ rolagem das listas (22/12)
+var rol := {}        # quanto cada tela de lista já rolou
+var rol_vel := 0.0   # velocidade depois de soltar o dedo
+
+
+func rol_ver() -> float:
+	match tela:
+		"mundos":
+			return rolagem
+		"passe":
+			return rol_passe
+		"loja":
+			return rol_loja
+	return float(rol.get(tela, 0.0))
+
+
+func rol_max() -> float:
+	match tela:
+		"mundos":
+			return rolagem_max()
+		"passe":
+			return rol_passe_max() if temporada_ativa() else 0.0
+		"loja":
+			return rol_loja_max()
+		"conquistas":
+			return maxf(0.0, TOPO_MUNDOS + 8 + CONQUISTAS.size() * CONQ_ALTO + 8 - (ALT - 86))
+		"grimorio":
+			return maxf(0.0, TOPO_MUNDOS + 72 + (SINERGIAS.size() + LENDARIAS.size()) * 58 + 8 - (ALT - 86))
+		"modos":
+			return maxf(0.0, TOPO_MUNDOS + 8 + lista_modos().size() * MODO_ALTO + 6 - (ALT - 86))
+		"bestiario":
+			return maxf(0.0, TOPO_MUNDOS + 8 + ceilf(ORDEM_BESTIARIO.size() / 2.0) * 154 + 8 - (ALT - 86))
+		"leitura":
+			return maxf(0.0, leitura_alt + TOPO_MUNDOS + 30 - (ALT - 86))
+		"colecao":
+			return colecao_max()
+	return 0.0
+
+
+func rol_por(v: float) -> void:
+	v = clampf(v, 0.0, rol_max())
+	match tela:
+		"mundos":
+			rolagem = v
+		"passe":
+			rol_passe = v
+		"loja":
+			rol_loja = v
+		_:
+			rol[tela] = v
+
+
+# Indica que há mais coisa para baixo.
+func seta_de_mais() -> void:
+	if rol_max() - rol_ver() > 6:
+		degrade(Rect2(0, ALT - 128, LARG, 44), Color(0.04, 0.03, 0.06, 0.0), Color(0.04, 0.03, 0.06, 0.9))
+		icone_ui("seta", Vector2(LARG / 2, ALT - 98 + sin(tempo * 4) * 2), 17, Color(1, 1, 1, 0.85), PI / 2)
 
 
 func clique(p: Vector2) -> void:
@@ -1881,25 +2329,15 @@ func clique_jogo(p: Vector2) -> void:
 		if furia >= 100.0:
 			soltar_furia()
 		return
-	if pode_reiniciar() and b["reiniciar"].has_point(p):
-		if tempo < reiniciar_ate:
-			reiniciar_partida()
-		else:
-			reiniciar_ate = tempo + 3.0   # segundo toque em até 3 s confirma
-		return
 	if b["voltar"].has_point(p):
-		if tipo_partida != "capitulo" or em_risco:
-			guardar_pote()
-			ir_para("inicio")
-			return
-		destaque_cap = capitulo   # volta para o mundo deste capítulo
-		ir_para("mundos")
+		abrir_pausa()   # 22/12: abre a pausa (continuar, recomeçar, som, sair)
 		return
 	if b["vel"].has_point(p):
 		vel_jogo = 2 if vel_jogo == 1 else (4 if vel_jogo == 2 and tem("vel4") else 1)
 		return
 	if b["som"].has_point(p):
-		ligar_som(not som_ligado)
+		ligar_som(mudo)
+		guardar_volumes()
 		return
 	if estado != "loja":
 		return
@@ -1918,7 +2356,7 @@ func clique_jogo(p: Vector2) -> void:
 		var custo := 0 if trocas_gratis > 0 else 2
 		if essencia >= custo:
 			essencia -= custo
-			trocas_gratis = 0
+			trocas_gratis = maxi(0, trocas_gratis - 1)   # 22/12: antes usar uma troca grátis gastava todas
 			sortear_loja()
 			selec = []
 		else:
@@ -2078,25 +2516,156 @@ func passo_robo() -> bool:
 
 # ------------------------------------------------------------ desenho
 func caixa(r: Rect2, cor: Color, raio := 6, borda := 0, cor_borda := Color.BLACK, centro := true, sombra := 0) -> void:
-	var sb := StyleBoxFlat.new()
+	# 22/12: as caixas com borda usam as molduras do kit (assets/ui); as lisas e
+	# os contornos continuam simples
+	if centro and borda > 0 and cor.a > 0.05 and r.size.x >= 40 and cor_borda != TINTA:
+		var a := clampf(cor.a / 0.85, 0.0, 1.0)
+		if r.size.y < 34:
+			placa9("barra", r, 10, Color(1, 1, 1, a))
+			return
+		var nome := "cartao"
+		var quente := cor_borda.r > 0.6 and cor_borda.g > 0.45 and cor_borda.b < 0.6
+		if sombra >= 8:
+			nome = "painel"
+		elif quente and borda >= 2:
+			nome = "cartao_ouro"
+		elif cor_borda.r > 0.5 and cor_borda.g < 0.35 and cor_borda.b < 0.4 and borda >= 2:
+			nome = "cartao_sangue"
+		elif cor_borda.b > 0.6 and cor_borda.g < 0.6 and cor_borda.r > 0.35 and cor_borda.a > 0.45:
+			nome = "cartao_roxo"
+		placa9(nome, r, 24 if nome == "painel" else 17, Color(1, 1, 1, a))
+		if nome == "cartao" and cor_borda.s > 0.35 and not quente and cor_borda.a > 0.3:
+			draw_style_box(estilo(Color(0, 0, 0, 0), 7, 1, Color(cor_borda, cor_borda.a * 0.7), false), r.grow(-3))
+		return
+	if sombra > 0 and centro:
+		draw_style_box(estilo(Color(0, 0, 0, 0.45), raio + 1, 0, Color.BLACK, true), Rect2(r.position + Vector2(0, 3), r.size + Vector2(0, 1)))
+	draw_style_box(estilo(cor, raio, borda, cor_borda, centro), r)
+
+
+# Estilos lisos guardados: antes cada caixa criava um objeto novo a cada quadro.
+var cache_estilo := {}
+
+
+func estilo(cor: Color, raio: int, borda: int, cor_borda: Color, centro: bool) -> StyleBoxFlat:
+	var ch := hash([cor.to_rgba32(), raio, borda, cor_borda.to_rgba32(), centro])
+	var sb: StyleBoxFlat = cache_estilo.get(ch)
+	if sb != null:
+		return sb
+	if cache_estilo.size() > 500:
+		cache_estilo.clear()
+	sb = StyleBoxFlat.new()
 	sb.bg_color = cor
 	sb.draw_center = centro
 	sb.set_corner_radius_all(raio)
-	# sem suavização nem sombra desfocada: as duas geram muitas formas por caixa e
-	# pesavam no celular. A sombra virou uma caixa escura deslocada.
+	# sem suavização: gera muitas formas por caixa e pesava no celular
 	sb.anti_aliasing = false
-	sb.corner_detail = 3
+	sb.corner_detail = 4
 	if borda > 0:
 		sb.set_border_width_all(borda)
 		sb.border_color = cor_borda
-	if sombra > 0 and centro:
-		var sb2 := StyleBoxFlat.new()
-		sb2.bg_color = Color(0, 0, 0, 0.45)
-		sb2.set_corner_radius_all(raio + 1)
-		sb2.anti_aliasing = false
-		sb2.corner_detail = 3
-		draw_style_box(sb2, Rect2(r.position + Vector2(0, 3), r.size + Vector2(0, 1)))
-	draw_style_box(sb, r)
+	cache_estilo[ch] = sb
+	return sb
+
+
+# ------------------------------------------------------------ kit visual (22/12)
+# Molduras, botões e ícones em assets/ui, gerados por ferramentas/kit/kit.js
+# (arte própria, em SVG). As molduras vêm em 3x e esticam pelo meio (9 pedaços).
+var tex_ui := {}
+var base_tr := Transform2D.IDENTITY   # posição e tamanho de tudo que se desenha (janelas que crescem ao abrir)
+
+
+func ui(nome: String) -> Texture2D:
+	var t = tex_ui.get(nome)
+	if t == null:
+		t = load("res://assets/ui/%s.png" % nome)
+		tex_ui[nome] = t
+	return t
+
+
+func girar(c: Vector2, giro := 0.0, esc := Vector2.ONE) -> void:
+	draw_set_transform_matrix(base_tr * Transform2D(giro, esc, 0.0, c))
+
+
+func soltar_giro() -> void:
+	draw_set_transform_matrix(base_tr)
+
+
+func placa9(nome: String, r: Rect2, m: float, mod := Color.WHITE) -> void:
+	var t := ui(nome)
+	var e := 1.0 / 3.0
+	var menor := minf(r.size.x, r.size.y)
+	if menor < m * 2.0:
+		e *= menor / (m * 2.0)   # caixa pequena: os cantos encolhem junto
+	girar(r.position, 0.0, Vector2(e, e))
+	RenderingServer.canvas_item_add_nine_patch(get_canvas_item(), Rect2(Vector2.ZERO, r.size / e), Rect2(Vector2.ZERO, t.get_size()), t.get_rid(),
+		Vector2(m, m) * 3.0, Vector2(m, m) * 3.0, RenderingServer.NINE_PATCH_STRETCH, RenderingServer.NINE_PATCH_STRETCH, true, mod)
+	soltar_giro()
+
+
+# Ícone do kit com o centro em c e o lado de tam pontos.
+func icone_ui(nome: String, c: Vector2, tam: float, mod := Color.WHITE, giro := 0.0) -> void:
+	var s := tam * 72.0 / 64.0
+	if giro == 0.0:
+		draw_texture_rect(ui("ic_" + nome), Rect2(c - Vector2(s, s) / 2, Vector2(s, s)), false, mod)
+		return
+	girar(c, giro)
+	draw_texture_rect(ui("ic_" + nome), Rect2(-Vector2(s, s) / 2, Vector2(s, s)), false, mod)
+	soltar_giro()
+
+
+# Imagem que cobre o retângulo todo, sem deformar.
+func cobrir(t: Texture2D, r: Rect2, mod := Color.WHITE, foco := 0.5) -> void:
+	var s := t.get_size()
+	var e := maxf(r.size.x / s.x, r.size.y / s.y)
+	var f := r.size / e
+	draw_texture_rect_region(t, r, Rect2(Vector2((s.x - f.x) / 2, (s.y - f.y) * foco), f), mod)
+
+
+func sombra_do_topo(alt: float) -> void:
+	degrade(Rect2(TELA.position.x, TELA.position.y, TELA.size.x, alt - TELA.position.y), Color(0.02, 0.01, 0.03, 0.9), Color(0.02, 0.01, 0.03, 0.0))
+
+
+# Nos computadores e tablets: cortinas escuras dos lados do jogo.
+func desenhar_cortinas() -> void:
+	if TELA.size.x <= LARG + 2:
+		return
+	for lado in [-1.0, 1.0]:
+		var x0: float = TELA.position.x if lado < 0 else LARG
+		var w: float = -TELA.position.x if lado < 0 else TELA.end.x - LARG
+		draw_rect(Rect2(x0, TELA.position.y, w, TELA.size.y), Color(0.025, 0.015, 0.04, 0.80))
+		var bx: float = -5.0 if lado < 0 else LARG
+		draw_texture_rect(ui("coluna"), Rect2(bx, TELA.position.y, 5, TELA.size.y), false)
+
+
+func selo(c: Vector2, tam := 22.0) -> void:
+	var s := tam * (1.0 + 0.08 * sin(tempo * 5))
+	draw_texture_rect(ui("selo"), Rect2(c - Vector2(s, s) / 2, Vector2(s, s)), false)
+
+
+# Guarda onde o dedo está, para o botão afundar e fazer barulhinho.
+func anotar_dedo(ev: InputEvent) -> void:
+	t_parado = 0.0
+	if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT:
+		dedo = make_input_local(ev).position
+		dedo_baixo = ev.pressed
+		dedo_t = 0.0
+		if ev.pressed and tela != "jogo" and tela != "especial":
+			som("toque")
+	elif ev is InputEventMouseMotion and dedo_baixo:
+		dedo = make_input_local(ev).position
+
+
+func apertado(r: Rect2) -> bool:
+	return dedo_baixo and dedo_t < 1.2 and r.has_point(dedo)
+
+
+# Texto que encolhe para caber na largura (o inglês às vezes é mais comprido).
+func escrever_caber(t: String, c: Vector2, tam: int, cor: Color, larg: float, contorno := true, f: Font = null) -> void:
+	var ff := f if f != null else fonte
+	var tt := tx(t)
+	while tam > 9 and ff.get_string_size(tt, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x > larg:
+		tam -= 1
+	escrever(t, c, tam, cor, contorno, f)
 
 
 # Retângulo com degradê vertical (pedra iluminada de cima)
@@ -2124,13 +2693,13 @@ func brilho_suave(c: Vector2, r: float, cor: Color, forca := 1.0) -> void:
 	draw_texture_rect(tex_brilho, Rect2(c - Vector2(r, r), Vector2(r, r) * 2), false, Color(cor, minf(1.0, 0.42 * forca)))
 
 
-func escrever(t: String, centro: Vector2, tam: int, cor: Color, contorno := true, f: Font = null) -> void:
+func escrever(t: String, centro: Vector2, tam: int, cor: Color, sombreado := true, f: Font = null) -> void:
 	t = tx(t)
 	if f == null:
 		f = fonte
 	var w := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
 	var p := Vector2(centro.x - w / 2, centro.y + tam * 0.36)
-	if contorno:
+	if sombreado:
 		draw_string_outline(f, p, t, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, 6, Color(TINTA, cor.a * 0.9))
 	draw_string(f, p, t, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, cor)
 
@@ -2144,19 +2713,51 @@ func escrever_esq(t: String, p: Vector2, tam: int, cor: Color, f: Font = null) -
 
 
 func botao(r: Rect2, t: String, cor: Color, ativo := true, cheio := false) -> void:
-	var c := cor if ativo else Color(CINZA, 0.5)
-	if cheio and ativo:
-		caixa(r, Color(cor.darkened(0.55), 0.95), 7, 2, c, true, 4)
-		degrade(Rect2(r.position + Vector2(3, 3), Vector2(r.size.x - 6, r.size.y * 0.4)), Color(1, 1, 1, 0.1), Color(1, 1, 1, 0))
-	else:
-		caixa(r, Color(0.07, 0.06, 0.09, 0.92), 7, 2, Color(c, 0.85), true, 4)
-	escrever(t, r.get_center(), 18, c if not cheio else BRANCO, false)
+	var nome := "botao_escuro"
+	var mod := Color.WHITE
+	var letra := cor
+	if not ativo:
+		nome = "botao_cinza"
+		mod = Color(0.72, 0.72, 0.78)
+		letra = Color8(150, 142, 162)
+	elif cor == VERMELHO:
+		nome = "botao_vermelho"
+	elif cor == AZUL:
+		nome = "botao_azul"
+	elif cor == VERDE:
+		nome = "botao_verde"
+	elif cor == ROXO:
+		nome = "botao_roxo"
+	elif cor == CINZA:
+		nome = "botao_cinza"
+	elif cheio:
+		nome = "botao_ouro"
+	if ativo:
+		letra = BRANCO if cheio else (cor.lightened(0.45) if nome != "botao_escuro" else OURO)
+		if not cheio and nome != "botao_escuro":
+			mod = Color(0.70, 0.68, 0.74)
+	var rr := r
+	if ativo and apertado(r):
+		mod = Color(mod.r * 0.8, mod.g * 0.8, mod.b * 0.8)
+		rr = Rect2(r.position + Vector2(1.5, 2.5), r.size - Vector2(3, 3))
+	placa9(nome, rr.grow(2), 14, mod)
+	if t != "":
+		escrever_caber(t, rr.get_center(), 18 if r.size.y >= 34 else 15, letra, r.size.x - 14, true)
+
+
+# Seta de voltar no alto das telas.
+func botao_voltar(r: Rect2) -> void:
+	botao(r, "", OURO)
+	icone_ui("voltar", r.get_center() + Vector2(-1, 0), 20)
 
 
 func cristal(c: Vector2, s: float, cor := Color(0, 0, 0, 0)) -> void:
 	if cor.a == 0:
 		cor = ROXO
 	brilho_suave(c, s * 2.2, cor, 0.8)
+	if cor == ROXO or cor == VERMELHO:
+		icone_ui("essencia" if cor == ROXO else "fragmento", c, s * 2.3)
+		return
 	var pts := PackedVector2Array([c + Vector2(0, -s), c + Vector2(s * 0.6, -s * 0.15), c + Vector2(0, s), c + Vector2(-s * 0.6, -s * 0.15)])
 	draw_colored_polygon(pts, cor.darkened(0.3))
 	draw_colored_polygon(PackedVector2Array([c + Vector2(0, -s), c + Vector2(s * 0.6, -s * 0.15), c + Vector2(0, s * 0.1)]), cor.lightened(0.35))
@@ -2174,9 +2775,9 @@ func desenhar_arte(nome: String, base: Vector2, alt: float, virar: bool, mod := 
 			t = textura_skin(sk, nome)
 	var esc := alt / t.get_height()
 	var tam := t.get_size() * esc
-	draw_set_transform(base, giro, Vector2(-esmaga.x if virar else esmaga.x, esmaga.y))
+	girar(base, giro, Vector2(-esmaga.x if virar else esmaga.x, esmaga.y))
 	draw_texture_rect(t, Rect2(Vector2(-tam.x / 2, -tam.y), tam), false, mod)
-	draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
+	soltar_giro()
 	return Rect2(base.x - tam.x / 2, base.y - tam.y * esmaga.y, tam.x, tam.y * esmaga.y)
 
 
@@ -2187,22 +2788,31 @@ func contorno(nome: String, base: Vector2, alt: float, virar: bool, cor: Color, 
 
 
 func sombra_chao(c: Vector2, rx: float, a := 0.55) -> void:
-	draw_set_transform(c, 0, Vector2(1, 0.28))
+	girar(c, 0.0, Vector2(1, 0.28))
 	for k in 3:
 		draw_circle(Vector2.ZERO, rx * (1.0 - k * 0.2), Color(0, 0, 0, a * 0.4))
-	draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
+	soltar_giro()
 
 
 func desenhar_fundo(veu := 0.38) -> void:
 	# a pintura do mundo (6/12: cada mundo com o seu, feitos no Gemini; sem
 	# imagem própria, a Cratera do Cisma), escurecida para o que vem por cima aparecer
-	draw_texture_rect(textura_fundo(), Rect2(0, 0, LARG, ALT), false)
-	draw_rect(Rect2(0, 0, LARG, ALT), Color(0.03, 0.02, 0.06, veu))
-	draw_texture_rect(vinheta, Rect2(0, 0, LARG, ALT), false)
+	pintar_fundo()
+	draw_rect(TELA, Color(0.03, 0.02, 0.06, veu))
+	draw_texture_rect(vinheta, TELA, false)
 	# névoa roxa lenta sobre a cratera
 	for k in 3:
-		var p := Vector2(LARG / 2 + sin(tempo * 0.2 + k * 2.1) * 120, 390 + cos(tempo * 0.17 + k) * 80)
+		var p := Vector2(LARG / 2 + sin(tempo * 0.2 + k * 2.1) * 120, ALT * 0.476 + cos(tempo * 0.17 + k) * 80)
 		brilho_suave(p, 170, ROXO_ESC, 0.5)
+
+
+func pintar_fundo() -> void:
+	if TELA.size.x > TELA.size.y:
+		# tela deitada: a faixa larga do mundo atrás e a pintura em pé no meio
+		cobrir(arte_mundo(mundo_de(cap_do_fundo())), TELA, Color(0.75, 0.75, 0.8))
+		cobrir(textura_fundo(), Rect2(0, TELA.position.y, LARG, TELA.size.y))
+		return
+	cobrir(textura_fundo(), TELA)
 
 
 func _draw() -> void:
@@ -2261,6 +2871,8 @@ func _draw() -> void:
 			desenhar_evento()
 		"sugestoes":
 			desenhar_sugestoes()
+		"leitura":
+			desenhar_leitura()
 		"especial":
 			desenhar_esp()
 		_:
@@ -2268,9 +2880,10 @@ func _draw() -> void:
 
 
 func desenhar_jogo() -> void:
-	desenhar_fundo()
+	desenhar_fundo(0.30)
 	for i in ANEL.size():
 		desenhar_quadro(i)
+	desenhar_sentido()
 	desenhar_sinergias()
 	desenhar_mundo()
 	desenhar_topo()   # por cima dos monstros que entram pelo alto
@@ -2278,24 +2891,43 @@ func desenhar_jogo() -> void:
 	desenhar_tutorial()
 	desenhar_skin_ganha()
 	desenhar_arrasto()
-	if msg_t > 0 and msg != "" and escolha.is_empty():
-		var w := fonte.get_string_size(msg, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
-		var a := clampf(msg_t * 2, 0, 1)
-		caixa(Rect2(LARG / 2 - w / 2 - 14, 158, w + 28, 28), Color(0.05, 0.04, 0.07, 0.9 * a), 14, 1, Color(OURO, 0.7 * a))
-		escrever(msg, Vector2(LARG / 2, 172), 18, Color(BRANCO, a), false)
+	desenhar_aviso()
 	if not escolha.is_empty() and estado == "loja":
 		desenhar_escolha()
 	if estado == "derrota" or estado == "vitoria":
 		desenhar_fim()
+	desenhar_pausa()
+	desenhar_cortinas()
+	transicao()
+
+
+# Faixa de aviso no alto do jogo.
+func desenhar_aviso() -> void:
+	if msg_t <= 0 or msg == "" or not escolha.is_empty():
+		return
+	var m := tx(msg)
+	var tam := 18
+	while tam > 11 and fonte.get_string_size(m, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x > LARG - 70:
+		tam -= 1
+	var w := fonte.get_string_size(m, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
+	var a := clampf(msg_t * 2, 0, 1)
+	var r := Rect2(LARG / 2 - w / 2 - 22, 170, w + 44, 36)
+	placa9("fita", r.grow_individual(6, 0, 6, 2), 18, Color(1, 1, 1, a))
+	escrever(m, r.get_center(), tam, Color(1, 0.95, 0.85, a), true)
 
 
 func desenhar_fim() -> void:
-	draw_rect(Rect2(0, 0, LARG, ALT), Color(0.02, 0.01, 0.03, 0.84))
+	draw_rect(TELA, Color(0.02, 0.01, 0.03, 0.80))
 	var venceu := estado == "vitoria"
 	var final := venceu and capitulo >= TOTAL_CAPITULOS and tipo_partida == "capitulo"
-	var base := Vector2(LARG / 2, ALT / 2 - 110)
-	brilho_suave(base + Vector2(0, -70), 120, OURO if venceu else VERMELHO, 0.7)
-	desenhar_arte("kravenox", base, 140, false, Color.WHITE if venceu else Color(0.45, 0.4, 0.5))
+	t_fim += 0.016
+	var meio := ALT / 2
+	var base := Vector2(LARG / 2, meio - 118)
+	if venceu:
+		for k in 12:
+			var a := tempo * 0.35 + k * TAU / 12
+			var c0 := base + Vector2(0, -78)
+			draw_polygon(PackedVector2Array([c0, c0 + Vector2.from_angle(a - 0.11) * 330, c0 + Vector2.from_angle(a + 0.11) * 330]), PackedColorArray([Color(OURO, 0.30), Color(OURO, 0), Color(OURO, 0)]))
 	var titulo := "O REINO É DO KRAVENOX" if final else ("CAPÍTULO CONCLUÍDO" if venceu else "O KRAVENOX CAIU")
 	var t2 := "Capítulo %d · %s" % [capitulo, CAPITULOS[capitulo - 1]] if venceu else "Chegou à fase %d de %d" % [onda, FASES]
 	if tipo_partida == "abismo":
@@ -2306,20 +2938,51 @@ func desenhar_fim() -> void:
 		t2 = "Desafio do Dia · %s" % regra_desafio()["nome"]
 	elif bonus_res == "risco" or bonus_res == "risco_caiu":
 		titulo = "O POTE CRESCEU" if bonus_res == "risco" else "CAIU ARRISCANDO"
-	escrever(titulo, Vector2(LARG / 2, ALT / 2 - 76), 26, OURO if venceu else VERMELHO, true, fonte_titulo)
-	escrever(t2, Vector2(LARG / 2, ALT / 2 - 42), 17, BRANCO)
-	cristal(Vector2(LARG / 2 - 58, ALT / 2 - 8), 9, VERMELHO)
-	escrever_esq("+%d fragmentos" % premio_fim, Vector2(LARG / 2 - 42, ALT / 2), 19, Color8(255, 170, 160))
+	var tem_estrelas := venceu and tipo_partida == "capitulo"
+	brilho_suave(base + Vector2(0, -70), 130, OURO if venceu else VERMELHO, 0.8)
+	desenhar_arte("kravenox", base, 150, false, Color.WHITE if venceu else Color(0.45, 0.4, 0.5))
+	var pn := Rect2(24, meio - 112, LARG - 48, (214 if tem_estrelas else 184) + (0 if tem_estrelas else -8))
+	placa9("painel", pn, 24)
+	placa9("fita", Rect2(34, pn.position.y - 25, LARG - 68, 54), 18)
+	letreiro(titulo, Vector2(LARG / 2, pn.position.y + 1), 25, 360, Color8(255, 240, 205) if venceu else Color8(255, 190, 180), Color8(222, 150, 60) if venceu else Color8(170, 30, 36))
+	escrever_caber(t2, Vector2(LARG / 2, pn.position.y + 46), 17, BRANCO, pn.size.x - 40)
+	var y := pn.position.y + 74
+	if tem_estrelas:
+		var m := marca_estrelas(capitulo)
+		var nomes := ["Chefe vencido", "Meia vida ou mais", "Torre de pé"]
+		for k in 3:
+			var tem_e := m & (1 << k) != 0
+			var nova := estrelas_novas & (1 << k) != 0
+			var f := clampf((t_fim - 0.25 - k * 0.28) / 0.25, 0, 1) if nova else 1.0
+			var p := Vector2(LARG / 2 + (k - 1) * 118, y + 14)
+			icone_ui("estrelaOuro", p, 46, Color(0.16, 0.13, 0.2, 0.9))
+			if tem_e and f > 0:
+				if nova and f < 1:
+					brilho_suave(p, 70, OURO, 1.6 * (1 - f))
+				icone_ui("estrelaOuro", p, 46 * (2.0 - f) if nova else 46.0, Color(1, 1, 1, f), (1 - f) * 1.4)
+			escrever_caber(nomes[k], p + Vector2(0, 32), 12, Color8(255, 214, 130) if tem_e else CINZA, 112, false)
+		y += 62
+	icone_ui("fragmento", Vector2(LARG / 2 - 78, y + 16), 34)
+	escrever_esq("+%d fragmentos" % int(premio_fim * clampf(t_fim * 1.6, 0, 1)), Vector2(LARG / 2 - 54, y + 24), 22, Color8(255, 190, 176))
+	var nota := ""
+	var cor_n := OURO
 	if bonus_res == "ok":
-		escrever("Bônus: a torre ficou de pé! (+%d)" % premio_bonus, Vector2(LARG / 2, ALT / 2 + 18), 15, OURO, false)
+		nota = "Bônus: a torre ficou de pé! (+%d)" % premio_bonus
 	elif bonus_res == "caiu":
-		escrever("Bônus: a torre caiu", Vector2(LARG / 2, ALT / 2 + 18), 15, CINZA, false)
+		nota = "Bônus: a torre caiu"
+		cor_n = CINZA
 	elif bonus_res == "risco":
-		escrever("Pote do risco: %d fragmentos (cair = perde metade)" % risco_pote, Vector2(LARG / 2, ALT / 2 + 18), 15, OURO, false)
+		nota = "Pote do risco: %d fragmentos (cair = perde metade)" % risco_pote
 	elif bonus_res == "risco_caiu":
-		escrever("Ficou com metade do pote", Vector2(LARG / 2, ALT / 2 + 18), 15, CINZA, false)
+		nota = "Ficou com metade do pote"
+		cor_n = CINZA
+	elif not venceu:
+		nota = DICAS_DERROTA[(capitulo + onda) % DICAS_DERROTA.size()]
+		cor_n = Color8(205, 196, 216)
+	if nota != "":
+		texto_quebrado(nota, Vector2(48, y + 42), LARG - 96, 14, cor_n, 2, true)
 	if nova_cronica and venceu and tipo_partida == "capitulo":
-		escrever("Nova crônica liberada (tela do Kravenox)", Vector2(LARG / 2, ALT / 2 + 290), 14, Color8(200, 180, 255), false)
+		escrever_caber("Nova crônica liberada (tela do Kravenox)", Vector2(LARG / 2, ALT - 30), 14, Color8(200, 180, 255), LARG - 40, false)
 	var t_botao := "Início" if final else ("Próximo capítulo" if venceu else "Tentar de novo")
 	if tipo_partida == "abismo":
 		t_botao = "Tentar de novo"
@@ -2327,57 +2990,63 @@ func desenhar_fim() -> void:
 		t_botao = "Início"
 	elif bonus_res == "risco":
 		t_botao = "Guardar e seguir"
-	botao(botoes()["denovo"], t_botao, OURO, true, true)
-	botao(botoes()["mundos"], "Mundos" if tipo_partida == "capitulo" else "Modos", AZUL)
+	botao(botoes()["denovo"], t_botao, VERMELHO, true, true)
+	botao(botoes()["mundos"], "Mundos" if tipo_partida == "capitulo" else "Modos", AZUL, true, false)
 	if venceu and pode_arriscar():
-		botao(botoes()["arriscar"], "Arriscar mais uma onda", VERMELHO)
+		botao(botoes()["arriscar"], "Arriscar mais uma onda", OURO, true, false)
+
+
+var t_fim := 0.0
+const DICAS_DERROTA := [
+	"Dica: junte dois poderes iguais para subir de nível.",
+	"Dica: poderes que combinam, lado a lado, ligam uma corrente de luz e ficam mais fortes.",
+	"Dica: gaste os fragmentos em Melhorias antes de tentar de novo.",
+	"Dica: guarde a Fúria para a hora do chefe.",
+	"Dica: quadros com rachadura de fogo dão +50% de dano.",
+	"Dica: Cristal de Vida e Escudo seguram as últimas fases.",
+]
 
 
 func desenhar_escolha() -> void:
-	draw_rect(Rect2(0, 0, LARG, ALT), Color(0.02, 0.01, 0.04, 0.82))
+	draw_rect(TELA, Color(0.02, 0.01, 0.04, 0.80))
 	var b := botoes()
-	var y := 150.0
-	escrever(escolha["titulo"], Vector2(LARG / 2, y), 22, OURO, true, fonte_titulo)
-	var txt := str(escolha.get("texto", ""))
-	if txt != "":
-		texto_quebrado(txt, Vector2(34, y + 36), LARG - 68, 16, Color8(232, 222, 205), 6, true)
 	var ops: Array = escolha["opcoes"]
+	var y: float = b["esc0"].position.y - 140
+	var txt := str(escolha.get("texto", ""))
+	placa9("fita", Rect2(30, y - 28, LARG - 60, 54), 18)
+	letreiro(str(escolha["titulo"]), Vector2(LARG / 2, y - 1), 23, 340)
+	if txt != "":
+		var ht := altura_texto(txt, LARG - 72, 16)
+		texto_quebrado(txt, Vector2(36, y + 36 + maxf(0, (84 - ht) / 2)), LARG - 72, 16 if ht < 100 else 14, Color8(238, 230, 214), 6, true)
 	for i in ops.size():
 		var op: Dictionary = ops[i]
 		var r: Rect2 = b["esc%d" % i]
 		var sombria: bool = op.get("sombria", false)
 		var cor := VERMELHO if sombria else OURO
-		caixa(r, Color8(34, 12, 18) if sombria else Color8(24, 20, 34), 12, 2, cor, true, 8)
-		degrade(Rect2(r.position + Vector2(3, 3), Vector2(r.size.x - 6, 40)), Color(1, 1, 1, 0.08), Color(1, 1, 1, 0))
-		var c := r.position + Vector2(48, r.size.y / 2)
-		brilho_suave(c, 40, cor, 0.8 + 0.2 * sin(tempo * 3 + i))
+		var ap := apertado(r)
+		placa9("cartao_sangue" if sombria else "cartao_ouro", r.grow(-2) if ap else r.grow(1), 17, Color(0.8, 0.8, 0.8) if ap else Color.WHITE)
+		var c := r.position + Vector2(52, r.size.y / 2)
+		draw_texture_rect(ui("botao_redondo"), Rect2(c - Vector2(37, 37), Vector2(74, 74)), false)
+		brilho_suave(c, 40, cor, 0.7 + 0.2 * sin(tempo * 3 + i))
 		if escolha["tipo"] == "bencao":
-			cristal(c, 16, Color8(200, 30, 50) if sombria else Color8(255, 210, 120))
+			icone_ui(ICONE_BENCAO.get(str(op.get("id", "")), "estrelaOuro"), c, 44)
 		elif escolha["tipo"] == "hab":
-			icone(str(op["icone"]), c, 0.75)
+			icone(str(op["icone"]), c, 0.72)
 		else:
 			icone_escolha(str(op["id"]), c)
-		escrever_esq(op["nome"], r.position + Vector2(92, 38), 18, Color8(255, 150, 140) if sombria else OURO, fonte_titulo)
-		texto_quebrado(str(op["desc"]), r.position + Vector2(92, 52), r.size.x - 108, 15, BRANCO, 3)
+		escrever_esq(encurtar(op["nome"], fonte_titulo, 18, r.size.x - 116), r.position + Vector2(102, 36), 18, Color8(255, 170, 160) if sombria else Color8(255, 220, 140), fonte_titulo)
+		texto_quebrado(str(op["desc"]), r.position + Vector2(102, 48), r.size.x - 118, 15, BRANCO, 3)
 		if sombria:
-			escrever("SOMBRIA", Vector2(r.end.x - 52, r.position.y + 16), 11, VERMELHO, false, fonte_titulo)
+			escrever("SOMBRIA", Vector2(r.end.x - 54, r.position.y + 16), 11, Color8(255, 110, 110), true, fonte_titulo)
 
 
 func icone_escolha(id: String, c: Vector2) -> void:
-	match id:
-		"livro", "seguir":
-			poli([c + Vector2(-18, -12), c + Vector2(-1, -9), c + Vector2(-1, 14), c + Vector2(-18, 11)], Color8(150, 110, 70), 1.2)
-			poli([c + Vector2(18, -12), c + Vector2(1, -9), c + Vector2(1, 14), c + Vector2(18, 11)], Color8(180, 140, 90), 1.2)
-		"elite":
-			var e := []
-			for k in 10:
-				e.append(c + Vector2.from_angle(-PI / 2 + k * TAU / 10) * (18.0 if k % 2 == 0 else 8.0))
-			poli(e, VERMELHO, 1.5)
-		"fogueira", "descansar":
-			poli([c + Vector2(-12, 14), c + Vector2(0, -18), c + Vector2(12, 14)], Color8(255, 140, 40), 1.2)
-			poli([c + Vector2(-6, 14), c + Vector2(0, -4), c + Vector2(6, 14)], Color8(255, 230, 120))
-		_:
-			cristal(c, 16, ROXO)
+	icone_ui({"livro": "livro", "seguir": "cronicas", "elite": "caveira", "fogueira": "fogueira", "descansar": "fogueira"}.get(id, "essencia"), c, 46)
+
+
+# Ícone de cada bênção.
+const ICONE_BENCAO := {"furia": "espada", "couro": "escudo", "ganancia": "essencia", "ligeiro": "corrida", "certeiro": "cacada", "barganha": "vender",
+	"cantos": "modos", "espelho": "ecos", "vampiro": "coracao", "troca": "dado", "pacto_sangue": "pactos", "avareza": "baus", "frenesi": "fogueira"}
 
 
 # Texto em várias linhas, alinhado à esquerda (ou centralizado). Devolve a altura usada.
@@ -2480,10 +3149,8 @@ func desenhar_terreno(i: int, r: Rect2) -> void:
 
 
 func desenhar_topo() -> void:
-	degrade(Rect2(0, 0, LARG, 150), Color(0.02, 0.01, 0.03, 0.85), Color(0.02, 0.01, 0.03, 0.0))
-	var bv: Rect2 = botoes()["voltar"]
-	botao(bv, "", OURO)
-	draw_polyline(PackedVector2Array([bv.get_center() + Vector2(4, -8), bv.get_center() + Vector2(-4, 0), bv.get_center() + Vector2(4, 8)]), OURO, 2.5, true)
+	sombra_do_topo(160)
+	botao_voltar(botoes()["voltar"])
 	var t := "FASE %d/%d" % [maxi(onda, 1) if estado == "onda" else mini(onda + 1, FASES), FASES]
 	if onda > FASES or bonus_pendente:
 		t = "BÔNUS"
@@ -2491,141 +3158,92 @@ func desenhar_topo() -> void:
 		t = "RISCO %d" % risco_n
 	elif tipo_partida == "abismo":
 		t = "ONDA %d" % (onda if estado == "onda" else onda + 1)
-	var w := fonte_titulo.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
-	escrever_esq(t, Vector2(LARG - 16 - w, 31), 14, BRANCO, fonte_titulo)
-	var tit_txt := ("PESADELO · " if pesadelo_ativo() else "") + "CAP. %d · %s" % [capitulo, CAPITULOS[capitulo - 1].to_upper()]
+	var w := fonte_titulo.get_string_size(tx(t), HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
+	escrever_esq(t, Vector2(LARG - 14 - w, 32), 14, BRANCO, fonte_titulo)
+	var tit_txt := tx("PESADELO · ") if pesadelo_ativo() else ""
+	tit_txt += tx("CAP. %d") % capitulo + " · " + tx(CAPITULOS[capitulo - 1]).to_upper()
 	if tipo_partida == "abismo":
 		tit_txt = tx("ABISMO · RECORDE ") + num_grande(recorde_dano_ao_vivo())
 	elif tipo_partida == "desafio":
 		tit_txt = tx("DESAFIO · ") + tx(regra_desafio()["nome"]).to_upper()
-	var tit := encurtar(tit_txt, fonte_titulo, 13, LARG - 80 - w)
-	escrever_esq(tit, Vector2(56, 31), 13, OURO, fonte_titulo)
+	var tit := encurtar(tit_txt, fonte_titulo, 13, LARG - 86 - w)
+	escrever_esq(tit, Vector2(60, 32), 13, Color8(250, 214, 140), fonte_titulo)
 	if tipo_partida == "abismo":
 		desenhar_trilha_abismo()
 		desenhar_dano_abismo()
 	else:
-		# trilha das fases
-		var y := 60.0
-		var x0 := 70.0
-		var x1 := LARG - 70.0
-		draw_line(Vector2(x0, y), Vector2(x1, y), Color(0, 0, 0, 0.7), 5)
-		var feito_x := x0 + (x1 - x0) * clampf((onda - 1) / float(FASES - 1), 0, 1)
-		if onda > 1:
-			draw_line(Vector2(x0, y), Vector2(feito_x, y), SANGUE, 3)
-		# a estrela do bônus, depois da fase do chefe
-		var pe := Vector2(x1 + 34, y)
-		var no_bonus := onda > FASES or bonus_pendente
-		draw_line(Vector2(x1, y), pe, Color(0, 0, 0, 0.7), 3)
-		if onda > FASES and estado == "onda":
-			brilho_suave(pe, 24, OURO, 1.4)
-		var est := []
-		for k in 10:
-			est.append(pe + Vector2.from_angle(-PI / 2 + k * TAU / 10) * (9.0 if k % 2 == 0 else 4.0))
-		poli(est, OURO if no_bonus else PEDRA_CLARA, 1.2)
-		for o in range(1, FASES + 1):
-			var x := x0 + (x1 - x0) * (o - 1) / (FASES - 1)
-			var p := Vector2(x, y)
-			var feita := o < onda or (o == onda and estado != "onda")
-			var atual := o == onda and estado == "onda"
-			if o == FASES:
-				var r := 10.0
-				var cor := ROXO if not feita else SANGUE
-				if atual:
-					brilho_suave(p, 26, ROXO, 1.4)
-				var d := PackedVector2Array([p + Vector2(0, -r), p + Vector2(r, 0), p + Vector2(0, r), p + Vector2(-r, 0)])
-				draw_colored_polygon(d, PEDRA_ESC)
-				var d2 := d.duplicate()
-				d2.append(d[0])
-				draw_polyline(d2, cor, 2, true)
-				draw_circle(p, 3, cor)
-			else:
-				if atual:
-					brilho_suave(p, 20, VERMELHO, 1.5)
-				draw_circle(p, 8.5, TINTA)
-				draw_circle(p, 7, VERMELHO if atual else (SANGUE if feita else PEDRA_CLARA))
+		desenhar_trilha_fases()
 	# essência
-	caixa(Rect2(16, 84, 122, 40), Color(0.05, 0.04, 0.07, 0.85), 8, 1, Color(ROXO, 0.5))
-	cristal(Vector2(38, 104), 11)
-	escrever_esq(str(essencia), Vector2(58, 113), 24, BRANCO)
-	# vida
-	var bw := 196.0
-	var bx := 148.0
-	caixa(Rect2(bx, 88, bw, 30), Color(0.05, 0.04, 0.07, 0.9), 8, 1, Color(VERMELHO, 0.5))
+	placa9("barra", Rect2(12, 87, 118, 40), 10)
+	icone_ui("essencia", Vector2(35, 106), 32)
+	escrever_esq(str(essencia), Vector2(54, 115), 23, BRANCO)
+	barra_vida(Rect2(136, 87, LARG - 136 - 114, 40))
+	botao(botoes()["vel"], "x%d" % vel_jogo, OURO, true, vel_jogo > 1)
+	var bs: Rect2 = botoes()["som"]
+	botao(bs, "", OURO)
+	icone_ui("mudo" if mudo else "som", bs.get_center(), 24)
+
+
+# Barra de vida: moldura, vida, a vida que acabou de sair (clara) e o escudo (azul).
+func barra_vida(r: Rect2) -> void:
+	placa9("barra", r, 10)
+	var d := Rect2(r.position + Vector2(5, 5), r.size - Vector2(10, 11))
 	var fr := clampf(hp / hp_max, 0, 1)
+	var fv := clampf(hp_vis / hp_max, 0, 1)
+	if fv > fr:
+		draw_rect(Rect2(d.position, Vector2(d.size.x * fv, d.size.y)), Color(1, 0.86, 0.72, 0.75))
 	if fr > 0:
-		var r := Rect2(bx + 4, 92, (bw - 8) * fr, 22)
-		degrade(r, Color8(200, 40, 44), Color8(110, 14, 20))
-		draw_line(r.position + Vector2(2, 3), Vector2(r.end.x - 2, r.position.y + 3), Color(1, 1, 1, 0.18), 2)
+		var perigo := fr < 0.3
+		var pul := 0.5 + 0.5 * sin(tempo * 9) if perigo else 0.0
+		degrade(Rect2(d.position, Vector2(d.size.x * fr, d.size.y)), Color8(236, 60, 58).lerp(Color8(255, 170, 120), pul * 0.6), Color8(126, 14, 24))
+		draw_rect(Rect2(d.position, Vector2(d.size.x * fr, d.size.y * 0.32)), Color(1, 1, 1, 0.17))
+	for k in range(1, 4):
+		draw_rect(Rect2(d.position.x + d.size.x * k / 4.0 - 0.5, d.position.y, 1, d.size.y), Color(0, 0, 0, 0.35))
 	if escudo > 0:
-		var re := Rect2(bx + 4, 110, (bw - 8) * clampf(escudo / hp_max, 0, 1), 5)
-		degrade(re, Color8(150, 200, 255), Color8(60, 110, 220))
-	var tv := "%d / %d" % [int(maxf(0, hp)), int(hp_max)]
+		degrade(Rect2(d.position + Vector2(0, d.size.y - 7), Vector2(d.size.x * clampf(escudo / hp_max, 0, 1), 7)), Color8(170, 215, 255), Color8(60, 120, 230))
+	var tv := "%d / %d" % [int(ceilf(maxf(0, hp))), int(hp_max)]
 	if escudo > 0:
 		tv += "  +%d" % int(escudo)
-	escrever(tv, Vector2(bx + bw / 2, 103), 16, BRANCO)
-	botao(botoes()["vel"], "x%d" % vel_jogo, OURO)
-	if pode_reiniciar():
-		var br: Rect2 = botoes()["reiniciar"]
-		var conf := tempo < reiniciar_ate
-		caixa(br, Color(0.07, 0.06, 0.09, 0.92), 7, 2, Color(VERMELHO if conf else CINZA, 0.85), true, 4)
-		escrever("Confirmar?" if conf else "Recomeçar", br.get_center(), 14, VERMELHO if conf else BRANCO, false)
-	var bs: Rect2 = botoes()["som"]
-	botao(bs, "", OURO if som_ligado else CINZA)
-	var c := bs.get_center() + Vector2(-4, 0)
-	var cor := OURO if som_ligado else CINZA
-	draw_colored_polygon(PackedVector2Array([c + Vector2(-8, -4), c + Vector2(-3, -4), c + Vector2(3, -10),
-		c + Vector2(3, 10), c + Vector2(-3, 4), c + Vector2(-8, 4)]), cor)
-	if som_ligado:
-		draw_arc(c + Vector2(4, 0), 6, -0.9, 0.9, 8, cor, 2, true)
-		draw_arc(c + Vector2(4, 0), 11, -0.9, 0.9, 10, cor, 2, true)
-	else:
-		draw_line(c + Vector2(7, -5), c + Vector2(15, 5), cor, 2, true)
-		draw_line(c + Vector2(15, -5), c + Vector2(7, 5), cor, 2, true)
+	escrever_caber(tv, r.get_center() + Vector2(8, -1), 17, BRANCO, r.size.x - 40)
+	icone_ui("coracao", Vector2(r.position.x + 5, r.get_center().y - 1), 28 * (1.0 + (0.12 * sin(tempo * 9) if fr < 0.3 else 0.0)))
 
 
-var tex_laje := {}
+func desenhar_trilha_fases() -> void:
+	var y := 62.0
+	var x0 := 64.0
+	var x1 := LARG - 84.0
+	draw_line(Vector2(x0, y), Vector2(x1 + 40, y), Color(0, 0, 0, 0.75), 7)
+	draw_line(Vector2(x0, y), Vector2(x1 + 40, y), Color8(70, 52, 60), 3)
+	var feito_x := x0 + (x1 - x0) * clampf((onda - 1) / float(FASES - 1), 0, 1)
+	if onda > 1:
+		draw_line(Vector2(x0, y), Vector2(feito_x, y), VERMELHO, 3.5)
+	var no_bonus := onda > FASES or bonus_pendente
+	if no_bonus:
+		draw_line(Vector2(x1, y), Vector2(x1 + 40, y), OURO, 3.5)
+	for o in range(1, FASES + 1):
+		var p := Vector2(x0 + (x1 - x0) * (o - 1) / (FASES - 1), y)
+		var feita := o < onda or (o == onda and estado != "onda")
+		var atual := o == onda and estado == "onda"
+		var tam := 26.0 if o == FASES else 21.0
+		if atual:
+			brilho_suave(p, 26, VERMELHO, 1.6)
+			tam += 2.0 + sin(tempo * 6)
+		draw_texture_rect(ui("medalha_atual" if atual else ("medalha_feito" if feita else "medalha_trancado")), Rect2(p - Vector2(tam, tam) / 2, Vector2(tam, tam)), false)
+		if o == FASES:
+			icone_ui("caveira", p, tam * 0.58, Color.WHITE if atual or feita else Color(0.6, 0.55, 0.65))
+		elif feita:
+			icone_ui("certo", p, tam * 0.5)
+		else:
+			escrever(str(o), p, 11, BRANCO if atual else Color8(180, 170, 190), true)
+	var pe := Vector2(x1 + 44, y)
+	if onda > FASES and estado == "onda":
+		brilho_suave(pe, 28, OURO, 1.4)
+	icone_ui("torre", pe, 27, Color.WHITE if no_bonus else Color(0.45, 0.42, 0.5))
 
 
-# Pinta a laje de pedra uma vez (com borda, degradê, miolo e rachaduras) e a
-# reaproveita em todos os quadros. A versão vazia já traz o "+" roxo.
+# A laje de pedra do caminho (assets/ui). A versão vazia já traz o "+" roxo.
 func textura_laje(vazia: bool) -> Texture2D:
-	if tex_laje.has(vazia):
-		return tex_laje[vazia]
-	var n := 100
-	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
-	img.fill(Color(0, 0, 0, 0))
-	var m := 3   # margem para a sombra
-	img.fill_rect(Rect2i(m + 1, m + 4, n - 2 * m, n - 2 * m), Color(0, 0, 0, 0.5))   # sombra
-	for y in range(m, n - m):
-		var t := float(y - m) / (n - 2 * m)
-		var cor := PEDRA_CLARA.lerp(PEDRA_ESC, t)
-		img.fill_rect(Rect2i(m, y, n - 2 * m, 1), cor)
-	var b := PEDRA_BORDA
-	img.fill_rect(Rect2i(m, m, n - 2 * m, 2), b)
-	img.fill_rect(Rect2i(m, n - m - 2, n - 2 * m, 2), b)
-	img.fill_rect(Rect2i(m, m, 2, n - 2 * m), b)
-	img.fill_rect(Rect2i(n - m - 2, m, 2, n - 2 * m), b)
-	var dentro := Rect2i(m + 8, m + 8, n - 2 * m - 16, n - 2 * m - 16)
-	img.fill_rect(dentro, Color(0.06, 0.05, 0.08, 1).lerp(PEDRA_ESC, 0.35))
-	img.fill_rect(Rect2i(dentro.position, Vector2i(dentro.size.x, 1)), Color(0, 0, 0, 0.6))
-	img.fill_rect(Rect2i(dentro.position, Vector2i(1, dentro.size.y)), Color(0, 0, 0, 0.6))
-	for k in [[20, 30, 1, 1], [60, 70, 1, -1], [70, 20, -1, 1]]:
-		for j in 12:
-			img.set_pixel(k[0] + j * k[2], k[1] + j * k[3] / 2, Color(0, 0, 0, 0.45))
-	# cantos arredondados de leve
-	for c in [Vector2i(m, m), Vector2i(n - m - 1, m), Vector2i(m, n - m - 1), Vector2i(n - m - 1, n - m - 1)]:
-		img.set_pixelv(c, Color(0, 0, 0, 0))
-	if vazia:
-		var cc := Color(ROXO, 0.3)
-		var meio := n / 2
-		img.fill_rect(Rect2i(meio - 11, meio - 1, 22, 2), cc)
-		img.fill_rect(Rect2i(meio - 1, meio - 11, 2, 22), cc)
-		for k in 64:
-			var a := k * TAU / 64
-			img.set_pixel(meio + int(cos(a) * 17), meio + int(sin(a) * 17), Color(ROXO, 0.2))
-	img.generate_mipmaps()
-	tex_laje[vazia] = ImageTexture.create_from_image(img)
-	return tex_laje[vazia]
+	return ui("laje_vazia" if vazia else "laje")
 
 
 func desenhar_quadro(i: int) -> void:
@@ -2634,7 +3252,7 @@ func desenhar_quadro(i: int) -> void:
 	var sel := selec == ["quadro", i]
 	var luz: float = brilho[i] / 0.35
 	# laje de pedra: uma imagem pronta (antes eram várias caixas e linhas por quadro)
-	draw_texture_rect(textura_laje(q == null and terreno[i] != "maldita"), r.grow(3), false)
+	draw_texture_rect(textura_laje(q == null and terreno[i] != "maldita"), r.grow(4), false, cor_da_pedra())
 	if terreno[i] != "":
 		desenhar_terreno(i, r)
 	if cruzamento(i):
@@ -2667,10 +3285,10 @@ func desenhar_quadro(i: int) -> void:
 		# nível em marcas douradas
 		var n: int = q["nv"]
 		for k in n:
-			var px := c.x + (k - (n - 1) / 2.0) * 10
-			var p := Vector2(px, r.end.y - 11)
-			var d := PackedVector2Array([p + Vector2(0, -4), p + Vector2(3.5, 0), p + Vector2(0, 4), p + Vector2(-3.5, 0)])
-			draw_colored_polygon(d, OURO)
+			var p := Vector2(c.x + (k - (n - 1) / 2.0) * 11, r.end.y - 12)
+			draw_colored_polygon(PackedVector2Array([p + Vector2(0, -6), p + Vector2(5.4, 0), p + Vector2(0, 6), p + Vector2(-5.4, 0)]), TINTA)
+			draw_colored_polygon(PackedVector2Array([p + Vector2(0, -4.4), p + Vector2(3.9, 0), p + Vector2(0, 4.4), p + Vector2(-3.9, 0)]), OURO if n < NIVEL_MAX else Color8(255, 120, 90))
+			draw_colored_polygon(PackedVector2Array([p + Vector2(0, -4.4), p + Vector2(3.9, 0), p + Vector2(-3.9, 0)]), Color(1, 1, 1, 0.4))
 
 
 func poli(pts: Array, cor: Color, borda := 0.0, cor_borda := Color(0, 0, 0, 0.85)) -> void:
@@ -2683,78 +3301,43 @@ func poli(pts: Array, cor: Color, borda := 0.0, cor_borda := Color(0, 0, 0, 0.85
 
 func icone(iid: String, c: Vector2, e: float) -> void:
 	var cor: Color = ITENS[iid]["cor"]
-	var P := func(x: float, y: float) -> Vector2: return c + Vector2(x, y) * e
-	brilho_suave(c, 34 * e, cor, 0.9)
-	match iid:
-		"garras":
-			# três garras curvas, vermelho escuro com fio claro
-			for k in [-11.0, 0.0, 11.0]:
-				var pts := []
-				for j in 7:
-					var t := j / 6.0
-					pts.append(P.call(k - 5 + t * 9 + sin(t * 2.4) * 4, 18 - t * 38))
-				for j in range(6, -1, -1):
-					var t := j / 6.0
-					pts.append(P.call(k + 1 + t * 5 + sin(t * 2.4) * 4, 18 - t * 38 + t * 2))
-				poli(pts, cor.darkened(0.45), 1.5)
-				draw_line(P.call(k - 2, 14), P.call(k + 6, -16), Color(1, 0.75, 0.7, 0.7), 1.5, true)
-		"espinhos":
-			var pts := []
-			for j in 24:
-				var a := j / 24.0 * TAU
-				var rr := 24.0 if j % 2 == 0 else 10.0
-				pts.append(P.call(cos(a) * rr, sin(a) * rr))
-			poli(pts, Color8(16, 12, 18), 1.0, Color(cor, 0.7))
-			draw_circle(c, 7 * e, cor.darkened(0.3))
-			draw_circle(c + Vector2(-2, -2) * e, 3 * e, Color(1, 0.6, 0.6, 0.8))
-		"raio":
-			var pts := [P.call(-3, -26), P.call(11, -26), P.call(3, -6), P.call(12, -6), P.call(-9, 26), P.call(-2, 3), P.call(-11, 3)]
-			poli(pts, cor.darkened(0.2), 1.5)
-			draw_polyline(PackedVector2Array([P.call(5, -22), P.call(-1, -2), P.call(6, -3), P.call(-4, 16)]), Color(1, 0.92, 1, 0.9), 1.5, true)
-		"esmagamento":
-			draw_arc(P.call(0, 10), 26 * e, PI * 1.1, PI * 1.9, 20, Color(cor, 0.8), 2, true)
-			poli([P.call(-16, 4), P.call(-8, -12), P.call(8, -14), P.call(17, 0), P.call(10, 12), P.call(-10, 12)], Color8(70, 58, 52), 1.5)
-			draw_polyline(PackedVector2Array([P.call(-4, -10), P.call(0, -2), P.call(-6, 6)]), Color(0, 0, 0, 0.8), 1.5, true)
-			draw_polyline(PackedVector2Array([P.call(0, -2), P.call(9, 3)]), Color(0, 0, 0, 0.8), 1.5, true)
-			for k in [-1.0, 1.0]:
-				draw_line(P.call(k * 20, 16), P.call(k * 28, 22), Color(cor, 0.8), 2, true)
-		"rasgo":
-			draw_set_transform(c, 0.35, Vector2(0.34, 1.0))
-			draw_circle(Vector2.ZERO, 27 * e, Color(cor, 0.5))
-			draw_circle(Vector2.ZERO, 22 * e, cor)
-			draw_circle(Vector2.ZERO, 15 * e, Color8(20, 4, 10))
-			draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
-		"cristal":
-			for d in [[-10.0, 6.0, 12.0], [10.0, 8.0, 10.0], [0.0, -2.0, 20.0]]:
-				var x: float = d[0]
-				var y: float = d[1]
-				var s: float = d[2]
-				var pts := [P.call(x, y - s), P.call(x + s * 0.45, y), P.call(x, y + s * 0.6), P.call(x - s * 0.45, y)]
-				poli(pts, cor.darkened(0.25), 1.2)
-				poli([P.call(x, y - s), P.call(x + s * 0.45, y), P.call(x, y + s * 0.1)], Color(cor.lightened(0.4), 0.9))
-		"passo":
-			# salto: um arco com a ponta de seta
-			draw_arc(P.call(0, 14), 20 * e, PI * 1.05, PI * 1.95, 18, Color(0, 0, 0, 0.8), 6, true)
-			draw_arc(P.call(0, 14), 20 * e, PI * 1.05, PI * 1.95, 18, cor, 3.5, true)
-			poli([P.call(14, 2), P.call(24, 4), P.call(19, 14)], cor, 1.2)
-			draw_circle(P.call(-19, 16), 3.5 * e, cor)
-			draw_circle(P.call(19, 16), 3.5 * e, Color(cor, 0.5))
-		"corrida":
-			for k in [-9.0, 5.0]:
-				poli([P.call(k - 9, -15), P.call(k + 7, 0), P.call(k - 9, 15), P.call(k - 3, 0)], cor.darkened(0.2), 1.5)
-			for y in [-8.0, 0.0, 8.0]:
-				draw_line(P.call(-26, y), P.call(-16, y), Color(cor, 0.55), 2)
-		"escudo":
-			var pts := [P.call(0, -24), P.call(18, -16), P.call(16, 6), P.call(0, 24), P.call(-16, 6), P.call(-18, -16)]
-			poli(pts, cor.darkened(0.35), 1.5)
-			poli([P.call(0, -18), P.call(12, -12), P.call(10, 4), P.call(0, 16)], Color(cor.lightened(0.3), 0.9))
-			for k in [-1.0, 1.0]:
-				poli([P.call(k * 18, -16), P.call(k * 26, -24), P.call(k * 14, -20)], Color8(20, 16, 24))
-		"fonte":
-			cristal(c, 22 * e, cor)
-			for k in 3:
-				var a := tempo * 1.5 + k * TAU / 3
-				draw_circle(c + Vector2(cos(a), sin(a) * 0.6) * 22 * e, 2 * e, Color(1, 0.9, 1, 0.8))
+	brilho_suave(c, 36 * e, cor, 0.9)
+	var gira := 0.0
+	var sobe := 0.0
+	if iid == "fonte":
+		sobe = sin(tempo * 2.2 + c.x) * 1.5
+	elif iid == "raio":
+		gira = sin(tempo * 7 + c.x) * 0.03
+	icone_ui(iid, c - Vector2(0, sobe), 58 * e, Color.WHITE, gira)
+	if iid == "fonte":
+		for k in 3:
+			var a := tempo * 1.5 + k * TAU / 3
+			draw_circle(c + Vector2(cos(a), sin(a) * 0.5) * 24 * e, 1.8 * e, Color(1, 0.9, 1, 0.8))
+
+
+# Tom da pedra de cada mundo: o caminho combina com o cenário.
+const TOM_PEDRA := [Color(1, 1, 1), Color(0.90, 1.02, 0.86), Color(1.04, 0.92, 0.92), Color(1.08, 0.94, 0.84), Color(1.06, 0.98, 0.84),
+	Color(0.90, 0.98, 1.08), Color(0.94, 1.0, 1.08), Color(0.92, 0.90, 0.98), Color(0.94, 0.88, 1.08), Color(1.08, 0.90, 0.84),
+	Color(1.0, 0.98, 0.90), Color(0.90, 0.94, 1.10), Color(0.98, 0.90, 0.94), Color(1.06, 0.96, 0.84), Color(0.96, 0.92, 1.06),
+	Color(0.86, 0.94, 1.12), Color(1.08, 1.04, 0.98), Color(0.84, 0.98, 1.12), Color(0.88, 1.08, 0.88)]
+
+
+func cor_da_pedra() -> Color:
+	return TOM_PEDRA[clampi(mundo_de(capitulo) - 1, 0, TOM_PEDRA.size() - 1)]
+
+
+# Setinhas de luz que correm pelo caminho: mostram para onde o Kravenox anda.
+func desenhar_sentido() -> void:
+	var n := ROTA.size()
+	for p in n:
+		var a := centro_quadro(ROTA[p])
+		var b := centro_quadro(ROTA[(p + 1) % n])
+		var onda_l := fmod(tempo * 5.0 - p + n * 10.0, float(n))
+		var luz := 0.16 + 0.6 * maxf(0.0, 1.0 - onda_l / 2.5)
+		var d := (b - a).normalized()
+		var m := (a + b) / 2
+		var l := d.orthogonal()
+		draw_polyline(PackedVector2Array([m - d * 2.4 + l * 4, m + d * 2.4, m - d * 2.4 - l * 4]), Color(OURO, luz), 2.4, true)
 
 
 func desenhar_mundo() -> void:
@@ -2833,16 +3416,29 @@ func desenhar_efeitos() -> void:
 			chefe = m
 			break
 	if chefe != null:
-		var w := LARG - 60
-		caixa(Rect2(28, 134, w + 4, 14), Color(0.05, 0.04, 0.07, 0.9), 4, 1, Color(ROXO, 0.6))
-		degrade(Rect2(31, 137, (w - 2) * chefe["hp"] / chefe["hp_max"], 8), Color8(170, 90, 255), Color8(80, 30, 140))
-		escrever(MONSTROS[chefe["tipo"]]["nome"].to_upper(), Vector2(LARG / 2, 160), 13, Color8(210, 180, 255), true, fonte_titulo)
+		barra_chefe(Rect2(44, 134, LARG - 60, 22), chefe, MONSTROS[chefe["tipo"]]["nome"])
 	for t in textos:
 		var cor: Color = t["cor"]
 		cor.a = minf(1.0, t["vida"] * 2)
 		var tam: int = t.get("tam", 18)
 		var pop := 1.0 + 0.6 * clampf((t["vida"] - 0.65) / 0.15, 0, 1) if tam > 20 else 1.0
 		escrever(t["txt"], t["p"], int(tam * pop), cor)
+
+
+# Barra de vida dos chefes, com a caveira, o nome e a parte que acabou de sair.
+func barra_chefe(r: Rect2, m: Dictionary, nome: String) -> void:
+	var fr := clampf(float(m["hp"]) / float(m["hp_max"]), 0, 1)
+	m["hp_vis"] = maxf(float(m["hp"]), lerpf(float(m.get("hp_vis", m["hp"])), float(m["hp"]), 0.06))
+	placa9("barra", r, 10)
+	var d := Rect2(r.position + Vector2(5, 4), r.size - Vector2(10, 9))
+	draw_rect(Rect2(d.position, Vector2(d.size.x * clampf(float(m["hp_vis"]) / float(m["hp_max"]), 0, 1), d.size.y)), Color(1, 0.92, 0.85, 0.8))
+	var brabo := fr <= 0.33
+	degrade(Rect2(d.position, Vector2(d.size.x * fr, d.size.y)), Color8(255, 96, 84) if brabo else Color8(196, 110, 255), Color8(130, 14, 28) if brabo else Color8(82, 26, 150))
+	draw_rect(Rect2(d.position, Vector2(d.size.x * fr, d.size.y * 0.32)), Color(1, 1, 1, 0.18))
+	for k in range(1, 10):
+		draw_rect(Rect2(d.position.x + d.size.x * k / 10.0, d.position.y, 1, d.size.y), Color(0, 0, 0, 0.4))
+	icone_ui("caveira", Vector2(r.position.x - 8, r.get_center().y), 34)
+	escrever_caber(tx(nome).to_upper(), Vector2(r.get_center().x + 6, r.get_center().y - 1), 13, BRANCO, r.size.x - 40, true, fonte_titulo)
 
 
 func desenhar_kravenox(k: Vector2) -> void:
@@ -2942,65 +3538,75 @@ func desenhar_monstro(m: Dictionary, k: Vector2) -> void:
 
 func desenhar_loja() -> void:
 	var b := botoes()
-	var painel := Rect2(6, LOJA_Y, LARG - 12, ALT - LOJA_Y - 4)
-	caixa(painel, Color(0.04, 0.03, 0.06, 0.94), 10, 2, OURO_ESC, true, 10)
-	caixa(painel.grow(-5), Color(0, 0, 0, 0), 7, 1, Color(OURO, 0.18), false)
-	# placa do título
-	var placa := Rect2(LARG / 2 - 70, LOJA_Y - 15, 140, 32)
-	caixa(placa, Color8(26, 20, 34), 6, 2, OURO, true, 6)
-	escrever("LOJA", placa.get_center(), 17, OURO, false, fonte_titulo)
-	for lado in [-1.0, 1.0]:
-		var p := Vector2(LARG / 2 + lado * 92, LOJA_Y + 1)
-		draw_line(p, p + Vector2(lado * 120, 0), Color(OURO, 0.4), 1)
-		cristal(p, 4, OURO)
+	var painel := Rect2(2, LOJA_Y, LARG - 4, ALT - LOJA_Y - 2)
+	draw_rect(Rect2(0, LOJA_Y + 14, LARG, TELA.end.y - LOJA_Y), Color8(9, 5, 13))
+	placa9("painel", painel, 24)
+	placa9("fita", Rect2(LARG / 2 - 84, LOJA_Y - 21, 168, 42), 18)
+	letreiro("LOJA", Vector2(LARG / 2, LOJA_Y - 1), 18, 120)
 	var ativa := estado == "loja"
 	for i in 3:
 		var r: Rect2 = b["loja%d" % i]
 		var iid = loja[i]
-		caixa(r, Color8(22, 18, 28), 8, 1, PEDRA_BORDA, true, 4)
+		var esc_sel: bool = selec == ["loja", i]
 		if iid == null:
-			escrever("vendido", r.get_center(), 15, Color(CINZA, 0.5), false)
+			placa9("cartao", r, 17, Color(0.55, 0.55, 0.6))
+			icone_ui("certo", r.get_center() + Vector2(0, -8), 30, Color(0.5, 0.5, 0.55))
+			escrever("vendido", r.get_center() + Vector2(0, 22), 14, Color(CINZA, 0.6), false)
 			continue
 		var custo := preco(iid)
 		var pode := essencia >= custo and ativa
-		if selec == ["loja", i]:
-			caixa(r.grow(2), Color(0, 0, 0, 0), 9, 3, OURO, false)
-		var cx := r.get_center().x
-		var area := Rect2(cx - 40, r.position.y + 21, 80, 42)
-		degrade(area, Color(0.12, 0.09, 0.16), Color(0.05, 0.04, 0.07))
-		icone(iid, area.get_center(), 0.62)
-		escrever(ITENS[iid]["nome"], Vector2(cx, r.position.y + 12), 14, BRANCO, false)
-		escrever(ITENS[iid]["curta"], Vector2(cx, r.position.y + 71), 12, Color8(200, 190, 210), false)
-		cristal(Vector2(cx - 16, r.end.y - 14), 7)
-		escrever_esq(str(custo), Vector2(cx - 5, r.end.y - 6), 20, BRANCO if pode else Color8(200, 80, 80))
+		var segura: bool = not arrasto.is_empty() and arrasto["moveu"] and arrasto["de"] == "loja" and arrasto["i"] == i
+		var mod := Color.WHITE if pode or esc_sel else Color(0.62, 0.60, 0.68)
 		if not ativa:
-			draw_rect(r, Color(0, 0, 0, 0.45))
-	var t_trocar := "Trocar grátis" if trocas_gratis > 0 else "Trocar (2)"
+			mod = Color(0.45, 0.43, 0.5)
+		placa9("cartao_ouro" if esc_sel else "cartao", r, 17, mod)
+		var cx := r.get_center().x
+		escrever_caber(ITENS[iid]["nome"], Vector2(cx, r.position.y + 16), 14, Color(1, 0.95, 0.86, mod.r), r.size.x - 14)
+		if not segura:
+			icone(iid, Vector2(r.position.x + 38, r.position.y + 54), 0.82)
+		texto_quebrado(ITENS[iid]["curta"], Vector2(r.position.x + 66, r.position.y + 30), r.size.x - 74, 12, Color(0.86, 0.82, 0.92, mod.r), 3)
+		var pp := Rect2(cx - 36, r.end.y - 34, 72, 27)
+		placa9("barra", pp, 10, mod)
+		icone_ui("essencia", pp.position + Vector2(20, 13), 21, mod)
+		escrever_esq(str(custo), pp.position + Vector2(34, 20), 19, BRANCO if essencia >= custo else Color8(255, 100, 96))
 	if desafio_regra_ativa("sem_trocas"):
 		botao(b["trocar"], "Sem trocas", CINZA, false)
 	else:
-		botao(b["trocar"], t_trocar if ativa else "Trocar", AZUL, ativa)
-	botao(b["lixo"], "Vender", VERMELHO, ativa, vender)
-	var t_onda_b := ("Fase bônus" if bonus_pendente else "Iniciar onda %d" % (onda + 1)) if ativa else "Onda em andamento"
-	if ativa and em_risco:
-		t_onda_b = "Onda de risco %d" % risco_n
+		var gratis := trocas_gratis > 0
+		var pode_t := ativa and (gratis or essencia >= 2)
+		botao(b["trocar"], "", AZUL, pode_t, gratis)
+		var rt: Rect2 = b["trocar"]
+		icone_ui("dado", rt.position + Vector2(24, 23), 28, Color.WHITE if pode_t else Color(0.5, 0.5, 0.55))
+		escrever_caber("Trocar", rt.position + Vector2(84, 15), 16, BRANCO if pode_t else CINZA, 84)
+		if gratis:
+			escrever_caber(tx("grátis") + (" ×%d" % trocas_gratis if trocas_gratis > 1 else ""), rt.position + Vector2(84, 33), 13, Color8(150, 240, 180) if ativa else CINZA, 84)
+		else:
+			icone_ui("essencia", rt.position + Vector2(76, 33), 15)
+			escrever_esq("2", rt.position + Vector2(86, 38), 14, BRANCO if pode_t else CINZA)
+	botao(b["lixo"], "", VERMELHO, ativa, vender)
+	icone_ui("vender", b["lixo"].position + Vector2(20, 24), 26, Color.WHITE if ativa else Color(0.5, 0.5, 0.55))
+	escrever_caber("Vender", b["lixo"].position + Vector2(56, 24), 14, BRANCO if ativa else CINZA, 46)
+	var ro: Rect2 = b["onda"]
 	if estado == "onda" and liberou("furia"):
-		var rf: Rect2 = b["onda"]
 		var cheia := furia >= 100.0
-		caixa(rf, Color(0.07, 0.04, 0.06, 0.95), 7, 2, cor_forma() if cheia else Color(cor_forma(), 0.5), true, 4)
-		var fr := rf.grow(-4)
-		degrade(Rect2(fr.position, Vector2(fr.size.x * furia / 100.0, fr.size.y)), cor_forma().lightened(0.2), cor_forma().darkened(0.4))
 		if cheia:
-			brilho_suave(rf.get_center(), 120, cor_forma(), 0.6 + 0.4 * sin(tempo * 8))
-		escrever("SOLTAR A FÚRIA!" if cheia else "Fúria %d%%" % int(furia), rf.get_center(), 18 if cheia else 16, BRANCO, true, fonte_titulo if cheia else null)
+			brilho_suave(ro.get_center(), 130, cor_forma(), 0.8 + 0.5 * sin(tempo * 8))
+		barra_cheia(ro, furia / 100.0, cor_forma().lightened(0.25), cor_forma().darkened(0.45))
+		icone_ui("fogueira", ro.position + Vector2(26, 23), 32 + (4 * sin(tempo * 8) if cheia else 0.0), Color.WHITE if cheia else Color(0.75, 0.7, 0.75))
+		escrever_caber("SOLTAR A FÚRIA!" if cheia else "Fúria %d%%" % int(furia), ro.get_center() + Vector2(14, -1), 18 if cheia else 16, BRANCO, 166, true, fonte_titulo if cheia else null)
 	else:
-		botao(b["onda"], t_onda_b, OURO, ativa, ativa)
+		var t_onda := ("Fase bônus" if bonus_pendente else tx("Iniciar onda %d") % (onda + 1)) if ativa else "Onda em andamento"
+		if ativa and em_risco:
+			t_onda = tx("Onda de risco %d") % risco_n
+		if ativa and monstros.is_empty():
+			brilho_suave(ro.get_center(), 120, VERMELHO, 0.35 + 0.2 * sin(tempo * 3))
+		botao_ic(ro, t_onda, VERMELHO, "torre" if bonus_pendente else "batalha", true, ativa)
 	var dica := "Arraste o item até um quadro"
 	if estado == "onda":
 		dica = "Monstros: %d  ·  na fila: %d" % [monstros.size(), fila.size()]
 	elif vender:
 		dica = "Toque num quadro para vender o item"
-	elif not selec.is_empty() and selec[0] == "loja":
+	elif not selec.is_empty() and selec[0] == "loja" and loja[selec[1]] != null:
 		var it: Dictionary = ITENS[loja[selec[1]]]
 		dica = "%s: %s. Toque num quadro." % [it["nome"], it["desc"]]
 	elif not selec.is_empty() and selec[0] == "quadro" and quadros[selec[1]] != null:
@@ -3046,11 +3652,37 @@ const MUNDO_NOMES := [
 	"O Primeiro Mundo", "A Porta entre Mundos", "A Cidade dos Espinhos", "A Biblioteca do Fim", "O Livro de Thornox",
 	"A Estrada entre as Estrelas", "O Começo Depois do Fim", "A Estrela Azul", "O Mundo Verde",
 ]
+# 22/12: três por dia, sorteadas pela data (antes eram sempre as mesmas).
 const MISSOES := [
-	{"id": "mortes", "nome": "Espante 150 monstros", "meta": 150, "premio": 6},
-	{"id": "caps", "nome": "Vença 2 capítulos", "meta": 2, "premio": 8},
-	{"id": "bonus", "nome": "Defenda a torre na fase bônus", "meta": 1, "premio": 6},
+	{"id": "mortes", "nome": "Espante 150 monstros", "meta": 150, "premio": 6, "ic": "caveira", "desde": 1},
+	{"id": "caps", "nome": "Vença 2 capítulos", "meta": 2, "premio": 8, "ic": "batalha", "desde": 1},
+	{"id": "bonus", "nome": "Defenda a torre na fase bônus", "meta": 1, "premio": 6, "ic": "torre", "desde": 1},
+	{"id": "fusoes", "nome": "Funda poderes 10 vezes", "meta": 10, "premio": 6, "ic": "dado", "desde": 1},
+	{"id": "chefes", "nome": "Derrote 3 chefes", "meta": 3, "premio": 8, "ic": "colosso", "desde": 1},
+	{"id": "furias", "nome": "Solte a Fúria 3 vezes", "meta": 3, "premio": 6, "ic": "fogueira", "desde": 4},
+	{"id": "modos", "nome": "Jogue 2 partidas nos Modos", "meta": 2, "premio": 8, "ic": "modos", "desde": 6},
+	{"id": "mortes2", "nome": "Espante 400 monstros", "meta": 400, "premio": 10, "ic": "caveira", "desde": 8},
+	{"id": "vida", "nome": "Termine um chefe com meia vida", "meta": 1, "premio": 7, "ic": "coracao", "desde": 3},
 ]
+
+
+func missoes_hoje() -> Array:
+	var lib := int(prog["liberado"])
+	var l := MISSOES.filter(func(m): return lib >= int(m["desde"]))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("missoes" + hoje())
+	var v := []
+	while v.size() < 3 and not l.is_empty():
+		var k := rng.randi() % l.size()
+		if not (str(l[k]["id"]).begins_with("mortes") and v.any(func(x): return str(x["id"]).begins_with("mortes"))):
+			v.append(l[k])
+		l.remove_at(k)
+	return v
+
+
+func feito_da_missao(ms: Dictionary) -> int:
+	var id := "mortes" if ms["id"] == "mortes2" else str(ms["id"])
+	return int(missoes_do_dia().get(id, 0))
 var tex_mundo := {}
 var cap_sel := 0          # capítulo escolhido na tela inicial (0 = o próximo)
 var popup := {}           # {"titulo", "texto", "valor", "acao"}
@@ -3090,9 +3722,14 @@ func contar_missao(id: String, n := 1) -> void:
 func missoes_prontas() -> int:
 	var m := missoes_do_dia()
 	var n := 0
-	for ms in MISSOES:
-		if int(m.get(ms["id"], 0)) >= int(ms["meta"]) and not m["pegas"].has(ms["id"]):
+	var pegas := 0
+	for ms in missoes_hoje():
+		if m["pegas"].has(ms["id"]):
+			pegas += 1
+		elif feito_da_missao(ms) >= int(ms["meta"]):
 			n += 1
+	if pegas == 3 and not m["pegas"].has("bau"):
+		n += 1
 	return n
 
 
@@ -3165,65 +3802,81 @@ func capitulo_disponivel(c: int) -> bool:
 
 # ------------------------------------------------------------ botões dos menus
 func botoes_menu() -> Dictionary:
+	if not cache_menu.is_empty():
+		return cache_menu
 	var b := {}
-	b["voltar"] = Rect2(12, 16, 40, 36)
-	b["ajustes"] = Rect2(14, 92, 40, 40)
-	b["avatar"] = Rect2(10, 10, 80, 70)
-	b["kx_formas"] = Rect2(12, 128, 74, 74)
-	b["kx_conquistas"] = Rect2(12, 210, 74, 74)
-	b["kx_bestiario"] = Rect2(12, 292, 74, 74)
+	cache_menu = b
+	var sobra := ALT - ALT_BASE
+	b["voltar"] = Rect2(12, 14, 44, 40)
+	b["ajustes"] = Rect2(12, 94, 40, 40)
+	b["avatar"] = Rect2(10, 8, 76, 76)
+	b["kx_formas"] = Rect2(12, 124, 74, 74)
+	b["kx_conquistas"] = Rect2(12, 204, 74, 74)
+	b["kx_bestiario"] = Rect2(12, 284, 74, 74)
 	for i in 4:
-		b["kx_carta%d" % i] = Rect2(14 + i * 114, 532, 110, 196)
-	for i in CONQUISTAS.size():
-		b["conquista%d" % i] = Rect2(370, TOPO_MUNDOS + 6 + i * 51 + 8, 94, 32)
-	b["normal"] = Rect2(110, 150, 128, 40)
-	b["pesadelo"] = Rect2(242, 150, 128, 40)
-	b["ant"] = Rect2(30, 448, 48, 64)
-	b["prox"] = Rect2(402, 448, 48, 64)
-	b["jogar"] = Rect2(110, 612, 260, 62)
+		b["kx_carta%d" % i] = Rect2(12 + i * 115, ALT - 290, 111, 200)
+	b["normal"] = Rect2(112, 154, 126, 38)
+	b["pesadelo"] = Rect2(242, 154, 126, 38)
+	b["ant"] = Rect2(20, ALT - 384 + sobra * 0.1, 60, 70)
+	b["prox"] = Rect2(400, ALT - 384 + sobra * 0.1, 60, 70)
+	b["jogar"] = Rect2(98, ALT - 208, 284, 74)
 	# 16/11: coluna da direita mais junta, para não encostar na seta dos capítulos
-	b["evento"] = Rect2(LARG - 84, 132, 72, 72)
-	b["presente"] = Rect2(LARG - 84, 210, 72, 72)
-	b["missoes"] = Rect2(LARG - 84, 288, 72, 72)
-	b["baus"] = Rect2(LARG - 84, 366, 72, 72)
-	b["kx_colecao"] = Rect2(LARG - 86, 372, 74, 70)
-	b["fora"] = Rect2(12, 520, 84, 74)
-	b["loja"] = Rect2(222, 20, 94, 34)
-	b["jogos"] = Rect2(60, 96, 116, 34)
-	b["online"] = Rect2(182, 96, 96, 34)
-	b["passe"] = Rect2(284, 96, 96, 34)
-	b["versao"] = Rect2(120, 668, 240, 30)
-	b["codigo"] = Rect2(120, 582, 240, 40)
-	b["desafio"] = Rect2(12, 200, 72, 74)
-	b["abismo"] = Rect2(12, 280, 72, 74)
-	b["pactos"] = Rect2(12, 360, 72, 74)
-	b["kx_grimorio"] = Rect2(LARG - 86, 128, 74, 74)
-	b["kx_cronicas"] = Rect2(LARG - 86, 210, 74, 74)
-	b["kx_ecos"] = Rect2(LARG - 86, 292, 74, 74)
+	# 22/12: nos celulares compridos as colunas abrem um pouco
+	var vao := 78.0 + minf(16.0, sobra * 0.07)
+	b["evento"] = Rect2(LARG - 86, 142, 74, 74)
+	b["presente"] = Rect2(LARG - 86, 142 + vao, 74, 74)
+	b["missoes"] = Rect2(LARG - 86, 142 + vao * 2, 74, 74)
+	b["baus"] = Rect2(LARG - 86, 142 + vao * 3 if sobra > 40 else 372.0, 74, 74)
+	b["kx_colecao"] = Rect2(12, 128 + 80 * 3 if sobra > 50 else 366.0, 74, 74)
+	b["fora"] = Rect2(12, ALT - 292, 80, 74)
+	b["loja"] = Rect2(224, 19, 92, 38)
+	b["jogos"] = Rect2(58, 95, 122, 38)
+	b["online"] = Rect2(185, 95, 96, 38)
+	b["passe"] = Rect2(286, 95, 96, 38)
+	b["desafio"] = Rect2(12, 196, 74, 74)
+	b["abismo"] = Rect2(12, 196 + vao, 74, 74)
+	b["pactos"] = Rect2(12, 196 + vao * 2, 74, 74)
+	b["kx_grimorio"] = Rect2(LARG - 86, 124, 74, 74)
+	b["kx_cronicas"] = Rect2(LARG - 86, 204, 74, 74)
+	b["kx_ecos"] = Rect2(LARG - 86, 284, 74, 74)
 	for i in CONSTRUCOES.size():
-		b["obra%d" % i] = Rect2(338, 146 + i * 84 + 16, 112, 44)
+		b["obra%d" % i] = Rect2(346, TOPO_MUNDOS + 24 + i * vao_da_lista(7, 85.0), 112, 44)
 	for i in PACTOS.size():
 		b["pacto%d" % i] = Rect2(LARG - 132, 176 + i * 66 + 12, 112, 40)
 	for i in ECOS.size():
 		b["eco%d" % i] = Rect2(LARG - 132, 150 + i * 120 + 40, 112, 44)
 	b["cr_ant"] = Rect2(16, ALT - 160, 64, 56)
 	b["cr_prox"] = Rect2(LARG - 80, ALT - 160, 64, 56)
-	b["vibracao"] = Rect2(330, 240, 120, 44)
+	b["vibracao"] = Rect2(326, 222, 132, 40)
 	var nomes := ["melhorias", "acampamento", "inicio", "modos", "mundos", "ajustes_aba"]
 	for i in 6:
 		b["aba_" + nomes[i]] = Rect2(i * 80, ALT - 82, 80, 82)
 	for i in MELHORIAS.size():
-		b["melhoria%d" % i] = Rect2(338, 146 + i * 84 + 16, 112, 44)
-	for i in MISSOES.size():
-		b["missao%d" % i] = Rect2(338, 160 + i * 110 + 30, 112, 44)
-	b["musica"] = Rect2(330, 136, 120, 44)
-	b["idioma"] = Rect2(330, 292, 120, 44)
-	b["efeitos"] = Rect2(330, 188, 120, 44)
-	b["apagar"] = Rect2(40, 360, 400, 50)
-	b["copiar_prog"] = Rect2(40, 520, 195, 50)
-	b["colar_prog"] = Rect2(245, 520, 195, 50)
+		b["melhoria%d" % i] = Rect2(346, TOPO_MUNDOS + 24 + i * vao_da_lista(7, 85.0), 112, 44)
+	for i in 4:
+		b["missao%d" % i] = Rect2(346, 142 + i * 106 + 24, 112, 46)
+	b["musica"] = Rect2(186, 132, 214, 30)
+	b["efeitos"] = Rect2(186, 176, 214, 30)
+	b["idioma"] = Rect2(326, 270, 132, 40)
+	var esp_aj := minf(10.0, sobra * 0.05)
+	var y_aj := 362.0 + esp_aj
+	b["conta_aj"] = Rect2(22, y_aj, 214, 46)
+	b["codigo"] = Rect2(244, y_aj, 214, 46)
+	b["copiar_prog"] = Rect2(22, y_aj + 54 + esp_aj, 214, 46)
+	b["colar_prog"] = Rect2(244, y_aj + 54 + esp_aj, 214, 46)
+	y_aj += 154 + esp_aj * 3
+	b["ajuda"] = Rect2(22, y_aj, 214, 46)
+	b["creditos"] = Rect2(244, y_aj, 214, 46)
+	b["privacidade"] = Rect2(22, y_aj + 54 + esp_aj, 214, 46)
+	b["apagar"] = Rect2(244, y_aj + 54 + esp_aj, 214, 46)
+	b["versao"] = Rect2(120, y_aj + 118 + esp_aj * 2, 240, 44)
 	b["popup_ok"] = Rect2(LARG / 2 - 90, ALT / 2 + 30, 180, 50)
 	return b
+
+
+# Espaço entre as linhas de uma lista de n itens: abre um pouco nas telas altas.
+func vao_da_lista(n: int, minimo: float) -> float:
+	return clampf((ALT - 86 - TOPO_MUNDOS - 10) / n, minimo, minimo * 1.18)
 
 
 func cap_atual() -> int:
@@ -3278,6 +3931,13 @@ func clique_menu(p: Vector2) -> void:
 			if b["voltar"].has_point(p):
 				perfil_aberto = {}
 				ir_para("online")
+				return
+		"leitura":
+			if b["voltar"].has_point(p):
+				ir_para(leitura_volta)
+				return
+			if leitura == "privacidade" and Rect2(LARG / 2 - 130, ALT - 150, 260, 46).has_point(p):
+				abrir_link(LINK_PRIVACIDADE)
 				return
 		"colecao":
 			if b["voltar"].has_point(p):
@@ -3366,8 +4026,11 @@ func clique_menu(p: Vector2) -> void:
 				ir_para("missoes")
 			elif b["baus"].has_point(p):
 				var bs := baus_prontos()
-				if bs.is_empty():
-					popup = {"titulo": "BAÚS DOS MUNDOS", "texto": "Vença os 4 capítulos de um mundo para abrir o baú dele"}
+				if baus_estrela() > 0:
+					abrir_bau_estrela()
+				elif bs.is_empty():
+					var te := total_estrelas()
+					popup = {"titulo": "BAÚS", "texto": tx("Baú do mundo: vença os 4 capítulos de um mundo.") + " " + tx("Baú das Estrelas: junte %d estrelas (faltam %d). Cada capítulo dá até 3: vencer, terminar o chefe com metade da vida e defender a torre.") % [ESTRELAS_POR_BAU, ESTRELAS_POR_BAU - te % ESTRELAS_POR_BAU]}
 				else:
 					var w: int = bs[0]
 					if not prog.has("baus"):
@@ -3428,8 +4091,10 @@ func clique_menu(p: Vector2) -> void:
 							som("dano")
 						return
 		"conquistas":
+			if p.y < TOPO_MUNDOS:
+				return
 			for i in CONQUISTAS.size():
-				if b["conquista%d" % i].has_point(p):
+				if ret_conquista(i).has_point(p):
 					var c: Dictionary = CONQUISTAS[i]
 					var pegas: Dictionary = prog.get("conquistas", {})
 					if progresso_conquista(c) >= int(c["meta"]) and not pegas.has(c["id"]):
@@ -3439,9 +4104,18 @@ func clique_menu(p: Vector2) -> void:
 					return
 		"missoes":
 			var m := missoes_do_dia()
-			for i in MISSOES.size():
-				var ms: Dictionary = MISSOES[i]
-				if b["missao%d" % i].has_point(p) and int(m.get(ms["id"], 0)) >= int(ms["meta"]) and not m["pegas"].has(ms["id"]):
+			var hj := missoes_hoje()
+			if b["missao3"].has_point(p) and hj.all(func(x): return m["pegas"].has(x["id"])) and not m["pegas"].has("bau"):
+				m["pegas"].append("bau")
+				if not skins_faltando().is_empty():
+					prog["chance_skin"] = mini(100, chance_skin() + 3)
+				ganhar(10 + mundo_de(int(prog["liberado"])), "BAÚ DAS MISSÕES")
+				if not skins_faltando().is_empty():
+					popup["extra"] = "+3% de chance de skin no baú das fases"
+				return
+			for i in hj.size():
+				var ms: Dictionary = hj[i]
+				if b["missao%d" % i].has_point(p) and feito_da_missao(ms) >= int(ms["meta"]) and not m["pegas"].has(ms["id"]):
 					m["pegas"].append(ms["id"])
 					contar_total("missoes")
 					ganhar(int(ms["premio"]) + mundo_de(int(prog["liberado"])) / 2, "MISSÃO CUMPRIDA")
@@ -3470,8 +4144,10 @@ func clique_menu(p: Vector2) -> void:
 					return
 		"modos":
 			var lista := lista_modos()
+			if p.y < TOPO_MUNDOS:
+				return
 			for i in lista.size():
-				if Rect2(14, 118 + i * 88, LARG - 28, 84).has_point(p):
+				if ret_modo(i).has_point(p):
 					if int(prog["liberado"]) >= int(lista[i]["desde"]):
 						som("gema")
 						if lista[i]["id"] == "duelo":
@@ -3515,8 +4191,7 @@ func clique_menu(p: Vector2) -> void:
 		"bestiario":
 			for i in ORDEM_BESTIARIO.size():
 				var tipo: String = ORDEM_BESTIARIO[i]
-				var r := Rect2(16 + (i % 2) * 228, TOPO_MUNDOS + 2 + (i / 2) * 154, 220, 146)
-				if r.has_point(p) and prog["vistos"].has(tipo):
+				if p.y > TOPO_MUNDOS and ret_bicho(i).has_point(p) and prog["vistos"].has(tipo):
 					var n := int(prog.get("abates", {}).get(tipo, 0))
 					var nv := nivel_caca(tipo)
 					var prox: int = [10, 50, 100, 100][nv]
@@ -3532,7 +4207,20 @@ func clique_menu(p: Vector2) -> void:
 				copiar_progresso()
 			elif b["colar_prog"].has_point(p):
 				colar_progresso()
-			elif b["versao"].has_point(p):
+			elif b["conta_aj"].has_point(p):
+				if conta() != "":
+					ir_para("online")
+				elif online_disponivel():
+					abrir_conta()
+			elif b["ajuda"].has_point(p):
+				abrir_leitura("ajuda")
+			elif b["creditos"].has_point(p):
+				abrir_leitura("creditos")
+			elif b["privacidade"].has_point(p):
+				abrir_leitura("privacidade")
+			elif b["versao"].has_point(p) and (OS.is_debug_build() or bool(prog.get("admin", false))):
+				# 22/12: o modo de teste da loja é só da conta do dono (antes, 7 toques
+				# liberavam tudo que é pago para qualquer pessoa)
 				toques_versao += 1
 				if toques_versao >= 7:
 					toques_versao = 0
@@ -3545,10 +4233,9 @@ func clique_menu(p: Vector2) -> void:
 				salvar()
 				if vibracao_ligada:
 					Input.vibrate_handheld(60)
-			elif b["musica"].has_point(p):
-				ligar_som(not som_ligado)
-			elif b["efeitos"].has_point(p):
-				efeitos_ligados = not efeitos_ligados
+			elif arrastar_volume(p):
+				som("gema")
+				guardar_volumes()
 			elif b["apagar"].has_point(p):
 				if apagar_confirma > 0:
 					var manter := {"conta": prog.get("conta", ""), "token": prog.get("token", ""), "id_jogador": prog.get("id_jogador", ""), "admin": prog.get("admin", false)}
@@ -3569,115 +4256,55 @@ func clique_menu(p: Vector2) -> void:
 
 # ------------------------------------------------------------ desenho da tela inicial
 func botao_icone(r: Rect2, tipo: String, rotulo: String, alerta := false) -> void:
-	caixa(r, Color(0.05, 0.04, 0.07, 0.82), 12, 2, Color(OURO, 0.75), true, 6)
-	var c := r.get_center() + Vector2(0, -9)
+	var ap := apertado(r)
+	var mod := Color(0.8, 0.8, 0.8) if ap else Color.WHITE
+	var rr := Rect2(r.position + Vector2(1.5, 2), r.size - Vector2(3, 3)) if ap else r
+	if rotulo == "":
+		draw_texture_rect(ui("botao_redondo"), rr.grow(3), false, mod)
+		icone_ui(tipo, rr.get_center(), rr.size.y * 0.62, mod)
+		if alerta:
+			selo(rr.position + Vector2(rr.size.x - 4, 6))
+		return
+	draw_texture_rect(ui("lateral"), rr.grow(2), false, mod)
+	var c := rr.get_center() + Vector2(0, -9)
+	var tam := rr.size.x * 0.60
 	match tipo:
 		"evento":
 			var ev := evento_atual()
 			brilho_suave(c, 30, ev["cor"], 0.9)
-			draw_circle(c, 16, Color8(30, 22, 40))
-			draw_arc(c, 16, 0, TAU, 24, ev["cor"], 2, true)
+			icone_ui("evento", c, tam, mod)
 			var fr := clampf(float(progresso_evento()) / float(ev["meta"]), 0, 1)
-			draw_arc(c, 12, -PI / 2, -PI / 2 + TAU * fr, 24, OURO, 4, true)
-			escrever("!", c + Vector2(0, 1), 16, BRANCO, false)
+			if fr > 0:
+				draw_arc(c, tam * 0.37, -PI / 2, -PI / 2 + TAU * fr, 28, ev["cor"], 4, true)
 		"colecao":
 			var sk := skin_atual()
 			brilho_suave(c, 30, item_loja("skin_" + sk)["cor"] if sk != "" else VERMELHO, 0.8)
 			var tk: Texture2D = tex["kravenox"] if sk == "" else textura_skin(sk, "kravenox")
-			draw_texture_rect(tk, Rect2(c + Vector2(-20, -20), Vector2(40, 40)), false)
-		"presente":
-			brilho_suave(c, 30, OURO, 0.8)
-			caixa(Rect2(c + Vector2(-16, -6), Vector2(32, 22)), Color8(150, 30, 40), 3, 1, TINTA)
-			caixa(Rect2(c + Vector2(-19, -12), Vector2(38, 8)), Color8(190, 40, 50), 2, 1, TINTA)
-			draw_rect(Rect2(c + Vector2(-3, -12), Vector2(6, 28)), OURO)
-		"missoes":
-			brilho_suave(c, 30, AZUL, 0.7)
-			caixa(Rect2(c + Vector2(-14, -16), Vector2(28, 32)), PAPEL_C, 3, 1, TINTA)
-			for k in 3:
-				draw_line(c + Vector2(-8, -8 + k * 8), c + Vector2(9, -8 + k * 8), Color8(90, 70, 50), 2)
-		"baus":
-			brilho_suave(c, 30, OURO, 0.8)
-			caixa(Rect2(c + Vector2(-17, -6), Vector2(34, 20)), Color8(110, 70, 36), 3, 1, TINTA)
-			caixa(Rect2(c + Vector2(-17, -15), Vector2(34, 11)), Color8(140, 90, 46), 5, 1, TINTA)
-			draw_rect(Rect2(c + Vector2(-3, -7), Vector2(6, 8)), OURO)
-		"fora":
-			brilho_suave(c, 30, ROXO, 0.8)
-			draw_circle(c, 15, Color8(30, 24, 44))
-			draw_arc(c, 15, 0, TAU, 24, OURO, 2, true)
-			draw_line(c, c + Vector2(0, -10), OURO, 2)
-			draw_line(c, c + Vector2(7, 3), OURO, 2)
-		"formas":
-			brilho_suave(c, 30, cor_forma(), 0.9)
-			for k in 5:
-				var a := -PI / 2 + (k - 2) * 0.45
-				draw_colored_polygon(PackedVector2Array([c + Vector2.from_angle(a) * 18, c + Vector2.from_angle(a - 0.2) * 7, c + Vector2.from_angle(a + 0.2) * 7]), OURO)
-			draw_circle(c + Vector2(0, 4), 9, Color8(20, 16, 26))
-			draw_circle(c + Vector2(-3, 3), 2, VERMELHO)
-			draw_circle(c + Vector2(3, 3), 2, VERMELHO)
-		"conquistas":
-			brilho_suave(c, 30, OURO, 0.8)
-			poli([c + Vector2(-12, -14), c + Vector2(12, -14), c + Vector2(9, 2), c + Vector2(0, 7), c + Vector2(-9, 2)], OURO, 1.2)
-			draw_rect(Rect2(c + Vector2(-2, 6), Vector2(4, 6)), OURO)
-			draw_rect(Rect2(c + Vector2(-8, 12), Vector2(16, 4)), OURO)
-		"bestiario":
-			brilho_suave(c, 30, ROXO, 0.7)
-			poli([c + Vector2(-14, -11), c + Vector2(-1, -8), c + Vector2(-1, 13), c + Vector2(-14, 10)], Color8(90, 58, 140), 1.2)
-			poli([c + Vector2(14, -11), c + Vector2(1, -8), c + Vector2(1, 13), c + Vector2(14, 10)], Color8(110, 70, 160), 1.2)
-		"desafio":
-			brilho_suave(c, 30, Color8(255, 160, 60), 0.8)
-			draw_circle(c, 12, Color8(255, 170, 70))
-			for k in 8:
-				var a := k * TAU / 8 + tempo * 0.3
-				draw_line(c + Vector2.from_angle(a) * 14, c + Vector2.from_angle(a) * 19, Color8(255, 200, 100), 2.5)
-			draw_line(c + Vector2(-9, 9), c + Vector2(9, -9), Color8(40, 30, 40), 3)
+			draw_texture_rect(tk, Rect2(c + Vector2(-20, -21), Vector2(40, 42)), false)
+		"ecos":
+			var ec := eco_atual()
+			brilho_suave(c, 30, ec["cor"] if not ec.is_empty() else Color8(200, 180, 255), 0.9)
+			icone_ui("ecos", c, tam, mod)
 		"abismo":
 			brilho_suave(c, 32, ROXO, 1.0)
-			for k in 3:
-				draw_arc(c, 16 - k * 5, tempo * (1.0 + k * 0.5), tempo * (1.0 + k * 0.5) + 4.2, 16, Color(Color8(200, 150, 255), 1.0 - k * 0.25), 2.5, true)
-		"pactos":
-			brilho_suave(c, 30, VERMELHO, 0.8)
-			var e := []
-			for k in 5:
-				e.append(c + Vector2.from_angle(-PI / 2 + k * TAU * 2 / 5) * 16)
-			e.append(e[0])
-			draw_polyline(PackedVector2Array(e), Color8(230, 60, 70), 2.5, true)
-			draw_arc(c, 17, 0, TAU, 24, Color8(150, 30, 40), 1.5, true)
-		"grimorio":
-			brilho_suave(c, 30, ROXO, 0.8)
-			caixa(Rect2(c + Vector2(-14, -16), Vector2(28, 32)), Color8(70, 40, 100), 3, 1, TINTA)
-			cristal(c, 7, Color8(230, 200, 255))
-		"cronicas":
-			brilho_suave(c, 30, OURO, 0.7)
-			poli([c + Vector2(-16, -12), c + Vector2(-1, -9), c + Vector2(-1, 14), c + Vector2(-16, 11)], PAPEL_C, 1.2)
-			poli([c + Vector2(16, -12), c + Vector2(1, -9), c + Vector2(1, 14), c + Vector2(16, 11)], PAPEL_C.darkened(0.1), 1.2)
-			for k in 3:
-				draw_line(c + Vector2(-12, -5 + k * 6), c + Vector2(-4, -4 + k * 6), Color8(90, 70, 50), 1.5)
-		"ecos":
-			var e := eco_atual()
-			var ce: Color = e["cor"] if not e.is_empty() else Color8(200, 180, 255)
-			brilho_suave(c, 30, ce, 1.0)
-			draw_circle(c + Vector2(cos(tempo * 2) * 8, sin(tempo * 2) * 4), 7, ce)
-			draw_circle(c + Vector2(cos(tempo * 2) * 8, sin(tempo * 2) * 4), 3, Color(1, 1, 1, 0.9))
-		"engrenagem":
-			# 16/11: centralizada e do tamanho da caixa (antes saía para fora)
-			var cg := r.get_center() if rotulo == "" else c
-			var u := minf(1.0, r.size.y / 44.0)
-			for k in 8:
-				var a := k * TAU / 8
-				draw_line(cg + Vector2.from_angle(a) * 7 * u, cg + Vector2.from_angle(a) * 13 * u, OURO, 4 * u)
-			draw_circle(cg, 9 * u, OURO)
-			draw_circle(cg, 3.5 * u, Color8(20, 16, 26))
-	if rotulo != "":
-		escrever(rotulo, Vector2(r.get_center().x, r.end.y - 11), 12, BRANCO, true)
+			icone_ui("abismo", c, tam, mod, -tempo * 0.5)
+		"desafio":
+			brilho_suave(c, 32, Color8(255, 160, 60), 0.9)
+			icone_ui("desafio", c, tam * 1.05, mod, sin(tempo * 0.6) * 0.12)
+		"fora", "missoes", "presente", "baus", "formas", "conquistas", "bestiario", "pactos", "grimorio", "cronicas", _:
+			var luz: Color = {"fora": ROXO, "missoes": AZUL, "pactos": VERMELHO, "grimorio": ROXO, "bestiario": ROXO, "formas": cor_forma()}.get(tipo, OURO)
+			brilho_suave(c, 30, luz, 0.7)
+			var pula := absf(sin(tempo * 3.0)) * 3.0 if alerta and tipo in ["presente", "baus"] else 0.0
+			icone_ui(tipo, c - Vector2(0, pula), tam, mod)
+	escrever_caber(rotulo, Vector2(rr.get_center().x, rr.end.y - 11), 12, BRANCO, rr.size.x - 10)
 	if alerta:
-		var d := r.position + Vector2(r.size.x - 8, 8)
-		draw_circle(d, 8 + sin(tempo * 5), VERMELHO)
-		escrever("!", d, 13, BRANCO, false)
+		selo(rr.position + Vector2(rr.size.x - 5, 6))
 
 
 func desenhar_abas() -> void:
-	draw_rect(Rect2(0, ALT - 82, LARG, 82), Color(0.03, 0.02, 0.05, 0.96))
-	draw_line(Vector2(0, ALT - 82), Vector2(LARG, ALT - 82), Color(OURO, 0.5), 2)
+	desenhar_cortinas()
+	draw_rect(Rect2(0, ALT - 78, LARG, TELA.end.y - ALT + 79), Color8(9, 5, 13))
+	draw_texture_rect(ui("abas"), Rect2(0, ALT - 86, LARG, 86), false)
 	var b := botoes_menu()
 	var itens := [["aba_melhorias", "Melhorias", "melhorias"], ["aba_acampamento", "Acampamento", "acampamento"],
 		["aba_inicio", "Batalha", "inicio"], ["aba_modos", "Modos", "modos"], ["aba_mundos", "Mundos", "mundos"], ["aba_ajustes_aba", "Ajustes", "ajustes"]]
@@ -3685,163 +4312,159 @@ func desenhar_abas() -> void:
 		var r: Rect2 = b[it[0]]
 		var ativo: bool = tela == it[2]
 		if ativo:
-			degrade(r.grow(-4), Color(VERMELHO, 0.35), Color(VERMELHO, 0.05))
-			draw_line(Vector2(r.position.x + 10, r.position.y + 3), Vector2(r.end.x - 10, r.position.y + 3), OURO, 3)
-		var c := r.get_center() + Vector2(0, -10)
-		var cor := OURO if ativo else CINZA
-		match it[2]:
-			"melhorias":
-				poli([c + Vector2(0, -14), c + Vector2(12, 0), c + Vector2(5, 0), c + Vector2(5, 13), c + Vector2(-5, 13), c + Vector2(-5, 0), c + Vector2(-12, 0)], Color(VERMELHO, 0.9 if ativo else 0.6), 1.2)
-			"modos":
-				for k in 4:
-					var q := c + Vector2(-12 + (k % 2) * 14, -12 + (k / 2) * 14)
-					draw_rect(Rect2(q, Vector2(10, 10)), Color(OURO if ativo else CINZA, 0.9 if k != 3 else 0.5))
-				if not liberou("modos"):
-					draw_rect(Rect2(c + Vector2(9, -14), Vector2(10, 8)), CINZA)
-			"acampamento":
-				# tenda com a porta escura
-				poli([c + Vector2(-15, 12), c + Vector2(0, -14), c + Vector2(15, 12)], Color8(150, 60, 50) if ativo else Color8(80, 60, 70), 1.2)
-				poli([c + Vector2(-4, 12), c + Vector2(0, 0), c + Vector2(4, 12)], Color8(20, 14, 20))
-				if not liberou("acampamento"):
-					draw_rect(Rect2(c + Vector2(9, -14), Vector2(10, 8)), CINZA)
-			"inicio":
-				for k in [-1.0, 1.0]:
-					draw_line(c + Vector2(-13 * k, 12), c + Vector2(12 * k, -13), cor, 4, true)
-					draw_line(c + Vector2(-9 * k, 3), c + Vector2(-3 * k, 9), cor, 3, true)
-			"mundos":
-				draw_circle(c, 13, Color(ROXO, 0.5 if ativo else 0.3))
-				draw_arc(c, 13, 0, TAU, 24, cor, 2, true)
-				draw_line(c + Vector2(-13, 0), c + Vector2(13, 0), cor, 1.5)
-				draw_arc(c, 6, -PI / 2, PI / 2, 10, cor, 1.5)
-			"ajustes":
-				for k in 8:
-					var a := k * TAU / 8
-					draw_line(c + Vector2.from_angle(a) * 6, c + Vector2.from_angle(a) * 12, cor, 4)
-				draw_circle(c, 7, cor)
-				draw_circle(c, 3, Color8(20, 16, 26))
-		escrever(it[1], Vector2(r.get_center().x, r.end.y - 16), 12, BRANCO if ativo else CINZA, false)
-		if it[2] == "melhorias" and pode_melhorar():
-			draw_circle(r.position + Vector2(r.size.x - 22, 12), 6, VERMELHO)
-		if it[2] == "acampamento" and liberou("acampamento") and pode_construir():
-			draw_circle(r.position + Vector2(r.size.x - 22, 12), 6, VERMELHO)
+			draw_texture_rect(ui("aba_ativa"), Rect2(r.position + Vector2(0, -4), Vector2(80, 86)), false)
+		var c := r.get_center() + Vector2(0, -9 - (3 if ativo else 0))
+		var trancada: bool = it[2] in ["modos", "acampamento"] and not liberou(it[2])
+		var mod := Color.WHITE if ativo else Color(0.62, 0.58, 0.68)
+		if apertado(r):
+			mod = Color(0.9, 0.85, 0.8)
+		if trancada:
+			mod = Color(0.32, 0.30, 0.38)
+		if ativo:
+			brilho_suave(c, 40, Color8(255, 150, 70), 0.9)
+		icone_ui({"inicio": "batalha", "ajustes": "engrenagem"}.get(it[2], it[2]), c, 42 if ativo else 34, mod)
+		if trancada:
+			icone_ui("cadeado", c + Vector2(12, 9), 18)
+		escrever_caber(it[1], Vector2(r.get_center().x, r.end.y - 15), 12, Color8(255, 226, 170) if ativo else Color8(170, 160, 182), 76, true)
+		if it[2] == "melhorias" and pode_melhorar() or it[2] == "acampamento" and not trancada and pode_construir():
+			selo(r.position + Vector2(r.size.x - 18, 14), 19)
+	desenhar_voos()
+	transicao()
+
+
+# Cada tela aparece saindo do escuro, bem rápido.
+func transicao() -> void:
+	if t_tela < 0.16:
+		draw_rect(TELA, Color(0.02, 0.01, 0.03, 1.0 - t_tela / 0.16))
 
 
 func desenhar_popup() -> void:
 	if popup.is_empty():
 		return
 	popup["t"] = float(popup.get("t", 0.0)) + 0.016
-	draw_rect(Rect2(0, 0, LARG, ALT), Color(0, 0, 0, 0.6))
-	var r := Rect2(40, ALT / 2 - 110, LARG - 80, 220)
-	caixa(r, Color8(20, 16, 28), 12, 2, OURO, true, 10)
-	escrever(popup["titulo"], Vector2(LARG / 2, r.position.y + 34), 18, OURO, true, fonte_titulo)
-	if popup.has("valor"):
-		var a := clampf(float(popup["t"]) * 3, 0, 1)
-		brilho_suave(Vector2(LARG / 2, r.position.y + 96), 70 * a, VERMELHO, 1.2)
-		cristal(Vector2(LARG / 2 - 50, r.position.y + 96), 16 * a, VERMELHO)
-		escrever("+%d" % int(popup["valor"]), Vector2(LARG / 2 + 14, r.position.y + 96), 34, BRANCO)
-		escrever("fragmentos", Vector2(LARG / 2, r.position.y + 132), 15, CINZA, false)
+	var t := float(popup["t"])
+	draw_rect(TELA, Color(0, 0, 0, 0.68 * clampf(t * 6, 0, 1)))
+	# a janela cresce ao abrir, passando um pouquinho do tamanho
+	var f := clampf(t / 0.22, 0, 1)
+	var esc := 0.7 + 0.3 * (1.0 + 2.2 * pow(f - 1.0, 3) + 1.2 * pow(f - 1.0, 2))
+	var meio := Vector2(LARG / 2, ALT / 2)
+	base_tr = Transform2D(0.0, Vector2(esc, esc), 0.0, meio - meio * esc)
+	soltar_giro()
+	var premio: bool = popup.has("valor")
+	var linhas := 0.0
+	if not premio:
+		linhas = altura_texto(str(popup["texto"]), LARG - 124, 16)
+	var alt := 236.0 if premio else clampf(linhas + 142, 200, 430)
+	var r := Rect2(36, ALT / 2 - alt / 2, LARG - 72, alt)
+	if premio:
+		# raios de luz girando atrás do prêmio
+		for k in 10:
+			var a := tempo * 0.5 + k * TAU / 10
+			var p0 := meio + Vector2.from_angle(a - 0.12) * 260
+			var p1 := meio + Vector2.from_angle(a + 0.12) * 260
+			draw_polygon(PackedVector2Array([meio, p0, p1]), PackedColorArray([Color(OURO, 0.34), Color(OURO, 0), Color(OURO, 0)]))
+	placa9("painel", r, 24)
+	var ft := Rect2(LARG / 2 - 172, r.position.y - 22, 344, 46)
+	placa9("fita", ft, 18)
+	escrever_caber(popup["titulo"], ft.get_center() + Vector2(0, -1), 18, Color8(255, 226, 160), 290, true, fonte_titulo)
+	if premio:
+		var a := clampf(t * 3 - 0.3, 0, 1)
+		var cy := r.position.y + 96
+		brilho_suave(Vector2(LARG / 2, cy), 90 * a, VERMELHO, 1.2)
+		var n := int(int(popup["valor"]) * clampf(t * 1.8 - 0.3, 0, 1))
+		icone_ui("fragmento", Vector2(LARG / 2 - 62, cy), 62 * a, Color.WHITE, sin(tempo * 2.2) * 0.12)
+		escrever("+%d" % n, Vector2(LARG / 2 + 26, cy), 42, BRANCO, true, fonte_titulo)
+		escrever("fragmentos", Vector2(LARG / 2, cy + 44), 16, Color8(255, 180, 165), false)
 		if popup.has("extra"):
-			escrever(popup["extra"], Vector2(LARG / 2, r.position.y + 160), 15, Color8(200, 180, 255), false)
+			escrever_caber(popup["extra"], Vector2(LARG / 2, cy + 68), 15, Color8(200, 180, 255), r.size.x - 40, false)
 	else:
-		texto_quebrado(popup["texto"], Vector2(r.position.x + 20, r.position.y + 62), r.size.x - 40, 15, BRANCO, 6, true)
-	escrever("Toque para continuar", Vector2(LARG / 2, r.end.y - 26), 14, Color(CINZA, 0.6 + 0.4 * sin(tempo * 4)), false)
+		texto_quebrado(popup["texto"], Vector2(r.position.x + 26, r.position.y + 46), r.size.x - 52, 16, Color8(238, 230, 220), 14, true)
+	var bo := Rect2(LARG / 2 - 76, r.end.y - 60, 152, 42)
+	placa9("botao_ouro", bo.grow(2), 14)
+	escrever("Pegar!" if premio else "Certo", bo.get_center(), 18, BRANCO, true)
+	base_tr = Transform2D.IDENTITY
+	soltar_giro()
+
+
+# Altura que um texto ocupa, quebrado na largura dada.
+func altura_texto(t: String, largura: float, tam: int) -> float:
+	var n := 1
+	var atual := ""
+	for w in tx(t).split(" "):
+		var tenta := (atual + " " + w).strip_edges()
+		if atual != "" and fonte.get_string_size(tenta, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x > largura:
+			n += 1
+			atual = w
+		else:
+			atual = tenta
+	return n * tam * 1.3
 
 
 func desenhar_inicio() -> void:
 	var c := cap_atual()
 	var w := mundo_de(c)
-	# fundo: a ilustração do mundo do capítulo, cobrindo a tela
-	# (8/12: com o fundo vertical do mundo, quando existe; antes esticava a
-	# faixa pequena do mapa, que ficava borrada)
-	var alt := ALT * 0.78
-	var tf := textura_fundo()
-	if tf != fundo or w == 1:
-		draw_texture_rect(tf, Rect2(0, 0, LARG, ALT), false)
-		draw_rect(Rect2(0, 0, LARG, ALT), Color(0.03, 0.02, 0.06, 0.25))
-		degrade(Rect2(0, 0, LARG, 200), Color(0.02, 0.01, 0.04, 0.85), Color(0.02, 0.01, 0.04, 0.0))
-		degrade(Rect2(0, ALT * 0.62, LARG, ALT * 0.38), Color(0.02, 0.01, 0.04, 0.0), Color(0.03, 0.02, 0.05, 0.95))
-	else:
-		var t := arte_mundo(w)
-		var larg := alt * t.get_width() / t.get_height()
-		draw_texture_rect(t, Rect2(LARG / 2 - larg / 2 + sin(tempo * 0.15) * 20, 0, larg, alt), false)
-		degrade(Rect2(0, 0, LARG, 200), Color(0.02, 0.01, 0.04, 0.85), Color(0.02, 0.01, 0.04, 0.0))
-		degrade(Rect2(0, alt * 0.55, LARG, alt * 0.45 + 2), Color(0.02, 0.01, 0.04, 0.0), Color(0.03, 0.02, 0.05, 1.0))
-		draw_rect(Rect2(0, alt, LARG, ALT - alt), Color(0.03, 0.02, 0.05, 1.0))
-	if modo == "pesadelo":
-		draw_rect(Rect2(0, 0, LARG, ALT), Color(0.35, 0.0, 0.02, 0.22))
-	# barra do alto: o Kravenox, o poder e os fragmentos
-	var av := Rect2(12, 12, 66, 66)
-	brilho_suave(av.get_center(), 50, cor_forma(), 0.6)
-	caixa(av, Color8(28, 20, 30), 10, 2, OURO, true, 6)
-	var tk: Texture2D = tex["kravenox"] if skin_atual() == "" else textura_skin(skin_atual(), "kravenox")
-	draw_texture_rect_region(tk, av.grow(-5), Rect2(0, 0, tk.get_width(), tk.get_width() * 0.92))
-	caixa(Rect2(60, 6, 34, 22), VERMELHO, 11, 1, TINTA)
-	escrever(str(prog["feitos"].size()), Vector2(77, 17), 13, BRANCO, false)
-	caixa(Rect2(84, 24, 130, 30), Color(0.05, 0.04, 0.07, 0.85), 8, 1, Color(VERMELHO, 0.6))
-	escrever_esq("PODER", Vector2(92, 44), 11, Color8(255, 170, 120), fonte_titulo)
-	escrever_esq(str(poder()), Vector2(148, 46), 18, OURO)
-	pilula_fragmentos(LARG - 14, 16)
 	var b := botoes_menu()
-	botao(b["loja"], "Loja", OURO, true, true)
-	botao(b["jogos"], "Mais jogos", ROXO, true, false)
-	if online_disponivel():
-		botao(b["online"], "Online", VERDE, true, false)
+	pintar_fundo()
+	draw_rect(TELA, Color(0.03, 0.02, 0.06, 0.16))
+	sombra_do_topo(250)
+	degrade(Rect2(TELA.position.x, ALT * 0.62, TELA.size.x, ALT * 0.38), Color(0.02, 0.01, 0.04, 0.0), Color(0.03, 0.02, 0.05, 0.95))
+	if modo == "pesadelo":
+		draw_rect(TELA, Color(0.35, 0.0, 0.02, 0.24))
+	# o Kravenox no centro, em cima do pedestal
+	var base := Vector2(LARG / 2, ALT - 262)
+	brasas(base)
+	pedestal(base + Vector2(0, 14), 250)
+	brilho_suave(base + Vector2(0, -100), 130, cor_forma(), 0.5 + 0.1 * sin(tempo * 1.5))
+	desenhar_arte("kravenox", base + Vector2(0, -12 - sin(tempo * 1.4) * 3), 212 + (ALT - ALT_BASE) * 0.12, false)
+	# barra do alto: o Kravenox, o poder e os fragmentos
+	var av: Rect2 = b["avatar"]
+	draw_texture_rect(ui("avatar"), av.grow(2), false)
+	var tk: Texture2D = tex["kravenox"] if skin_atual() == "" else textura_skin(skin_atual(), "kravenox")
+	brilho_suave(av.get_center(), 34, cor_forma(), 0.8)
+	draw_texture_rect_region(tk, av.grow(-9), Rect2(0, 0, tk.get_width(), tk.get_width() * 0.92))
+	draw_texture_rect(ui("nivel"), Rect2(av.end.x - 25, av.position.y - 5, 36, 30), false)
+	escrever(str(nivel_kravenox()), Vector2(av.end.x - 7, av.position.y + 8), 14, BRANCO, true)
+	placa9("barra", Rect2(98, 20, 120, 36), 10)
+	escrever_esq("PODER", Vector2(108, 43), 11, Color8(255, 170, 120), fonte_titulo)
+	escrever_caber(str(poder()), Vector2(186, 38), 18, OURO, 52)
+	pilula_fragmentos(LARG - 12, 19)
+	botao_ic(b["loja"], "Loja", OURO, "loja", true)
 	if bau_loja_pronto():
-		var d: Vector2 = b["loja"].position + Vector2(b["loja"].size.x - 4, 2)
-		draw_circle(d, 7 + sin(tempo * 5), VERMELHO)
-		escrever("!", d, 12, BRANCO, false)
+		selo(b["loja"].position + Vector2(b["loja"].size.x - 4, 3), 20)
 	botao_icone(b["ajustes"], "engrenagem", "")
+	botao_ic(b["jogos"], "Mais jogos", ROXO, "modos")
+	if online_disponivel():
+		botao_ic(b["online"], "Online", VERDE, "internet")
+	botao_ic(b["passe"], "Passe", OURO, "passe", true)
+	if passe_tem_premio():
+		selo(b["passe"].position + Vector2(b["passe"].size.x - 4, 3), 20)
 	# Normal / Pesadelo
 	var mp := pesadelo_liberado()
+	placa9("barra", b["normal"].merge(b["pesadelo"]).grow(6), 12)
 	botao(b["normal"], "Normal", AZUL, true, modo == "normal")
 	botao(b["pesadelo"], "Pesadelo", VERMELHO, mp, modo == "pesadelo")
 	if not mp:
-		draw_rect(Rect2(b["pesadelo"].end.x - 26, b["pesadelo"].position.y + 14, 12, 10), CINZA)
-		draw_arc(Vector2(b["pesadelo"].end.x - 20, b["pesadelo"].position.y + 14), 4, PI, TAU, 8, CINZA, 2)
+		icone_ui("cadeado", Vector2(b["pesadelo"].end.x - 18, b["pesadelo"].get_center().y), 20)
 	# capítulo escolhido, com setas
-	escrever("CAPÍTULO %d" % c, Vector2(LARG / 2, 226), 34, BRANCO, true, fonte_titulo)
-	escrever(CAPITULOS[c - 1], Vector2(LARG / 2, 262), 18, OURO)
-	escrever("Mundo %d · %s" % [w, MUNDO_NOMES[w - 1]], Vector2(LARG / 2, 286), 14, CINZA)
-	if feito(c) and modo == "normal" or modo == "pesadelo" and prog.get("feitos_p", {}).has(str(c)):
-		escrever("vencido", Vector2(LARG / 2, 306), 13, Color8(120, 230, 140), false)
+	var yt: float = b["normal"].end.y + 40
+	letreiro("CAPÍTULO %d" % c, Vector2(LARG / 2, yt), 36, 250)
+	estrelas_do_capitulo(c, Vector2(LARG / 2, yt + 33), 22)
+	escrever_caber(CAPITULOS[c - 1], Vector2(LARG / 2, yt + 60), 18, Color8(255, 214, 130), 268)
+	escrever_caber("Mundo %d · %s" % [w, MUNDO_NOMES[w - 1]], Vector2(LARG / 2, yt + 82), 14, Color8(205, 196, 216), 268)
 	var pode_ant := c > 1
 	var pode_prox := c + 1 <= TOTAL_CAPITULOS and capitulo_disponivel(c + 1)
 	for lado in [["ant", -1.0, pode_ant], ["prox", 1.0, pode_prox]]:
 		var r: Rect2 = b[lado[0]]
-		var cc := r.get_center()
-		var cor := Color(OURO, 0.95 if lado[2] else 0.25)
 		var s: float = lado[1]
-		draw_polyline(PackedVector2Array([cc + Vector2(-8 * s, -20), cc + Vector2(10 * s, 0), cc + Vector2(-8 * s, 20)]), Color(TINTA, cor.a), 10, true)
-		draw_polyline(PackedVector2Array([cc + Vector2(-8 * s, -20), cc + Vector2(10 * s, 0), cc + Vector2(-8 * s, 20)]), cor, 5, true)
-	# o Kravenox no centro, sobre o chão do mundo
-	var base := Vector2(LARG / 2, 560)
-	brilho_suave(base + Vector2(0, -90), 120, VERMELHO, 0.45 + 0.1 * sin(tempo * 1.5))
-	sombra_chao(base, 60)
-	desenhar_arte("kravenox", base + Vector2(0, -sin(tempo * 1.4) * 3), 200, false)
+		var pul := sin(tempo * 3) * 2.0 * s if lado[2] else 0.0
+		icone_ui("seta", r.get_center() + Vector2(pul, 0), 46, Color.WHITE if lado[2] else Color(0.35, 0.32, 0.4, 0.7), 0.0 if s > 0 else PI)
 	# botões laterais
 	botao_icone(b["presente"], "presente", "Presente", presente_disponivel())
 	botao_icone(b["missoes"], "missoes", "Missões", missoes_prontas() > 0)
-	botao_icone(b["baus"], "baus", "Baús", not baus_prontos().is_empty())
+	botao_icone(b["baus"], "baus", "Baús", not baus_prontos().is_empty() or baus_estrela() > 0)
 	botao_icone(b["evento"], "evento", "Evento", evento_cumprido_sem_ver())
-	botao(b["passe"], "Passe", OURO, true, true)
-	if passe_tem_premio():
-		var dp: Vector2 = b["passe"].position + Vector2(b["passe"].size.x - 6, 4)
-		draw_circle(dp, 7 + sin(tempo * 5), VERMELHO)
-		escrever("!", dp, 12, BRANCO, false)
 	var vf := valor_fora()
 	botao_icone(b["fora"], "fora", "Vigília +%d" % vf if vf > 0 else "Vigília", vf >= 1)
-	# começar / continuar
-	var pt := partida_guardada()
-	var continua := not pt.is_empty() and int(pt["capitulo"]) == c and str(pt.get("modo", "normal")) == modo and str(pt.get("tipo", "capitulo")) == "capitulo"
-	botao(b["jogar"], "", VERMELHO, true, true)
-	escrever("CONTINUAR" if continua else "COMEÇAR", b["jogar"].get_center() + Vector2(0, -6 if continua else 0), 24, BRANCO, false, fonte_titulo)
-	if continua:
-		var fase_txt := "bônus" if pt.get("bonus_pendente", false) else "fase %d" % (int(pt["onda"]) + 1)
-		escrever(fase_txt, b["jogar"].get_center() + Vector2(0, 17), 13, Color8(255, 210, 200), false)
-	if modo == "pesadelo":
-		escrever("Monstros bem mais fortes · fragmentos em dobro · chance de skin 2x mais rápida", Vector2(LARG / 2, 692), 12, Color8(255, 140, 130), false)
-	if pontos_pacto() > 0:
-		escrever("Pactos: %d pontos · fragmentos ×%s" % [pontos_pacto(), String.num(mult_pacto(), 2).replace(".", ",")], Vector2(LARG / 2, 710), 13, Color8(220, 150, 255), false)
 	if liberou("desafio"):
 		botao_icone(b["desafio"], "desafio", "Desafio", not desafio_feito_hoje() and str(prog.get("desafio_tentado", "")) != hoje())
 	if liberou("abismo"):
@@ -3852,8 +4475,55 @@ func desenhar_inicio() -> void:
 		botao_icone(b["abismo"], "abismo", rot)
 	if liberou("pactos"):
 		botao_icone(b["pactos"], "pactos", "%d pts" % pontos_pacto() if pontos_pacto() > 0 else "Pactos")
+	# começar / continuar
+	var pt := partida_guardada()
+	var continua := not pt.is_empty() and int(pt["capitulo"]) == c and str(pt.get("modo", "normal")) == modo and str(pt.get("tipo", "capitulo")) == "capitulo"
+	var rj: Rect2 = b["jogar"]
+	var ap := apertado(rj)
+	brilho_suave(rj.get_center(), 170, VERMELHO, 0.35 + 0.12 * sin(tempo * 2.4))
+	var ra := Rect2(rj.get_center() - Vector2(150, 44), Vector2(300, 88))
+	draw_texture_rect(ui("comecar"), ra.grow(-3.0 if ap else 1.2 * sin(tempo * 2.4)), false, Color(0.82, 0.82, 0.82) if ap else Color.WHITE)
+	letreiro("CONTINUAR" if continua else "COMEÇAR", rj.get_center() + Vector2(0, -7 if continua else 0), 27, 210)
+	if continua:
+		var fase_txt := "bônus" if pt.get("bonus_pendente", false) else "fase %d" % (int(pt["onda"]) + 1)
+		escrever(fase_txt, rj.get_center() + Vector2(0, 17), 13, Color8(255, 220, 200), true)
+	var yn: float = rj.end.y + 16
+	if modo == "pesadelo":
+		escrever_caber("Monstros bem mais fortes · fragmentos em dobro · chance de skin 2x mais rápida", Vector2(LARG / 2, yn), 13, Color8(255, 160, 150), LARG - 20)
+		yn += 18
+	if pontos_pacto() > 0:
+		escrever_caber("Pactos: %d pontos · fragmentos ×%s" % [pontos_pacto(), String.num(mult_pacto(), 2).replace(".", ",")], Vector2(LARG / 2, yn), 13, Color8(224, 170, 255), LARG - 20)
 	desenhar_abas()
 	desenhar_popup()
+
+
+# Letras grandes com brilho de metal: a sombra, o ouro escuro e o claro por cima.
+func letreiro(t: String, c: Vector2, tam: int, larg := 400.0, claro := Color8(255, 246, 222), escuro := Color8(214, 150, 72)) -> void:
+	t = tx(t)
+	while tam > 12 and fonte_titulo.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x > larg:
+		tam -= 1
+	var w := fonte_titulo.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
+	var p := Vector2(c.x - w / 2, c.y + tam * 0.36)
+	draw_string_outline(fonte_titulo, p + Vector2(0, 2.5), t, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, 9, Color(0, 0, 0, 0.55 * claro.a))
+	draw_string_outline(fonte_titulo, p, t, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, 6, Color(TINTA, claro.a))
+	draw_string(fonte_titulo, p + Vector2(0, 1.6), t, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, escuro)
+	draw_string(fonte_titulo, p, t, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, claro)
+
+
+# Botão com um ícone à esquerda do texto.
+func botao_ic(r: Rect2, t: String, cor: Color, ic: String, cheio := false, ativo := true) -> void:
+	botao(r, "", cor, ativo, cheio)
+	var d := Vector2(1.5, 2.5) if apertado(r) and ativo else Vector2.ZERO
+	var lado := minf(r.size.y * 0.66, 30.0)
+	var tt := tx(t)
+	var tam := 17
+	var livre := r.size.x - lado - 18
+	while tam > 10 and fonte.get_string_size(tt, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x > livre:
+		tam -= 1
+	var w := fonte.get_string_size(tt, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
+	var x := r.get_center().x - (w + lado + 5) / 2
+	icone_ui(ic, Vector2(x + lado / 2, r.get_center().y) + d, lado, Color.WHITE if ativo else Color(0.5, 0.5, 0.55))
+	escrever_esq(tt, Vector2(x + lado + 5, r.get_center().y + tam * 0.36) + d, tam, BRANCO if ativo else CINZA)
 
 
 const CARD_ALTO := 262.0
@@ -3863,6 +4533,10 @@ func no_capitulo_card(c: int) -> Vector2:
 	var w := mundo_de(c) - 1
 	var j := (c - 1) % CAPS_POR_MUNDO
 	return Vector2(84 + j * 104, TOPO_MUNDOS + w * CARD_ALTO - rolagem + 200)
+
+
+func medalha(c: Vector2, tam: float, nome: String) -> void:
+	draw_texture_rect(ui(nome), Rect2(c - Vector2(tam, tam) / 2, Vector2(tam, tam)), false)
 
 
 func desenhar_mundos() -> void:
@@ -3891,9 +4565,7 @@ func desenhar_mundos() -> void:
 		var wi := fonte.get_string_size(livro, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
 		escrever_esq(livro, Vector2(ri.end.x - 12 - wi, ri.position.y + 22), 13, CINZA)
 		if not aberto:
-			var cc := ri.get_center()
-			draw_rect(Rect2(cc + Vector2(-13, -4), Vector2(26, 20)), CINZA)
-			draw_arc(cc + Vector2(0, -5), 9, PI, TAU, 12, CINZA, 3)
+			icone_ui("cadeado", ri.get_center(), 48)
 		if prog.get("baus", {}).has(str(w + 1)):
 			escrever("baú aberto", Vector2(ri.end.x - 44, ri.end.y - 14), 12, OURO, true)
 		# os 4 capítulos embaixo
@@ -3906,85 +4578,97 @@ func desenhar_mundos() -> void:
 			if venceu:
 				if c == destaque_cap and t_tela < 3.0:
 					brilho_suave(p, 60, OURO, 1.6 * (1.0 - t_tela / 3.0) + 0.3 * sin(tempo * 6))
-				draw_circle(p, 24, TINTA)
-				draw_circle(p, 21, Color8(120, 94, 52))
-				draw_arc(p, 21, 0, TAU, 32, OURO, 2, true)
-				escrever(str(c), p + Vector2(0, -3), 16, BRANCO, false)
-				draw_polyline(PackedVector2Array([p + Vector2(-6, 9), p + Vector2(-2, 13), p + Vector2(6, 5)]), Color8(120, 230, 140), 2.5, true)
-				if prog.get("bonus", {}).has(str(c)):
-					var e := []
-					var pe := p + Vector2(17, -17)
-					for k in 10:
-						e.append(pe + Vector2.from_angle(-PI / 2 + k * TAU / 10) * (8.0 if k % 2 == 0 else 3.5))
-					poli(e, OURO, 1.2)
+				medalha(p, 50, "medalha_atual")
+				escrever(str(c), p, 18, Color8(70, 34, 10), false)
+				estrelas_do_capitulo(c, p + Vector2(0, 31), 17)
 			elif capitulo_disponivel(c):
-				brilho_suave(p, 44, VERMELHO, 1.0 + 0.4 * sin(tempo * 4))
-				draw_circle(p, 24, TINTA)
-				draw_circle(p, 21, Color8(150, 26, 30))
-				draw_arc(p, 21, 0, TAU, 32, Color8(255, 120, 100), 2, true)
-				escrever(str(c), p, 17, BRANCO, false)
+				brilho_suave(p, 50, VERMELHO, 1.0 + 0.4 * sin(tempo * 4))
+				medalha(p, 54 + 2 * sin(tempo * 4), "medalha_feito")
+				escrever(str(c), p, 20, BRANCO)
 			else:
-				draw_circle(p, 24, TINTA)
-				draw_circle(p, 21, PEDRA_ESC)
-				draw_arc(p, 21, 0, TAU, 32, PEDRA_BORDA, 1.5, true)
-				draw_rect(Rect2(p + Vector2(-7, -2), Vector2(14, 11)), CINZA)
-				draw_arc(p + Vector2(0, -3), 5, PI, TAU, 10, CINZA, 2)
+				medalha(p, 46, "medalha_trancado")
+				icone_ui("cadeado", p, 22, Color(0.7, 0.68, 0.75))
 		if atual:
 			escrever(encurtar("Próximo: %d · %s" % [lib, CAPITULOS[lib - 1]], fonte, 14, r.size.x - 30), Vector2(LARG / 2, r.end.y - 14), 14, BRANCO, false)
-	cabecalho("MUNDOS · PESADELO" if modo == "pesadelo" else "MUNDOS")
+	seta_de_mais()
+	var te := total_estrelas()
+	cabecalho("MUNDOS · PESADELO" if modo == "pesadelo" else "MUNDOS", tx("%d estrelas · próximo Baú das Estrelas em %d") % [te, ESTRELAS_POR_BAU - te % ESTRELAS_POR_BAU])
 	desenhar_abas()
 
 
 func desenhar_missoes() -> void:
-	desenhar_fundo(0.65)
-	cabecalho("MISSÕES DO DIA")
-	escrever("Renovam todo dia. Cumpra e pegue os fragmentos.", Vector2(LARG / 2, 136), 14, CINZA)
+	desenhar_fundo(0.60)
+	cabecalho("MISSÕES DO DIA", "Renovam todo dia. Cumpra as três e abra o baú das missões.")
 	var m := missoes_do_dia()
 	var b := botoes_menu()
-	for i in MISSOES.size():
-		var ms: Dictionary = MISSOES[i]
-		var r := Rect2(16, 160 + i * 110, LARG - 32, 96)
-		caixa(r, Color(0.06, 0.05, 0.08, 0.93), 10, 1, Color(PEDRA_BORDA, 0.9), true, 6)
-		var feito_n := mini(int(m.get(ms["id"], 0)), int(ms["meta"]))
-		escrever_esq(ms["nome"], r.position + Vector2(16, 30), 16, OURO, fonte_titulo)
-		var barra := Rect2(r.position + Vector2(16, 48), Vector2(290, 12))
-		caixa(barra, Color8(20, 16, 26), 6, 1, PEDRA_BORDA)
-		if feito_n > 0:
-			degrade(Rect2(barra.position + Vector2(2, 2), Vector2((barra.size.x - 4) * feito_n / float(ms["meta"]), 8)), Color8(236, 80, 60), Color8(140, 20, 26))
-		escrever_esq("%d / %d" % [feito_n, int(ms["meta"])], r.position + Vector2(16, 82), 14, CINZA)
-		var pego: bool = m["pegas"].has(ms["id"])
-		var pronto := feito_n >= int(ms["meta"])
+	var hj := missoes_hoje()
+	var pegas := 0
+	for i in hj.size():
+		var ms: Dictionary = hj[i]
 		var bb: Rect2 = b["missao%d" % i]
+		var r := Rect2(12, bb.position.y - 24, LARG - 24, 96)
+		var meta := int(ms["meta"])
+		var feito_n := mini(feito_da_missao(ms), meta)
+		var pego: bool = m["pegas"].has(ms["id"])
+		var pronto := feito_n >= meta
 		if pego:
-			botao(bb, "Pego", CINZA, false)
+			pegas += 1
+		placa9("cartao_ouro" if pronto and not pego else "cartao", r, 17, Color(0.72, 0.7, 0.78) if pego else Color.WHITE)
+		var c := r.position + Vector2(42, 48)
+		draw_texture_rect(ui("botao_redondo"), Rect2(c - Vector2(33, 33), Vector2(66, 66)), false)
+		icone_ui(str(ms["ic"]), c, 40)
+		texto_quebrado(ms["nome"], r.position + Vector2(84, 14), 240, 16, Color8(250, 214, 140), 2)
+		barra_cheia(Rect2(r.position + Vector2(84, 62), Vector2(176, 18)), float(feito_n) / meta, Color8(240, 90, 70), Color8(140, 20, 26))
+		escrever_esq("%d / %d" % [feito_n, meta], r.position + Vector2(268, 76), 13, Color8(206, 198, 216))
+		if pego:
+			icone_ui("certo", bb.get_center(), 32)
+		elif pronto:
+			botao_preco(bb, int(ms["premio"]) + mundo_de(int(prog["liberado"])) / 2, true)
 		else:
-			botao(bb, "", OURO if pronto else CINZA, pronto, pronto)
-			cristal(bb.position + Vector2(34, 22), 8, VERMELHO)
-			escrever_esq(str(int(ms["premio"]) + mundo_de(int(prog["liberado"])) / 2), bb.position + Vector2(48, 30), 20, BRANCO if pronto else CINZA)
+			botao_preco_apagado(bb, int(ms["premio"]) + mundo_de(int(prog["liberado"])) / 2)
+	# o baú de quem cumpre as três
+	var b3: Rect2 = b["missao3"]
+	var rb := Rect2(12, b3.position.y - 24, LARG - 24, 96)
+	var aberto: bool = m["pegas"].has("bau")
+	var pode := pegas == 3 and not aberto
+	placa9("cartao_ouro" if pode else "cartao", rb, 17, Color(0.72, 0.7, 0.78) if aberto else Color.WHITE)
+	var cb := rb.position + Vector2(42, 48)
+	if pode:
+		brilho_suave(cb, 60, OURO, 1.0 + 0.3 * sin(tempo * 5))
+	icone_ui("baus", cb - Vector2(0, absf(sin(tempo * 4)) * 4 if pode else 0.0), 58, Color.WHITE if pode or aberto else Color(0.55, 0.52, 0.6))
+	escrever_esq("Baú das missões", rb.position + Vector2(84, 36), 17, Color8(250, 214, 140), fonte_titulo)
+	texto_quebrado("Aberto! Volte amanhã." if aberto else "Pegue as três recompensas para abrir.", rb.position + Vector2(84, 44), 244, 14, Color8(206, 198, 216), 2)
+	if aberto:
+		icone_ui("certo", b3.get_center(), 32)
+	else:
+		botao(b3, "Abrir" if pode else "%d / 3" % pegas, OURO if pode else CINZA, pode, pode)
 	desenhar_abas()
 	desenhar_popup()
 
 
 func desenhar_ajustes() -> void:
-	desenhar_fundo(0.7)
+	desenhar_fundo(0.66)
 	cabecalho("AJUSTES")
 	var b := botoes_menu()
 	apagar_confirma = maxf(0.0, apagar_confirma - 0.016)
-	for it in [["Música", b["musica"], som_ligado], ["Efeitos sonoros", b["efeitos"], efeitos_ligados], ["Vibração (app)", b["vibracao"], vibracao_ligada]]:
-		var r: Rect2 = it[1]
-		escrever_esq(it[0], Vector2(40, r.get_center().y + 7), 20, BRANCO)
-		botao(r, "Ligado" if it[2] else "Desligado", VERDE if it[2] else CINZA, true, it[2])
-	escrever_esq("Idioma / Language", Vector2(40, b["idioma"].get_center().y + 7), 20, BRANCO)
-	botao(b["idioma"], "Português" if idioma == "pt" else "English", OURO, true, true)
-	draw_line(Vector2(30, 346), Vector2(LARG - 30, 346), Color(PEDRA_BORDA, 0.7), 1)
-	botao(b["apagar"], "Toque de novo para apagar tudo" if apagar_confirma > 0 else "Apagar progresso", VERMELHO, true, apagar_confirma > 0)
-	escrever("Apaga capítulos, melhorias e fragmentos deste aparelho.", Vector2(LARG / 2, 428), 13, CINZA)
-	escrever("O jogo funciona sem internet depois de aberto uma vez.", Vector2(LARG / 2, 462), 14, Color8(150, 220, 170))
 	colar_confirma = maxf(0.0, colar_confirma - 0.016)
-	escrever("Continuar em outro celular", Vector2(LARG / 2, 500), 15, OURO, true, fonte_titulo)
-	botao(b["copiar_prog"], "Copiar progresso", AZUL, true, false)
-	botao(b["colar_prog"], "Toque para trocar" if colar_confirma > 0 else "Colar progresso", VERMELHO if colar_confirma > 0 else AZUL, true, colar_confirma > 0)
-	botao(b["codigo"], "Código de presente", OURO, true, false)
+	placa9("cartao", Rect2(10, 118, LARG - 20, 204), 17)
+	controle_volume("Música", b["musica"], vol_musica, "som" if vol_musica > 0 and not mudo else "mudo")
+	controle_volume("Efeitos", b["efeitos"], vol_efeitos, "som" if vol_efeitos > 0 and not mudo else "mudo")
+	escrever_esq("Vibração (app)", Vector2(28, b["vibracao"].get_center().y + 7), 18, BRANCO)
+	botao(b["vibracao"], "Ligado" if vibracao_ligada else "Desligado", VERDE if vibracao_ligada else CINZA, true, vibracao_ligada)
+	escrever_esq("Idioma / Language", Vector2(28, b["idioma"].get_center().y + 7), 18, BRANCO)
+	botao(b["idioma"], "Português" if idioma == "pt" else "English", OURO, true, true)
+	titulo_secao("Conta e progresso", b["conta_aj"].position.y - 18)
+	botao_ic(b["conta_aj"], conta() if conta() != "" else "Criar conta ou entrar", VERDE, "internet", conta() == "")
+	botao_ic(b["codigo"], "Código de presente", OURO, "presente")
+	botao_ic(b["copiar_prog"], "Copiar progresso", AZUL, "cronicas")
+	botao_ic(b["colar_prog"], "Toque para trocar" if colar_confirma > 0 else "Colar progresso", VERMELHO if colar_confirma > 0 else AZUL, "missoes", colar_confirma > 0)
+	titulo_secao("Sobre o jogo", b["ajuda"].position.y - 18)
+	botao_ic(b["ajuda"], "Como jogar", ROXO, "livro")
+	botao_ic(b["creditos"], "Créditos", ROXO, "estrelaOuro")
+	botao_ic(b["privacidade"], "Privacidade", CINZA, "cadeado")
+	botao_ic(b["apagar"], "Tocar de novo apaga!" if apagar_confirma > 0 else "Apagar progresso", VERMELHO, "caveira", apagar_confirma > 0)
 	var selos := []
 	if prog.get("compras", {}).has("apoiador"):
 		selos.append(tx("Apoiador: obrigado!"))
@@ -3992,84 +4676,190 @@ func desenhar_ajustes() -> void:
 		selos.append(str(prog["titulo"]))
 	if prog.get("beta", "") != "":
 		selos.append(tx("Beta Tester") + (": " + str(prog["beta_nome"]) if str(prog.get("beta_nome", "")) != "" else ""))
+	var yv: float = b["versao"].position.y
 	if not selos.is_empty():
-		escrever("   ·   ".join(selos), Vector2(LARG / 2, 638), 15, Color8(170, 255, 200), true)
-	escrever("Kravenox: Quadros do Cisma", Vector2(LARG / 2, 662), 15, OURO, true, fonte_titulo)
-	escrever(tx("versão ") + VERSAO, Vector2(LARG / 2, 684), 13, CINZA, false)
+		escrever_caber("   ·   ".join(selos), Vector2(LARG / 2, yv - 6), 14, Color8(170, 255, 200), LARG - 40)
+	escrever("Kravenox: Quadros do Cisma", Vector2(LARG / 2, yv + 14), 15, OURO, true, fonte_titulo)
+	escrever(tx("versão ") + VERSAO, Vector2(LARG / 2, yv + 34), 13, CINZA, false)
 	desenhar_abas()
 	desenhar_popup()
 
 
-func logo(centro: Vector2, tam := 56) -> void:
-	brilho_suave(centro + Vector2(0, -6), 170, VERMELHO, 0.55 + 0.1 * sin(tempo * 2))
-	escrever("KRAVENOX", centro, tam, Color8(236, 60, 54), true, fonte_titulo)
-	escrever("QUADROS DO CISMA", centro + Vector2(0, tam * 0.72), int(tam * 0.36), OURO, true, fonte_titulo)
+func titulo_secao(t: String, y: float) -> void:
+	draw_texture_rect(ui("divisa"), Rect2(20, y - 16, LARG - 40, 14), false)
+	escrever(t, Vector2(LARG / 2, y + 2), 15, Color8(250, 214, 140), true, fonte_titulo)
+
+
+# Volume: arraste a bolinha (ou toque na barra). 0 desliga.
+func controle_volume(nome: String, r: Rect2, v: int, ic: String) -> void:
+	escrever_esq(nome, Vector2(62, r.get_center().y + 7), 18, BRANCO)
+	icone_ui(ic, Vector2(40, r.get_center().y), 26)
+	barra_cheia(Rect2(r.position + Vector2(0, 5), r.size - Vector2(0, 10)), v / 100.0, Color8(255, 200, 100), Color8(150, 90, 30))
+	var p := Vector2(r.position.x + 6 + (r.size.x - 12) * v / 100.0, r.get_center().y)
+	draw_texture_rect(ui("medalha_atual"), Rect2(p - Vector2(15, 15), Vector2(30, 30)), false)
+	escrever("%d%%" % v, Vector2(r.end.x + 32, r.get_center().y), 15, BRANCO, false)
+
+
+func arrastar_volume(p: Vector2) -> bool:
+	var b := botoes_menu()
+	for id in ["musica", "efeitos"]:
+		var r: Rect2 = b[id].grow(9)
+		if r.has_point(toque_ini):
+			var v := clampi(int(round((p.x - b[id].position.x - 6) / (b[id].size.x - 12) * 20.0)) * 5, 0, 100)
+			if id == "musica":
+				vol_musica = v
+			else:
+				vol_efeitos = v
+			mudo = false
+			aplicar_volumes()
+			return true
+	return false
+
+
+func logo(centro: Vector2, larg := 420.0) -> void:
+	brilho_suave(centro + Vector2(0, -8), larg * 0.42, VERMELHO, 0.7 + 0.12 * sin(tempo * 2))
+	var t := ui("logo")
+	var s := Vector2(larg, larg * t.get_height() / t.get_width())
+	draw_texture_rect(t, Rect2(centro - s / 2, s), false)
 
 
 func pilula_fragmentos(direita: float, y: float) -> void:
-	var t := str(int(prog["fragmentos"]))
-	var w := fonte.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x + 52
-	var r := Rect2(direita - w, y, w, 36)
-	caixa(r, Color(0.05, 0.04, 0.07, 0.88), 18, 1, Color(VERMELHO, 0.6))
-	cristal(r.position + Vector2(20, 18), 9, VERMELHO)
-	escrever_esq(t, r.position + Vector2(36, 26), 22, BRANCO)
+	var n := int(prog["fragmentos"]) if frag_vis < 0 or absf(frag_vis - float(prog["fragmentos"])) < 1.0 else int(frag_vis)
+	var w := larg_pilula()
+	var r := Rect2(direita - w, y, w, 38)
+	placa9("barra", r, 10)
+	icone_ui("fragmento", r.position + Vector2(21, 18), 30)
+	escrever_esq(str(n), r.position + Vector2(39, 26), 22, BRANCO)
 
 
-func cabecalho(titulo: String) -> void:
-	draw_rect(Rect2(0, 0, LARG, TOPO_MUNDOS - 8), Color(0.03, 0.02, 0.05, 0.96))
-	draw_line(Vector2(0, TOPO_MUNDOS - 8), Vector2(LARG, TOPO_MUNDOS - 8), Color(OURO, 0.4), 1)
-	var bv: Rect2 = botoes_menu()["voltar"]
-	botao(bv, "", OURO)
-	draw_polyline(PackedVector2Array([bv.get_center() + Vector2(4, -8), bv.get_center() + Vector2(-4, 0), bv.get_center() + Vector2(4, 8)]), OURO, 2.5, true)
-	escrever_esq(titulo, Vector2(66, 44), 22, OURO, fonte_titulo)
-	pilula_fragmentos(LARG - 14, 16)
+func cabecalho(titulo: String, nota := "") -> void:
+	var h := TOPO_MUNDOS - 8
+	draw_rect(Rect2(TELA.position.x, TELA.position.y, TELA.size.x, h - TELA.position.y), Color8(12, 8, 17))
+	degrade(Rect2(0, TELA.position.y, LARG, h - TELA.position.y), Color8(34, 25, 44), Color8(13, 8, 18))
+	draw_texture_rect(ui("borda_topo"), Rect2(0, h - 4, LARG, 8), false)
+	botao_voltar(botoes_menu()["voltar"])
+	var cab := LARG - 74 - larg_pilula() - 26
+	var tam := 23
+	while tam > 13 and fonte_titulo.get_string_size(tx(titulo), HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x > cab:
+		tam -= 1
+	escrever_esq(titulo, Vector2(68, 45), tam, Color8(250, 214, 140), fonte_titulo)
+	pilula_fragmentos(LARG - 12, 15)
+	if nota != "":
+		texto_quebrado(nota, Vector2(22, 70), LARG - 44, 14, Color8(196, 186, 208), 2, true)
+
+
+func larg_pilula() -> float:
+	return fonte.get_string_size(str(maxi(int(prog["fragmentos"]), int(frag_vis))), HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x + 54
 
 
 func desenhar_abertura() -> void:
-	desenhar_fundo(0.55)
-	logo(Vector2(LARG / 2, 190), 58)
-	var base := Vector2(LARG / 2, 560)
-	brilho_suave(base + Vector2(0, -110), 150, VERMELHO, 0.5)
-	sombra_chao(base, 70)
-	desenhar_arte("kravenox", base, 250, false)
+	desenhar_fundo(0.42)
+	var base := Vector2(LARG / 2, ALT - 250)
+	brasas(base)
+	logo(Vector2(LARG / 2, 150 + (ALT - ALT_BASE) * 0.25), 430)
+	pedestal(base, 250)
+	brilho_suave(base + Vector2(0, -130), 170, VERMELHO, 0.55)
+	desenhar_arte("kravenox", base + Vector2(0, -26 - sin(tempo * 1.4) * 3), 270, false)
 	var fr := clampf(t_tela / DURA_ABERTURA, 0, 1)
-	var barra := Rect2(LARG / 2 - 150, 640, 300, 14)
-	caixa(barra.grow(3), Color(0.04, 0.03, 0.06, 0.9), 9, 1, Color(OURO, 0.5))
-	if fr > 0:
-		degrade(Rect2(barra.position, Vector2(barra.size.x * fr, barra.size.y)), Color8(236, 80, 60), Color8(140, 20, 26))
 	var i := mini(int(fr * 3), 2) if fr < 1 else 3
-	var a := 1.0 if fr < 1 else 0.55 + 0.45 * sin(tempo * 4)
-	escrever(MSG_ABERTURA[i], Vector2(LARG / 2, 684), 19, Color(BRANCO, a))
+	if fr < 1:
+		barra_cheia(Rect2(LARG / 2 - 160, ALT - 172, 320, 24), fr, Color8(240, 80, 60), Color8(130, 16, 24))
+		escrever(MSG_ABERTURA[i], Vector2(LARG / 2, ALT - 122), 18, Color(BRANCO, 0.9))
+	else:
+		var a := 0.55 + 0.45 * sin(tempo * 4)
+		escrever(MSG_ABERTURA[3], Vector2(LARG / 2, ALT - 150), 23, Color(Color8(255, 226, 170), a), true, fonte_titulo)
+	desenhar_cortinas()
+	transicao()
+
+
+# Barra de progresso do kit: moldura e enchimento com brilho.
+func barra_cheia(r: Rect2, fr: float, claro: Color, escuro: Color) -> void:
+	placa9("barra", r, 10)
+	fr = clampf(fr, 0, 1)
+	if fr <= 0:
+		return
+	var m := clampf(r.size.y * 0.17, 2.6, 5.0)
+	var d := Rect2(r.position + Vector2(m + 1, m), Vector2((r.size.x - 2 * m - 2) * fr, r.size.y - 2 * m - 0.6))
+	degrade(d, claro, escuro)
+	draw_rect(Rect2(d.position, Vector2(d.size.x, d.size.y * 0.34)), Color(1, 1, 1, 0.16))
+	if fr < 0.995:
+		draw_rect(Rect2(d.end.x - 2, d.position.y, 2, d.size.y), Color(1, 1, 1, 0.45))
+
+
+# O pedestal de pedra com o anel aceso.
+func pedestal(base: Vector2, larg: float) -> void:
+	var t := ui("pedestal")
+	var s := Vector2(larg, larg * t.get_height() / t.get_width())
+	draw_texture_rect(t, Rect2(base + Vector2(-s.x / 2, -s.y * 0.60), s), false)
+	brilho_suave(base + Vector2(0, -s.y * 0.12), larg * 0.30, VERMELHO, 0.5 + 0.2 * sin(tempo * 2.3))
+
+
+# Brasas subindo atrás do Kravenox (sem guardar nada: a posição sai do tempo).
+func brasas(base: Vector2, n := 22) -> void:
+	for k in n:
+		var v := 0.05 + 0.035 * fmod(k * 0.618, 1.0)
+		var f := fmod(tempo * v + k * 0.137, 1.0)
+		var x := LARG * fmod(k * 0.7548, 1.0) + sin(tempo * 0.8 + k * 2.4) * 16
+		var p := Vector2(x, lerpf(base.y + 90, base.y - 420, f))
+		var a := sin(f * PI) * (0.45 + 0.4 * fmod(k * 0.41, 1.0))
+		draw_circle(p, 1.1 + 1.5 * fmod(k * 0.33, 1.0), Color(1.0, 0.45 + 0.3 * fmod(k * 0.27, 1.0), 0.2, a))
 
 
 func desenhar_melhorias() -> void:
 	desenhar_fundo(0.62)
-	cabecalho("MELHORIAS")
-	escrever("Cada capítulo dá fragmentos. Gaste aqui para ficar mais forte.", Vector2(LARG / 2, 132), 14, CINZA)
+	cabecalho("MELHORIAS", "Cada capítulo dá fragmentos. Gaste aqui para ficar mais forte.")
 	var b := botoes_menu()
 	for i in MELHORIAS.size():
 		var m: Dictionary = MELHORIAS[i]
-		var r := Rect2(16, 146 + i * 84, LARG - 32, 78)
-		caixa(r, Color(0.06, 0.05, 0.08, 0.93), 10, 1, Color(PEDRA_BORDA, 0.9), true, 6)
+		var bb: Rect2 = b["melhoria%d" % i]
+		var r := Rect2(12, bb.position.y - 18, LARG - 24, 80)
 		var lv := nivel_melhoria(m["id"])
 		var mx := int(m["max"])
-		escrever_esq(m["nome"], r.position + Vector2(16, 26), 15, OURO, fonte_titulo)
-		escrever_esq(m["desc"], r.position + Vector2(16, 47), 14, CINZA)
-		for k in mx:
-			var p := r.position + Vector2(22 + k * (15 if mx <= 10 else 14), 63)
-			var d := PackedVector2Array([p + Vector2(0, -5), p + Vector2(4.5, 0), p + Vector2(0, 5), p + Vector2(-4.5, 0)])
-			draw_colored_polygon(d, VERMELHO if k < lv else PEDRA_CLARA)
-		var bb: Rect2 = b["melhoria%d" % i]
+		linha_de_lista(r, ICONE_MELHORIA.get(m["id"], "estrela"), m["nome"], m["desc"], lv, mx, VERMELHO)
 		if lv >= mx:
 			botao(bb, "MÁXIMO", CINZA, false)
 		else:
-			var custo := custo_melhoria(m)
-			var pode := int(prog["fragmentos"]) >= custo
-			botao(bb, "", OURO if pode else CINZA, pode, pode)
-			cristal(bb.position + Vector2(36, 22), 8, VERMELHO)
-			escrever_esq(str(custo), bb.position + Vector2(50, 30), 20, BRANCO if pode else CINZA)
+			botao_preco(bb, custo_melhoria(m))
 	desenhar_abas()
 	desenhar_popup()
+
+
+func ret_bicho(i: int) -> Rect2:
+	return Rect2(12 + (i % 2) * 230, TOPO_MUNDOS + 6 + (i / 2) * 154 - rol_de("bestiario"), 226, 148)
+
+
+const ICONE_MELHORIA := {"vida": "coracao", "essencia": "essencia", "forca": "espada", "passo": "passo", "sorte": "dado", "defesa": "escudinho", "critico": "estrela",
+	"fogueira": "fogueira", "poco": "fonte", "forja": "esmagamento", "vigia": "torre", "altar": "ecos", "biblioteca": "livro"}
+
+
+# Uma linha de lista: ícone redondo, nome, descrição e as marcas de nível.
+func linha_de_lista(r: Rect2, ic: String, nome: String, desc: String, lv: int, mx: int, cor: Color) -> void:
+	placa9("cartao_ouro" if lv >= mx else "cartao", r, 17)
+	var c := r.position + Vector2(39, r.size.y / 2)
+	draw_texture_rect(ui("botao_redondo"), Rect2(c - Vector2(31, 31), Vector2(62, 62)), false)
+	brilho_suave(c, 28, cor, 0.35 + 0.5 * float(lv) / mx)
+	icone_ui(ic, c, 37)
+	escrever_esq(encurtar(nome, fonte_titulo, 15, 246), r.position + Vector2(78, 26), 15, Color8(250, 214, 140), fonte_titulo)
+	escrever_esq(encurtar(desc, fonte, 14, 244), r.position + Vector2(78, 46), 14, Color8(206, 198, 216))
+	var vao := minf(15.0, 236.0 / mx)
+	for k in mx:
+		var p := r.position + Vector2(83 + k * vao, 62)
+		var s := minf(5.4, vao * 0.46)
+		draw_colored_polygon(PackedVector2Array([p + Vector2(0, -s), p + Vector2(s, 0), p + Vector2(0, s), p + Vector2(-s, 0)]), Color(0, 0, 0, 0.8))
+		s -= 1.1
+		draw_colored_polygon(PackedVector2Array([p + Vector2(0, -s), p + Vector2(s, 0), p + Vector2(0, s), p + Vector2(-s, 0)]), cor.lightened(0.15) if k < lv else Color8(62, 54, 74))
+
+
+# Botão com o preço em fragmentos.
+func botao_preco(r: Rect2, custo: int, sempre := false) -> void:
+	var pode := sempre or int(prog["fragmentos"]) >= custo
+	botao(r, "", OURO, pode, pode)
+	var t := str(custo)
+	var w := fonte.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
+	var x := r.get_center().x - (w + 26) / 2
+	var d := Vector2(1.5, 2.5) if pode and apertado(r) else Vector2.ZERO
+	icone_ui("fragmento", Vector2(x + 11, r.get_center().y - 1) + d, 26, Color.WHITE if pode else Color(0.55, 0.5, 0.55))
+	escrever_esq(t, Vector2(x + 26, r.get_center().y + 7) + d, 20, BRANCO if pode else Color8(170, 150, 160))
 
 
 func desenhar_bestiario() -> void:
@@ -4077,7 +4867,9 @@ func desenhar_bestiario() -> void:
 	for i in ORDEM_BESTIARIO.size():
 		var tipo: String = ORDEM_BESTIARIO[i]
 		var info: Dictionary = MONSTROS[tipo]
-		var r := Rect2(16 + (i % 2) * 228, TOPO_MUNDOS + 2 + (i / 2) * 154, 220, 146)
+		var r := ret_bicho(i)
+		if r.end.y < TOPO_MUNDOS - 10 or r.position.y > ALT - 80:
+			continue
 		var visto: bool = prog["vistos"].has(tipo)
 		var chefe: bool = info.get("chefe", false)
 		caixa(r, Color(0.06, 0.05, 0.08, 0.93), 10, 1, Color(ROXO if chefe else PEDRA_BORDA, 0.8), true, 6)
@@ -4091,8 +4883,8 @@ func desenhar_bestiario() -> void:
 		if visto:
 			nota += " · caça nv %d" % nivel_caca(tipo)
 		escrever(nota, r.position + Vector2(r.size.x / 2, 136), 13, Color8(200, 160, 255) if chefe else CINZA, false)
-	cabecalho("BESTIÁRIO")
-	texto_quebrado("Toque num monstro para ver a ficha e o nível de caça", Vector2(260, 640), 190, 14, CINZA, 3, true)
+	seta_de_mais()
+	cabecalho("BESTIÁRIO", "Toque num monstro para ver a ficha e o nível de caça.")
 	desenhar_abas()
 	desenhar_popup()
 
@@ -4188,27 +4980,22 @@ func desenhar_arrasto() -> void:
 
 # A torre da fase bônus, no meio do caminho: pedra escura com o cristal roxo.
 func desenhar_torre() -> void:
-	var base := CENTRO + Vector2(0, 30)
+	var base := CENTRO + Vector2(0, 34)
 	var caiu := torre_hp <= 0
-	sombra_chao(base, 40)
-	var alt := 30.0 if caiu else 92.0
-	var w := 46.0
-	var corpo := [base + Vector2(-w / 2, 0), base + Vector2(w / 2, 0), base + Vector2(w / 2 - 6, -alt), base + Vector2(-w / 2 + 6, -alt)]
-	poli(corpo, Color8(52, 46, 62) if torre_flash <= 0 else Color8(140, 60, 70), 2)
-	for k in int(alt / 14):
-		var y := base.y - 10 - k * 14
-		draw_line(Vector2(base.x - w / 2 + 4, y), Vector2(base.x + w / 2 - 4, y), Color(0, 0, 0, 0.45), 1)
+	sombra_chao(base, 46)
 	if caiu:
+		for k in 5:
+			icone_ui("esmagamento", base + Vector2(-26 + k * 13, -10 - (k % 2) * 7), 26, Color(0.75, 0.7, 0.8))
 		return
-	var topo := base + Vector2(0, -alt)
-	for k in 3:
-		draw_rect(Rect2(topo + Vector2(-20 + k * 15, -10), Vector2(10, 10)), Color8(52, 46, 62))
-	brilho_suave(topo + Vector2(0, -24), 40, ROXO, 1.0 + 0.3 * sin(tempo * 3))
-	cristal(topo + Vector2(0, -24), 13)
-	var wb := 60.0
-	var y0 := topo.y - 52
-	draw_rect(Rect2(base.x - wb / 2 - 1, y0 - 1, wb + 2, 7), Color(0, 0, 0, 0.8))
-	draw_rect(Rect2(base.x - wb / 2, y0, wb * clampf(torre_hp / maxf(1.0, torre_max), 0, 1), 5), ROXO)
+	var fr := clampf(torre_hp / maxf(1.0, torre_max), 0, 1)
+	var bate := Color(1.0, 0.5, 0.45) if torre_flash > 0 else Color.WHITE.lerp(Color(0.78, 0.62, 0.62), 1.0 - fr)
+	var treme := Vector2(randf_range(-2, 2), 0) if torre_flash > 0 else Vector2.ZERO
+	brilho_suave(base + Vector2(0, -62), 80, ROXO, 0.6)
+	icone_ui("torre", base + treme + Vector2(0, -52), 108, bate)
+	var sobe := sin(tempo * 2.4) * 3
+	brilho_suave(base + Vector2(0, -122 + sobe), 42, ROXO, 1.1 + 0.3 * sin(tempo * 3))
+	icone_ui("essencia", base + Vector2(0, -122 + sobe), 38)
+	barra_cheia(Rect2(base + Vector2(-42, -160), Vector2(84, 13)), fr, Color8(196, 120, 255), Color8(90, 34, 160))
 
 
 # ============================================================ a tela do Kravenox
@@ -4224,6 +5011,8 @@ func contar_total(id: String, n := 1) -> void:
 	var t: Dictionary = prog.get("total", {})
 	t[id] = int(t.get(id, 0)) + n
 	prog["total"] = t
+	if id in ["fusoes", "chefes", "modos", "furias"]:
+		contar_missao(id, n)
 
 
 func indice_melhoria(id: String) -> int:
@@ -4264,6 +5053,16 @@ func progresso_conquista(c: Dictionary) -> int:
 			return prog.get("feitos_p", {}).size()
 		"nivel":
 			return nivel_kravenox()
+		"estrelas":
+			return total_estrelas()
+		"abismo":
+			return int(prog.get("abismo_dano", 0))
+		"skins":
+			return lista_skins().filter(func(s): return s != "" and tem("skin_" + s)).size()
+		"sinergias":
+			return prog.get("grimorio", {}).keys().filter(func(k): return str(k).begins_with("S:")).size()
+		"lendarias":
+			return prog.get("grimorio", {}).keys().filter(func(k): return str(k).begins_with("L:")).size()
 	return int(prog.get("total", {}).get(c["tipo"], 0))
 
 
@@ -4307,11 +5106,12 @@ func desenhar_kravenox_tela() -> void:
 	escrever(str(poder()), Vector2(LARG / 2, 166), 34, OURO, true)
 	escrever(FORMAS_KX[f][1].to_upper(), Vector2(LARG / 2, 202), 16, cf.lightened(0.3), true, fonte_titulo)
 	# o Kravenox com a aura da forma
-	var base := Vector2(LARG / 2, 418)
-	brilho_suave(base + Vector2(0, -95), 150, cf, 0.7 + 0.15 * sin(tempo * 2))
-	sombra_chao(base, 64)
-	desenhar_arte("kravenox", base + Vector2(0, -sin(tempo * 1.4) * 3), 196, false)
 	var b := botoes_menu()
+	var base := Vector2(LARG / 2, b["kx_carta0"].position.y - 118)
+	brasas(base, 14)
+	pedestal(base + Vector2(0, 12), 210)
+	brilho_suave(base + Vector2(0, -95), 150, cf, 0.7 + 0.15 * sin(tempo * 2))
+	desenhar_arte("kravenox", base + Vector2(0, -10 - sin(tempo * 1.4) * 3), minf(196.0 + (ALT - ALT_BASE) * 0.6, 270.0), false)
 	botao_icone(b["kx_formas"], "formas", "Formas")
 	botao_icone(b["kx_conquistas"], "conquistas", "Conquistas", conquistas_prontas() > 0)
 	botao_icone(b["kx_bestiario"], "bestiario", "Bestiário")
@@ -4323,53 +5123,42 @@ func desenhar_kravenox_tela() -> void:
 	var ini := int(FORMAS_KX[f][0])
 	var prox := int(FORMAS_KX[f + 1][0]) if f + 1 < FORMAS_KX.size() else ini
 	var fr := 1.0 if prox == ini else clampf(float(nv - ini) / float(prox - ini), 0, 1)
-	var barra := Rect2(30, 442, LARG - 60, 14)
-	caixa(barra.grow(2), Color8(20, 16, 26), 8, 1, Color(OURO, 0.6))
-	if fr > 0:
-		degrade(Rect2(barra.position, Vector2(barra.size.x * fr, barra.size.y)), cf.lightened(0.2), cf.darkened(0.3))
-	escrever("Nível %d" % nv, Vector2(LARG / 2, 472), 16, BRANCO)
+	var yb: float = b["kx_carta0"].position.y - 84
+	barra_cheia(Rect2(30, yb, LARG - 60, 26), fr, cf.lightened(0.25), cf.darkened(0.35))
+	escrever("Nível %d" % nv, Vector2(LARG / 2, yb + 12), 15, BRANCO)
 	if f + 1 < FORMAS_KX.size():
-		escrever("Próxima forma: %s (nível %d)" % [FORMAS_KX[f + 1][1], prox], Vector2(LARG / 2, 492), 13, CINZA, false)
+		escrever_caber("Próxima forma: %s (nível %d)" % [FORMAS_KX[f + 1][1], prox], Vector2(LARG / 2, yb + 38), 14, Color8(206, 198, 216), LARG - 40)
 	else:
-		escrever("Forma final alcançada", Vector2(LARG / 2, 492), 13, OURO, false)
+		escrever("Forma final alcançada", Vector2(LARG / 2, yb + 38), 14, OURO)
 	# atributos
 	var atr := [["vida", "%d" % int(150 + 20 * nivel_melhoria("vida")), Color8(230, 60, 70)],
 		["forca", "+%d%%" % (10 * nivel_melhoria("forca")), Color8(240, 160, 60)],
 		["defesa", "-%d%%" % (3 * nivel_melhoria("defesa")), Color8(110, 170, 255)],
 		["critico", "%d%%" % (3 * nivel_melhoria("critico")), Color8(200, 120, 255)]]
-	for i in 4:
-		var r := Rect2(14 + i * 114, 502, 110, 26)
-		caixa(r, Color(0.05, 0.04, 0.07, 0.9), 13, 1, Color(atr[i][2], 0.6))
-		draw_set_transform(r.position + Vector2(16, 13), 0, Vector2(0.55, 0.55))
-		icone_pequeno(atr[i][0], Vector2.ZERO, atr[i][2])
-		draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
-		escrever(atr[i][1], r.get_center() + Vector2(8, 0), 15, BRANCO, false)
 	# as quatro cartas de evolução
 	var nomes := {"vida": "Vida", "forca": "Ataque", "defesa": "Defesa", "critico": "Crítico"}
-	var fundos := {"vida": Color8(40, 110, 60), "forca": Color8(140, 90, 30), "defesa": Color8(40, 80, 150), "critico": Color8(100, 50, 150)}
+	var fundos := {"vida": "botao_verde", "forca": "botao_ouro", "defesa": "botao_azul", "critico": "botao_roxo"}
+	var curto := {"vida": "+20 de vida", "forca": "+10% de dano", "defesa": "-3% de dano sofrido", "critico": "+3% de crítico"}
 	for i in 4:
 		var id: String = CARTAS_KX[i]
 		var m: Dictionary = MELHORIAS[indice_melhoria(id)]
 		var r: Rect2 = b["kx_carta%d" % i]
 		var lv := nivel_melhoria(id)
 		var mx := int(m["max"])
-		caixa(r, Color(fundos[id], 0.95), 10, 2, Color(fundos[id].lightened(0.4), 0.9), true, 6)
-		degrade(Rect2(r.position + Vector2(3, 3), Vector2(r.size.x - 6, 60)), Color(1, 1, 1, 0.12), Color(1, 1, 1, 0))
-		escrever(nomes[id], Vector2(r.get_center().x, r.position.y + 18), 16, BRANCO, true)
-		brilho_suave(Vector2(r.get_center().x, r.position.y + 66), 40, Color.WHITE, 0.4)
-		icone_pequeno(id, Vector2(r.get_center().x, r.position.y + 66), atr[i][2].lightened(0.15))
-		escrever("Nv %d/%d" % [lv, mx], Vector2(r.get_center().x, r.position.y + 104), 14, BRANCO, true)
-		var curto := {"vida": "+20 de vida", "forca": "+10% de dano", "defesa": "-3% de dano sofrido", "critico": "+3% de crítico"}
-		escrever(curto[id], Vector2(r.get_center().x, r.position.y + 124), 12, Color(1, 1, 1, 0.85), false)
-		var bb := Rect2(r.position.x + 8, r.end.y - 50, r.size.x - 16, 40)
+		var cx := r.get_center().x
+		var ap := apertado(r) and lv < mx
+		placa9(fundos[id], r.grow(-1) if ap else r.grow(2), 14, Color(0.62, 0.62, 0.68) if not ap else Color(0.5, 0.5, 0.55))
+		escrever_caber(nomes[id], Vector2(cx, r.position.y + 18), 17, BRANCO, r.size.x - 12, true, fonte_titulo)
+		brilho_suave(Vector2(cx, r.position.y + 62), 40, atr[i][2], 0.9)
+		icone_ui(ICONE_MELHORIA[id], Vector2(cx, r.position.y + 62), 54)
+		escrever(atr[i][1], Vector2(cx, r.position.y + 104), 19, BRANCO, true)
+		escrever_caber(curto[id], Vector2(cx, r.position.y + 124), 12, Color(1, 1, 1, 0.9), r.size.x - 10)
+		escrever("Nv %d/%d" % [lv, mx], Vector2(cx, r.position.y + 140), 12, Color(1, 1, 1, 0.7))
+		var bb := Rect2(r.position.x + 7, r.end.y - 46, r.size.x - 14, 40)
 		if lv >= mx:
 			botao(bb, "MÁX", CINZA, false)
 		else:
-			var custo := custo_melhoria(m)
-			var pode := int(prog["fragmentos"]) >= custo
-			botao(bb, "", OURO if pode else CINZA, pode, pode)
-			cristal(bb.position + Vector2(24, 20), 7, VERMELHO)
-			escrever_esq(str(custo), bb.position + Vector2(36, 27), 18, BRANCO if pode else CINZA)
+			botao_preco(bb, custo_melhoria(m))
 	cabecalho("KRAVENOX")
 	desenhar_abas()
 	desenhar_popup()
@@ -4377,7 +5166,7 @@ func desenhar_kravenox_tela() -> void:
 
 func desenhar_formas() -> void:
 	desenhar_fundo(0.65)
-	cabecalho("FORMAS")
+	cabecalho("FORMAS", "O Kravenox muda de forma conforme o nível: cada melhoria comprada soma 1.")
 	var f := forma_atual()
 	var nv := nivel_kravenox()
 	for i in FORMAS_KX.size():
@@ -4394,37 +5183,53 @@ func desenhar_formas() -> void:
 		if i == f:
 			escrever("ATUAL", Vector2(r.end.x - 44, r.get_center().y), 13, OURO, false, fonte_titulo)
 		elif not tem:
-			draw_rect(Rect2(Vector2(r.end.x - 50, r.get_center().y - 4), Vector2(14, 11)), CINZA)
-			draw_arc(Vector2(r.end.x - 43, r.get_center().y - 5), 5, PI, TAU, 10, CINZA, 2)
+			icone_ui("cadeado", Vector2(r.end.x - 40, r.get_center().y), 26, Color(0.75, 0.73, 0.8))
 	desenhar_abas()
+
+
+const CONQ_ALTO := 62.0
+
+
+func ret_conquista(i: int) -> Rect2:
+	return Rect2(12, TOPO_MUNDOS + 6 + i * CONQ_ALTO - rol_de("conquistas"), LARG - 24, CONQ_ALTO - 5)
 
 
 func desenhar_conquistas() -> void:
 	desenhar_fundo(0.65)
-	cabecalho("CONQUISTAS")
-	var b := botoes_menu()
 	var pegas: Dictionary = prog.get("conquistas", {})
+	var prontas := 0
 	for i in CONQUISTAS.size():
 		var c: Dictionary = CONQUISTAS[i]
-		var r := Rect2(12, TOPO_MUNDOS + 6 + i * 51, LARG - 24, 47)
-		var feito_n := mini(progresso_conquista(c), int(c["meta"]))
-		var pronta := feito_n >= int(c["meta"])
+		if pegas.has(c["id"]):
+			prontas += 1
+		var r := ret_conquista(i)
+		if r.end.y < TOPO_MUNDOS - 10 or r.position.y > ALT - 80:
+			continue
+		var meta := int(c["meta"])
+		var feito_n := mini(progresso_conquista(c), meta)
+		var pronta := feito_n >= meta
 		var pega: bool = pegas.has(c["id"])
-		caixa(r, Color(0.06, 0.05, 0.08, 0.93), 8, 1, Color(OURO if pronta and not pega else PEDRA_BORDA, 0.9))
-		escrever_esq(c["nome"], r.position + Vector2(12, 20), 14, OURO if pronta else BRANCO)
-		var barra := Rect2(r.position + Vector2(12, 30), Vector2(220, 7))
-		draw_rect(barra, Color8(20, 16, 26))
-		draw_rect(Rect2(barra.position, Vector2(barra.size.x * feito_n / float(c["meta"]), barra.size.y)), Color8(200, 60, 50))
-		escrever_esq("%d/%d" % [feito_n, int(c["meta"])], r.position + Vector2(242, 39), 12, CINZA)
-		var bb: Rect2 = b["conquista%d" % i]
+		placa9("cartao_ouro" if pronta and not pega else "cartao", r, 17, Color(0.72, 0.7, 0.78) if pega else Color.WHITE)
+		var ci := r.position + Vector2(33, r.size.y / 2)
+		icone_ui(str(c["ic"]), ci, 36, Color.WHITE if pronta else Color(0.5, 0.47, 0.55))
+		escrever_esq(encurtar(c["nome"], fonte, 15, 254), r.position + Vector2(62, 24), 15, Color8(255, 220, 150) if pronta else BRANCO)
+		barra_cheia(Rect2(r.position + Vector2(62, 33), Vector2(180, 15)), float(feito_n) / meta, Color8(240, 90, 70), Color8(140, 20, 26))
+		escrever_esq("%s/%s" % [num_curto(feito_n), num_curto(meta)], r.position + Vector2(250, 45), 12, Color8(206, 198, 216))
+		var bb := Rect2(r.end.x - 100, r.position.y + 10, 88, 37)
 		if pega:
-			botao(bb, "Pega", CINZA, false)
+			icone_ui("certo", bb.get_center(), 28)
 		else:
-			botao(bb, "", OURO if pronta else CINZA, pronta, pronta)
-			cristal(bb.position + Vector2(24, 16), 6, VERMELHO)
-			escrever_esq(str(int(c["premio"])), bb.position + Vector2(36, 23), 16, BRANCO if pronta else CINZA)
+			botao_preco(bb, int(c["premio"]), pronta) if pronta else botao_preco_apagado(bb, int(c["premio"]))
+	seta_de_mais()
+	cabecalho("CONQUISTAS", tx("%d de %d completas") % [prontas, CONQUISTAS.size()])
 	desenhar_abas()
 	desenhar_popup()
+
+
+func botao_preco_apagado(r: Rect2, n: int) -> void:
+	placa9("botao_cinza", r.grow(2), 14, Color(0.6, 0.6, 0.66))
+	icone_ui("fragmento", r.get_center() + Vector2(-17, -1), 24, Color(0.6, 0.55, 0.6))
+	escrever_esq(str(n), r.get_center() + Vector2(-3, 6), 17, Color8(180, 165, 175))
 
 
 # ============================================================ evoluções de 9/11/2026
@@ -4721,6 +5526,7 @@ func aplicar_bencao(id: String) -> void:
 # ------------------------------------------------------------ Fúria e Ecos
 func soltar_furia() -> void:
 	furia = 0.0
+	contar_total("furias")
 	var f := forma_atual()
 	var dano := (30.0 + 22.0 * f) * (1.0 + 0.1 * nivel_melhoria("forca")) * (1.0 + 0.08 * capitulo)
 	for m in monstros.duplicate():
@@ -4961,38 +5767,27 @@ func pode_construir() -> bool:
 
 func desenhar_acampamento() -> void:
 	desenhar_fundo(0.62)
-	cabecalho("ACAMPAMENTO")
-	escrever("Construções que valem para todas as partidas.", Vector2(LARG / 2, 132), 14, CINZA)
+	cabecalho("ACAMPAMENTO", "Construções que valem para todas as partidas.")
 	var b := botoes_menu()
 	for i in CONSTRUCOES.size():
 		var o: Dictionary = CONSTRUCOES[i]
-		var r := Rect2(16, 146 + i * 84, LARG - 32, 78)
-		caixa(r, Color(0.06, 0.05, 0.08, 0.93), 10, 1, Color(PEDRA_BORDA, 0.9), true, 6)
+		var bb: Rect2 = b["obra%d" % i]
+		var r := Rect2(12, bb.position.y - 18, LARG - 24, 80)
 		var lv := nivel_obra(o["id"])
 		var mx := int(o["max"])
-		escrever_esq(o["nome"], r.position + Vector2(16, 26), 15, OURO, fonte_titulo)
-		escrever_esq(o["desc"], r.position + Vector2(16, 47), 13, CINZA)
-		for k in mx:
-			var pp := r.position + Vector2(22 + k * 15, 63)
-			draw_colored_polygon(PackedVector2Array([pp + Vector2(0, -5), pp + Vector2(4.5, 0), pp + Vector2(0, 5), pp + Vector2(-4.5, 0)]), Color8(255, 150, 60) if k < lv else PEDRA_CLARA)
-		var bb: Rect2 = b["obra%d" % i]
+		linha_de_lista(r, ICONE_MELHORIA.get(o["id"], "estrela"), o["nome"], o["desc"], lv, mx, Color8(255, 150, 60))
 		if lv >= mx:
 			botao(bb, "PRONTA", CINZA, false)
 		else:
-			var custo := custo_obra(o)
-			var pode := int(prog["fragmentos"]) >= custo
-			botao(bb, "", OURO if pode else CINZA, pode, pode)
-			cristal(bb.position + Vector2(36, 22), 8, VERMELHO)
-			escrever_esq(str(custo), bb.position + Vector2(50, 30), 20, BRANCO if pode else CINZA)
+			botao_preco(bb, custo_obra(o))
 	desenhar_abas()
 	desenhar_popup()
 
 
 func desenhar_pactos() -> void:
 	desenhar_fundo(0.7)
-	draw_rect(Rect2(0, 0, LARG, ALT), Color(0.25, 0.0, 0.03, 0.18))
-	cabecalho("PACTOS DO ABISMO")
-	escrever("Mais difícil, mais fragmentos. Valem nos capítulos e no Abismo.", Vector2(LARG / 2, 134), 14, CINZA)
+	draw_rect(TELA, Color(0.25, 0.0, 0.03, 0.18))
+	cabecalho("PACTOS DO ABISMO", "Mais difícil, mais fragmentos. Valem nos capítulos e no Abismo.")
 	escrever("%d pontos · fragmentos ×%s" % [pontos_pacto(), String.num(mult_pacto(), 2).replace(".", ",")], Vector2(LARG / 2, 160), 18, Color8(255, 150, 160), true)
 	var b := botoes_menu()
 	for i in PACTOS.size():
@@ -5007,37 +5802,50 @@ func desenhar_pactos() -> void:
 
 
 func desenhar_grimorio() -> void:
-	desenhar_fundo(0.68)
-	cabecalho("GRIMÓRIO")
+	desenhar_fundo(0.65)
 	var g: Dictionary = prog.get("grimorio", {})
-	var y := TOPO_MUNDOS + 6
-	escrever_esq("COMBINAÇÕES (quadros vizinhos)", Vector2(18, y + 14), 13, Color8(200, 170, 255), fonte_titulo)
-	y += 22
+	var y := TOPO_MUNDOS + 8 - rol_de("grimorio")
+	escrever_esq("COMBINAÇÕES (quadros vizinhos)", Vector2(16, y + 16), 14, Color8(212, 186, 255), fonte_titulo)
+	y += 26
+	var achadas := 0
 	for sn in SINERGIAS:
-		var tem := g.has("S:" + sn["nome"])
-		var r := Rect2(12, y, LARG - 24, 36)
-		caixa(r, Color(0.06, 0.05, 0.08, 0.9), 8, 1, Color(ROXO if tem else PEDRA_BORDA, 0.7))
+		var achou := g.has("S:" + sn["nome"])
+		achadas += 1 if achou else 0
+		var secreta: bool = sn.get("secreta", false)
+		var nome: String = sn["nome"] if achou else ("??? " + tx("(secreta)") if secreta else "???")
 		var par := tx("dois poderes iguais") if sn["a"] == "*" else "%s + %s" % [tx(ITENS[sn["a"]]["nome"]), tx(ITENS[sn["b"]]["nome"])]
-		if tem:
-			escrever_esq(sn["nome"], r.position + Vector2(10, 16), 14, OURO)
-			escrever_esq(encurtar(par + ": " + tx(sn["desc"]), fonte, 12, r.size.x - 20), r.position + Vector2(10, 32), 12, CINZA)
-		else:
-			escrever_esq("??? " + (tx("(secreta)") if sn.get("secreta", false) else ""), r.position + Vector2(10, 16), 14, CINZA)
-			escrever_esq(tx("dica: ") + (tx("descubra sozinho") if sn.get("secreta", false) else par), r.position + Vector2(10, 32), 12, Color(CINZA, 0.6))
-		y += 39
+		linha_grimorio(y, "" if secreta and not achou else str(sn["a"]), "" if secreta and not achou else str(sn["b"]), nome,
+			tx(sn["desc"]) if achou else tx("dica: ") + (tx("descubra sozinho") if secreta else par), achou, ROXO)
+		y += 58
 	y += 6
-	escrever_esq("LENDÁRIAS (nível 5 + parceiro no caminho)", Vector2(18, y + 14), 13, OURO, fonte_titulo)
-	y += 22
+	escrever_esq("LENDÁRIAS (nível 5 + parceiro no caminho)", Vector2(16, y + 16), 14, OURO, fonte_titulo)
+	y += 26
 	for id in LENDARIAS:
 		var ld: Dictionary = LENDARIAS[id]
-		var tem := g.has("L:" + id)
-		var r := Rect2(12, y, LARG - 24, 36)
-		caixa(r, Color(0.06, 0.05, 0.08, 0.9), 8, 1, Color(OURO if tem else PEDRA_BORDA, 0.7))
-		escrever_esq(ld["nome"] if tem else "???", r.position + Vector2(10, 16), 14, OURO if tem else CINZA)
-		var t := "%s 5 + %s" % [tx(ITENS[id]["nome"]), tx(ITENS[ld["par"]]["nome"])]
-		escrever_esq(encurtar(t + (": " + tx(ld["desc"]) if tem else ""), fonte, 12, r.size.x - 20), r.position + Vector2(10, 32), 12, CINZA)
-		y += 39
+		var achou := g.has("L:" + id)
+		achadas += 1 if achou else 0
+		linha_grimorio(y, id, str(ld["par"]), ld["nome"] if achou else "???", tx(ld["desc"]) if achou else "%s 5 + %s" % [tx(ITENS[id]["nome"]), tx(ITENS[ld["par"]]["nome"])], achou, OURO)
+		y += 58
+	seta_de_mais()
+	cabecalho("GRIMÓRIO", tx("Poderes que combinam, lado a lado no caminho. Descobertos: %d de %d") % [achadas, SINERGIAS.size() + LENDARIAS.size()])
 	desenhar_abas()
+
+
+func linha_grimorio(y: float, a: String, b: String, nome: String, desc: String, achou: bool, cor: Color) -> void:
+	var r := Rect2(12, y, LARG - 24, 54)
+	if r.end.y < TOPO_MUNDOS - 10 or y > ALT - 80:
+		return
+	placa9(("cartao_ouro" if cor == OURO else "cartao_roxo") if achou else "cartao", r, 17, Color.WHITE if achou else Color(0.75, 0.73, 0.8))
+	for k in 2:
+		var ic := a if k == 0 else b
+		var c := r.position + Vector2(30 + k * 42, 27)
+		if ic == "" or ic == "*":
+			escrever("?" if ic == "" else "=", c, 24, Color(CINZA, 0.8) if ic == "" else OURO, true, fonte_titulo)
+		else:
+			icone_ui(ic, c, 36, Color.WHITE if achou else Color(0.5, 0.47, 0.55))
+	escrever("+", r.position + Vector2(51, 27), 16, OURO, true)
+	escrever_esq(encurtar(nome, fonte_titulo, 15, r.size.x - 116), r.position + Vector2(100, 22), 15, Color8(255, 224, 150) if achou else CINZA, fonte_titulo)
+	texto_quebrado(desc, r.position + Vector2(100, 24), r.size.x - 112, 12, Color8(214, 206, 224) if achou else Color8(160, 152, 172), 2)
 
 
 func cronicas() -> Array:
@@ -5050,7 +5858,7 @@ func cronicas() -> Array:
 
 func desenhar_cronicas() -> void:
 	desenhar_fundo(0.75)
-	cabecalho("CRÔNICAS")
+	cabecalho("CRÔNICAS", "Pedaços da história do Kravenox. Cada capítulo vencido abre mais um.")
 	var lista := cronicas()
 	if lista.is_empty():
 		escrever("Vença um capítulo para liberar a primeira crônica.", Vector2(LARG / 2, 300), 15, CINZA)
@@ -5082,17 +5890,14 @@ func desenhar_cronicas() -> void:
 		var r: Rect2 = b[lado[0]]
 		var cc := r.get_center()
 		var s: float = lado[1]
-		var cor := Color(OURO, 0.95 if lado[2] else 0.25)
-		draw_polyline(PackedVector2Array([cc + Vector2(-8 * s, -18), cc + Vector2(10 * s, 0), cc + Vector2(-8 * s, 18)]), cor, 5, true)
+		icone_ui("seta", cc, 40, Color.WHITE if lado[2] else Color(0.35, 0.32, 0.4, 0.7), 0.0 if s > 0 else PI)
 	escrever("%d de %d" % [k + 1, lista.size()], Vector2(LARG / 2, ALT - 132), 14, CINZA)
-	escrever("Trechos do RPG do livro (kravenox-jogar/rpg)", Vector2(LARG / 2, ALT - 108), 11, Color(CINZA, 0.6), false)
 	desenhar_abas()
 
 
 func desenhar_ecos() -> void:
 	desenhar_fundo(0.68)
-	cabecalho("ECOS")
-	escrever("Luzes da Essência que seguem o Kravenox. Um por vez.", Vector2(LARG / 2, 134), 14, CINZA)
+	cabecalho("ECOS", "Luzes da Essência que seguem o Kravenox. Um por vez.")
 	var b := botoes_menu()
 	var atual := str(prog.get("eco", ""))
 	for i in ECOS.size():
@@ -5143,10 +5948,10 @@ const REF_OBRAS := [
 	{"id": "cristal", "nome": "Cristal", "curta": "conserta", "custo": 25},
 	{"id": "fonte", "nome": "Fonte", "curta": "essência", "custo": 15},
 ]
-const SALA := Rect2(24, 150, 432, 540)
-const QUARTO := Rect2(90, 300, 300, 250)
-const REF_SLOTS := [Vector2(150, 380), Vector2(240, 380), Vector2(330, 380), Vector2(150, 460), Vector2(240, 460), Vector2(330, 460)]
-const PORTA_C := Vector2(240, 300)
+var SALA := Rect2(24, 150, 432, 540)
+var QUARTO := Rect2(90, 300, 300, 250)
+var REF_SLOTS := [Vector2(150, 380), Vector2(240, 380), Vector2(330, 380), Vector2(150, 460), Vector2(240, 460), Vector2(330, 460)]
+var PORTA_C := Vector2(240, 300)
 var esp := {}
 var tiros_m := []   # tiros dos monstros (Caçada)
 
@@ -5870,7 +6675,7 @@ func atualizar_refugio(dt: float) -> void:
 		terminar_modo(true)
 		return
 	esp["pontos"] = int(t)
-	var casa := Vector2(240, 522)
+	var casa := Vector2(240, QUARTO.end.y - 28)
 	var d := casa - k_vis
 	if d.length() > 3:
 		k_vis += d.normalized() * minf(d.length(), 300.0 * dt)
@@ -5969,7 +6774,7 @@ func atualizar_refugio(dt: float) -> void:
 
 func clique_refugio(p: Vector2) -> void:
 	for i in 5:
-		if Rect2(8 + i * 93, ALT - 92, 89, 84).has_point(p):
+		if Rect2(10 + i * 93, ALT - 96, 88, 88).has_point(p):
 			if i < 4:
 				esp["sel"] = REF_OBRAS[i]["id"]
 			else:
@@ -6105,7 +6910,14 @@ func toque_esp(p: Vector2) -> void:
 				escolher(i)
 				return
 		return
+	if Rect2(LARG - 54, 88, 42, 38).has_point(p):
+		ligar_som(mudo)
+		guardar_volumes()
+		return
 	if b["voltar"].has_point(p):
+		if esp["id"] != "duelo":
+			abrir_pausa()
+			return
 		if esp["id"] == "duelo":
 			# sair no meio do duelo é desistir
 			enviar_duelo({"t": "caiu", "tempo": esp["t"]})
@@ -6188,171 +7000,233 @@ func desenhar_esp() -> void:
 			var r := botao_golpe(g)
 			var cd: float = esp["cd"][g]
 			var pronto := cd <= 0
-			caixa(r, Color(0.07, 0.05, 0.09, 0.92), 12, 2, OURO if pronto else PEDRA_BORDA, true, 6)
+			var ap := apertado(r) and pronto
+			if pronto:
+				brilho_suave(r.get_center(), 80, OURO, 0.5 + 0.25 * sin(tempo * 5))
+			placa9("cartao_ouro" if pronto else "cartao", r.grow(-2) if ap else r, 17, Color.WHITE if pronto else Color(0.7, 0.68, 0.75))
 			if not pronto:
-				draw_rect(Rect2(r.position, Vector2(r.size.x * (1.0 - cd / GOLPES_HORDA[g][1]), r.size.y)), Color(OURO, 0.12))
-			else:
-				brilho_suave(r.get_center(), 70, OURO, 0.4 + 0.2 * sin(tempo * 5))
-			icone("esmagamento" if g == "esmagar" else "espinhos", r.position + Vector2(36, r.size.y / 2), 0.7)
-			escrever_esq(GOLPES_HORDA[g][0], r.position + Vector2(64, 38), 14, BRANCO if pronto else CINZA, fonte_titulo)
-			escrever_esq("pronto!" if pronto else "%.0f s" % ceilf(cd), r.position + Vector2(66, 60), 14, OURO if pronto else CINZA)
+				draw_rect(Rect2(r.position + Vector2(5, r.size.y - 9), Vector2((r.size.x - 10) * (1.0 - cd / GOLPES_HORDA[g][1]), 4)), OURO)
+			icone_ui("esmagamento" if g == "esmagar" else "espinhos", r.position + Vector2(37, r.size.y / 2), 48, Color.WHITE if pronto else Color(0.5, 0.48, 0.55))
+			escrever_esq(encurtar(GOLPES_HORDA[g][0], fonte_titulo, 15, r.size.x - 74), r.position + Vector2(68, 36), 15, BRANCO if pronto else CINZA, fonte_titulo)
+			escrever_esq("pronto!" if pronto else "%.0f s" % ceilf(cd), r.position + Vector2(69, 58), 15, Color8(255, 220, 130) if pronto else CINZA)
 		if esp["t"] < 7:
-			escrever("Toque e arraste para andar (controle virtual)", Vector2(LARG / 2, 690), 15, BRANCO)
+			faixa_dica("Toque e arraste em qualquer lugar para andar", ALT - 118)
 	if id in ["cacada", "horda"] and esp["fim"] == "" and esp.get("joy_ini") != null:
 		var c: Vector2 = esp["joy_ini"]
 		draw_arc(c, 50, 0, TAU, 32, Color(OURO, 0.5), 3, true)
 		draw_circle(c + (esp["joy"] - c).limit_length(50), 18, Color(OURO, 0.6))
-	if msg_t > 0 and msg != "" and escolha.is_empty():
-		var w := fonte.get_string_size(msg, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
-		var a := clampf(msg_t * 2, 0, 1)
-		caixa(Rect2(LARG / 2 - w / 2 - 14, 158, w + 28, 28), Color(0.05, 0.04, 0.07, 0.9 * a), 14, 1, Color(OURO, 0.7 * a))
-		escrever(msg, Vector2(LARG / 2, 172), 18, Color(BRANCO, a), false)
+	desenhar_aviso()
 	if not escolha.is_empty():
 		desenhar_escolha()
 	if esp["fim"] != "":
 		desenhar_fim_esp()
+	desenhar_pausa()
+	desenhar_cortinas()
+	transicao()
 
 
 func desenhar_topo_esp() -> void:
-	degrade(Rect2(0, 0, LARG, 150), Color(0.02, 0.01, 0.03, 0.85), Color(0.02, 0.01, 0.03, 0.0))
-	var bv: Rect2 = botoes()["voltar"]
-	botao(bv, "", OURO)
-	draw_polyline(PackedVector2Array([bv.get_center() + Vector2(4, -8), bv.get_center() + Vector2(-4, 0), bv.get_center() + Vector2(4, 8)]), OURO, 2.5, true)
+	sombra_do_topo(170)
+	botao_voltar(botoes()["voltar"])
 	var id: String = esp["id"]
 	var dir := ""
 	match id:
 		"horda":
-			dir = "ONDA %d/10" % maxi(1, int(esp["onda"]))
+			dir = tx("ONDA %d") % maxi(1, int(esp["onda"])) + "/10"
 		"duelo":
 			dir = "ONDA %d" % maxi(1, int(esp["onda"]))
 		"cacada":
-			dir = "SALA %d/10" % int(esp["sala"])
+			dir = tx("SALA %d") % int(esp["sala"]) + "/10"
 		"colosso":
 			var r := maxi(0, int(90.0 - esp["t"]))
 			dir = "%d:%02d" % [r / 60, r % 60]
 		"refugio":
 			var r := maxi(0, int(150.0 - esp["t"]))
-			dir = "AMANHECER %d:%02d" % [r / 60, r % 60]
-	var w := fonte_titulo.get_string_size(dir, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
-	escrever_esq(dir, Vector2(LARG - 16 - w, 31), 14, BRANCO, fonte_titulo)
-	var titulo := nome_modo(id).to_upper()
+			dir = tx("AMANHECER") + " %d:%02d" % [r / 60, r % 60]
+	var w := fonte_titulo.get_string_size(tx(dir), HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+	escrever_esq(dir, Vector2(LARG - 14 - w, 32), 15, BRANCO, fonte_titulo)
+	var titulo := tx(nome_modo(id)).to_upper()
 	if id != "duelo":
 		# recorde ao vivo: sobe na hora em que passa o anterior
 		titulo += " · " + tx("REC.") + " " + formato_rec_esp(id, maxi(rec_modo(id), pontos_esp_ao_vivo()))
-	escrever_esq(titulo, Vector2(56, 31), 14, OURO, fonte_titulo)
+	escrever_esq(encurtar(titulo, fonte_titulo, 14, LARG - 84 - w), Vector2(60, 32), 14, Color8(250, 214, 140), fonte_titulo)
+	# progresso do modo: uma linha com as etapas
+	var etapas := 0
+	var feitas := 0.0
+	match id:
+		"horda":
+			etapas = 10
+			feitas = float(esp["onda"]) - 1.0
+		"cacada":
+			etapas = 10
+			feitas = float(esp["sala"]) - 1.0
+		"refugio":
+			feitas = float(esp["t"]) / 150.0
+		"colosso":
+			feitas = float(esp["t"]) / 90.0
+	if etapas > 0:
+		for k in etapas:
+			var px := 74.0 + k * (LARG - 148.0) / (etapas - 1)
+			if k < etapas - 1:
+				draw_line(Vector2(px, 60), Vector2(px + (LARG - 148.0) / (etapas - 1), 60), VERMELHO if k < feitas - 0.5 else Color8(60, 50, 66), 3)
+			var agora_e := k == int(feitas)
+			if agora_e:
+				brilho_suave(Vector2(px, 60), 18, VERMELHO, 1.5)
+			medalha(Vector2(px, 60), 19.0 if agora_e else 14.0, "medalha_atual" if agora_e else ("medalha_feito" if k < feitas else "medalha_trancado"))
+			if k == 4 or k == 9:
+				icone_ui("caveira", Vector2(px, 60), 12)
+	elif id != "duelo":
+		barra_cheia(Rect2(74, 53, LARG - 148, 14), feitas, Color8(255, 214, 130), Color8(170, 90, 40))
 	# caixa da esquerda: o que importa em cada modo
-	caixa(Rect2(16, 84, 122, 40), Color(0.05, 0.04, 0.07, 0.85), 8, 1, Color(ROXO, 0.5))
+	placa9("barra", Rect2(12, 87, 126, 40), 10)
 	match id:
 		"refugio":
-			cristal(Vector2(38, 104), 11)
-			escrever_esq(str(essencia), Vector2(58, 113), 24, BRANCO)
+			icone_ui("essencia", Vector2(35, 106), 32)
+			escrever_esq(str(essencia), Vector2(54, 115), 23, BRANCO)
 		"horda", "duelo":
-			escrever_esq("Torre %d%%" % int(100 * torre_hp / maxf(1.0, torre_max)), Vector2(26, 111), 18, Color8(200, 170, 255))
+			icone_ui("torre", Vector2(35, 106), 31)
+			escrever_esq("%d%%" % int(100 * torre_hp / maxf(1.0, torre_max)), Vector2(56, 114), 20, Color8(214, 190, 255))
 		"colosso":
-			escrever_esq("Dano ×%s" % String.num(1.0 + esp["t"] / 15.0, 1).replace(".", ","), Vector2(24, 111), 17, OURO)
+			icone_ui("espada", Vector2(35, 106), 30)
+			escrever_esq("×%s" % String.num(1.0 + esp["t"] / 15.0, 1).replace(".", "," if idioma == "pt" else "."), Vector2(56, 114), 20, OURO)
 		"cacada":
-			escrever_esq("Poderes %d" % esp["habs"].size(), Vector2(26, 111), 18, Color8(200, 170, 255))
-	var bw := 196.0
-	var bx := 148.0
-	caixa(Rect2(bx, 88, bw, 30), Color(0.05, 0.04, 0.07, 0.9), 8, 1, Color(VERMELHO, 0.5))
-	var fr := clampf(hp / hp_max, 0, 1)
-	if fr > 0:
-		degrade(Rect2(bx + 4, 92, (bw - 8) * fr, 22), Color8(200, 40, 44), Color8(110, 14, 20))
-	if escudo > 0:
-		degrade(Rect2(bx + 4, 110, (bw - 8) * clampf(escudo / hp_max, 0, 1), 5), Color8(150, 200, 255), Color8(60, 110, 220))
-	escrever("%d / %d" % [int(maxf(0, hp)), int(hp_max)], Vector2(bx + bw / 2, 103), 16, BRANCO)
+			icone_ui("grimorio", Vector2(35, 106), 29)
+			escrever_esq(str(esp["habs"].size()), Vector2(58, 114), 21, Color8(214, 190, 255))
+	barra_vida(Rect2(144, 87, LARG - 144 - 60, 40))
+	var bs: Rect2 = Rect2(LARG - 54, 88, 42, 38)
+	botao(bs, "", OURO)
+	icone_ui("mudo" if mudo else "som", bs.get_center(), 24)
 	if id == "colosso":
-		var boss: Dictionary = esp["boss"]
-		var wb := LARG - 60.0
-		var rb := Rect2(28, 132, wb + 4, 18)
-		caixa(rb, Color(0.04, 0.02, 0.06, 0.95), 5, 2, Color8(150, 90, 230), true, 3)
-		var fv := clampf(float(boss.get("hp_vis", boss["hp"])) / boss["hp_max"], 0, 1)
-		var fh := clampf(boss["hp"] / boss["hp_max"], 0, 1)
-		draw_rect(Rect2(31, 135, (wb - 2) * fv, 12), Color(1, 0.95, 0.85, 0.85))   # dano que acabou de entrar
-		degrade(Rect2(31, 135, (wb - 2) * fh, 12), Color8(200, 110, 255) if fh > 0.33 else Color8(255, 80, 90), Color8(90, 30, 150) if fh > 0.33 else Color8(140, 20, 40))
-		draw_line(Vector2(31, 137), Vector2(31 + (wb - 2) * fh, 137), Color(1, 1, 1, 0.25), 2)
-		for k in range(1, 10):
-			draw_line(Vector2(31 + (wb - 2) * k / 10.0, 135), Vector2(31 + (wb - 2) * k / 10.0, 147), Color(0, 0, 0, 0.45), 1)
-		escrever("GIGANTE DO VAZIO", Vector2(LARG / 2, 164), 14, Color8(225, 195, 255), true, fonte_titulo)
+		barra_chefe(Rect2(44, 134, LARG - 60, 24), esp["boss"], "Gigante do Vazio")
 
 
 func desenhar_sala() -> void:
-	draw_rect(SALA, Color(0.05, 0.03, 0.08, 0.55))
-	for k in 6:
-		var y := SALA.position.y + 40 + k * 90
-		draw_line(Vector2(SALA.position.x, y), Vector2(SALA.end.x, y), Color(1, 1, 1, 0.03), 2)
-	caixa(SALA, Color(0, 0, 0, 0), 6, 6, Color8(58, 52, 70), false)
-	var porta := Rect2(200, SALA.position.y - 6, 80, 14)
-	if esp.get("porta", false):
-		brilho_suave(porta.get_center(), 60, OURO, 1.0 + 0.3 * sin(tempo * 5))
-		draw_rect(porta, Color8(255, 210, 120))
-		escrever("↑", porta.get_center() + Vector2(0, 30 + sin(tempo * 6) * 4), 26, OURO)
-	else:
-		draw_rect(porta, Color8(70, 40, 30))
+	# o chão de pedra da sala, com o tapete gasto no meio e as tochas nos cantos
+	draw_rect(SALA, Color(0.04, 0.03, 0.07, 0.62))
+	chao_de_pedra(SALA, Color(0.62, 0.56, 0.74, 0.55))
+	var meio := SALA.get_center()
+	for k in 3:
+		girar(meio, 0.0, Vector2(1, 0.5))
+		draw_arc(Vector2.ZERO, 150 - k * 34, 0, TAU, 64, Color(Color8(170, 60, 70), 0.20 + 0.05 * sin(tempo * 1.5 + k)), 3, true)
+		soltar_giro()
+	parede(Rect2(SALA.position - Vector2(16, 22), Vector2(SALA.size.x + 32, 26)), true)
+	parede(Rect2(SALA.position + Vector2(-16, SALA.size.y - 2), Vector2(SALA.size.x + 32, 18)), false)
+	parede(Rect2(SALA.position + Vector2(-16, 0), Vector2(16, SALA.size.y)), false)
+	parede(Rect2(SALA.position + Vector2(SALA.size.x, 0), Vector2(16, SALA.size.y)), false)
+	for x in [SALA.position.x + 74, SALA.end.x - 74]:
+		tocha(Vector2(x, SALA.position.y - 6))
+	var c := Vector2(240, SALA.position.y - 4)
+	var aberta: bool = esp.get("porta", false)
+	if aberta:
+		brilho_suave(c + Vector2(0, 14), 80, OURO, 1.2 + 0.3 * sin(tempo * 5))
+	draw_texture_rect(ui("portal_aberto" if aberta else "portal"), Rect2(c - Vector2(46, 44), Vector2(92, 74)), false)
+	if aberta:
+		icone_ui("seta", c + Vector2(0, 46 + sin(tempo * 6) * 4), 28, Color.WHITE, -PI / 2)
 	if esp["fim"] == "" and escolha.is_empty() and int(esp["sala"]) == 1 and esp["t"] < 6:
-		escrever("Arraste o dedo para andar · parado, ele ataca", Vector2(LARG / 2, SALA.end.y + 40), 15, CINZA)
+		faixa_dica("Arraste o dedo para andar · parado, ele ataca", SALA.end.y + 42)
+
+
+# Ladrilhos de pedra (assets/ui/piso.png), repetidos dentro do retângulo.
+func chao_de_pedra(r: Rect2, mod: Color) -> void:
+	var t := ui("piso")
+	var lado := 96.0
+	var y := r.position.y
+	while y < r.end.y:
+		var x := r.position.x
+		while x < r.end.x:
+			var s := Vector2(minf(lado, r.end.x - x), minf(lado, r.end.y - y))
+			draw_texture_rect_region(t, Rect2(Vector2(x, y), s), Rect2(Vector2.ZERO, t.get_size() * s / lado), mod)
+			x += lado
+		y += lado
+
+
+func parede(r: Rect2, frente: bool) -> void:
+	placa9("parede", r, 8)
+	if frente:
+		degrade(Rect2(r.position + Vector2(0, r.size.y), Vector2(r.size.x, 22)), Color(0, 0, 0, 0.55), Color(0, 0, 0, 0))
+
+
+func tocha(p: Vector2) -> void:
+	var f := 1.0 + 0.10 * sin(tempo * 11 + p.x) + 0.06 * sin(tempo * 23 + p.x)
+	brilho_suave(p + Vector2(0, -6), 86 * f, Color8(255, 140, 50), 0.75)
+	icone_ui("tocha", p, 38)
+	brilho_suave(p + Vector2(0, -11), 15 * f, Color8(255, 220, 130), 1.4)
+
+
+func faixa_dica(t: String, y: float) -> void:
+	var tam := 15
+	var tt := tx(t)
+	while tam > 10 and fonte.get_string_size(tt, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x > LARG - 50:
+		tam -= 1
+	var w := fonte.get_string_size(tt, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
+	placa9("barra", Rect2(LARG / 2 - w / 2 - 16, y - 16, w + 32, 32), 10, Color(1, 1, 1, 0.9))
+	escrever(t, Vector2(LARG / 2, y - 1), tam, Color8(240, 232, 220), false)
 
 
 func desenhar_quarto() -> void:
 	var q := QUARTO
-	draw_rect(q, Color(0.10, 0.07, 0.06, 0.85))
-	for k in 5:
-		draw_line(Vector2(q.position.x, q.position.y + 50 * k), Vector2(q.end.x, q.position.y + 50 * k), Color(0, 0, 0, 0.25), 1)
-	var parede := Color8(74, 66, 90)
-	draw_line(q.position, Vector2(205, q.position.y), parede, 10)
-	draw_line(Vector2(275, q.position.y), Vector2(q.end.x, q.position.y), parede, 10)
-	draw_line(q.position, Vector2(q.position.x, q.end.y), parede, 10)
-	draw_line(Vector2(q.end.x, q.position.y), q.end, parede, 10)
-	draw_line(Vector2(q.position.x, q.end.y), q.end, parede, 10)
-	# a porta: madeira que escurece quando apanha
+	brilho_suave(q.get_center(), 250, Color8(255, 150, 70), 0.55)
+	draw_rect(q, Color8(38, 26, 22))
+	var t := ui("assoalho")
+	for y in 3:
+		for x in 3:
+			draw_texture_rect(t, Rect2(q.position + Vector2(x * 100, y * 84), Vector2(100, 84 if y < 2 else q.size.y - 168)), false)
+	degrade(Rect2(q.position, Vector2(q.size.x, 46)), Color(0, 0, 0, 0.6), Color(0, 0, 0, 0))
+	# as paredes e a porta
+	parede(Rect2(q.position + Vector2(-14, -24), Vector2(129, 30)), true)
+	parede(Rect2(q.position + Vector2(185, -24), Vector2(129, 30)), true)
+	parede(Rect2(q.position + Vector2(-14, 0), Vector2(16, q.size.y + 8)), false)
+	parede(Rect2(q.position + Vector2(q.size.x - 2, 0), Vector2(16, q.size.y + 8)), false)
+	parede(Rect2(q.position + Vector2(-14, q.size.y - 2), Vector2(q.size.x + 28, 20)), false)
+	for x in [q.position.x + 28, q.end.x - 28]:
+		tocha(Vector2(x, q.position.y - 14))
 	var fr := clampf(esp["porta"] / esp["porta_max"], 0, 1)
-	var porta := Rect2(205, q.position.y - 8, 70, 16)
+	var rp := Rect2(PORTA_C.x - 38, q.position.y - 38, 76, 48)
 	if esp["quebrada"]:
-		for k in 3:
-			draw_line(porta.position + Vector2(8 + k * 22, 4), porta.position + Vector2(18 + k * 22, 14), Color8(110, 70, 40), 4)
+		draw_texture_rect(ui("porta_caida"), rp, false)
 	else:
-		draw_rect(porta, Color8(130, 84, 46).lerp(Color8(60, 20, 20), 1.0 - fr) if torre_flash <= 0 else Color8(220, 90, 80))
-		for k in 3:
-			draw_line(porta.position + Vector2(0, 4 + k * 4), porta.position + Vector2(70, 4 + k * 4), Color(0, 0, 0, 0.3), 1)
-	draw_rect(Rect2(205, q.position.y - 22, 70, 6), Color(0, 0, 0, 0.7))
-	draw_rect(Rect2(205, q.position.y - 22, 70 * fr, 6), Color8(220, 160, 90))
-	# cama onde o Kravenox descansa
-	caixa(Rect2(200, 528, 80, 18), Color8(90, 30, 40), 4, 1, TINTA)
+		draw_texture_rect(ui("porta"), rp, false, Color.WHITE.lerp(Color(0.75, 0.38, 0.34), 1.0 - fr) if torre_flash <= 0 else Color(1.0, 0.45, 0.4))
+	barra_cheia(Rect2(PORTA_C.x - 44, q.position.y - 58, 88, 14), fr, Color8(255, 196, 110), Color8(150, 80, 30))
+	escrever("Nv %d" % int(esp["porta_nv"]), Vector2(PORTA_C.x, q.position.y - 68), 12, Color8(255, 220, 160))
+	# o tapete onde o Kravenox descansa
+	draw_texture_rect(ui("tapete"), Rect2(Vector2(184, q.end.y - 50), Vector2(112, 44)), false)
 	for i in REF_SLOTS.size():
 		var c: Vector2 = REF_SLOTS[i]
 		var s = esp["slots"][i]
-		draw_circle(c, 32, Color(0, 0, 0, 0.45))
-		draw_arc(c, 32, 0, TAU, 32, Color(OURO, 0.35) if s == null else Color(OURO, 0.8), 2, true)
+		draw_texture_rect(ui("botao_redondo"), Rect2(c - Vector2(37, 37), Vector2(74, 74)), false, Color.WHITE if s != null else Color(1, 1, 1, 0.55))
 		if s == null:
-			escrever("+", c, 22, Color(OURO, 0.4), false)
+			var pode := essencia >= custo_ref(esp["sel"], 0)
+			icone_ui(esp["sel"], c, 34, Color(1, 1, 1, 0.20 + (0.12 * sin(tempo * 4) if pode else 0.0)))
+			escrever("+", c, 22, Color(OURO, 0.9 if pode else 0.35), true)
 		else:
-			icone(s["id"], c + Vector2(0, -4), 0.62)
+			icone(s["id"], c + Vector2(0, -4), 0.68)
 			for k in int(s["nv"]):
-				var pp: Vector2 = c + Vector2((k - (int(s["nv"]) - 1) / 2.0) * 9, 22)
-				draw_colored_polygon(PackedVector2Array([pp + Vector2(0, -3.5), pp + Vector2(3, 0), pp + Vector2(0, 3.5), pp + Vector2(-3, 0)]), OURO)
+				var pp: Vector2 = c + Vector2((k - (int(s["nv"]) - 1) / 2.0) * 10, 24)
+				draw_colored_polygon(PackedVector2Array([pp + Vector2(0, -5), pp + Vector2(4.4, 0), pp + Vector2(0, 5), pp + Vector2(-4.4, 0)]), TINTA)
+				draw_colored_polygon(PackedVector2Array([pp + Vector2(0, -3.6), pp + Vector2(3, 0), pp + Vector2(0, 3.6), pp + Vector2(-3, 0)]), OURO)
 
 
 func desenhar_painel_refugio() -> void:
-	caixa(Rect2(4, ALT - 98, LARG - 8, 94), Color(0.04, 0.03, 0.06, 0.94), 10, 2, OURO_ESC, true, 6)
+	draw_rect(Rect2(0, ALT - 90, LARG, TELA.end.y - ALT + 91), Color8(9, 5, 13))
+	placa9("painel", Rect2(0, ALT - 104, LARG, 104), 20)
 	for i in 5:
-		var r := Rect2(8 + i * 93, ALT - 92, 89, 84)
+		var r := Rect2(10 + i * 93, ALT - 96, 88, 88)
+		var c := r.position + Vector2(r.size.x / 2, 30)
+		var custo := custo_porta() if i == 4 else int(REF_OBRAS[i]["custo"])
+		var pode := essencia >= custo
+		var sel: bool = i < 4 and esp["sel"] == REF_OBRAS[i]["id"]
+		placa9("cartao_ouro" if sel else "cartao", r, 15, Color.WHITE if pode or sel else Color(0.65, 0.62, 0.7))
 		if i < 4:
-			var o: Dictionary = REF_OBRAS[i]
-			var sel: bool = esp["sel"] == o["id"]
-			caixa(r, Color8(40, 30, 50) if sel else Color8(22, 18, 28), 8, 2 if sel else 1, OURO if sel else PEDRA_BORDA)
-			icone(o["id"], r.position + Vector2(r.size.x / 2, 30), 0.5)
-			escrever(o["nome"], r.position + Vector2(r.size.x / 2, 58), 13, BRANCO, false)
-			cristal(r.position + Vector2(30, 74), 5)
-			escrever_esq(str(int(o["custo"])), r.position + Vector2(40, 80), 14, BRANCO if essencia >= int(o["custo"]) else Color8(200, 80, 80))
+			icone(REF_OBRAS[i]["id"], c, 0.62)
+			escrever_caber(REF_OBRAS[i]["nome"], r.position + Vector2(r.size.x / 2, 56), 13, BRANCO, 78)
 		else:
-			caixa(r, Color8(40, 26, 20), 8, 1, Color8(160, 110, 60))
-			poli([r.position + Vector2(30, 14), r.position + Vector2(59, 14), r.position + Vector2(59, 46), r.position + Vector2(30, 46)], Color8(130, 84, 46), 1.2)
-			escrever("Porta", r.position + Vector2(r.size.x / 2, 58), 13, BRANCO, false)
-			cristal(r.position + Vector2(30, 74), 5)
-			escrever_esq(str(custo_porta()), r.position + Vector2(40, 80), 14, BRANCO if essencia >= custo_porta() else Color8(200, 80, 80))
-	if esp["t"] < 8 and esp["fim"] == "":
-		escrever("Escolha a obra embaixo e toque num círculo do quarto", Vector2(LARG / 2, 610), 14, CINZA)
-		escrever("Tocar numa obra pronta melhora ela", Vector2(LARG / 2, 632), 13, CINZA)
+			draw_texture_rect(ui("porta"), Rect2(c - Vector2(24, 15), Vector2(48, 30)), false)
+			escrever_caber("Reforçar", r.position + Vector2(r.size.x / 2, 56), 13, BRANCO, 78)
+		icone_ui("essencia", r.position + Vector2(29, 73), 18)
+		escrever_esq(str(custo), r.position + Vector2(40, 79), 16, BRANCO if pode else Color8(255, 110, 100))
+	if esp["t"] < 9 and esp["fim"] == "":
+		faixa_dica("Escolha a obra embaixo e toque num círculo do quarto", QUARTO.end.y + 48)
+		faixa_dica("Tocar numa obra pronta melhora ela", QUARTO.end.y + 84)
 
 
 # ------------------------------------------------------------ Colosso: visual (20/11)
@@ -6650,7 +7524,7 @@ func desenhar_punho(c: Vector2, alfa: float) -> void:
 
 
 func desenhar_fim_esp() -> void:
-	draw_rect(Rect2(0, 0, LARG, ALT), Color(0.02, 0.01, 0.03, 0.84))
+	draw_rect(TELA, Color(0.02, 0.01, 0.03, 0.84))
 	var venceu: bool = esp["fim"] == "venceu"
 	var id: String = esp["id"]
 	var base := Vector2(LARG / 2, ALT / 2 - 110)
@@ -6698,64 +7572,48 @@ func desenhar_fim_esp() -> void:
 	botao(botoes()["mundos"], "Modos", AZUL)
 
 
+const MODO_ALTO := 90.0
+
+
 func desenhar_modos() -> void:
-	desenhar_fundo(0.68)
-	cabecalho("MODOS")
+	desenhar_fundo(0.62)
 	var lista := lista_modos()
 	for i in lista.size():
 		var m: Dictionary = lista[i]
-		var r := Rect2(14, 118 + i * 88, LARG - 28, 84)
+		var r := ret_modo(i)
+		if r.end.y < TOPO_MUNDOS - 10 or r.position.y > ALT - 80:
+			continue
 		var ok := int(prog["liberado"]) >= int(m["desde"])
-		caixa(r, Color(0.06, 0.05, 0.08, 0.93), 10, 1, Color(OURO if ok else PEDRA_BORDA, 0.8), true, 6)
-		var c := r.position + Vector2(44, 42)
+		var ap := ok and apertado(r)
+		placa9("cartao", r.grow(-1.5) if ap else r, 17, Color.WHITE if ok and not ap else Color(0.62, 0.60, 0.68))
+		var c := r.position + Vector2(44, r.size.y / 2)
+		draw_texture_rect(ui("botao_redondo"), Rect2(c - Vector2(36, 36), Vector2(72, 72)), false)
 		icone_modo(m["id"], c, ok)
-		escrever_esq(m["nome"], r.position + Vector2(84, 23), 16, OURO if ok else CINZA, fonte_titulo)
+		escrever_esq(m["nome"], r.position + Vector2(88, 25), 16, Color8(250, 214, 140) if ok else CINZA, fonte_titulo)
 		if ok:
-			texto_quebrado(m["desc"], r.position + Vector2(84, 28), r.size.x - 100, 13, Color8(220, 210, 230), 2)
-			escrever_esq(texto_rec(m["id"]), r.position + Vector2(84, 77), 12, Color8(200, 170, 255))
+			texto_quebrado(m["desc"], r.position + Vector2(88, 30), r.size.x - 104, 13, Color8(224, 216, 232), 2)
+			escrever_esq(texto_rec(m["id"]), r.position + Vector2(88, 80), 12, Color8(200, 170, 255))
 		else:
-			escrever_esq("Vença o capítulo %d para liberar" % (int(m["desde"]) - 1), r.position + Vector2(84, 48), 14, CINZA)
+			icone_ui("cadeado", r.position + Vector2(r.size.x - 34, r.size.y / 2), 28)
+			escrever_esq("Vença o capítulo %d para liberar" % (int(m["desde"]) - 1), r.position + Vector2(88, 52), 14, CINZA)
+	seta_de_mais()
+	cabecalho("MODOS", "Jeitos diferentes de jogar. Todos dão fragmentos.")
 	desenhar_abas()
 	desenhar_popup()
 
 
+func ret_modo(i: int) -> Rect2:
+	return Rect2(12, TOPO_MUNDOS + 6 + i * MODO_ALTO - rol_de("modos"), LARG - 24, MODO_ALTO - 5)
+
+
+func rol_de(t: String) -> float:
+	return float(rol.get(t, 0.0))
+
+
 func icone_modo(id: String, c: Vector2, ok: bool) -> void:
-	var a := 1.0 if ok else 0.3
-	match id:
-		"horda":
-			brilho_suave(c, 36, ROXO, a)
-			for k in 7:
-				draw_circle(c + Vector2.from_angle(k * TAU / 7 + tempo * 0.5) * 22, 5, Color(0.6, 0.4, 0.9, a))
-			poli([c + Vector2(-8, 12), c + Vector2(8, 12), c + Vector2(6, -10), c + Vector2(-6, -10)], Color(0.3, 0.27, 0.36, a), 1.2)
-		"colosso":
-			brilho_suave(c, 36, ROXO, a)
-			contorno("sentinela", c + Vector2(0, 26), 56, false, Color(0.8, 0.6, 1.0, a))
-			desenhar_arte("sentinela", c + Vector2(0, 26), 56, false, Color(0.85, 0.7, 1.0, a))
-		"refugio":
-			brilho_suave(c, 36, OURO, a)
-			draw_rect(Rect2(c + Vector2(-20, -16), Vector2(40, 34)), Color(0.4, 0.26, 0.15, a))
-			draw_rect(Rect2(c + Vector2(-7, 0), Vector2(14, 18)), Color(0.12, 0.08, 0.06, a))
-			poli([c + Vector2(-26, -14), c + Vector2(0, -32), c + Vector2(26, -14)], Color(0.55, 0.18, 0.18, a), 1.2)
-		"cacada":
-			brilho_suave(c, 36, VERMELHO, a)
-			draw_arc(c, 22, 0, TAU, 32, Color(0.9, 0.3, 0.3, a), 3, true)
-			draw_arc(c, 12, 0, TAU, 24, Color(0.9, 0.3, 0.3, a), 3, true)
-			draw_circle(c, 4, Color(1, 0.8, 0.6, a))
-		"abismo":
-			brilho_suave(c, 36, ROXO, a)
-			for k in 3:
-				draw_arc(c, 22 - k * 7, tempo * (1.0 + k * 0.5), tempo * (1.0 + k * 0.5) + 4.2, 16, Color(0.8, 0.6, 1.0, a * (1.0 - k * 0.25)), 3, true)
-		"duelo":
-			brilho_suave(c, 36, VERMELHO, a)
-			for k in [-1.0, 1.0]:
-				draw_line(c + Vector2(-16 * k, 16), c + Vector2(14 * k, -16), Color(0.9, 0.9, 0.95, a), 5, true)
-				draw_line(c + Vector2(-11 * k, 4), c + Vector2(-3 * k, 12), Color(0.9, 0.3, 0.3, a), 4, true)
-		"desafio":
-			brilho_suave(c, 36, Color8(255, 160, 60), a)
-			draw_circle(c, 15, Color(1, 0.67, 0.27, a))
-			for k in 8:
-				var an := k * TAU / 8 + tempo * 0.3
-				draw_line(c + Vector2.from_angle(an) * 18, c + Vector2.from_angle(an) * 25, Color(1, 0.78, 0.4, a), 3)
+	var luz: Color = {"horda": ROXO, "colosso": ROXO, "abismo": ROXO, "refugio": OURO, "desafio": OURO}.get(id, VERMELHO)
+	brilho_suave(c, 34, luz, 0.8 if ok else 0.15)
+	icone_ui({"abismo": "abismo", "ranking": "trofeu", "ordem": "ordem"}.get(id, id), c, 42, Color.WHITE if ok else Color(0.35, 0.33, 0.4), -tempo * 0.5 if id == "abismo" and ok else 0.0)
 
 
 # ============================================================ Loja do Apoiador (9/11)
@@ -6791,6 +7649,14 @@ const LOJA_ITENS := [
 	{"id": "aura_cisma", "nome": "Aura do Cisma", "preco": "Passe", "tipo": "aura", "cor": Color8(230, 80, 200), "desc": "a luz em volta do Kravenox fica magenta do Cisma", "exclusivo": true, "como": "Passe do Cisma (temporada 1), nível 3 da trilha paga."},
 	{"id": "aura_aurora", "nome": "Aura da Aurora", "preco": "Passe", "tipo": "aura", "cor": Color8(120, 240, 210), "desc": "a luz em volta do Kravenox fica verde-aurora", "exclusivo": true, "como": "Passe do Cisma (temporada 1), nível 15 da trilha paga."},
 	{"id": "moldura_cisma", "nome": "Moldura do Cisma", "preco": "Passe", "tipo": "moldura", "cor": Color8(230, 80, 200), "desc": "os quadros com poder ganham borda magenta", "exclusivo": true, "como": "Passe do Cisma (temporada 1), nível 8 da trilha paga."},
+	# 22/12: Passe do Cisma, temporada 2
+	{"id": "skin_eclipse", "nome": "Kravenox do Eclipse", "preco": "Passe", "tipo": "skin", "skin": "eclipse", "cor": Color8(255, 200, 90), "desc": "trilha grátis do Passe do Cisma, temporada 2", "exclusivo": true, "como": "Passe do Cisma (temporada 2), nível 20 da trilha grátis."},
+	{"id": "skin_magma", "nome": "Kravenox de Magma", "preco": "Passe", "tipo": "skin", "skin": "magma", "cor": Color8(255, 110, 40), "desc": "rocha escura com lava correndo por dentro", "exclusivo": true, "como": "Passe do Cisma (temporada 2), nível 5 da trilha paga."},
+	{"id": "skin_essencia", "nome": "Kravenox de Essência", "preco": "Passe", "tipo": "skin", "skin": "essencia", "cor": Color8(190, 110, 255), "desc": "o corpo inteiro de cristal de Essência", "exclusivo": true, "como": "Passe do Cisma (temporada 2), nível 12 da trilha paga."},
+	{"id": "skin_galaxia", "nome": "Kravenox Galáxia", "preco": "Passe", "tipo": "skin", "skin": "galaxia", "cor": Color8(110, 150, 255), "desc": "um céu cheio de estrelas dentro dele", "exclusivo": true, "como": "Passe do Cisma (temporada 2), nível 20 da trilha paga."},
+	{"id": "aura_magma", "nome": "Aura de Magma", "preco": "Passe", "tipo": "aura", "cor": Color8(255, 110, 40), "desc": "a luz em volta do Kravenox fica cor de lava", "exclusivo": true, "como": "Passe do Cisma (temporada 2), nível 3 da trilha paga."},
+	{"id": "aura_estrelas", "nome": "Aura das Estrelas", "preco": "Passe", "tipo": "aura", "cor": Color8(120, 160, 255), "desc": "a luz em volta do Kravenox fica azul de estrela", "exclusivo": true, "como": "Passe do Cisma (temporada 2), nível 15 da trilha paga."},
+	{"id": "moldura_estrelas", "nome": "Moldura das Estrelas", "preco": "Passe", "tipo": "moldura", "cor": Color8(120, 160, 255), "desc": "os quadros com poder ganham borda azul de estrela", "exclusivo": true, "como": "Passe do Cisma (temporada 2), nível 8 da trilha paga."},
 	{"id": "moldura_brasa", "nome": "Moldura de Brasa", "preco": "R$ 2,90", "tipo": "moldura", "cor": Color8(255, 90, 40), "desc": "os quadros com poder ganham borda de brasa"},
 	{"id": "vel4", "nome": "Velocidade 4×", "preco": "R$ 4,90", "tipo": "conforto", "cor": Color8(214, 178, 106), "desc": "o botão de velocidade ganha o 4×"},
 	{"id": "fora24", "nome": "Vigília de 24 horas", "preco": "R$ 2,90", "tipo": "conforto", "cor": Color8(214, 178, 106), "desc": "a Vigília junta fragmentos por até 24 h, e não 12 h"},
@@ -6801,7 +7667,11 @@ var toques_versao := 0
 func tem(id: String) -> bool:
 	if id in ["vel4", "fora24"] and passe_pago() and temporada_ativa():
 		return true   # conforto da trilha paga do Passe, enquanto a temporada durar
-	return bool(prog.get("teste_compras", false)) or prog.get("compras", {}).has(id)
+	return teste_da_loja() or prog.get("compras", {}).has(id)
+
+
+func teste_da_loja() -> bool:
+	return bool(prog.get("teste_compras", false)) and (OS.is_debug_build() or bool(prog.get("admin", false)))
 
 
 func item_loja(id: String) -> Dictionary:
@@ -6867,7 +7737,6 @@ func usando(it: Dictionary) -> bool:
 
 
 var rol_loja := 0.0
-var toque_rol_loja := 0.0
 const TOPO_LOJA := 210.0
 
 
@@ -7011,7 +7880,7 @@ func desenhar_loja_apoiador() -> void:
 	if rol_loja < rol_loja_max() - 4:
 		degrade(Rect2(0, ALT - 124, LARG, 42), Color(0.04, 0.03, 0.06, 0.0), Color(0.04, 0.03, 0.06, 0.95))
 		escrever("▼ arraste para ver mais", Vector2(LARG / 2, ALT - 94), 13, OURO, true)
-	if prog.get("teste_compras", false):
+	if teste_da_loja():
 		escrever("modo de teste da loja: tudo liberado", Vector2(LARG / 2, ALT - 112), 12, Color8(255, 200, 120), false)
 	desenhar_abas()
 	desenhar_popup()
@@ -7306,6 +8175,104 @@ func trocar_idioma() -> void:
 	salvar()
 
 
+# ============================================================ telas de leitura (22/12): ajuda, créditos, privacidade e licenças
+const TEXTOS := {
+	"ajuda": ["COMO JOGAR", [
+		["O caminho", "O Kravenox anda sozinho pelo caminho de quadros. Quando pisa num quadro com um poder, o poder dispara nos monstros."],
+		["A loja", "Entre as ondas, arraste um poder da loja até um quadro. A essência roxa paga tudo: ela vem dos monstros e do fim de cada onda."],
+		["Fundir", "Solte um poder em cima de outro igual, do mesmo nível. Os dois viram um só, um nível acima. O máximo é o nível 5."],
+		["Combinações", "Alguns poderes, lado a lado, acendem uma corrente de luz e ganham um efeito a mais. O Grimório guarda as que você já descobriu."],
+		["Poderes lendários", "Um poder no nível 5, com o parceiro certo no caminho, vira lendário na onda seguinte."],
+		["Quadros especiais", "Rachadura de fogo: o poder dali dá +50% de dano. Altar: cura 3 de vida a cada passo. Pedra maldita: não aceita poder, mas dá 1 de essência a cada passo. Quadro ×2: o Kravenox passa duas vezes por volta."],
+		["Fúria", "A barra enche enquanto ele luta. Cheia, toque nela: acerta a tela toda e cura um pouco."],
+		["Fases e estrelas", "Cada capítulo tem 4 fases, com um chefe na última, e uma fase bônus para defender a torre. São 3 estrelas: vencer o chefe, terminar o chefe com metade da vida e defender a torre."],
+		["Ficar mais forte", "Os fragmentos vermelhos compram Melhorias e obras no Acampamento, que valem para sempre. Perder também dá fragmentos."],
+		["Sem internet", "O jogo inteiro funciona sem internet. Só a área Online precisa dela."],
+	]],
+	"creditos": ["CRÉDITOS", [
+		["Kravenox: Quadros do Cisma", "História, mundo e personagens: Rone, do livro Kravenox. O Kravenox nasceu num caderno de infância."],
+		["Jogo", "Programação, ícones e molduras feitos para este jogo, com ajuda de inteligência artificial. Pinturas dos mundos feitas com o Gemini, a partir das cenas do livro."],
+		["Músicas", "Composições originais do universo Kravenox, tocadas com os instrumentos do banco MuseScore General (S. Christian Collins, Frank Wen, Versilian Studios e outros; licença MIT, partes em domínio público)."],
+		["Letras", "Cinzel, de Natanael Gama. Alegreya Sans, de Juan Pablo del Peral (Huerta Tipográfica). As duas com a licença SIL Open Font 1.1."],
+		["Beta testers", "Obrigado a quem jogou antes de todo mundo, achou os erros e mandou ideias."],
+		["Motor", "Feito com o Godot Engine, © 2014-presente os contribuidores do Godot, © 2007-2014 Juan Linietsky e Ariel Manzur. Licença MIT. Abaixo, o texto da licença e os outros programas livres que vêm com ele."],
+	]],
+	"privacidade": ["PRIVACIDADE", [
+		["Sem conta", "O jogo funciona sem cadastro. O seu progresso fica guardado só neste aparelho e nada é enviado."],
+		["Com conta (opcional)", "O servidor guarda o nome de usuário, a senha embaralhada (não dá para ler), um número aleatório do aparelho, o progresso, o perfil e os recordes. Serve para o ranking e para você não perder o progresso."],
+		["O que não fazemos", "Sem anúncios, sem rastreadores e sem venda de dados. Não pedimos e-mail, telefone, localização, contatos nem fotos."],
+		["Apagar tudo", "Em Online, toque duas vezes em Excluir conta: isso apaga do servidor a conta, o perfil, o progresso guardado e o lugar no ranking."],
+		["Crianças", "Dá para jogar sem conta e sem enviar nenhum dado. Menores de 13 anos só devem criar conta com a ajuda de um responsável."],
+	]],
+}
+const LINK_PRIVACIDADE := "https://the3dig.github.io/kravenox-jogar/privacidade.html"
+var leitura := ""
+var leitura_volta := "ajustes"
+var leitura_linhas := []    # [y, texto, tamanho, cor, é título]
+var leitura_alt := 0.0
+
+
+func abrir_leitura(id: String) -> void:
+	leitura = id
+	leitura_volta = tela if tela != "leitura" else leitura_volta
+	leitura_linhas = []
+	var y := 6.0
+	for par in TEXTOS[id][1]:
+		leitura_linhas.append([y + 18, tx(par[0]), 17, Color8(250, 214, 140), true])
+		y += 28
+		y = linhas_de_leitura(tx(par[1]), y, 16, Color8(232, 224, 238)) + 16
+	if id == "creditos":
+		y = linhas_de_leitura(Engine.get_license_text(), y, 12, Color8(170, 162, 182)) + 10
+		for c in Engine.get_copyright_info():
+			var donos := []
+			for pt in c["parts"]:
+				donos.append("© " + ", ".join(pt["copyright"]) + " (" + str(pt["license"]) + ")")
+			y = linhas_de_leitura(str(c["name"]) + ": " + "; ".join(donos), y, 11, Color8(150, 142, 162)) + 3
+		var lic := Engine.get_license_info()
+		for k in lic:
+			leitura_linhas.append([y + 18, str(k), 13, Color8(200, 170, 120), true])
+			y = linhas_de_leitura(str(lic[k]), y + 24, 10, Color8(130, 122, 142)) + 8
+	leitura_alt = y
+	rol["leitura"] = 0.0
+	ir_para("leitura")
+
+
+func linhas_de_leitura(t: String, y: float, tam: int, cor: Color) -> float:
+	for par in t.split("\n"):
+		var atual := ""
+		for w in par.split(" "):
+			var tenta := (atual + " " + w) if atual != "" else w
+			if atual != "" and fonte.get_string_size(tenta, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x > LARG - 64:
+				leitura_linhas.append([y + tam, atual, tam, cor, false])
+				y += tam * 1.32
+				atual = w
+			else:
+				atual = tenta
+		leitura_linhas.append([y + tam, atual, tam, cor, false])
+		y += tam * 1.32
+	return y
+
+
+func desenhar_leitura() -> void:
+	desenhar_fundo(0.68)
+	var topo := TOPO_MUNDOS + 4
+	placa9("cartao", Rect2(10, topo, LARG - 20, ALT - 92 - topo), 17)
+	var y0 := topo + 12 - rol_de("leitura")
+	for l in leitura_linhas:
+		var y: float = y0 + l[0]
+		if y < TOPO_MUNDOS or y > ALT - 84:
+			continue
+		if l[4]:
+			escrever_esq(l[1], Vector2(30, y), l[2], l[3], fonte_titulo)
+		elif l[1] != "":
+			draw_string(fonte, Vector2(32, y), l[1], HORIZONTAL_ALIGNMENT_LEFT, -1, l[2], l[3])
+	seta_de_mais()
+	cabecalho(TEXTOS[leitura][0])
+	if leitura == "privacidade":
+		botao(Rect2(LARG / 2 - 130, ALT - 150, 260, 46), "Ler a política completa", AZUL, true, true)
+	desenhar_abas()
+
+
 # ============================================================ mais jogos nossos (12/11)
 const JOGOS_NOSSOS := [
 	{"nome": "Cratera do Cisma", "desc": "O primeiro jogo do Kravenox, na Cratera do Cisma.", "url": "https://the3dig.github.io/kravenox-jogar/", "img": "cratera"},
@@ -7325,8 +8292,7 @@ func abrir_link(url: String) -> void:
 
 func desenhar_jogos() -> void:
 	desenhar_fundo(0.7)
-	cabecalho("MAIS JOGOS")
-	escrever("Outros jogos do universo Kravenox. Todos grátis.", Vector2(LARG / 2, 132), 14, CINZA)
+	cabecalho("MAIS JOGOS", "Outros jogos do universo Kravenox. Todos grátis.")
 	for i in JOGOS_NOSSOS.size():
 		var jg: Dictionary = JOGOS_NOSSOS[i]
 		var r := Rect2(14, 152 + i * 132, LARG - 28, 122)
@@ -7628,9 +8594,8 @@ func clique_duelo(p: Vector2) -> void:
 
 func desenhar_duelo() -> void:
 	desenhar_fundo(0.65)
-	cabecalho("DUELO AO VIVO")
+	cabecalho("DUELO AO VIVO", "Só este modo usa internet. O resto do jogo funciona sem ela.")
 	brilho_suave(Vector2(LARG / 2, 240), 160, VERMELHO, 0.5 + 0.1 * sin(tempo * 2))
-	escrever("Só este modo usa internet. O resto do jogo funciona sem ela.", Vector2(LARG / 2, 134), 13, Color8(150, 220, 170))
 	texto_quebrado("Os dois enfrentam a mesma horda ao mesmo tempo, cada um com o seu nível. A cada 12 monstros espantados, 2 vão para o outro. Quem segurar a torre por mais tempo vence.", Vector2(40, 160), LARG - 80, 15, BRANCO, 4, true)
 	var fase := str(duelo.get("fase", ""))
 	match fase:
@@ -7927,8 +8892,7 @@ func ret_online(n: int) -> Rect2:
 
 func desenhar_online() -> void:
 	desenhar_fundo(0.65)
-	cabecalho("ONLINE")
-	escrever("Só esta área usa internet. O resto do jogo funciona sem ela.", Vector2(LARG / 2, 134), 13, Color8(150, 220, 170))
+	cabecalho("ONLINE", "Só esta área usa internet. O resto do jogo funciona sem ela.")
 	if conta() != "":
 		escrever(tx("Conta: %s") % conta() + "  ·  " + tx("toque para entrar de novo"), Vector2(LARG / 2, 166), 14, OURO, false)
 	else:
@@ -7939,7 +8903,8 @@ func desenhar_online() -> void:
 	for i in itens.size():
 		var r := ret_online(i)
 		caixa(r, Color(0.06, 0.05, 0.08, 0.93), 12, 1, Color(OURO, 0.7), true, 6)
-		icone_modo({"ranking": "desafio", "ordem": "horda", "duelo": "duelo"}[itens[i][0]], r.position + Vector2(48, 58), true)
+		draw_texture_rect(ui("botao_redondo"), Rect2(r.position + Vector2(12, 22), Vector2(72, 72)), false)
+		icone_modo(itens[i][0], r.position + Vector2(48, 58), true)
 		escrever_esq(itens[i][1], r.position + Vector2(92, 34), 18, OURO, fonte_titulo)
 		texto_quebrado(itens[i][2], r.position + Vector2(92, 42), r.size.x - 108, 13, Color8(220, 210, 230), 3)
 	if conta() != "":
@@ -7987,7 +8952,7 @@ func clique_online(p: Vector2) -> void:
 
 func desenhar_ranking() -> void:
 	desenhar_fundo(0.7)
-	cabecalho("RANKING SEMANAL")
+	cabecalho("RANKING SEMANAL", "Toda segunda-feira recomeça. O 1º lugar vira Soberano da Semana.")
 	for i in CATS_RANKING.size():
 		var r := aba_ranking(i)
 		botao(r, CATS_RANKING[i][1], OURO, true, rank["cat"] == CATS_RANKING[i][0])
@@ -8062,7 +9027,7 @@ func clique_ranking(p: Vector2) -> void:
 
 func desenhar_ordem() -> void:
 	desenhar_fundo(0.68)
-	cabecalho("ORDEM")
+	cabecalho("ORDEM", "O seu clã: juntem golpes contra o Gigante da semana.")
 	sair_ordem_confirma = maxf(0.0, sair_ordem_confirma - 0.016)
 	var d := ordem_dados
 	if str(prog.get("ordem", "")) == "":
@@ -8175,8 +9140,7 @@ var reiniciar_ate := -1.0
 
 func pode_reiniciar() -> bool:
 	# o Desafio do Dia não recomeça: é uma tentativa por dia
-	return tela == "jogo" and estado == "loja" and not em_risco and escolha.is_empty() \
-		and tipo_partida in ["capitulo", "abismo"]
+	return tela == "jogo" and estado in ["loja", "onda"] and not em_risco and tipo_partida in ["capitulo", "abismo"]
 
 
 func reiniciar_partida() -> void:
@@ -8421,7 +9385,7 @@ func dias_evento() -> int:
 
 func desenhar_evento() -> void:
 	desenhar_fundo(0.7)
-	cabecalho("EVENTO DA SEMANA")
+	cabecalho("EVENTO DA SEMANA", "Muda toda segunda-feira e funciona sem internet.")
 	var ev := evento_atual()
 	var e := estado_evento()
 	if bool(e["feito"]):
@@ -8522,12 +9486,11 @@ func lista_skins() -> Array:
 func ret_colecao(i: int) -> Rect2:
 	# 20/11: 4 colunas (com 18 skins, 3 colunas passavam da barra de baixo)
 	var w := (LARG - 46) / 4.0
-	return Rect2(14 + (i % 4) * (w + 6), 128 + (i / 4) * 116, w, 110)
+	return Rect2(14 + (i % 4) * (w + 6), TOPO_MUNDOS + 8 + (i / 4) * 116 - rol_de("colecao"), w, 110)
 
 
 func desenhar_colecao() -> void:
 	desenhar_fundo(0.7)
-	cabecalho("SKINS")
 	var l := lista_skins()
 	var donas := 0
 	for i in l.size():
@@ -8549,12 +9512,21 @@ func desenhar_colecao() -> void:
 			escrever("em uso", r.position + Vector2(r.size.x / 2, 16), 11, OURO, false)
 		elif not dona:
 			escrever(tx(preco_mostrado(str(item_loja("skin_" + sk)["preco"]))), r.position + Vector2(r.size.x / 2, 16), 11, CINZA, false)
-	escrever(tx("%d de %d skins · toque para usar") % [donas, l.size()], Vector2(LARG / 2, 112), 13, Color8(200, 170, 255), false)
+	seta_de_mais()
+	cabecalho("SKINS", tx("%d de %d skins · toque para usar") % [donas, l.size()])
 	desenhar_abas()
 	desenhar_popup()
 
 
+func colecao_max() -> float:
+	var k := lista_skins().size() - 1
+	var u := ret_colecao(k)
+	return maxf(0.0, u.end.y + rol_de("colecao") + 10 - (ALT - 86))
+
+
 func clique_colecao(p: Vector2) -> void:
+	if p.y < TOPO_MUNDOS:
+		return
 	var l := lista_skins()
 	for i in l.size():
 		if ret_colecao(i).has_point(p):
@@ -8627,7 +9599,7 @@ func abrir_perfil(nome: String) -> void:
 func desenhar_perfil() -> void:
 	if perfil_aberto.is_empty():
 		return
-	draw_rect(Rect2(0, 0, LARG, ALT), Color(0, 0, 0, 0.65))
+	draw_rect(TELA, Color(0, 0, 0, 0.65))
 	var r := Rect2(30, 170, LARG - 60, 430)
 	var sk := str(perfil_aberto.get("skin", ""))
 	var cor: Color = item_loja("skin_" + sk)["cor"] if sk != "" and item_loja("skin_" + sk).size() > 0 else VERMELHO
@@ -8864,9 +9836,16 @@ const TEMPORADAS := [
 		"pago": {1: {"conforto": true}, 3: {"item": "aura_cisma"}, 5: {"item": "skin_rubro"}, 8: {"item": "moldura_cisma"},
 			10: {"titulo": "Desperto do Cisma (T1)"}, 12: {"item": "skin_obsidiana"}, 15: {"item": "aura_aurora"},
 			18: {"titulo": "Lorde do Cisma (T1)"}, 20: {"item": "skin_aurora"}}},
+	{"nome": "Temporada 2 · O Eco das Estrelas",
+		"gratis": {1: {"frag": 10}, 2: {"frag": 10}, 3: {"frag": 12}, 4: {"frag": 12}, 5: {"frag": 40},
+			6: {"frag": 14}, 7: {"frag": 14}, 8: {"frag": 16}, 9: {"frag": 16}, 10: {"frag": 50},
+			11: {"frag": 18}, 12: {"frag": 18}, 13: {"frag": 20}, 14: {"frag": 20}, 15: {"frag": 60},
+			16: {"frag": 22}, 17: {"frag": 22}, 18: {"frag": 24}, 19: {"frag": 24}, 20: {"item": "skin_eclipse"}},
+		"pago": {1: {"conforto": true}, 3: {"item": "aura_magma"}, 5: {"item": "skin_magma"}, 8: {"item": "moldura_estrelas"},
+			10: {"titulo": "Viajante das Estrelas (T2)"}, 12: {"item": "skin_essencia"}, 15: {"item": "aura_estrelas"},
+			18: {"titulo": "Eco do Infinito (T2)"}, 20: {"item": "skin_galaxia"}}},
 ]
 var rol_passe := 0.0
-var toque_rol_passe := 0.0
 
 
 func dia_hoje() -> int:
@@ -8878,8 +9857,23 @@ func temporada_idx() -> int:
 
 
 func temporada_ativa() -> bool:
+	return temporada_idx() >= 0
+
+
+# As temporadas escritas, em ordem. Quando acabam (e a próxima ainda não foi
+# feita), o passe continua só com a trilha grátis, para nunca ficar vazio.
+func temporada_def() -> Dictionary:
 	var t := temporada_idx()
-	return t >= 0 and t < TEMPORADAS.size()
+	if t < TEMPORADAS.size():
+		return TEMPORADAS[maxi(0, t)]
+	var g := {}
+	for n in range(1, PASSE_NIVEIS + 1):
+		g[n] = {"frag": (40 + n) if n % 5 == 0 else 10 + n / 2}
+	return {"nome": "Temporada %d · Entre Mundos" % (t + 1), "gratis": g, "pago": {}}
+
+
+func temporada_tem_pago() -> bool:
+	return not temporada_def()["pago"].is_empty()
 
 
 func dias_temporada() -> int:
@@ -8890,7 +9884,7 @@ func passe_pago() -> bool:
 	if not temporada_ativa():
 		return false
 	var id := "passe_t%d" % (temporada_idx() + 1)
-	return bool(prog.get("teste_compras", false)) or prog.get("compras", {}).has(id)
+	return teste_da_loja() or prog.get("compras", {}).has(id)
 
 
 func estado_passe() -> Dictionary:
@@ -8919,7 +9913,7 @@ func nivel_passe() -> int:
 func premio_passe(trilha: String, n: int) -> Dictionary:
 	if not temporada_ativa():
 		return {}
-	return TEMPORADAS[temporada_idx()][trilha].get(n, {})
+	return temporada_def()[trilha].get(n, {})
 
 
 func passe_pego(trilha: String, n: int) -> bool:
@@ -9036,7 +10030,7 @@ func desenhar_passe() -> void:
 		desenhar_abas()
 		desenhar_popup()
 		return
-	var tp: Dictionary = TEMPORADAS[temporada_idx()]
+	var tp := temporada_def()
 	var nv := nivel_passe()
 	var xp := xp_passe()
 	# lista (desenhada antes do topo, que fica por cima ao rolar)
@@ -9046,28 +10040,31 @@ func desenhar_passe() -> void:
 			continue
 		var cn := Vector2(LARG / 2, rg.get_center().y)
 		var feito := n <= nv
-		draw_circle(cn, 18, Color8(60, 40, 20) if feito else Color8(24, 20, 32))
-		draw_arc(cn, 18, 0, TAU, 24, OURO if feito else PEDRA_BORDA, 2, true)
-		escrever(str(n), cn, 16, OURO if feito else CINZA, true, fonte_titulo)
+		if n < PASSE_NIVEIS:
+			draw_line(cn, cn + Vector2(0, 70), OURO if n < nv else Color8(60, 52, 72), 4)
+		medalha(cn, 44, "medalha_atual" if feito else "medalha_trancado")
+		escrever(str(n), cn, 16, Color8(70, 34, 10) if feito else Color8(190, 180, 200), not feito, fonte_titulo)
 		desenhar_premio_passe(rg, premio_passe("gratis", n), "gratis", n)
 		desenhar_premio_passe(ret_passe("pago", n), premio_passe("pago", n), "pago", n)
-	draw_rect(Rect2(0, 0, LARG, 304), Color8(14, 9, 20))
-	cabecalho("PASSE DO CISMA")
-	escrever(tx(tp["nome"]), Vector2(LARG / 2, 120), 16, Color8(230, 120, 200), true, fonte_titulo)
-	escrever(tx("Termina em %d dias") % dias_temporada(), Vector2(LARG / 2, 142), 13, CINZA, false)
-	escrever(tx("NÍVEL %d") % nv if nv < PASSE_NIVEIS else tx("NÍVEL MÁXIMO!"), Vector2(LARG / 2, 172), 22, OURO, true, fonte_titulo)
-	var r := Rect2(40, 186, LARG - 80, 22)
-	caixa(r, Color(0.05, 0.04, 0.07, 0.9), 8, 1, Color(OURO, 0.6))
+	draw_rect(Rect2(0, TELA.position.y, LARG, 304 - TELA.position.y), Color8(14, 9, 20))
+	draw_texture_rect(ui("borda_topo"), Rect2(0, 301, LARG, 8), false)
+	seta_de_mais()
+	cabecalho("PASSE DO CISMA", tx(tp["nome"]) + "  ·  " + tx("termina em %d dias") % dias_temporada())
 	var fr := 1.0 if nv >= PASSE_NIVEIS else float(xp % PASSE_XP_NIVEL) / PASSE_XP_NIVEL
-	degrade(Rect2(r.position + Vector2(3, 3), Vector2((r.size.x - 6) * fr, r.size.y - 6)), OURO, Color8(150, 90, 30))
-	escrever("%d / %d XP" % [xp % PASSE_XP_NIVEL if nv < PASSE_NIVEIS else PASSE_XP_NIVEL, PASSE_XP_NIVEL], r.get_center(), 13, BRANCO, true)
-	escrever("XP: capítulos, chefes, missões, desafio, modos, evento e Abismo", Vector2(LARG / 2, 222), 12, CINZA, false)
-	var bp := Rect2(40, 236, LARG - 80, 40)
-	if passe_pago():
-		caixa(bp, Color8(50, 36, 16), 10, 2, OURO, true, 4)
+	icone_ui("passe", Vector2(56, 156), 62)
+	letreiro(tx("NÍVEL %d") % nv if nv < PASSE_NIVEIS else tx("NÍVEL MÁXIMO!"), Vector2(270, 138), 24, 320)
+	var r := Rect2(100, 156, LARG - 124, 30)
+	barra_cheia(r, fr, Color8(255, 214, 120), Color8(150, 90, 30))
+	escrever("%d / %d XP" % [xp % PASSE_XP_NIVEL if nv < PASSE_NIVEIS else PASSE_XP_NIVEL, PASSE_XP_NIVEL], r.get_center() + Vector2(0, -1), 14, BRANCO, true)
+	escrever_caber("XP: capítulos, chefes, missões, desafio, modos, evento e Abismo", Vector2(LARG / 2, 206), 13, Color8(206, 198, 216), LARG - 30, false)
+	var bp := Rect2(40, 226, LARG - 80, 46)
+	if not temporada_tem_pago():
+		escrever_caber("Esta temporada é toda grátis.", bp.get_center(), 17, OURO, 380)
+	elif passe_pago():
+		placa9("cartao_ouro", bp, 17)
 		escrever("TRILHA PAGA LIBERADA", bp.get_center(), 16, OURO, true, fonte_titulo)
 	else:
-		botao(bp, tx("Liberar trilha paga · %s") % preco_mostrado(PASSE_PRECO), OURO, true, true)
+		botao_ic(bp, tx("Liberar trilha paga · %s") % tx(preco_mostrado(PASSE_PRECO)), OURO, "coroa", true)
 	escrever_esq(tx("GRÁTIS"), Vector2(20, 296), 13, Color8(170, 200, 255), fonte_titulo)
 	var wp := fonte_titulo.get_string_size(tx("PAGA"), HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
 	escrever_esq(tx("PAGA"), Vector2(LARG - 20 - wp, 296), 13, OURO, fonte_titulo)
@@ -9078,7 +10075,7 @@ func desenhar_passe() -> void:
 func clique_passe(p: Vector2) -> void:
 	if not temporada_ativa():
 		return
-	if Rect2(40, 236, LARG - 80, 40).has_point(p) and not passe_pago():
+	if Rect2(40, 226, LARG - 80, 46).has_point(p) and temporada_tem_pago() and not passe_pago():
 		popup = {"titulo": "TRILHA PAGA", "texto": tx("A compra ainda não está ligada: começa a funcionar quando o pagamento estiver pronto. A trilha paga só tem visual e conforto (skins, auras, moldura, títulos, 4× e Vigília 24 h). Quem não paga continua com todos os prêmios da trilha grátis.")}
 		return
 	if p.y < 304 or p.y > ALT - 90:
@@ -9159,16 +10156,24 @@ func estilo_caixa(fundo: Color, borda: Color, raio := 10) -> StyleBoxFlat:
 
 
 # Monta a caixa: título, texto, campos e botões. Devolve {acao, valores}.
+func tem_formulario() -> bool:
+	return get_children().any(func(n): return n is CanvasLayer and not n.is_queued_for_deletion())
+
+
 func formulario(titulo: String, nota: String, campos: Array, botoes: Array) -> Dictionary:
 	var camada := CanvasLayer.new()
 	camada.layer = 50
+	camada.name = "Formulario"
+	camada.offset = pos_tela
+	camada.scale = scale
 	add_child(camada)
 	var tema := Theme.new()
 	tema.default_font = fonte
 	tema.default_font_size = 18
 	var fundo := ColorRect.new()
 	fundo.color = Color(0, 0, 0, 0.72)
-	fundo.size = Vector2(LARG, ALT)
+	fundo.position = TELA.position
+	fundo.size = TELA.size
 	fundo.mouse_filter = Control.MOUSE_FILTER_STOP
 	camada.add_child(fundo)
 	var painel := PanelContainer.new()
@@ -9263,14 +10268,31 @@ var tex_fundos := {}
 
 
 func textura_fundo() -> Texture2D:
-	var w := 0
-	if tela == "jogo":
-		w = mundo_de(capitulo)
-	elif tela == "inicio":
-		w = mundo_de(cap_atual())
+	var w := mundo_de(cap_do_fundo())
 	if w <= 1:
 		return fundo
 	if not tex_fundos.has(w):
+		# 22/12: guarda só os 2 últimos mundos (cada pintura ocupa uns 6 MB na
+		# memória de vídeo; guardando todos, o Safari do iPhone reiniciava o jogo)
+		while tex_fundos.size() >= 2:
+			tex_fundos.erase(tex_fundos.keys()[0])
 		var cam := "res://assets/fundos/mundo-%02d.jpg" % w
 		tex_fundos[w] = load(cam) if ResourceLoader.exists(cam) else fundo
 	return tex_fundos[w]
+
+
+# De qual capítulo é o cenário da tela que está aberta.
+func cap_do_fundo() -> int:
+	match tela:
+		"jogo":
+			return capitulo
+		"abertura":
+			return 1
+		"especial":
+			return int(FUNDO_DO_MODO.get(str(esp.get("id", "")), 0)) * CAPS_POR_MUNDO + 1
+	return cap_atual()
+
+
+const FUNDO_DO_MODO := {"horda": 7, "duelo": 7, "cacada": 1, "refugio": 0, "colosso": 0}   # mundo - 1
+
+

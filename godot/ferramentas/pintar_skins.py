@@ -60,3 +60,81 @@ for skin, (escuro, claro, destaque) in SKINS.items():
                 px[x, y] = (c[0], c[1], c[2], a)
         im.save(os.path.join(pasta, nome))
 print("skins prontas:", ", ".join(SKINS))
+
+
+# ------------------------------------------------------------ 22/12: temporada 2 do Passe
+# Estas têm desenho por dentro (lava, cristal, estrelas), não só outra cor.
+import numpy as np
+
+
+def celulas(h, w, n, semente):
+    """Distância até a célula mais perto e a segunda mais perto (desenho de pedra/cristal)."""
+    r = np.random.default_rng(semente)
+    pts = r.random((n, 2)) * [h, w]
+    y, x = np.mgrid[0:h, 0:w]
+    d = np.sqrt((y[..., None] - pts[:, 0]) ** 2 + (x[..., None] - pts[:, 1]) ** 2)
+    o = np.argsort(d, axis=2)
+    d1 = np.take_along_axis(d, o[..., :1], 2)[..., 0]
+    d2 = np.take_along_axis(d, o[..., 1:2], 2)[..., 0]
+    return d1, d2, o[..., 0]
+
+
+def nuvem(h, w, semente, f=3):
+    from PIL import Image as I
+    r = np.random.default_rng(semente); t = np.zeros((h, w)); a = 1.0
+    for k in range(5):
+        g = r.random((f * 2 ** k + 1, f * 2 ** k + 1)).astype(np.float32)
+        t += a * np.asarray(I.fromarray(g).resize((w, h), I.BICUBIC)); a *= 0.55
+    return (t - t.min()) / (t.max() - t.min())
+
+
+def especial(skin, im):
+    p = np.asarray(im.convert("RGBA")).astype(np.float32) / 255
+    r, g, b, a = [p[..., i] for i in range(4)]
+    mx, mn = p[..., :3].max(2), p[..., :3].min(2)
+    l = (mx + mn) / 2
+    s = np.where(mx > 0, (mx - mn) / np.maximum(mx, 1e-3), 0)
+    olho = (s > 0.45) & (r > 0.35) & (r > g * 1.6) & (r > b * 1.6)
+    h, w = l.shape
+    t = np.clip(l * 2.6, 0, 1)[..., None]
+    esc = max(1.0, h / 100)
+    if skin == "magma":
+        d1, d2, _ = celulas(h, w, 70, 4)
+        fenda = np.clip(1 - (d2 - d1) / (1.6 * esc), 0, 1)[..., None] ** 1.2
+        calor = nuvem(h, w, 2)[..., None]
+        cor = np.array([0.09, 0.05, 0.05]) + t * np.array([0.42, 0.24, 0.20])
+        lava = np.array([1.0, 0.34, 0.06]) * (1 - calor) + np.array([1.0, 0.82, 0.28]) * calor
+        cor = cor * (1 - fenda) + lava * fenda * (0.55 + 0.6 * calor); destaque = np.array([1.0, 0.86, 0.3])
+    elif skin == "essencia":
+        d1, d2, i = celulas(h, w, 46, 9)
+        tom = np.random.default_rng(3).random(46)[i][..., None]
+        borda = np.clip(1 - (d2 - d1) / (0.9 * esc), 0, 1)[..., None]
+        cor = np.array([0.20, 0.07, 0.36]) * (0.5 + tom) + t * (np.array([0.62, 0.36, 0.95]) * (0.45 + 0.75 * tom))
+        cor = cor + borda * np.array([0.55, 0.42, 0.75]) * 0.6; destaque = np.array([1.0, 0.92, 1.0])
+    elif skin == "galaxia":
+        n1, n2 = nuvem(h, w, 5)[..., None], nuvem(h, w, 11, 4)[..., None]
+        cor = np.array([0.03, 0.04, 0.14]) + n1 * np.array([0.10, 0.12, 0.42]) + np.clip(n2 - 0.45, 0, 1) * np.array([0.75, 0.16, 0.72])
+        cor = cor * (0.45 + 1.25 * t); rg = np.random.default_rng(8)
+        for _ in range(int(h * w / (90 * esc))):
+            y, x = rg.integers(0, h), rg.integers(0, w); k = rg.random()
+            rr = 1 if k < 0.9 else 2
+            cor[max(0, y - rr + 1):y + rr, max(0, x - rr + 1):x + rr] += 0.35 + 0.65 * k
+        destaque = np.array([0.75, 0.95, 1.0])
+    else:  # eclipse: preto com a beirada dourada acesa
+        from PIL import ImageFilter
+        dentro = np.asarray(im.split()[3].filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(2.6 * esc))).astype(np.float32) / 255
+        beira = np.clip((0.97 - dentro) * 1.9, 0, 1)[..., None]
+        cor = np.array([0.03, 0.025, 0.05]) + t * np.array([0.26, 0.20, 0.16])
+        cor = cor * (1 - beira) + np.array([1.0, 0.74, 0.26]) * beira; destaque = np.array([1.0, 0.85, 0.35])
+    brilho = np.clip(0.35 + l * 1.6, 0, 1)[..., None]
+    cor = np.where(olho[..., None], destaque * brilho, cor)
+    out = np.dstack([np.clip(cor, 0, 1), a])
+    return Image.fromarray((out * 255).astype(np.uint8), "RGBA")
+
+
+for skin in ("eclipse", "magma", "essencia", "galaxia"):
+    pasta = "assets/skins/%s" % skin
+    os.makedirs(pasta, exist_ok=True)
+    for origem, nome in FONTES:
+        especial(skin, Image.open(origem).convert("RGBA")).save(os.path.join(pasta, nome))
+print("skins da temporada 2 prontas")

@@ -1,4 +1,4 @@
-; Kravenox: Quadros do Cisma (Godot 4.5)
+; Kravenox: Quadros do Cisma (Godot 4.7)
 
 config_version=5
 
@@ -7,7 +7,7 @@ config_version=5
 config/name="Kravenox: Quadros do Cisma"
 config/description="O Kravenox percorre os quadros e ativa os poderes. Sobreviva às 15 ondas."
 run/main_scene="res://cenas/principal.tscn"
-config/features=PackedStringArray("4.5", "GL Compatibility")
+config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icone.png"
 boot_splash/bg_color=Color(0.03, 0.02, 0.04, 1)
 boot_splash/image="res://splash.png"
@@ -21,7 +21,7 @@ window/size/viewport_height=820
 window/size/window_width_override=480
 window/size/window_height_override=820
 window/stretch/mode="canvas_items"
-window/stretch/aspect="keep"
+window/stretch/aspect="expand"
 window/handheld/orientation=1
 
 [input_devices]
