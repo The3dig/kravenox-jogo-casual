@@ -687,13 +687,54 @@ func tamanho_save(d: Dictionary) -> int:
 		+ (cp.size() if cp is Dictionary else 0) * 50 + mini(int(d.get("fragmentos", 0)), 9)
 
 
+# 22/12: um save com um pedaço estragado não derruba mais o jogo: o que está com o
+# tipo errado sai, e o resto do progresso continua valendo.
+const TIPOS_SAVE := {"feitos": {}, "feitos_p": {}, "melhorias": {}, "vistos": {}, "bonus": {}, "baus": {}, "compras": {}, "total": {}, "conquistas": {},
+	"grimorio": {}, "obras": {}, "pactos": {}, "modos": {}, "abates": {}, "estrelas": {}, "estrelas_p": {}, "novidades": {}, "partida": {}, "missoes": {}, "passe": {},
+	"evento": {}, "festa": {}, "modo_nv": {}, "perfil_env": {}, "poder_env": {}, "pacto_rec": {}, "pendentes_online": []}
+
+
+func consertar_save(d: Dictionary) -> void:
+	for k in TIPOS_SAVE:
+		if d.has(k) and typeof(d[k]) != typeof(TIPOS_SAVE[k]):
+			d.erase(k)
+	for k in ["liberado", "liberado_p", "fragmentos", "seq", "chance_skin", "baus_est", "abismo_rec", "abismo_dano", "coleta_fora", "salvo_em",
+			"vol_musica", "vol_efeitos", "furia_presente"]:
+		if d.has(k) and not (d[k] is float or d[k] is int):
+			d.erase(k)
+	for k in ["presente", "bau_loja", "desafio_dia", "desafio_tentado", "conta", "token", "nome_duelo", "skin", "aura", "moldura", "eco", "titulo", "idioma", "modo",
+			"ordem", "ordem_premio", "beta", "beta_nome", "id_jogador", "festa_vista"]:
+		if d.has(k) and not d[k] is String:
+			d.erase(k)
+	for k in ["mudo", "vibracao", "tutorial", "admin", "teste_compras", "abismo_v2", "abismo_v3", "eco_estelar", "beta_frag", "soberano"]:
+		if d.has(k) and not d[k] is bool:
+			d.erase(k)
+	if d.has("fragmentos"):
+		d["fragmentos"] = maxi(0, int(d["fragmentos"]))
+	if d.is_empty():
+		return
+	if not d.has("liberado"):
+		d["liberado"] = 1
+	if d.get("melhorias", null) is Dictionary:
+		for k in d["melhorias"].keys():
+			if not (d["melhorias"][k] is float or d["melhorias"][k] is int):
+				d["melhorias"].erase(k)
+		for m in MELHORIAS:
+			if d["melhorias"].has(m["id"]):
+				var v = d["melhorias"][m["id"]]
+				d["melhorias"][m["id"]] = clampi(int(v), 0, int(m["max"])) if v is float or v is int else 0
+
+
 func carregar_progresso() -> void:
 	prog = {"liberado": 1, "feitos": {}, "fragmentos": 0, "melhorias": {}, "vistos": {}, "bonus": {}}
 	if robo:
 		return
 	var melhor := {}
 	for d in [ler_save(ARQUIVO), ler_save(ARQUIVO_COPIA), ler_save_navegador()]:
-		if tamanho_save(d) > tamanho_save(melhor):
+		consertar_save(d)
+		var a := tamanho_save(d)
+		var b := tamanho_save(melhor)
+		if a > b or a == b and a >= 0 and float(d.get("salvo_em", 0.0)) > float(melhor.get("salvo_em", 0.0)):
 			melhor = d
 	if not melhor.is_empty():
 		var d = melhor
@@ -739,6 +780,7 @@ func carregar_progresso() -> void:
 func salvar() -> void:
 	if robo:
 		return
+	prog["salvo_em"] = agora()
 	gravar_save(JSON.stringify(prog))
 	subir_save.call_deferred()
 	checar_poder.call_deferred()
@@ -908,7 +950,9 @@ func limpar_partida() -> void:
 
 func partida_guardada() -> Dictionary:
 	var pt = prog.get("partida", null)
-	return pt if pt is Dictionary else {}
+	if not (pt is Dictionary and pt.has("capitulo") and pt.has("onda") and pt.get("quadros", null) is Array):
+		return {}
+	return pt
 
 
 func retomar_partida() -> void:
@@ -978,6 +1022,8 @@ func voltar_do_aparelho() -> void:
 		return
 	if not popup.is_empty():
 		popup = {}
+	elif tela == "modos" and modo_aberto != "":
+		modo_aberto = ""
 	elif tela == "jogo" or tela == "especial":
 		if pausado:
 			sair_da_luta()
@@ -1976,6 +2022,8 @@ func medidas(alt: float) -> void:
 			REF_SLOTS.append(Vector2(150 + c * 90, QUARTO.position.y + 80 + l * 80))
 	cache_botoes = {}
 	cache_menu = {}
+	for t in rol:
+		rol[t] = 0.0
 	if tela == "jogo":
 		montar_caminho()
 
@@ -2330,7 +2378,8 @@ func atualizar(dt: float) -> void:
 				prog["abismo_rec"] = maxi(int(prog.get("abismo_rec", 0)), onda)
 				if int(dano_partida) > int(prog.get("abismo_dano", 0)):
 					prog["abismo_dano"] = int(dano_partida)
-				enviar_recorde("abismo", int(dano_partida))
+				if onda % 5 == 0:   # 22/12: de 5 em 5 ondas (e no fim), para não pesar no servidor
+					enviar_recorde("abismo", int(dano_partida))
 			var premio := descanso_entre_ondas()
 			aviso("Onda vencida! +%d de essência" % premio, 3.0)
 			oferecer_escolha()
@@ -4145,6 +4194,9 @@ func clique_menu(p: Vector2) -> void:
 	if not popup.is_empty():
 		popup = {}
 		return
+	if tela == "modos" and modo_aberto != "":
+		clique_janela_modo(p)
+		return
 	match tela:
 		"abertura":
 			if t_tela >= DURA_ABERTURA and novato() and Rect2(LARG / 2 - 110, ALT - 92, 220, 44).has_point(p):
@@ -4194,6 +4246,8 @@ func clique_menu(p: Vector2) -> void:
 			var c := cap_atual()
 			if b["avatar"].has_point(p):
 				ir_para("kravenox")
+				return
+			if estreia() and not (b["jogar"].has_point(p) or b["ajustes"].has_point(p) or b["avatar"].has_point(p) or b["pesadelo"].has_point(p)):
 				return
 			if b["loja"].has_point(p):
 				ir_para("loja")
@@ -4377,6 +4431,9 @@ func clique_menu(p: Vector2) -> void:
 					return
 		"modos":
 			var lista := lista_modos()
+			if modo_aberto != "":
+				clique_janela_modo(p)
+				return
 			if p.y < TOPO_MUNDOS:
 				return
 			for i in lista.size():
@@ -4385,6 +4442,8 @@ func clique_menu(p: Vector2) -> void:
 						som("gema")
 						if lista[i]["id"] == "duelo":
 							ir_para("duelo")
+						elif lista[i]["id"] in MODOS_COM_NIVEL:
+							modo_aberto = lista[i]["id"]
 						else:
 							comecar_modo(lista[i]["id"])
 					else:
@@ -4633,6 +4692,12 @@ func altura_texto(t: String, largura: float, tam: int) -> float:
 	return n * tam * 1.3
 
 
+# Primeira vez no jogo: a tela inicial mostra só o essencial. O resto aparece
+# depois do primeiro capítulo vencido.
+func estreia() -> bool:
+	return prog["feitos"].is_empty()
+
+
 func desenhar_inicio() -> void:
 	var c := cap_atual()
 	var w := mundo_de(c)
@@ -4648,8 +4713,8 @@ func desenhar_inicio() -> void:
 	brasas(base)
 	pedestal(base + Vector2(0, 14), 250)
 	brilho_suave(base + Vector2(0, -100), 130, cor_forma(), 0.5 + 0.1 * sin(tempo * 1.5))
-	var alto := 212 + (ALT - ALT_BASE) * 0.30
 	var pe := base + Vector2(0, -12 - sin(tempo * 1.4) * 3)
+	var alto := minf(212 + (ALT - ALT_BASE) * 0.30, (pe.y - b["normal"].end.y - 134) * (0.84 if festa() else 1.0))   # sem cobrir o título
 	desenhar_arte("kravenox", pe, alto, false)
 	if festa():
 		gorro(pe, alto)
@@ -4666,16 +4731,17 @@ func desenhar_inicio() -> void:
 	escrever_esq("PODER", Vector2(108, 43), 11, Color8(255, 170, 120), fonte_titulo)
 	escrever_caber(str(poder()), Vector2(186, 38), 18, OURO, 52)
 	pilula_fragmentos(LARG - 12, 19)
-	botao_ic(b["loja"], "Loja", OURO, "loja", true)
-	if bau_loja_pronto():
-		selo(b["loja"].position + Vector2(b["loja"].size.x - 4, 3), 20)
 	botao_icone(b["ajustes"], "engrenagem", "")
-	botao_ic(b["jogos"], "Mais jogos", ROXO, "modos")
-	if online_disponivel():
-		botao_ic(b["online"], "Online", VERDE, "internet")
-	botao_ic(b["passe"], "Passe", OURO, "passe", true)
-	if passe_tem_premio():
-		selo(b["passe"].position + Vector2(b["passe"].size.x - 4, 3), 20)
+	if not estreia():
+		botao_ic(b["loja"], "Loja", OURO, "loja", true)
+		if bau_loja_pronto():
+			selo(b["loja"].position + Vector2(b["loja"].size.x - 4, 3), 20)
+		botao_ic(b["jogos"], "Mais jogos", ROXO, "modos")
+		if online_disponivel():
+			botao_ic(b["online"], "Online", VERDE, "internet")
+		botao_ic(b["passe"], "Passe", OURO, "passe", true)
+		if passe_tem_premio():
+			selo(b["passe"].position + Vector2(b["passe"].size.x - 4, 3), 20)
 	# Normal / Pesadelo
 	var mp := pesadelo_liberado()
 	placa9("barra", b["normal"].merge(b["pesadelo"]).grow(6), 12)
@@ -4697,12 +4763,13 @@ func desenhar_inicio() -> void:
 		var pul := sin(tempo * 3) * 2.0 * s if lado[2] else 0.0
 		icone_ui("seta", r.get_center() + Vector2(pul, 0), 46, Color.WHITE if lado[2] else Color(0.35, 0.32, 0.4, 0.7), 0.0 if s > 0 else PI)
 	# botões laterais
-	botao_icone(b["presente"], "presente", "Presente", presente_disponivel())
-	botao_icone(b["missoes"], "missoes", "Missões", missoes_prontas() > 0)
-	botao_icone(b["baus"], "baus", "Baús", not baus_prontos().is_empty() or baus_estrela() > 0)
-	botao_icone(b["evento"], "evento", "Evento", evento_cumprido_sem_ver())
-	var vf := valor_fora()
-	botao_icone(b["fora"], "fora", "Vigília +%d" % vf if vf > 0 else "Vigília", vf >= 1)
+	if not estreia():
+		botao_icone(b["presente"], "presente", "Presente", presente_disponivel())
+		botao_icone(b["missoes"], "missoes", "Missões", missoes_prontas() > 0)
+		botao_icone(b["baus"], "baus", "Baús", not baus_prontos().is_empty() or baus_estrela() > 0)
+		botao_icone(b["evento"], "evento", "Evento", evento_cumprido_sem_ver())
+		var vf := valor_fora()
+		botao_icone(b["fora"], "fora", "Vigília +%d" % vf if vf > 0 else "Vigília", vf >= 1)
 	if liberou("desafio"):
 		botao_icone(b["desafio"], "desafio", "Desafio", not desafio_feito_hoje() and str(prog.get("desafio_tentado", "")) != hoje())
 	if liberou("abismo"):
@@ -6269,9 +6336,11 @@ func nasce(tipo: String, p: Vector2, mult_hp := 1.0, premio := 0) -> Dictionary:
 	var vida: float = m["hp"] * (1.0 + c) * mult_hp
 	if chefe:
 		vida = 170.0 * (1.0 + 1.3 * c) * MULT_CHEFE[tipo] * mult_hp
+	var id_m := str(esp.get("id", ""))
+	vida *= pow(float(NIVEL_VIDA.get(id_m, 1.0)), esp_nv() - 1)
 	prog["vistos"][tipo] = true
 	var d := {"tipo": tipo, "pos": p, "hp": vida, "hp_max": vida, "vel": float(m["vel"]),
-		"dano": m["dano"] * 0.7 * (1.0 + 0.03 * (nv_esp() - 1)), "premio": premio, "t_ataque": 0.6, "traco": "",
+		"dano": m["dano"] * 0.7 * (1.0 + 0.03 * (nv_esp() - 1)) * pow(float(NIVEL_DANO.get(id_m, 1.0)), esp_nv() - 1), "premio": premio, "t_ataque": 0.6, "traco": "",
 		"filho": false, "sangra": 0.0, "sangra_dps": 0.0, "sangra_tick": 0.5, "tonto": 0.0, "flash": 0.0,
 		"anim": randf() * 2.0, "chefe": chefe, "t_poder": 2.5}
 	monstros.append(d)
@@ -6296,7 +6365,31 @@ func borda(lado: String) -> Vector2:
 			return Vector2(LARG + 30, randf_range(120, 280))
 
 
+# ============================================================ níveis dos modos (22/12)
+# Horda, Colosso, Refúgio e Caçada tinham sempre a mesma dificuldade, e robôs
+# simples venciam 100% das partidas. Agora vencer abre o nível seguinte: monstros
+# mais fortes e prêmio maior, sem fim. Dá para voltar a um nível mais fácil.
+const MODOS_COM_NIVEL := ["horda", "colosso", "refugio", "cacada"]
+const NIVEL_VIDA := {"horda": 1.34, "cacada": 1.30, "colosso": 1.0, "refugio": 1.34}
+const NIVEL_DANO := {"horda": 1.18, "cacada": 1.16, "colosso": 1.22, "refugio": 1.18}
+var modo_aberto := ""     # o modo com a janela aberta, na aba Modos
+var modo_nivel := {}      # nível escolhido em cada modo
+
+
+func nivel_max_modo(id: String) -> int:
+	return maxi(1, int(prog.get("modo_nv", {}).get(id, 1)) if prog.get("modo_nv", {}) is Dictionary else 1)
+
+
+func nivel_do_modo(id: String) -> int:
+	return clampi(int(modo_nivel.get(id, 999)), 1, nivel_max_modo(id))
+
+
+func esp_nv() -> int:
+	return int(esp.get("nv", 1))
+
+
 func comecar_modo(id: String) -> void:
+	modo_aberto = ""
 	if id == "abismo":
 		comecar_abismo()
 		return
@@ -6325,7 +6418,8 @@ func comecar_modo(id: String) -> void:
 	tremor = 0.0
 	msg_t = 0.0
 	esp = {"id": id, "t": 0.0, "fim": "", "habs": [], "onda": 0, "fila": [], "t_spawn": 1.5, "t_tiro": 0.6,
-		"t_extra": 3.0, "pausa": 1.0, "premio": 0, "pontos": 0, "limpa": true, "acc": 0.0}
+		"t_extra": 3.0, "pausa": 1.0, "premio": 0, "pontos": 0, "limpa": true, "acc": 0.0,
+		"nv": nivel_do_modo(id) if id in MODOS_COM_NIVEL else 1}
 	hp_max = calc_hp_max()
 	hp = hp_max
 	tela = "especial"
@@ -6354,7 +6448,7 @@ func comecar_modo(id: String) -> void:
 			esp["dano"] = 0.0
 			esp["ataques"] = []
 			esp["t_ataque"] = 2.5
-			var vida := dano_base_esp() * 1000.0
+			var vida := dano_base_esp() * 1000.0   # igual em todos os níveis: o recorde de dano continua valendo
 			esp["boss"] = {"hp": vida, "hp_max": vida, "flash": 0.0, "hp_vis": vida}
 			esp["fx"] = []
 			esp["raios"] = []
@@ -6509,6 +6603,8 @@ func atualizar_tiros_m(dt: float) -> void:
 
 func ferir_kx(dano: float) -> void:
 	dano *= mult_dano_recebido()
+	if str(esp.get("id", "")) == "colosso":
+		dano *= pow(float(NIVEL_DANO["colosso"]), esp_nv() - 1)
 	var antes := dano
 	if escudo > 0:
 		var tira := minf(escudo, dano)
@@ -6867,7 +6963,7 @@ func atualizar_colosso(dt: float) -> void:
 			return
 	esp["t_ataque"] -= dt
 	if esp["t_ataque"] <= 0:
-		esp["t_ataque"] = maxf(0.85, 2.3 - t * 0.016)
+		esp["t_ataque"] = maxf(0.62, (2.3 - t * 0.016) * maxf(0.7, 1.0 - 0.03 * (esp_nv() - 1)))
 		var tipos := ["pisada", "faixa", "onda", "chuva"] if t > 20 else ["pisada", "faixa"]
 		match tipos.pick_random():
 			"pisada":
@@ -7101,7 +7197,14 @@ func terminar_modo(venceu: bool) -> void:
 			premio = int(esp["dano"] / (14.0 * (1.0 + cresce_esp()) * mult_dano()) / 100.0) + (8 if esp.get("matou", false) else 0)
 		"refugio":
 			premio = int(esp["t"] / 20.0) + (6 if venceu else 0)
-	premio = int(premio * (1.0 + mundo_de(nv_esp()) / 12.0))
+	premio = int(premio * (1.0 + mundo_de(nv_esp()) / 12.0) * (1.0 + 0.2 * (esp_nv() - 1)))
+	if venceu and id in MODOS_COM_NIVEL and esp_nv() >= nivel_max_modo(id):
+		# venceu no nível mais alto que tinha: abre o próximo
+		var mn: Dictionary = prog.get("modo_nv", {}) if prog.get("modo_nv", {}) is Dictionary else {}
+		mn[id] = esp_nv() + 1
+		prog["modo_nv"] = mn
+		modo_nivel[id] = esp_nv() + 1
+		esp["abriu"] = true
 	esp["premio"] = premio
 	esp["pontos"] = pontos
 	prog["fragmentos"] = int(prog["fragmentos"]) + premio
@@ -7776,16 +7879,25 @@ func desenhar_punho(c: Vector2, alfa: float) -> void:
 
 
 func desenhar_fim_esp() -> void:
-	draw_rect(TELA, Color(0.02, 0.01, 0.03, 0.84))
+	draw_rect(TELA, Color(0.02, 0.01, 0.03, 0.80))
 	var venceu: bool = esp["fim"] == "venceu"
 	var id: String = esp["id"]
-	var base := Vector2(LARG / 2, ALT / 2 - 110)
-	brilho_suave(base + Vector2(0, -70), 120, OURO if venceu else VERMELHO, 0.7)
-	desenhar_arte("kravenox", base, 140, false, Color.WHITE if venceu else Color(0.45, 0.4, 0.5))
-	var titulo := "NOVO RECORDE!" if esp.get("recorde", false) else ("VITÓRIA!" if venceu else "FIM")
+	var bom: bool = venceu or esp.get("recorde", false)
+	var base := Vector2(LARG / 2, ALT / 2 - 118)
+	if bom:
+		for k in 12:
+			var a := tempo * 0.35 + k * TAU / 12
+			var c0 := base + Vector2(0, -78)
+			draw_polygon(PackedVector2Array([c0, c0 + Vector2.from_angle(a - 0.11) * 330, c0 + Vector2.from_angle(a + 0.11) * 330]), PackedColorArray([Color(OURO, 0.30), Color(OURO, 0), Color(OURO, 0)]))
+	brilho_suave(base + Vector2(0, -70), 130, OURO if bom else VERMELHO, 0.8)
+	desenhar_arte("kravenox", base, 150, false, Color.WHITE if bom else Color(0.45, 0.4, 0.5))
+	var titulo := "NOVO RECORDE!" if esp.get("recorde", false) and not venceu else ("VITÓRIA!" if venceu else "FIM")
 	if id == "duelo":
 		titulo = "VOCÊ VENCEU!" if venceu else "VOCÊ PERDEU"
-	escrever(titulo, Vector2(LARG / 2, ALT / 2 - 76), 26, OURO if venceu or esp.get("recorde", false) else VERMELHO, true, fonte_titulo)
+	var pn := Rect2(24, ALT / 2 - 112, LARG - 48, 188)
+	placa9("painel", pn, 24)
+	placa9("fita", Rect2(34, pn.position.y - 25, LARG - 68, 54), 18)
+	letreiro(titulo, Vector2(LARG / 2, pn.position.y + 1), 26, 350, Color8(255, 240, 205) if bom else Color8(255, 190, 180), Color8(222, 150, 60) if bom else Color8(170, 30, 36))
 	var t2 := ""
 	if id == "duelo":
 		titulo = "VOCÊ VENCEU!" if venceu else "VOCÊ PERDEU"
@@ -7807,20 +7919,24 @@ func desenhar_fim_esp() -> void:
 		"colosso":
 			t2 = ("Derrubou o Gigante! " if esp.get("matou", false) else "") + "Dano total: %d" % int(esp["pontos"])
 			if int(esp.get("golpes_ordem", 0)) > 0:
-				escrever(tx("+%d golpes no Gigante da Ordem") % int(esp["golpes_ordem"]), Vector2(LARG / 2, ALT / 2 + 290), 14, Color8(200, 170, 255), false)
+				escrever(tx("+%d golpes no Gigante da Ordem") % int(esp["golpes_ordem"]), Vector2(LARG / 2, ALT / 2 + 240), 14, Color8(200, 170, 255), true)
 		"refugio":
 			t2 = "Chegou ao amanhecer!" if venceu else "Aguentou %d:%02d" % [int(esp["pontos"]) / 60, int(esp["pontos"]) % 60]
-	escrever(t2, Vector2(LARG / 2, ALT / 2 - 42), 17, BRANCO)
-	cristal(Vector2(LARG / 2 - 58, ALT / 2 - 8), 9, VERMELHO)
-	escrever_esq("+%d fragmentos" % int(esp["premio"]), Vector2(LARG / 2 - 42, ALT / 2), 19, Color8(255, 170, 160))
+	escrever_caber(t2, Vector2(LARG / 2, ALT / 2 - 62), 18, BRANCO, 390)
+	icone_ui("fragmento", Vector2(LARG / 2 - 78, ALT / 2 - 24), 36)
+	escrever_esq("+%d fragmentos" % int(esp["premio"]), Vector2(LARG / 2 - 54, ALT / 2 - 16), 22, Color8(255, 190, 176))
 	if id == "duelo":
 		var op: Dictionary = duelo.get("op", {})
-		escrever(tx("Você: onda %d  ·  %s: onda %d") % [int(esp["onda"]), nome_op(), int(op.get("onda", 0))], Vector2(LARG / 2, ALT / 2 + 18), 14, CINZA, false)
-		botao(botoes()["denovo"], "Revanche" if ws != null else "Nova sala", OURO, true, true)
+		escrever_caber(tx("Você: onda %d  ·  %s: onda %d") % [int(esp["onda"]), nome_op(), int(op.get("onda", 0))], Vector2(LARG / 2, ALT / 2 + 20), 15, Color8(206, 198, 216), 390, false)
+		botao(botoes()["denovo"], "Revanche" if ws != null else "Nova sala", VERMELHO, true, true)
 		botao(botoes()["mundos"], "Sair", AZUL)
 		return
-	escrever(texto_rec(id), Vector2(LARG / 2, ALT / 2 + 18), 14, CINZA, false)
-	botao(botoes()["denovo"], "Jogar de novo", OURO, true, true)
+	if esp.get("abriu", false):
+		escrever_caber(tx("Nível %d aberto!") % (esp_nv() + 1), Vector2(LARG / 2, ALT / 2 + 16), 20, OURO, 390, true, fonte_titulo)
+	else:
+		escrever_caber(tx("Nível %d") % esp_nv(), Vector2(LARG / 2, ALT / 2 + 14), 17, OURO, 390, true, fonte_titulo)
+	escrever_caber(texto_rec(id), Vector2(LARG / 2, ALT / 2 + 42), 14, Color8(206, 198, 216), 390, false)
+	botao(botoes()["denovo"], "Próximo nível" if esp.get("abriu", false) else ("Jogar de novo" if venceu else "Tentar de novo"), VERMELHO, true, true)
 	botao(botoes()["mundos"], "Modos", AZUL)
 
 
@@ -7844,14 +7960,75 @@ func desenhar_modos() -> void:
 		escrever_esq(m["nome"], r.position + Vector2(88, 25), 16, Color8(250, 214, 140) if ok else CINZA, fonte_titulo)
 		if ok:
 			texto_quebrado(m["desc"], r.position + Vector2(88, 30), r.size.x - 104, 13, Color8(224, 216, 232), 2)
-			escrever_esq(texto_rec(m["id"]), r.position + Vector2(88, 80), 12, Color8(200, 170, 255))
+			var tr := tx(texto_rec(m["id"]))
+			if m["id"] in MODOS_COM_NIVEL:
+				tr = tx("Nível %d") % nivel_max_modo(m["id"]) + "  ·  " + tr
+			escrever_esq(tr, r.position + Vector2(88, 80), 12, Color8(200, 170, 255))
 		else:
 			icone_ui("cadeado", r.position + Vector2(r.size.x - 34, r.size.y / 2), 28)
 			escrever_esq("Vença o capítulo %d para liberar" % (int(m["desde"]) - 1), r.position + Vector2(88, 52), 14, CINZA)
 	seta_de_mais()
 	cabecalho("MODOS", "Jeitos diferentes de jogar. Todos dão fragmentos.")
 	desenhar_abas()
+	desenhar_janela_modo()
 	desenhar_popup()
+
+
+func ret_janela_modo() -> Rect2:
+	return Rect2(28, ALT / 2 - 200, LARG - 56, 380)
+
+
+func desenhar_janela_modo() -> void:
+	if modo_aberto == "":
+		return
+	var m := {}
+	for x in lista_modos():
+		if x["id"] == modo_aberto:
+			m = x
+	if m.is_empty():
+		return
+	draw_rect(TELA, Color(0, 0, 0, 0.66))
+	var r := ret_janela_modo()
+	placa9("painel", r, 24)
+	placa9("fita", Rect2(LARG / 2 - 160, r.position.y - 26, 320, 54), 18)
+	letreiro(tx(m["nome"]).to_upper(), Vector2(LARG / 2, r.position.y), 24, 260)
+	var c := Vector2(LARG / 2, r.position.y + 78)
+	draw_texture_rect(ui("botao_redondo"), Rect2(c - Vector2(46, 46), Vector2(92, 92)), false)
+	brilho_suave(c, 50, OURO, 0.5)
+	icone_ui(modo_aberto, c, 60)
+	texto_quebrado(m["desc"], Vector2(r.position.x + 28, r.position.y + 130), r.size.x - 56, 15, Color8(232, 224, 238), 3, true)
+	# escolha do nível
+	var nv := nivel_do_modo(modo_aberto)
+	var mx := nivel_max_modo(modo_aberto)
+	var y := r.position.y + 226
+	placa9("barra", Rect2(LARG / 2 - 92, y - 25, 184, 50), 12)
+	escrever(tx("Nível %d") % nv, Vector2(LARG / 2, y - 6), 21, OURO if nv == mx else BRANCO, true, fonte_titulo)
+	escrever_caber("o mais alto que você abriu" if nv == mx else "já vencido", Vector2(LARG / 2, y + 13), 12, Color8(206, 198, 216), 170, false)
+	icone_ui("seta", Vector2(LARG / 2 - 126, y), 36, Color.WHITE if nv > 1 else Color(0.35, 0.32, 0.4, 0.7), PI)
+	icone_ui("seta", Vector2(LARG / 2 + 126, y), 36, Color.WHITE if nv < mx else Color(0.35, 0.32, 0.4, 0.7))
+	escrever_caber(tx("Perigo ×%s · prêmio ×%s") % [String.num(pow(maxf(float(NIVEL_VIDA[modo_aberto]), float(NIVEL_DANO[modo_aberto])), nv - 1), 1).replace(".", "," if idioma == "pt" else "."),
+		String.num(1.0 + 0.2 * (nv - 1), 1).replace(".", "," if idioma == "pt" else ".")], Vector2(LARG / 2, y + 42), 14, Color8(255, 200, 150), r.size.x - 40)
+	escrever_caber(texto_rec(modo_aberto), Vector2(LARG / 2, y + 62), 13, Color8(200, 170, 255), r.size.x - 40, false)
+	botao_ic(ret_jogar_modo(), "Jogar", VERMELHO, "batalha", true)
+	icone_ui("fechar", r.position + Vector2(r.size.x - 26, 30), 26)
+
+
+func ret_jogar_modo() -> Rect2:
+	var r := ret_janela_modo()
+	return Rect2(LARG / 2 - 120, r.end.y - 76, 240, 56)
+
+
+func clique_janela_modo(p: Vector2) -> void:
+	var r := ret_janela_modo()
+	var y := r.position.y + 226
+	if ret_jogar_modo().has_point(p):
+		comecar_modo(modo_aberto)
+	elif Rect2(LARG / 2 - 160, y - 34, 68, 68).has_point(p):
+		modo_nivel[modo_aberto] = maxi(1, nivel_do_modo(modo_aberto) - 1)
+	elif Rect2(LARG / 2 + 92, y - 34, 68, 68).has_point(p):
+		modo_nivel[modo_aberto] = mini(nivel_max_modo(modo_aberto), nivel_do_modo(modo_aberto) + 1)
+	elif not r.has_point(p) or Rect2(r.end.x - 52, r.position.y + 2, 50, 52).has_point(p):
+		modo_aberto = ""
 
 
 func ret_modo(i: int) -> Rect2:
@@ -9468,7 +9645,10 @@ func checar_poder() -> void:
 		return
 	var pe: Dictionary = prog.get("poder_env", {})
 	var v := poder()
-	if int(pe.get("v", -1)) == v and agora() - float(pe.get("t", 0.0)) < 6 * 3600:
+	var faz := agora() - float(pe.get("t", 0.0))
+	if faz < 120.0:
+		return   # no máximo um envio a cada 2 minutos
+	if int(pe.get("v", -1)) == v and faz < 6 * 3600:
 		enviar_perfil()
 		return
 	prog["poder_env"] = {"v": v, "t": agora()}
@@ -9971,7 +10151,7 @@ func apagar_saves() -> void:
 
 # ------------------------------------------------------------ progresso salvo na conta (16/11)
 # Com conta, o jogo guarda uma cópia do progresso no servidor (no máximo uma
-# vez por minuto, e sempre que o app vai para segundo plano). Se o celular
+# vez a cada 2 minutos e meio, e sempre que o app vai para segundo plano). Se o celular
 # perder o save, ou em outro celular, ao entrar na conta o progresso volta.
 # O servidor nunca troca um save grande por um bem menor (celular zerado).
 var ultimo_up := 0.0
@@ -9988,7 +10168,7 @@ func save_para_nuvem() -> Dictionary:
 func subir_save(agora_mesmo := false, forcar := false) -> void:
 	if robo or subindo or conta() == "" or str(prog.get("token", "")) == "" or not online_disponivel():
 		return
-	if not agora_mesmo and agora() - ultimo_up < 60.0:
+	if not agora_mesmo and agora() - ultimo_up < 150.0:
 		return
 	subindo = true
 	ultimo_up = agora()

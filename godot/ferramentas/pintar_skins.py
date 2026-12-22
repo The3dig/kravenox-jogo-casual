@@ -31,7 +31,8 @@ SKINS = {
     "obsidiana": ((4, 2, 10), (60, 40, 90), (190, 120, 255)),
     "aurora": ((10, 40, 50), (120, 240, 210), (255, 150, 230)),
 }
-FONTES = [("assets/arte/kravenox.png", "kravenox.png")] + [("assets/kravenox-passo-%d.png" % n, "kravenox-passo-%d.png" % n) for n in range(4)]
+# 22/12: a frente vem da versão em alta da estátua (ferramentas/loja/icone.py)
+FONTES = [("ferramentas/loja/kravenox-escuro.png", "kravenox.png")] + [("assets/kravenox-passo-%d.png" % n, "kravenox-passo-%d.png" % n) for n in range(4)]
 
 
 def mistura(a, b, t):

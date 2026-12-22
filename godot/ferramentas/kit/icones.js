@@ -100,6 +100,7 @@ module.exports = {
   vender: { svg: `<circle cx="32" cy="32" r="28" fill="url(#ouro)"/><circle cx="32" cy="32" r="22" fill="none" stroke="#7a4b12" stroke-width="2"/><path d="M39 22 C36 17 25 18 25 25 C25 33 40 30 40 39 C40 47 27 48 24 41 M32 13v38" fill="none" stroke="#6b3d0c" stroke-width="4.4" stroke-linecap="round"/>` },
   torre: { brilho: '#a060ff', svg: `<path d="M16 62 L20 26 H12 V8 H21 V15 H27 V6 H37 V15 H43 V8 H52 V26 H44 L48 62 Z" fill="url(#pedra)"/><path d="M25 62 V46 Q32 38 39 46 V62 Z" fill="#140c1c"/><rect x="28.5" y="27" width="7" height="11" rx="3" fill="#ffd070"/><path d="M20 26h24M19 38h8M38 40h8M18 50h6" stroke="#1d1626" stroke-width="1.6"/>` },
   tocha: { brilho: '#ff9040', svg: `<path d="M27 30 H37 L34.4 62 H29.6 Z" fill="url(#madeira)"/><path d="M22 27 H42 L39 36 H25 Z" fill="url(#ferro2)"/><path d="M32 1 C35 11 45 14 42 24 C40 30 36 31 32 31 C27 31 22 29 22 22 C23 16 28 15 28 9 C30 11 31 14 31.5 16 C33.500 11 33 6 32 1 Z" fill="url(#fogo)"/><path d="M32 15 C35 19 37 22 36 26 C35 29 33.500 30 32 30 C29 30 27 28 28 25 C28.500 22 31 20 32 15 Z" fill="#fff3b8"/>` },
+  fechar: { svg: `<path d="M12 12 L52 52 M52 12 L12 52" fill="none" stroke="url(#ouro)" stroke-width="10" stroke-linecap="round"/>` },
   dado: { brilho: '#70b0ff', svg: `<path d="M50 14 A24 24 0 0 0 10 24 M14 50 A24 24 0 0 0 54 40" fill="none" stroke="url(#azulG)" stroke-width="7" stroke-linecap="round"/><path d="M52 2 V21 H33 Z M12 62 V43 H31 Z" fill="url(#azulG)"/>` },
 };
 module.exports.trofeu = module.exports.conquistas;

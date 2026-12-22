@@ -1,0 +1,15 @@
+# ajusta os .import: mipmaps nas peças do kit e nas artes; fundos em WebP com perdas
+import glob,re,sys
+import os
+P=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','')
+def muda(f,pares):
+    s=open(f).read(); o=s
+    for k,v in pares.items(): s=re.sub(r'^'+re.escape(k)+r'=.*$',k+'='+v,s,flags=re.M)
+    if s!=o: open(f,'w').write(s); return 1
+    return 0
+n=0
+for f in glob.glob(P+'assets/ui/*.import'): n+=muda(f,{'mipmaps/generate':'true','compress/mode':'0','process/fix_alpha_border':'true'})
+for f in glob.glob(P+'assets/fundos/*.import'): n+=muda(f,{'compress/mode':'1','compress/lossy_quality':'0.82','mipmaps/generate':'false'})
+for f in glob.glob(P+'assets/skins/*/kravenox.png.import')+[P+'assets/arte/kravenox.png.import']: n+=muda(f,{'compress/mode':'1','compress/lossy_quality':'0.9'})
+for f in glob.glob(P+'assets/mundos/*.import')+glob.glob(P+'assets/jogos/*.import')+[P+'assets/arte/cratera.png.import']: n+=muda(f,{'compress/mode':'1','compress/lossy_quality':'0.88'})
+print(n,'imports ajustados')

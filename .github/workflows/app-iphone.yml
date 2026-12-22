@@ -14,19 +14,21 @@ permissions:
 
 jobs:
   ipa:
-    runs-on: macos-15
+    # macos-26 tem o Xcode 26: desde 28/04/2026 a App Store só aceita app feito com o SDK do iOS 26
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
 
-      - name: Baixar o Godot 4.5 e o modelo de iPhone
+      - name: Baixar o Godot 4.7.2 e o modelo de iPhone
         run: |
-          curl -sSL -o godot.zip https://github.com/godotengine/godot/releases/download/4.5-stable/Godot_v4.5-stable_macos.universal.zip
+          curl -sSL -o godot.zip https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_macos.universal.zip
           unzip -q godot.zip
-          python3 godot/ferramentas/baixar_modelo.py ios.zip "$HOME/Library/Application Support/Godot/export_templates/4.5.stable"
+          python3 godot/ferramentas/baixar_modelo.py ios.zip "$HOME/Library/Application Support/Godot/export_templates/4.7.2.stable"
 
       - name: Gerar o projeto do Xcode
         run: |
           cd godot
+          sed -i '' "s#^application/version=.*#application/version=\"${{ github.run_number }}\"#" export_presets.cfg
           ../Godot.app/Contents/MacOS/Godot --headless --import || true
           rm -rf build/ios && mkdir -p build/ios
           ../Godot.app/Contents/MacOS/Godot --headless --export-release "iOS" build/ios/Kravenox.ipa

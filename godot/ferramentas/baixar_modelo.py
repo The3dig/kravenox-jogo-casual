@@ -1,14 +1,14 @@
 """Baixa só um arquivo de dentro dos modelos de exportação do Godot (1,3 GB),
 lendo pedaços do zip pela internet, sem baixar o pacote inteiro.
 
-Uso: python3 baixar_modelo.py <arquivo, ex.: ios.zip> <pasta de destino>
+Uso: python3 baixar_modelo.py <arquivos, ex.: ios.zip ou a.apk,b.zip> <pasta de destino>
 """
 import os
 import sys
 import urllib.request
 import zipfile
 
-URL = "https://github.com/godotengine/godot/releases/download/4.5-stable/Godot_v4.5-stable_export_templates.tpz"
+URL = "https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_export_templates.tpz"
 
 
 class Remoto:
@@ -38,11 +38,11 @@ class Remoto:
         return dados
 
 
-alvo, destino = sys.argv[1], sys.argv[2]
+alvos, destino = sys.argv[1].split(","), sys.argv[2]
 os.makedirs(destino, exist_ok=True)
 z = zipfile.ZipFile(Remoto(URL))
 for nome in z.namelist():
-    if nome.endswith("/" + alvo) or nome.endswith("version.txt"):
+    if nome.split("/")[-1] in alvos or nome.endswith("version.txt"):
         with z.open(nome) as orig, open(os.path.join(destino, os.path.basename(nome)), "wb") as out:
             while True:
                 bloco = orig.read(1 << 20)
