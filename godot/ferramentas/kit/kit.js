@@ -60,6 +60,16 @@ ${lin('cinzaG', [[0, '#b5afc0'], [1, '#5e576c']])}
   <feDiffuseLighting in="n" surfaceScale="1.7" diffuseConstant="1.15" lighting-color="#fff" result="d"><feDistantLight azimuth="235" elevation="58"/></feDiffuseLighting>
   <feComposite in="SourceGraphic" in2="d" operator="arithmetic" k1="1.25" k2="-.02" result="l"/><feComposite in="l" in2="SourceAlpha" operator="in"/>
 </filter>
+<filter id="bicho" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
+  <feMorphology in="SourceAlpha" operator="dilate" radius="1.6" result="g"/><feFlood flood-color="#0a0612"/><feComposite in2="g" operator="in" result="fora"/>
+  <feTurbulence type="fractalNoise" baseFrequency=".055 .07" numOctaves="4" seed="11" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .75 .75 0 0 -.25" result="na"/>
+  <feGaussianBlur in="SourceAlpha" stdDeviation="3.4" result="domo"/><feComposite in="domo" in2="na" operator="arithmetic" k2=".58" k3=".46" result="alt"/>
+  <feDiffuseLighting in="alt" surfaceScale="13" diffuseConstant="1.15" lighting-color="#fff" result="d"><feDistantLight azimuth="238" elevation="52"/></feDiffuseLighting>
+  <feComposite in="SourceGraphic" in2="d" operator="arithmetic" k1="1.0" k2="-.03" result="l"/><feComposite in="l" in2="SourceAlpha" operator="in" result="corpo"/>
+  <feSpecularLighting in="alt" surfaceScale="9" specularConstant=".55" specularExponent="16" lighting-color="#a874ff" result="r"><feDistantLight azimuth="35" elevation="24"/></feSpecularLighting><feComposite in="r" in2="SourceAlpha" operator="in" result="contraluz"/>
+  <feSpecularLighting in="alt" surfaceScale="6" specularConstant=".22" specularExponent="22" lighting-color="#fff" result="e"><feDistantLight azimuth="238" elevation="48"/></feSpecularLighting><feComposite in="e" in2="SourceAlpha" operator="in" result="brilho"/>
+  <feMerge><feMergeNode in="fora"/><feMergeNode in="corpo"/><feMergeNode in="contraluz"/><feMergeNode in="brilho"/></feMerge>
+</filter>
 <filter id="borrar" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5"/></filter>
 <filter id="borrar2" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2"/></filter>
 </defs>`;
@@ -223,5 +233,11 @@ for (const c of Object.keys(CORES)) PECAS['botao_' + c] = [64, 48, botao(64, 48,
   let n = 0;
   for (const [nome, [w, h, svg]] of Object.entries(PECAS)) if (!so.length || so.includes(nome)) { await tirar(nome, w, h, svg); n++; }
   for (const [nome, ic] of Object.entries(icones)) if (!so.length || so.includes(nome) || so.includes('icones')) { await tirar('ic_' + nome, 72, 72, `<g transform="translate(4 4)" ><g filter="url(#relevo)">${ic.svg}</g></g>`, p2); n++; }
+  // monstros: vão para assets/arte, em 2x
+  const bichos = require('./monstros.js'), arte = process.env.ARTE || path.join(saida, '../arte');
+  for (const [nome, m] of Object.entries(bichos)) if (!so.length || so.includes(nome) || so.includes('monstros')) {
+    const f = saida; await p2.setContent(`<style>*{margin:0;padding:0}body{background:transparent}svg{display:block}</style><svg id="a" xmlns="http://www.w3.org/2000/svg" width="${m.w + 16}" height="${m.h + 12}" viewBox="-8 -8 ${m.w + 16} ${m.h + 12}">${DEFS}<defs>${m.defs || ''}</defs>${m.atras || ''}<g filter="url(#bicho)">${m.svg}</g>${m.frente || ''}</svg>`);
+    await p2.locator('#a').screenshot({ path: `${arte}/${nome}.png`, omitBackground: true }); n++;
+  }
   await b.close(); console.log(n, 'imagens em', saida);
 })();

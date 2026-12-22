@@ -81,7 +81,7 @@ const CAPITULOS := [
 ]
 # Começa simples: cada poder e cada monstro aparece a partir de um capítulo.
 const ITEM_DESDE := {"garras": 1, "espinhos": 1, "cristal": 1, "raio": 2, "passo": 3, "esmagamento": 5, "fonte": 7, "rasgo": 9, "escudo": 4, "corrida": 6}
-const MONSTRO_DESDE := {"larva": 1, "esfera": 2, "verme": 4, "sentinela": 6}
+const MONSTRO_DESDE := {"larva": 1, "esfera": 2, "verme": 4, "sentinela": 6, "raiz": 10, "eco": 14, "fragmento": 18, "soldado": 26, "servo": 37}
 # Melhorias permanentes, compradas com fragmentos ganhos a cada missão.
 const MELHORIAS := [
 	{"id": "vida", "nome": "Couraça de Espinhos", "desc": "+20 de vida", "max": 20, "custo": 4},
@@ -223,11 +223,19 @@ const NOVIDADES := [
 const DESC_MONSTROS := {
 	"larva": "Larvas grandes, cinza-arroxeadas, de olhos roxos e boca cheia de dentes. Racham o chão com veios de energia roxa por onde passam.",
 	"esfera": "Pequeno autômato redondo de um olho roxo e patas em garra, visto na Cratera do Cisma.",
-	"verme": "Vermes esverdeados de boca aberta e dentes afiados, que cercam o Kravenox. (O livro ainda não deu nome a eles.)",
+	"verme": "Vermes esverdeados de boca aberta e dentes afiados, que cercam o Kravenox.",
 	"sentinela": "Guerreiros de armadura negra rachada por veios roxos, olhos roxos e espadas. Andam em grupo.",
-	"larvamae": "A maior das Larvas da Essência. Chefe do Quadros do Cisma: chama larvas menores.",
-	"semrosto": "Uma Sentinela do Vazio sem rosto, maior que as outras. Chefe do Quadros do Cisma: chama sentinelas esféricas.",
-	"thornox": "O irmão do Kravenox. Chefe do último capítulo de cada mundo.",
+	"larvamae": "A maior das Larvas da Essência. Chama larvas menores.",
+	"semrosto": "Uma Sentinela do Vazio sem rosto, maior que as outras. Chama sentinelas esféricas.",
+	"thornox": "O irmão do Kravenox. Espera no último capítulo de cada mundo.",
+	"raiz": "Raízes que andam e se alimentam do Vazio. Curam os monstros que ficam perto delas: acabe com elas primeiro.",
+	"eco": "O que sobrou de quem o Cisma levou, sussurrando o seu nome. Quando some, volta mais uma vez, mais fraco.",
+	"fragmento": "Pedaço de cristal com vontade própria. A cada golpe que leva, fica mais rápido.",
+	"soldado": "Quatro braços, quatro armas e a pele de pedra: golpes fracos quase não fazem nada. Junte poderes e bata forte.",
+	"servo": "Vem das nuvens, com asas de cristal. Desvia de um golpe a cada três.",
+	"coisa": "Dormia no fundo do reino até os sinos tocarem. Solta uma onda de energia: fique longe quando ela acende.",
+	"devorador": "A asa que cobre o céu. Mergulha em cima do Kravenox.",
+	"reivazio": "O dono do Trono do Vazio. Apaga quadros do caminho por alguns segundos.",
 }
 
 # Paleta da fantasia sombria: preto azulado, roxo do Vazio, vermelho do
@@ -273,8 +281,34 @@ var MONSTROS := {
 	"larvamae": {"nome": "Larva-Mãe", "hp": 420.0, "vel": 18.0, "dano": 20.0, "premio": 40, "img": "larva", "alt": 118.0, "anda": "rasteja", "chefe": true, "tinta": Color(1.0, 0.72, 0.95)},
 	"semrosto": {"nome": "Sentinela sem Rosto", "hp": 1100.0, "vel": 14.0, "dano": 28.0, "premio": 80, "img": "sentinela", "alt": 150.0, "anda": "marcha", "chefe": true, "tinta": Color(0.8, 0.7, 1.0)},
 	"thornox": {"nome": "Thornox", "hp": 2300.0, "vel": 16.0, "dano": 35.0, "premio": 0, "img": "thornox", "alt": 130.0, "anda": "marcha", "chefe": true},
+	# 22/12: monstros e chefes do RPG do livro (kravenox-jogar/rpg), cada um com um jeito
+	"raiz": {"nome": "Raiz Rastejante", "hp": 44.0, "vel": 27.0, "dano": 7.0, "premio": 4, "img": "raiz", "alt": 70.0, "anda": "rasteja"},
+	"eco": {"nome": "Eco Faminto", "hp": 21.0, "vel": 48.0, "dano": 6.0, "premio": 3, "img": "eco", "alt": 64.0, "anda": "flutua"},
+	"fragmento": {"nome": "Fragmento Errante", "hp": 18.0, "vel": 52.0, "dano": 6.0, "premio": 3, "img": "fragmento", "alt": 56.0, "anda": "gira"},
+	"soldado": {"nome": "Soldado de Pedra", "hp": 42.0, "vel": 28.0, "dano": 10.0, "premio": 5, "img": "soldado", "alt": 82.0, "anda": "marcha"},
+	"servo": {"nome": "Servo do Primeiro", "hp": 20.0, "vel": 74.0, "dano": 6.0, "premio": 3, "img": "servo", "alt": 58.0, "anda": "flutua"},
+	"coisa": {"nome": "A Coisa que Dormia", "hp": 900.0, "vel": 17.0, "dano": 26.0, "premio": 60, "img": "coisa", "alt": 138.0, "anda": "marcha", "chefe": true},
+	"devorador": {"nome": "O Primeiro Devorador", "hp": 1000.0, "vel": 22.0, "dano": 26.0, "premio": 60, "img": "devorador", "alt": 122.0, "anda": "flutua", "chefe": true},
+	"reivazio": {"nome": "O Rei do Vazio", "hp": 1400.0, "vel": 15.0, "dano": 30.0, "premio": 80, "img": "reivazio", "alt": 146.0, "anda": "flutua", "chefe": true},
 }
-const FILHOTES := {"larvamae": "larva", "semrosto": "esfera", "thornox": "verme"}
+const FILHOTES := {"larvamae": "larva", "semrosto": "esfera", "thornox": "verme", "coisa": "raiz", "devorador": "esfera", "reivazio": "eco"}
+const MULT_CHEFE := {"larvamae": 1.0, "semrosto": 1.4, "thornox": 1.8, "coisa": 1.25, "devorador": 1.25, "reivazio": 1.55}
+# Quem aparece em cada mundo (o primeiro é o mais comum). Até o mundo 2, os
+# monstros entram um a um, por capítulo (MONSTRO_DESDE).
+const FAUNA := [
+	["larva", "esfera", "verme", "sentinela"], ["larva", "esfera", "verme", "sentinela"], ["larva", "esfera", "sentinela", "raiz"],
+	["sentinela", "larva", "verme", "eco"], ["esfera", "raiz", "eco", "fragmento"], ["fragmento", "esfera", "eco", "sentinela"],
+	["verme", "raiz", "soldado", "larva"], ["sentinela", "eco", "verme", "soldado"], ["eco", "larva", "fragmento", "sentinela"],
+	["soldado", "fragmento", "servo", "verme"], ["servo", "raiz", "fragmento", "soldado"], ["eco", "esfera", "larva", "fragmento"],
+	["verme", "sentinela", "raiz", "soldado"], ["eco", "servo", "fragmento", "esfera"], ["sentinela", "eco", "larva", "soldado"],
+	["servo", "fragmento", "esfera", "eco"], ["larva", "raiz", "servo", "soldado"], ["fragmento", "servo", "sentinela", "eco"],
+	["raiz", "verme", "servo", "soldado"],
+]
+# 22/12: os chefes que travavam quem está começando (medido com 16 campanhas de robô:
+# os capítulos 3, 4 e 8 derrubavam em média 1 vez cada; agora, menos da metade).
+const CHEFE_SUAVE := {2: 0.95, 3: 0.72, 4: 0.72, 7: 0.92, 8: 0.80, 11: 0.88, 12: 0.84}
+# Chefes que têm a ver com o capítulo do livro.
+const CHEFE_DO_CAP := {7: "coisa", 17: "semrosto", 34: "reivazio", 45: "devorador"}
 
 var fonte: Font          # texto corrido (Alegreya Sans)
 var fonte_titulo: Font   # títulos (Cinzel)
@@ -399,8 +433,7 @@ func _ready() -> void:
 	cinzel.base_font = load("res://fontes/cinzel.ttf")
 	cinzel.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): 700}
 	fonte_titulo = cinzel
-	for nome in ["kravenox", "thornox", "larva", "esfera", "verme", "sentinela"]:
-		carregar(nome)
+	carregar("kravenox")
 	# o andar do Kravenox: os 4 quadros de passo do Cratera do Cisma
 	for n in 4:
 		carregar("kravenox-passo-%d" % n, "")
@@ -581,9 +614,8 @@ func carregar(nome: String, pasta := "arte") -> void:
 	var cor := img.duplicate()
 	cor.generate_mipmaps()
 	tex[nome] = ImageTexture.create_from_image(cor)
-	for y in img.get_height():
-		for x in img.get_width():
-			img.set_pixel(x, y, Color(1, 1, 1, img.get_pixel(x, y).a))
+	img.adjust_bcs(1.0, 0.0, 1.0)   # tudo cinza médio...
+	img.adjust_bcs(2.0, 1.0, 1.0)   # ...e o dobro do brilho: branco, com a mesma transparência
 	img.generate_mipmaps()
 	tex_branca[nome] = ImageTexture.create_from_image(img)
 
@@ -1333,15 +1365,9 @@ func iniciar_onda() -> void:
 	vender = false
 	combo = 0
 	evoluir_lendarias()
-	var tipos := ["larva", "larva", "larva", "larva"]
-	if capitulo >= MONSTRO_DESDE["esfera"]:
-		tipos += ["esfera", "esfera", "esfera"]
-	if capitulo >= MONSTRO_DESDE["verme"]:
-		tipos += ["verme", "verme"]
-	if capitulo >= MONSTRO_DESDE["sentinela"]:
-		tipos += ["sentinela", "sentinela"]
-	if capitulo >= 12:
-		tipos += ["verme", "sentinela"]
+	apagados = {}
+	var tipos := tipos_do_capitulo(capitulo)
+	equilibrar_fauna(tipos)
 	fila = []
 	for _i in mini(46, 4 + onda * 2 + mini(8, (capitulo - 1) / 3)):
 		fila.append(tipos.pick_random())
@@ -1349,7 +1375,7 @@ func iniciar_onda() -> void:
 		if robo:
 			print("ROBO abismo onda %d · vida %d/%d · bênçãos %d · dano %s" % [onda, int(hp), int(hp_max), bencaos.size(), num_grande(dano_partida)])
 		if onda % 5 == 0:
-			var ch: String = ["larvamae", "semrosto", "thornox"][(onda / 5 - 1) % 3]
+			var ch: String = ["larvamae", "semrosto", "thornox", "coisa", "devorador", "reivazio"][(onda / 5 - 1) % 6]
 			fila.insert(3, ch)
 			aviso("Onda %d · Chefe: %s!" % [onda, MONSTROS[ch]["nome"]], 3.0)
 		else:
@@ -1401,8 +1427,54 @@ func bonus_ativo() -> bool:
 
 
 func chefe_do_capitulo() -> String:
+	if CHEFE_DO_CAP.has(capitulo):
+		return CHEFE_DO_CAP[capitulo]
 	var j := (capitulo - 1) % CAPS_POR_MUNDO
-	return "thornox" if j == 3 else ("semrosto" if j == 2 else "larvamae")
+	if j == 3:
+		return "thornox"
+	var w := mundo_de(capitulo)
+	if w <= 2:
+		return "semrosto" if j == 2 else "larvamae"
+	# do mundo 3 em diante os chefes se revezam
+	var l := ["larvamae", "semrosto", "coisa"]
+	if w >= 6:
+		l.append("devorador")
+	if w >= 10:
+		l.append("reivazio")
+	return l[(w * 2 + j) % l.size()]
+
+
+# Cada mundo tem monstros diferentes, uns bem mais duros que outros. Aqui a vida
+# e o dano são acertados para a onda pesar o mesmo em todos os mundos.
+const PESO_VIDA := {"larva": 22.0, "esfera": 14.0, "verme": 34.0, "sentinela": 55.0, "raiz": 56.0, "eco": 30.0, "fragmento": 24.0, "soldado": 74.0, "servo": 29.0}
+var ajuste_vida := 1.0
+var ajuste_dano := 1.0
+
+
+func equilibrar_fauna(tipos: Array) -> void:
+	ajuste_vida = 1.0
+	ajuste_dano = 1.0
+	if capitulo < 9:
+		return   # os primeiros mundos têm os monstros de sempre
+	var v := 0.0
+	var d := 0.0
+	for t in tipos:
+		v += PESO_VIDA[t]
+		d += float(MONSTROS[t]["dano"])
+	ajuste_vida = clampf(30.0 / (v / tipos.size()), 0.55, 1.12)
+	ajuste_dano = clampf(6.4 / (d / tipos.size()), 0.75, 1.1)
+
+
+# Os monstros do capítulo, com repetição para os mais comuns.
+func tipos_do_capitulo(cap: int) -> Array:
+	var f: Array = FAUNA[clampi(mundo_de(cap) - 1, 0, FAUNA.size() - 1)]
+	var pesos := [4, 3, 3, 3]
+	var v := []
+	for i in f.size():
+		if cap >= int(MONSTRO_DESDE[f[i]]):
+			for _k in pesos[i]:
+				v.append(f[i])
+	return v if not v.is_empty() else ["larva"]
 
 
 var filho_nasce := false   # o monstro que está nascendo veio de um Divisor
@@ -1426,11 +1498,15 @@ func criar_monstro(tipo: String, p = null) -> void:
 	var esc := (1.0 + cresce) * (pow(1.11, onda - 1) if tipo_partida == "abismo" else 1.0 + 0.12 * (onda - 1))
 	var vida: float = m["hp"] * esc
 	if chefe:
-		vida = 170.0 * (1.0 + 1.3 * cresce) * {"larvamae": 1.0, "semrosto": 1.4, "thornox": 1.8}[tipo]
+		vida = 170.0 * (1.0 + 1.3 * cresce) * MULT_CHEFE[tipo]
+		if not pesadelo_ativo() and tipo_partida == "capitulo":
+			vida *= CHEFE_SUAVE.get(capitulo, 1.0)
 		if tipo_partida == "abismo":
 			vida *= 1.0 + 0.5 * (onda / 5 - 1)
 		elif em_risco:
 			vida *= 1.0 + 0.3 * risco_n
+	else:
+		vida *= ajuste_vida
 	var forte := PESADELO_VIDA if pesadelo_ativo() else 1.0
 	vida *= forte * (1.4 if pacto("robustos") else 1.0)
 	if tipo_partida == "abismo":
@@ -1444,6 +1520,10 @@ func criar_monstro(tipo: String, p = null) -> void:
 	var dano: float = m["dano"] * 0.7 * (1.0 + 0.03 * (capitulo - 1) + 0.05 * (onda if tipo_partida == "abismo" else mini(onda, 12))) * (PESADELO_DANO if pesadelo_ativo() else 1.0) * (1.3 if pacto("furiosos") else 1.0)
 	if tipo_partida != "abismo":
 		dano *= lerpf(DANO_MONSTROS, 1.0, clampf((capitulo - 20) / 30.0, 0.0, 1.0))
+	if not chefe:
+		dano *= ajuste_dano
+	elif not pesadelo_ativo() and tipo_partida == "capitulo":
+		dano *= CHEFE_SUAVE.get(capitulo, 1.0)
 	var premio: int = m["premio"] if not chefe else 10 + capitulo
 	# elite: um traço especial, o dobro de vida e de prêmio
 	var traco := ""
@@ -1485,6 +1565,9 @@ func ativar(i: int, repete := false) -> void:
 				essencia += 1
 				texto_voa(kb + Vector2(0, -40), "+1", OURO)
 	var q = quadros[i]
+	if q != null and apagados.has(i):
+		texto_voa(centro_quadro(i), "apagado", Color8(170, 130, 230), 14)
+		return
 	if q == null:
 		combo = 0
 		return
@@ -1613,6 +1696,17 @@ func anel(p: Vector2, r0: float, r1: float, vida: float, cor: Color) -> void:
 	efeitos.append({"t": "anel", "p": p, "r0": r0, "r1": r1, "vida": vida, "max": vida, "cor": cor})
 
 
+# Cada monstro tem um número; o tiro guarda os números de quem já acertou.
+var num_monstro := 0
+
+
+func ja_acertou(t: Dictionary, m: Dictionary) -> bool:
+	if not m.has("n"):
+		num_monstro += 1
+		m["n"] = num_monstro
+	return (t["acertos"] as Array).has(m["n"])
+
+
 func mais_perto(p: Vector2):
 	var melhor = null
 	var md := INF
@@ -1628,12 +1722,102 @@ func texto_voa(p: Vector2, t: String, cor: Color, tam := 18) -> void:
 	textos.append({"p": p, "txt": t, "cor": cor, "vida": 0.8, "tam": tam})
 
 
+# ============================================================ poderes dos monstros e chefes novos (22/12)
+var apagados := {}   # quadros que o Rei do Vazio apagou: índice -> segundos
+
+
+func curar_em_volta(r: Dictionary) -> void:
+	var curou := false
+	for m in monstros:
+		if is_same(m, r) or m["hp"] <= 0 or m["hp"] >= m["hp_max"]:
+			continue
+		if m["pos"].distance_to(r["pos"]) < 120:
+			if tempo - float(m.get("curado", -9.0)) < 1.7:
+				continue   # duas raízes juntas não curam em dobro
+			m["curado"] = tempo
+			m["hp"] = minf(m["hp_max"], m["hp"] + m["hp_max"] * (0.01 if m["chefe"] else 0.08))
+			curou = true
+	if curou:
+		anel(r["pos"], 14, 120, 0.6, Color8(140, 240, 110))
+
+
+func poder_do_chefe(m: Dictionary) -> void:
+	match m["tipo"]:
+		"coisa":
+			m["carga"] = 1.1   # acende e depois solta a onda
+			som("chefe")
+		"devorador":
+			m["mergulho"] = 0.8
+			som("thornox")
+		"reivazio":
+			var cheios := []
+			for i in quadros.size():
+				if quadros[i] != null and not apagados.has(i):
+					cheios.append(i)
+			if cheios.size() > 1:
+				var i: int = cheios.pick_random()
+				apagados[i] = 4.5
+				anel(centro_quadro(i), 60, 10, 0.5, Color8(120, 60, 220))
+				som("raio")
+			criar_monstro("eco", m["pos"] + Vector2(randf_range(-50, 50), randf_range(-30, 50)))
+		_:
+			for _i in 2:
+				criar_monstro(FILHOTES[m["tipo"]], m["pos"] + Vector2(randf_range(-40, 40), randf_range(-40, 40)))
+
+
+func mover_poder_do_chefe(m: Dictionary, k: Vector2, dt: float) -> void:
+	if float(m.get("carga", 0.0)) > 0:
+		m["carga"] -= dt
+		if m["carga"] <= 0:
+			anel(m["pos"], 20, 190, 0.45, Color8(255, 140, 60))
+			anel(m["pos"], 10, 150, 0.35, Color8(255, 220, 150))
+			tremer(0.5, 90)
+			som("esmagamento")
+			if m["pos"].distance_to(k) < 185 and not bonus_ativo():
+				chefe_acerta(m, 0.8)
+	if float(m.get("mergulho", 0.0)) > 0:
+		m["mergulho"] -= dt
+		var alvo := CENTRO if bonus_ativo() else k
+		var d: Vector2 = alvo - m["pos"]
+		if d.length() > 46:
+			m["pos"] += d.normalized() * minf(d.length(), 420.0 * dt)
+		else:
+			m["mergulho"] = 0.0
+			tremer(0.35, 60)
+			if not bonus_ativo():
+				chefe_acerta(m, 0.9)
+
+
+func chefe_acerta(m: Dictionary, f: float) -> void:
+	var dano: float = m["dano"] * f * mult_dano_recebido()
+	var tira := minf(escudo, dano)
+	escudo -= tira
+	hp -= dano - tira
+	k_flash = 0.2
+	som("dano")
+	texto_voa(k_vis + Vector2(0, -50), "-%d" % int(dano), AZUL if dano <= tira else VERMELHO)
+
+
 func ferir(m: Dictionary, dano: float, critico_ok := true) -> void:
 	if m["hp"] <= 0:
 		return
 	dano *= 1.0 + 0.02 * nivel_caca(m["tipo"])
 	if m["traco"] == "blindado":
 		dano *= 0.6
+	match m["tipo"]:
+		"soldado":
+			# pele de pedra: cada golpe perde uma parte fixa (golpe fraco quase não entra)
+			var casca := 3.5 * (1.0 + 0.08 * (capitulo - 1)) if tipo_partida != "especial" else dano_base_esp() * 0.2
+			dano = maxf(dano * 0.45, dano - casca)
+		"servo":
+			if critico_ok:
+				m["esquiva"] = (int(m.get("esquiva", 0)) + 1) % 3
+				if m["esquiva"] == 0:
+					texto_voa(m["pos"] + Vector2(0, -34), "desviou", Color8(170, 220, 255), 13)
+					m["pos"] += Vector2(randf_range(-26, 26), randf_range(-14, 14))
+					return
+		"fragmento":
+			m["vel"] = minf(m["vel"] * 1.15, MONSTROS["fragmento"]["vel"] * 2.2)
 	var critico := critico_ok and randf() < chance_critico()
 	if critico:
 		dano *= 2.0
@@ -1674,6 +1858,9 @@ func ferir(m: Dictionary, dano: float, critico_ok := true) -> void:
 			furia = minf(100.0, furia + (25.0 if m["chefe"] else (6.0 if m["traco"] != "" else 3.0)))
 		if nb("vampiro") > 0:
 			hp = minf(hp_max, hp + 2 * nb("vampiro"))
+		if m["tipo"] == "eco" and not m["filho"] and m["traco"] != "divisor":
+			pendentes.append(["eco", m["pos"]])   # o Eco volta uma vez, mais fraco
+			anel(m["pos"], 6, 46, 0.5, Color8(150, 120, 220))
 		if m["traco"] == "divisor" and not m["filho"]:
 			for _i in 2:
 				pendentes.append([m["tipo"], m["pos"] + Vector2(randf_range(-24, 24), randf_range(-24, 24))])
@@ -1986,7 +2173,9 @@ func atualizar(dt: float) -> void:
 		var alvo_m: Vector2 = CENTRO + Vector2(0, -10) if bonus_ativo() else k
 		var para: Vector2 = alvo_m - m["pos"]
 		var alcance := 70.0 if m["chefe"] else (44.0 if bonus_ativo() else 34.0)
-		if para.length() > alcance:
+		if float(m.get("carga", 0.0)) > 0 or float(m.get("mergulho", 0.0)) > 0:
+			pass   # chefe preparando ou soltando o poder: ver mover_poder_do_chefe()
+		elif para.length() > alcance:
 			m["pos"] += para.normalized() * m["vel"] * pressa * dt
 		else:
 			m["t_ataque"] -= dt
@@ -2016,28 +2205,36 @@ func atualizar(dt: float) -> void:
 					som("dano")
 					k_flash = 0.15
 					texto_voa(k + Vector2(0, -50), "-%d" % int(m["dano"]), AZUL if dano <= 0 else VERMELHO)
+		if m["tipo"] == "raiz":
+			m["t_poder"] -= dt
+			if m["t_poder"] <= 0:
+				m["t_poder"] = 1.8
+				curar_em_volta(m)
 		if m["chefe"]:
+			mover_poder_do_chefe(m, k, dt)
 			m["t_poder"] -= dt
 			if m["t_poder"] <= 0:
 				m["t_poder"] = 5.0
 				novos.append(m)
 	for m in novos:
-		var filhote: String = FILHOTES[m["tipo"]]
-		for _i in 2:
-			criar_monstro(filhote, m["pos"] + Vector2(randf_range(-40, 40), randf_range(-40, 40)))
+		poder_do_chefe(m)
+	for i in apagados.keys():
+		apagados[i] -= dt
+		if apagados[i] <= 0:
+			apagados.erase(i)
 
 	for t in tiros:
 		t["p"] += t["v"] * dt
 		t["vida"] -= dt
 		for m in monstros:
-			if m["hp"] <= 0 or t["acertos"].has(m):
+			if m["hp"] <= 0 or ja_acertou(t, m):
 				continue
 			var raio := 50.0 if m["chefe"] else 18.0
 			if m["pos"].distance_to(t["p"]) < raio + t["r"]:
 				golpe = t.get("golpe", {})
 				ferir(m, t["dano"])
 				golpe = {}
-				t["acertos"].append(m)
+				t["acertos"].append(m["n"])
 				if t["fura"] <= 0:
 					t["vida"] = 0.0
 					break
@@ -2768,6 +2965,8 @@ func cristal(c: Vector2, s: float, cor := Color(0, 0, 0, 0)) -> void:
 # Desenha uma arte com o pé em "base", altura "alt" na tela.
 func desenhar_arte(nome: String, base: Vector2, alt: float, virar: bool, mod := Color.WHITE,
 		branco := false, giro := 0.0, esmaga := Vector2.ONE) -> Rect2:
+	if not tex.has(nome):
+		carregar(nome)
 	var t: Texture2D = tex_branca[nome] if branco else tex[nome]
 	if not branco and nome.begins_with("kravenox"):
 		var sk := skin_atual()
@@ -3255,6 +3454,8 @@ func desenhar_quadro(i: int) -> void:
 	draw_texture_rect(textura_laje(q == null and terreno[i] != "maldita"), r.grow(4), false, cor_da_pedra())
 	if terreno[i] != "":
 		desenhar_terreno(i, r)
+	if apagados.has(i):
+		brilho_suave(r.get_center(), 62, Color8(90, 40, 170), 1.2)
 	if cruzamento(i):
 		# cruzamento: o Kravenox passa aqui duas vezes por volta
 		draw_line(r.position + Vector2(6, r.size.y / 2), r.end - Vector2(6, r.size.y / 2), Color(OURO, 0.18), 3)
@@ -3277,7 +3478,11 @@ func desenhar_quadro(i: int) -> void:
 	if q == null:
 		pass   # o "+" roxo já vem na imagem da laje vazia
 	elif not (not arrasto.is_empty() and arrasto["moveu"] and arrasto["de"] == "quadro" and arrasto["i"] == i):
-		icone(q["id"], c + Vector2(0, -4), 0.95)
+		if apagados.has(i):
+			icone_ui(q["id"], c + Vector2(0, -4), 52, Color(0.22, 0.18, 0.3))
+			icone_ui("abismo", c + Vector2(0, -4), 40, Color(1, 1, 1, 0.75), -tempo * 2.5)
+		else:
+			icone(q["id"], c + Vector2(0, -4), 0.95)
 		if lend:
 			# coroa dourada: poder lendário
 			var cc := c + Vector2(0, -TAM / 2 + 8)
@@ -3503,6 +3708,9 @@ func desenhar_monstro(m: Dictionary, k: Vector2) -> void:
 			giro = sin(t * 4) * 0.05
 			sobe = absf(sin(t * 4)) * 3
 	var virar := p.x > k.x   # as artes olham para a direita
+	if info["anda"] == "gira":
+		giro = t * 1.1
+		sobe = 8 + sin(t * 2.6) * 4
 	if info["img"] == "larva" or info["img"] == "verme":
 		virar = p.x < k.x     # estas pinturas olham para a esquerda
 	sombra_chao(base, alt * 0.42, 0.6)
@@ -3512,6 +3720,14 @@ func desenhar_monstro(m: Dictionary, k: Vector2) -> void:
 	var luz := AZUL if m["tipo"] == "thornox" else ROXO
 	if m["filho"]:
 		alt *= 0.75
+		if m["tipo"] == "eco":
+			mod.a = 0.62
+			luz = Color8(190, 170, 255)
+	if float(m.get("carga", 0.0)) > 0:
+		# a Coisa acende antes de soltar a onda
+		var f: float = 1.0 - float(m["carga"]) / 1.1
+		brilho_suave(p, 60 + 130 * f, Color8(255, 130, 50), 0.6 + f)
+		draw_arc(p, 185, 0, TAU, 48, Color(Color8(255, 150, 70), 0.25 + 0.4 * f), 2.5, true)
 	if m["traco"] != "":
 		luz = TRACOS[m["traco"]][1]
 		brilho_suave(p, alt * 0.8, luz, 0.6)
@@ -3623,7 +3839,7 @@ func desenhar_loja() -> void:
 # ============================================================ telas de menu
 const MSG_ABERTURA := ["Despertando no Reino Quebrado...", "Ouvindo os ecos do Cisma...", "Juntando a Essência...", "Toque para começar"]
 const DURA_ABERTURA := 1.8
-const ORDEM_BESTIARIO := ["larva", "esfera", "verme", "sentinela", "larvamae", "semrosto", "thornox"]
+const ORDEM_BESTIARIO := ["larva", "esfera", "verme", "sentinela", "raiz", "eco", "fragmento", "soldado", "servo", "larvamae", "semrosto", "coisa", "devorador", "reivazio", "thornox"]
 const CARD_MUNDO := 168.0
 const TOPO_MUNDOS := 118.0
 
@@ -6007,15 +6223,7 @@ func hb(id: String) -> int:
 
 
 func tipos_monstro() -> Array:
-	var l := nv_esp()
-	var t := ["larva", "larva", "larva"]
-	if l >= MONSTRO_DESDE["esfera"]:
-		t += ["esfera", "esfera"]
-	if l >= MONSTRO_DESDE["verme"]:
-		t += ["verme", "verme"]
-	if l >= MONSTRO_DESDE["sentinela"]:
-		t += ["sentinela"]
-	return t
+	return tipos_do_capitulo(nv_esp())
 
 
 func nasce(tipo: String, p: Vector2, mult_hp := 1.0, premio := 0) -> Dictionary:
@@ -6024,7 +6232,7 @@ func nasce(tipo: String, p: Vector2, mult_hp := 1.0, premio := 0) -> Dictionary:
 	var c := cresce_esp()
 	var vida: float = m["hp"] * (1.0 + c) * mult_hp
 	if chefe:
-		vida = 170.0 * (1.0 + 1.3 * c) * {"larvamae": 1.0, "semrosto": 1.4, "thornox": 1.8}[tipo] * mult_hp
+		vida = 170.0 * (1.0 + 1.3 * c) * MULT_CHEFE[tipo] * mult_hp
 	prog["vistos"][tipo] = true
 	var d := {"tipo": tipo, "pos": p, "hp": vida, "hp_max": vida, "vel": float(m["vel"]),
 		"dano": m["dano"] * 0.7 * (1.0 + 0.03 * (nv_esp() - 1)), "premio": premio, "t_ataque": 0.6, "traco": "",
@@ -6233,14 +6441,14 @@ func atualizar_tiros(dt: float) -> void:
 		t["p"] += t["v"] * dt
 		t["vida"] -= dt
 		for m in monstros:
-			if m["hp"] <= 0 or t["acertos"].has(m):
+			if m["hp"] <= 0 or ja_acertou(t, m):
 				continue
 			var raio := 50.0 if m["chefe"] else 18.0
 			if m["pos"].distance_to(t["p"]) < raio + t["r"]:
 				golpe = t.get("golpe", {})
 				ferir(m, t["dano"])
 				golpe = {}
-				t["acertos"].append(m)
+				t["acertos"].append(m["n"])
 				if t.get("explode", false):
 					anel(t["p"], 8, 64, 0.25, Color8(255, 150, 80))
 					for o in monstros:
