@@ -120,6 +120,12 @@ def especial(skin, im):
             rr = 1 if k < 0.9 else 2
             cor[max(0, y - rr + 1):y + rr, max(0, x - rr + 1):x + rr] += 0.35 + 0.65 * k
         destaque = np.array([0.75, 0.95, 1.0])
+    elif skin == "natal":
+        # bengala doce: listras vermelhas e brancas na diagonal, com a luz do corpo
+        y, x = np.mgrid[0:h, 0:w]
+        faixa = (np.sin((x + y * 0.9) / (5.2 * esc) + nuvem(h, w, 3)[..., None][..., 0] * 2.2) > 0.15)[..., None]
+        cor = np.where(faixa, np.array([0.80, 0.07, 0.10]), np.array([0.95, 0.93, 0.96])) * (0.34 + 0.95 * t)
+        destaque = np.array([0.35, 1.0, 0.45])
     else:  # eclipse: preto com a beirada dourada acesa
         from PIL import ImageFilter
         dentro = np.asarray(im.split()[3].filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(2.6 * esc))).astype(np.float32) / 255
@@ -132,7 +138,7 @@ def especial(skin, im):
     return Image.fromarray((out * 255).astype(np.uint8), "RGBA")
 
 
-for skin in ("eclipse", "magma", "essencia", "galaxia"):
+for skin in ("eclipse", "magma", "essencia", "galaxia", "natal"):
     pasta = "assets/skins/%s" % skin
     os.makedirs(pasta, exist_ok=True)
     for origem, nome in FONTES:

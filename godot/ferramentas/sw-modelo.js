@@ -9,6 +9,8 @@
 //   da lista são apagados.
 const CAIXA = '__CAIXA__';
 const ARQUIVOS = __ARQUIVOS__;
+// Músicas: baixadas só quando tocam (ou aos poucos, por trás) e guardadas.
+const MUSICAS = __MUSICAS__;
 
 self.addEventListener('install', (ev) => {
 	ev.waitUntil((async () => {
@@ -18,6 +20,12 @@ self.addEventListener('install', (ev) => {
 				try { await c.add(a); } catch (e) { /* baixa depois, quando o jogo pedir */ }
 			}
 		}
+		// a página também, já na primeira visita (antes só na segunda abertura
+		// o jogo passava a funcionar sem internet)
+		try {
+			const r = await fetch('index.html', { cache: 'no-store' });
+			if (r.ok) await c.put('index.html', r);
+		} catch (e) { /* fica para a próxima */ }
 		self.skipWaiting();
 	})());
 });
@@ -25,7 +33,7 @@ self.addEventListener('install', (ev) => {
 self.addEventListener('activate', (ev) => {
 	ev.waitUntil((async () => {
 		const c = await caches.open(CAIXA);
-		const fica = new Set(ARQUIVOS.map((a) => new URL(a, self.registration.scope).href));
+		const fica = new Set(ARQUIVOS.concat(MUSICAS).map((a) => new URL(a, self.registration.scope).href));
 		fica.add(new URL('index.html', self.registration.scope).href);
 		fica.add(self.registration.scope);
 		for (const req of await c.keys()) {
@@ -65,7 +73,7 @@ self.addEventListener('fetch', (ev) => {
 		})());
 		return;
 	}
-	if (ARQUIVOS.includes(nome)) {
+	if (ARQUIVOS.includes(nome) || MUSICAS.includes(nome)) {
 		ev.respondWith((async () => {
 			const c = await caches.open(CAIXA);
 			const guardado = await c.match(nome);
