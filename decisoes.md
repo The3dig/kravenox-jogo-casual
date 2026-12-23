@@ -851,3 +851,10 @@ algo vendável" e "pode fazer tudo que achar de melhoria, está autorizado".
   pinturas que o Rone fez no Gemini: Valdora em chamas contra as montanhas
   geladas, partidas por uma fenda (10), e torres de espinho sob um eclipse
   (13). As imagens próprias, quando chegarem, entram no lugar.
+- **Complemento (mapa dos mundos, versão 2026-12-23c):** os cartões dos mundos
+  e as Crônicas usavam ilustrações simples em pixel art. Agora mostram
+  recortes das pinturas de cada mundo (`godot/ferramentas/recortar_mapas.py`).
+  As anteriores estão em `versoes-antigas/mapas-2026-12/`.
+- **Testes nos apps:** o GitHub passou a abrir e jogar o app de Android num
+  Android 16 simulado e o de iPhone num iPhone simulado
+  (`.github/workflows/testar-apps.yml`).

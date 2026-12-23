@@ -20,7 +20,7 @@ var OX := 57.0
 var OY := 200.0
 var LOJA_Y := 600.0      # onde começa o painel da loja: ALT - 220
 const NIVEL_MAX := 5
-const VERSAO := "2026-12-23b"   # aparece em Ajustes: diz qual versão está no aparelho
+const VERSAO := "2026-12-23c"   # aparece em Ajustes: diz qual versão está no aparelho
 const FASES := 4             # ondas por capítulo; a 4ª tem chefe
 const DANO_MONSTROS := 1.12
 const ABISMO_VIDA := 2.05   # 14/11: o Abismo estava fácil (ficou fora do reforço dos capítulos)
@@ -4891,7 +4891,7 @@ func desenhar_mundos() -> void:
 		escrever_esq("MUNDO %d" % (w + 1), ri.position + Vector2(12, 24), 14, OURO if aberto else CINZA, fonte_titulo)
 		escrever_esq(MUNDO_NOMES[w], ri.position + Vector2(12, 46), 18, BRANCO if aberto else CINZA)
 		var livro := "Livro I" if c1 <= 35 else ("Livro II" if c0 > 35 else "Livro I e II")
-		var wi := fonte.get_string_size(livro, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+		var wi := fonte.get_string_size(tx(livro), HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
 		escrever_esq(livro, Vector2(ri.end.x - 12 - wi, ri.position.y + 22), 13, CINZA)
 		if not aberto:
 			icone_ui("cadeado", ri.get_center(), 48)

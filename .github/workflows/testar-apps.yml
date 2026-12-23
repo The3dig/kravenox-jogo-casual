@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: testar-apps-${{ github.ref }}
+  group: testar-apps-2-${{ github.ref }}
   cancel-in-progress: true
 
 env:
