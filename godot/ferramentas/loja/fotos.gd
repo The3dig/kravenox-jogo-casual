@@ -203,4 +203,5 @@ func _process(_d: float) -> bool:
 			j.duelo = {"codigo": "K7QX", "fase": "jogando", "nomes": ["Rone", "Luna"], "voce": 0, "op": {"torre": 46, "onda": 5, "mortes": 71}, "msg": "", "conta": 0.0, "semente": 77}
 			modo("duelo", 120.0, 13)
 			j.duelo["op"] = {"torre": 46, "onda": 5, "mortes": 71}
+	j.t_tela = 5.0   # sem isto a foto sai no meio da transição, escura
 	return false
