@@ -1025,15 +1025,20 @@ func ret_pausa(n: int) -> Rect2:
 
 # Botão voltar do Android: fecha a janela, pausa a luta ou volta uma tela.
 # 23/12: o Godot avisa duas vezes o mesmo toque (pela tecla e pela Activity do
-# Android); sem esta trava, um toque abria a pausa e já saía da luta.
+# Android); sem esta trava, um toque abria a pausa e já saía da luta. Conta tempo
+# e quadros: num celular lento os dois avisos chegam em quadros vizinhos, mas com
+# mais de meio segundo entre eles.
 var voltou_em := -9999
+var voltou_quadro := -99
 
 
 func voltar_do_aparelho() -> void:
 	var ms := Time.get_ticks_msec()
-	if ms - voltou_em < 350:
+	var quadro := Engine.get_process_frames()
+	if ms - voltou_em < 350 or quadro - voltou_quadro < 5:
 		return
 	voltou_em = ms
+	voltou_quadro = quadro
 	if tem_formulario():
 		return
 	if not popup.is_empty():

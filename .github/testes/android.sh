@@ -18,7 +18,7 @@ toque 500 845 5; foto 3-batalha
 arrasta() { adb shell input swipe $((W * $1 / 1000)) $((H * $2 / 1000)) $((W * $3 / 1000)) $((H * $4 / 1000)) 800; sleep 2; }
 arrasta 190 885 300 390; arrasta 500 885 500 390; foto 4-arrastou
 toque 740 965 11; foto 5-onda
-adb shell input keyevent 4; sleep 2; foto 6-voltar-abre-a-pausa
+adb shell input keyevent 4; sleep 2; foto 6-voltar-abre-a-pausa   # confere a trava do aviso dobrado
 adb shell input keyevent 3; sleep 3; abre; sleep 5; foto 7-saiu-e-voltou
 adb shell am force-stop $P; sleep 1; abre; sleep 12; toque 500 600 5; foto 8-fechou-e-abriu
 echo "== memória"; adb shell dumpsys meminfo $P | grep -E "TOTAL PSS|Graphics:|Native Heap:" | head -4
