@@ -40,7 +40,7 @@ conversa nova sem perder nada. Leia inteiro antes de mexer.
 ## O jogo hoje
 
 Tudo em `godot/scripts/jogo.gd` (um nó só, desenho em `_draw()`).
-Versão atual em Ajustes: **2026-12-23g** (site e apps) (códigos de beta tester por pessoa: godot/ferramentas/codigo_beta.py) (português e inglês: dicionário em godot/dados/en.json, função tx()) (Loja do Apoiador: 7 toques na versão em Ajustes liberam tudo para testar) (constante `VERSAO`).
+Versão atual em Ajustes: **2026-12-23h** (site e apps) (códigos de beta tester por pessoa: godot/ferramentas/codigo_beta.py) (português e inglês: dicionário em godot/dados/en.json, função tx()) (Loja do Apoiador: 7 toques na versão em Ajustes liberam tudo para testar) (constante `VERSAO`).
 Branch de trabalho desde 9/11: `claude/new-session-7fm2ni` (saiu da
 `claude/kravenox-ultima-fogueira`).
 
@@ -136,6 +136,10 @@ cd godot && $GD --headless --import        # depois de mudar artes
 
 - **Testes prontos:** `godot/ferramentas/testes/` (macacos, robôs, saves
   estragados, online, atualização no navegador). Rodar antes de publicar.
+- **Temporadas do Passe:** a 3 (A Biblioteca do Fim) já está pronta e abre
+  sozinha em 16/1/2027; acaba em 14/2. Para fazer a 4: skins em
+  `godot/ferramentas/pintar_skins.py`, itens com `"temp": 4` em `LOJA_ITENS` e a
+  trilha em `TEMPORADAS` (no `jogo.gd`), textos em `dados/en.json`.
 - **Imagens e vídeo de divulgação:** `godot/ferramentas/loja/` (`fotos.gd` +
   `prints.js` para as imagens; `video.sh` + `legendas.js` + `monta-video.sh`
   para o vídeo).

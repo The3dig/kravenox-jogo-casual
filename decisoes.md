@@ -921,3 +921,22 @@ algo vendável" e "pode fazer tudo que achar de melhoria, está autorizado".
 - **Correção (versão 2026-12-23g):** quem entrava na conta num celular novo, com
   progresso alto, abria a tela Melhorias quebrada (a lista de botões guardada
   não conhecia a linha da Maestria). A 23f ficou menos de uma hora no ar.
+- **Complemento (versão 2026-12-23h):**
+  - **Passe, temporada 3: A Biblioteca do Fim.** Começa sozinha em 16/1/2027,
+    quando acaba a temporada 2. *Por quê:* sem ela o Passe ficaria só com
+    fragmentos, sem nada na trilha paga, justo na época de entrar nas lojas.
+    Quatro skins com material próprio, tiradas do mundo 14 do livro:
+    Pergaminho (trilha grátis), Tinta, Runas e Vitral; duas auras, uma moldura
+    e dois títulos. Os itens só aparecem na loja e na coleção quando a
+    temporada começa, e uma janela avisa cada temporada nova.
+  - **Instalar no celular (site).** Botão em Ajustes. No Android o Chrome
+    instala o jogo como aplicativo, em tela cheia e com o mesmo progresso; no
+    iPhone uma janela mostra o passo a passo e lembra da conta, porque o ícone
+    novo do iPhone começa do zero.
+  - **Prévia do link.** Mandar o link no WhatsApp agora mostra a capa, o nome
+    e a frase do jogo (antes ia só o endereço). A página também passou a se
+    declarar em português, para o Chrome não oferecer tradução.
+  - **Convite da conta** só depois do capítulo 2.
+  - **Testes.** O robô que toca em tudo agora também troca de progresso no meio
+    do jogo (é o que teria achado o erro da 23f), e há um teste que abre o
+    jogo em qualquer data e fuso.

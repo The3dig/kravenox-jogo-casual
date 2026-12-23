@@ -64,6 +64,29 @@ if caixa == "kravenox-quadros" and origem.exists():
     html = html.replace("</head>", "<script>window.KX_MUSICAS=" + json.dumps(musicas, separators=(",", ":")) + ";\n" + tocador + "</script>\n</head>", 1)
     # a tela vai até a borda do celular (o jogo lê as margens do entalhe)
     html = re.sub(r'(<meta name="viewport" content="[^"]*?)"', r'\1, viewport-fit=cover"', html, count=1)
+    # 23/12: a prévia do link (WhatsApp, Instagram), o idioma certo da página (o
+    # Chrome oferecia tradução) e o jogo instalável como aplicativo no Android
+    web = Path(__file__).parent / "web"
+    site = "https://the3dig.github.io/kravenox-jogar/quadros/"
+    for de, para in [("capa-link.jpg", "index.capa.jpg"), ("icone-192.png", "index.icone-192.png"), ("icone-512.png", "index.icone-512.png"), ("icone-mascara-512.png", "index.icone-mascara.png")] + [("foto-%d.jpg" % n, "index.foto-%d.jpg" % n) for n in (1, 2, 3, 4)]:
+        (pasta / para).write_bytes((web / de).read_bytes())
+    nome, frase = "Kravenox: Quadros do Cisma", "Desta vez, você é o vilão. Monte um caminho de poderes e veja a horda cair. Grátis, sem anúncios, joga sem internet."
+    (pasta / "index.manifest.json").write_text(json.dumps({
+        "id": "/kravenox-jogar/quadros/", "name": nome, "short_name": "Kravenox", "description": frase, "lang": "pt-BR", "dir": "ltr",
+        "start_url": "./", "scope": "./", "display": "fullscreen", "display_override": ["fullscreen", "standalone"], "orientation": "portrait",
+        "background_color": "#0b0612", "theme_color": "#0b0612", "categories": ["games"],
+        "icons": [{"src": "index.icone-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "index.icone-512.png", "sizes": "512x512", "type": "image/png"},
+                  {"src": "index.icone-mascara.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}],
+        "screenshots": [{"src": "index.foto-%d.jpg" % n, "sizes": "720x1280", "type": "image/jpeg", "form_factor": "narrow"} for n in (1, 2, 3, 4)],
+    }, ensure_ascii=False, indent=1))
+    html = html.replace('<html lang="en">', '<html lang="pt-BR">', 1)
+    html = html.replace("<head>", f"""<head>
+<meta property="og:type" content="website"><meta property="og:site_name" content="Kravenox"><meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="{nome}"><meta property="og:description" content="{frase}"><meta property="og:url" content="{site}">
+<meta property="og:image" content="{site}index.capa.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/jpeg">
+<meta name="twitter:card" content="summary_large_image"><meta name="description" content="{frase}"><meta name="google" content="notranslate"><meta name="theme-color" content="#0b0612">
+<link rel="manifest" href="index.manifest.json"><script>{(web / "instalar.js").read_text()}</script>""", 1)
+    assert 'lang="pt-BR"' in html and "og:image" in html, "a página exportada mudou: conferir o <html> e o <head>"
 (pasta / "index.html").write_text(html)
 
 guardar = sorted(renomear.values()) + ["index.png", "index.icon.png", "index.apple-touch-icon.png"]

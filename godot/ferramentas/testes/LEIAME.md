@@ -25,4 +25,6 @@ que rodaram: numa sessão nova, ajustar o caminho do Godot e das pastas.
 | `telas4.gd` | fotos dos modos em ação, telas de leitura, janelas de festa |
 | `trancos.js` | quanto a tela trava ao abrir cada lugar, num celular lento simulado |
 | `relogio.gd` | abre o jogo em qualquer data e fuso (com o programa `faketime`) e confere evento, passe, festa, presente e missões |
+| `celular_novo.js` | celular novo: entrar na conta pela abertura e receber um progresso alto |
+| `instalar.js` | o site é instalável? as janelas de instalar do Android e do iPhone |
 | `sem_traducao.py` | textos que ainda não têm inglês |

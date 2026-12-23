@@ -34,7 +34,7 @@ Festa de fim de ano: presente do dia em dobro e a skin Kravenox Natalino até 6 
 roguelite,offline,vilão,estratégia,defesa,torre,horda,monstro,combo,fusão,deckbuilder,chefe,ação
 ```
 
-**Descrição completa (as duas, até 4000) · 1444 letras**
+**Descrição completa (as duas, até 4000) · 1452 letras**
 
 ```
 Você não enfrenta o vilão. Você é o vilão.
@@ -56,7 +56,7 @@ O QUE TEM NO JOGO
 • Horda, Colosso, Refúgio e Caçada, com níveis sem fim.
 • Abismo sem Fim: até onde você chega?
 • Desafio do Dia, missões, evento da semana e 36 conquistas.
-• 23 visuais para colecionar.
+• Mais de 20 visuais para colecionar.
 • Duelo ao vivo contra um amigo, Ordem e ranking da semana.
 
 JOGA SEM INTERNET
@@ -100,7 +100,7 @@ Holiday event: double daily gifts and the Christmas Kravenox skin until January 
 roguelite,offline,villain,strategy,tower,defense,horde,monster,combo,merge,deckbuilder,boss,action
 ```
 
-**Descrição completa (as duas, até 4000) · 1463 letras**
+**Descrição completa (as duas, até 4000) · 1473 letras**
 
 ```
 You don't fight the villain. You are the villain.
@@ -122,7 +122,7 @@ WHAT'S IN THE GAME
 • Horde, Colossus, Refuge and Hunt, with endless levels.
 • Endless Abyss: how far can you go?
 • Daily Challenge, missions, a weekly event and 36 achievements.
-• 23 looks to collect.
+• More than 20 looks to collect.
 • Live duels against a friend, Orders and a weekly ranking.
 
 PLAY OFFLINE

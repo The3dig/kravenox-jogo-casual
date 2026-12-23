@@ -20,7 +20,7 @@ var OX := 57.0
 var OY := 200.0
 var LOJA_Y := 600.0      # onde começa o painel da loja: ALT - 220
 const NIVEL_MAX := 5
-const VERSAO := "2026-12-23g"   # aparece em Ajustes: diz qual versão está no aparelho
+const VERSAO := "2026-12-23h"   # aparece em Ajustes: diz qual versão está no aparelho
 const FASES := 4             # ondas por capítulo; a 4ª tem chefe
 const DANO_MONSTROS := 1.12
 const ABISMO_VIDA := 2.05   # 14/11: o Abismo estava fácil (ficou fora do reforço dos capítulos)
@@ -1099,9 +1099,12 @@ func desenhar_pagina() -> void:
 	if pagina.is_empty():
 		return
 	var t: float = pagina["t"]
-	# a pintura se aproxima devagar
-	var z := 1.0 + minf(t, 20.0) * 0.006
-	cobrir(textura_fundo(), Rect2(TELA.get_center() - TELA.size * z / 2, TELA.size * z))
+	if TELA.size.x > TELA.size.y:
+		pintar_fundo()   # tela deitada: a faixa larga atrás e a pintura em pé no meio
+	else:
+		# a pintura se aproxima devagar
+		var z := 1.0 + minf(t, 20.0) * 0.006
+		cobrir(textura_fundo(), Rect2(TELA.get_center() - TELA.size * z / 2, TELA.size * z))
 	sombra_do_topo(220)
 	var y := ALT * 0.585
 	if pagina.get("desperta", false):
@@ -1372,9 +1375,12 @@ func ir_para(t: String) -> void:
 				MUSICA_MUNDO[clampi(wm + 1, 0, MUSICA_MUNDO.size() - 1)]]))
 		checar_novidades()
 		talvez_pedir_conta()
+		talvez_sugerir_instalar()
 		if not ultrapassagem_vista:
 			ultrapassagem_vista = true
 			verificar_ultrapassagem()
+	if t == "ajustes":
+		ver_instalar()
 	if t == "conquistas":
 		lento.erase("conquistas")
 		ordenar_conquistas()
@@ -2286,6 +2292,7 @@ func fechar_popup() -> void:
 		voar_fragmentos(Vector2(LARG / 2 - 30, ALT / 2 - 20), n)
 	elif tela == "inicio":
 		talvez_pedir_conta()
+		talvez_sugerir_instalar()
 
 
 func voar_fragmentos(de: Vector2, n: int) -> void:
@@ -4438,6 +4445,7 @@ func botoes_menu() -> Dictionary:
 	b["privacidade"] = Rect2(22, y_aj + 54 + esp_aj, 214, 46)
 	b["apagar"] = Rect2(244, y_aj + 54 + esp_aj, 214, 46)
 	b["versao"] = Rect2(120, y_aj + 118 + esp_aj * 2, 240, 44)
+	b["instalar"] = Rect2(LARG / 2 - 140, ALT - 136, 280, 44)
 	b["popup_ok"] = Rect2(LARG / 2 - 90, ALT / 2 + 30, 180, 50)
 	return b
 
@@ -4807,7 +4815,9 @@ func clique_menu(p: Vector2) -> void:
 					som("gema")
 					return
 		"ajustes":
-			if b["codigo"].has_point(p):
+			if instala != "" and b["instalar"].has_point(p):
+				instalar_jogo()
+			elif b["codigo"].has_point(p):
 				pedir_codigo()
 			elif b["idioma"].has_point(p):
 				trocar_idioma()
@@ -5392,6 +5402,8 @@ func desenhar_ajustes() -> void:
 		escrever_caber("   ·   ".join(selos), Vector2(LARG / 2, yv - 6), 14, Color8(170, 255, 200), LARG - 40)
 	escrever("Kravenox: Quadros do Cisma", Vector2(LARG / 2, yv + 14), 15, OURO, true, fonte_titulo)
 	escrever(tx("versão ") + VERSAO, Vector2(LARG / 2, yv + 34), 13, CINZA, false)
+	if instala != "":
+		botao_ic(b["instalar"], "Instalar no celular", OURO, "celular", true)
 	desenhar_abas()
 	desenhar_popup()
 
@@ -6589,6 +6601,32 @@ const NOTAS := [   # [versão em que entrou, ícone, texto], da mais nova para a
 ]
 
 
+# 23/12: quando começa uma temporada do Passe, uma janela conta (ela vira sozinha, pela data).
+func avisar_temporada() -> bool:
+	if not temporada_ativa() or not aparece("passe"):
+		return false
+	var agora_t := temporada_idx()
+	var antes := int(numero_do_save("temp_vista")) if prog.has("temp_vista") else agora_t
+	prog["temp_vista"] = agora_t
+	if agora_t <= antes:
+		return false
+	salvar()
+	var tp := temporada_def()
+	var nomes := []
+	for trilha in (["gratis", "pago"] if mostra_pago() else ["gratis"]):
+		for n in tp[trilha]:
+			var id := str(tp[trilha][n].get("item", ""))
+			if id.begins_with("skin_"):
+				nomes.append(tx(item_loja(id)["nome"]).replace("Kravenox ", "").replace(" Kravenox", "").trim_prefix("de ").trim_prefix("do ").trim_prefix("da "))
+	var lista := [["passe", "20 níveis de prêmios, do começo."]]
+	if not nomes.is_empty():
+		lista.append(["colecao", tx("Skins novas: ") + ", ".join(PackedStringArray(nomes)) + "."])
+	lista.append(["certo", "O que você já ganhou continua seu."])
+	popup = {"titulo": "PASSE: TEMPORADA NOVA", "texto": "", "lista": lista}
+	som("nivel")
+	return true
+
+
 func notas_novas() -> Array:
 	var vista := str(prog.get("notas_vistas", ""))
 	return NOTAS.filter(func(n): return str(n[0]) > vista).map(func(n): return [n[1], n[2]])
@@ -6628,6 +6666,8 @@ func checar_novidades() -> void:
 		salvar()
 		popup = {"titulo": "NOVO NO JOGO", "texto": "", "lista": novas}
 		som("nivel")
+		return
+	if avisar_temporada():
 		return
 	if festa() and str(prog.get("festa_vista", "")) != festa_ano() and not prog["feitos"].is_empty():
 		prog["festa_vista"] = festa_ano()
@@ -8697,6 +8737,15 @@ const LOJA_ITENS := [
 	{"id": "aura_magma", "nome": "Aura de Magma", "preco": "Passe", "tipo": "aura", "cor": Color8(255, 110, 40), "desc": "a luz em volta do Kravenox fica cor de lava", "exclusivo": true, "como": "Passe do Cisma (temporada 2), nível 3 da trilha paga."},
 	{"id": "aura_estrelas", "nome": "Aura das Estrelas", "preco": "Passe", "tipo": "aura", "cor": Color8(120, 160, 255), "desc": "a luz em volta do Kravenox fica azul de estrela", "exclusivo": true, "como": "Passe do Cisma (temporada 2), nível 15 da trilha paga."},
 	{"id": "moldura_estrelas", "nome": "Moldura das Estrelas", "preco": "Passe", "tipo": "moldura", "cor": Color8(120, 160, 255), "desc": "os quadros com poder ganham borda azul de estrela", "exclusivo": true, "como": "Passe do Cisma (temporada 2), nível 8 da trilha paga."},
+	# 23/12: Passe do Cisma, temporada 3, A Biblioteca do Fim. Com "temp", o item só
+	# aparece na coleção e na loja quando a temporada dele começa (16/1/2027).
+	{"id": "skin_pergaminho", "nome": "Kravenox de Pergaminho", "preco": "Passe", "tipo": "skin", "skin": "pergaminho", "cor": Color8(236, 200, 140), "desc": "papel velho, com a história escrita no corpo", "exclusivo": true, "temp": 3, "como": "Passe do Cisma (temporada 3), nível 20 da trilha grátis."},
+	{"id": "skin_tinta", "nome": "Kravenox de Tinta", "preco": "Passe", "tipo": "skin", "skin": "tinta", "cor": Color8(90, 110, 255), "desc": "tinta fresca escorrendo pelo corpo", "exclusivo": true, "temp": 3, "como": "Passe do Cisma (temporada 3), nível 5 da trilha paga."},
+	{"id": "skin_runas", "nome": "Kravenox de Runas", "preco": "Passe", "tipo": "skin", "skin": "runas", "cor": Color8(90, 255, 225), "desc": "pedra escura gravada com letras antigas acesas", "exclusivo": true, "temp": 3, "como": "Passe do Cisma (temporada 3), nível 12 da trilha paga."},
+	{"id": "skin_vitral", "nome": "Kravenox de Vitral", "preco": "Passe", "tipo": "skin", "skin": "vitral", "cor": Color8(255, 190, 90), "desc": "pedaços de vidro colorido presos por chumbo", "exclusivo": true, "temp": 3, "como": "Passe do Cisma (temporada 3), nível 20 da trilha paga."},
+	{"id": "aura_tinta", "nome": "Aura de Tinta", "preco": "Passe", "tipo": "aura", "cor": Color8(80, 90, 255), "desc": "a luz em volta do Kravenox fica azul de tinta", "exclusivo": true, "temp": 3, "como": "Passe do Cisma (temporada 3), nível 3 da trilha paga."},
+	{"id": "aura_runas", "nome": "Aura das Runas", "preco": "Passe", "tipo": "aura", "cor": Color8(70, 255, 215), "desc": "a luz em volta do Kravenox fica verde das runas", "exclusivo": true, "temp": 3, "como": "Passe do Cisma (temporada 3), nível 15 da trilha paga."},
+	{"id": "moldura_vitral", "nome": "Moldura de Vitral", "preco": "Passe", "tipo": "moldura", "cor": Color8(255, 190, 90), "desc": "os quadros com poder ganham borda de vitral", "exclusivo": true, "temp": 3, "como": "Passe do Cisma (temporada 3), nível 8 da trilha paga."},
 	{"id": "skin_natal", "nome": "Kravenox Natalino", "preco": "Festa", "tipo": "skin", "skin": "natal", "cor": Color8(255, 90, 90), "desc": "listras de bengala doce, da Festa de fim de ano", "exclusivo": true, "como": "Abra o Presente do dia em 3 dias da Festa de fim de ano (20/12 a 6/1)."},
 	{"id": "moldura_brasa", "nome": "Moldura de Brasa", "preco": "R$ 2,90", "tipo": "moldura", "cor": Color8(255, 90, 40), "desc": "os quadros com poder ganham borda de brasa"},
 	{"id": "vel4", "nome": "Velocidade 4×", "preco": "R$ 4,90", "tipo": "conforto", "cor": Color8(214, 178, 106), "desc": "o botão de velocidade ganha o 4×"},
@@ -8787,9 +8836,10 @@ const TOPO_LOJA := 210.0
 # inacabado e a Apple recusa. O pacote e os confortos voltam quando a compra
 # ligar (COMPRAS_LIGADAS), ou no modo de teste do dono.
 func itens_loja() -> Array:
+	var temp := temporada_idx() + 1   # os itens de uma temporada que ainda não começou ficam guardados
 	if COMPRAS_LIGADAS or teste_da_loja():
-		return LOJA_ITENS
-	return LOJA_ITENS.filter(func(it): return tem(it["id"]) or not (it["tipo"] in ["pacote", "conforto"]))
+		return LOJA_ITENS.filter(func(it): return int(it.get("temp", 0)) <= temp or tem(it["id"]))
+	return LOJA_ITENS.filter(func(it): return tem(it["id"]) or not (it["tipo"] in ["pacote", "conforto"]) and int(it.get("temp", 0)) <= temp)
 
 
 func rol_loja_max() -> float:
@@ -8885,6 +8935,13 @@ func clique_loja(p: Vector2) -> void:
 		return
 
 
+func icone_moldura(c: Vector2, lado: float, cor: Color) -> void:
+	var m := Vector2(lado, lado)
+	brilho_suave(c, lado * 0.8, cor, 0.9)
+	draw_texture_rect(textura_laje(false), Rect2(c - m / 2, m), false)
+	caixa(Rect2(c - m / 2 + Vector2(1, 1), m - Vector2(2, 2)), Color(0, 0, 0, 0), 5, 3, cor, false)
+
+
 func desenhar_loja_apoiador() -> void:
 	desenhar_fundo(0.7)
 	rol_loja = clampf(rol_loja, 0.0, rol_loja_max())
@@ -8906,8 +8963,7 @@ func desenhar_loja_apoiador() -> void:
 				brilho_suave(c, 36, it["cor"], 0.8)
 				desenhar_arte_skin(it["skin"], c + Vector2(0, 28), 56, true)
 			"moldura":
-				draw_texture_rect(textura_laje(false), Rect2(c - Vector2(22, 22), Vector2(44, 44)), false)
-				caixa(Rect2(c - Vector2(21, 21), Vector2(42, 42)), Color(0, 0, 0, 0), 5, 3, it["cor"], false)
+				icone_moldura(c, 44, it["cor"])
 			"conforto":
 				brilho_suave(c, 34, OURO, 0.8)
 				if it["id"] == "vel4":
@@ -8980,7 +9036,7 @@ func copiar_progresso() -> void:
 		DisplayServer.clipboard_set(c)
 	await formulario("Código do progresso", "", [{"rotulo": "", "longo": true, "inicial": c}],
 		[{"id": "fechar", "texto": "Fechar"}, {"id": "copiar", "texto": "Copiar", "cheio": true, "copiar": true, "copiado": "Copiado!"}],
-		["Copie o código e mande para o outro celular (WhatsApp, Notas, e-mail).", "Lá, em Ajustes, toque em Colar progresso."])
+		["Copie o código e mande para o outro celular (WhatsApp, Notas, e-mail).", "Lá, em Ajustes, toque em Colar progresso."], true)
 
 
 func colar_progresso() -> void:
@@ -10405,11 +10461,11 @@ func numero_do_save(k: String) -> float:
 
 
 # 22/12: na primeiríssima vez o jogador vai direto jogar (na abertura há o botão
-# "Já tenho conta"); o pedido aparece depois do primeiro capítulo. 23/12: espera as
+# "Já tenho conta"); o pedido aparece depois do segundo capítulo. 23/12: espera as
 # outras janelas fecharem e não insiste a cada abertura: volta depois de 3 dias ou
 # de 4 capítulos novos. Quem já entrou neste celular não vê nada.
 func talvez_pedir_conta() -> void:
-	if conta_pedida or tela != "inicio" or not popup.is_empty() or skin_ganha_t > 0.0 or (conta() == "" and prog["feitos"].is_empty()):
+	if conta_pedida or tela != "inicio" or not popup.is_empty() or skin_ganha_t > 0.0 or (conta() == "" and prog["feitos"].size() < 2):
 		return
 	conta_pedida = true
 	if robo or not online_disponivel() or DisplayServer.get_name() == "headless":
@@ -10483,9 +10539,10 @@ window.kxJanela = function (dados, cb) {
   var fora = el('div', corte + 'background:linear-gradient(#f3d28c,#8a5a22 50%,#dba756);padding:2px;width:min(390px,94vw);max-height:96%;display:flex;box-sizing:border-box', '', f);
   var c = el('div', corte + 'background:radial-gradient(130% 80% at 50% 0,#35254f,#171021 72%);padding:20px 20px 14px;width:100%;box-sizing:border-box;color:#eee6f2;overflow:auto', '', fora);
   if (d.titulo) el('div', 'font-family:Georgia,Times,serif;font-weight:bold;font-size:22px;letter-spacing:.02em;text-align:center;margin:0 0 14px;color:#ffe0a0;text-shadow:0 2px 0 #4a2a0c', d.titulo, c);
-  (d.itens || []).forEach(function (t) {
+  (d.itens || []).forEach(function (t, k) {
     var l = el('div', 'display:flex;gap:10px;align-items:flex-start;margin:0 0 9px;font-size:15px;line-height:1.35', '', c);
-    el('span', 'flex:none;width:20px;height:20px;border-radius:50%;background:#2f8a50;color:#fff;font-size:13px;line-height:20px;text-align:center', '\u2713', l);
+    if (d.passos) el('span', 'flex:none;width:22px;height:22px;border-radius:50%;background:linear-gradient(#f2c56c,#a7681f);color:#2a1505;font-weight:bold;font-size:14px;line-height:22px;text-align:center', String(k + 1), l);
+    else el('span', 'flex:none;width:20px;height:20px;border-radius:50%;background:#2f8a50;color:#fff;font-size:13px;line-height:20px;text-align:center', '\u2713', l);
     el('span', '', t, l);
   });
   if (d.texto) el('div', 'font-size:16px;line-height:1.4;margin:0 0 12px', d.texto, c);
@@ -10527,6 +10584,11 @@ window.kxJanela = function (dados, cb) {
     else estilo += 'border:1px solid #8a6d3b;background:linear-gradient(#41315c,#231a33);color:#f3d596';
     var bt = el('button', estilo, b.texto, b.linha ? c : linha);
     bt.onclick = function () {
+      if (b.instalar && window.kxInstala) {
+        var ev = window.kxInstala; window.kxInstala = null; ev.prompt();
+        ev.userChoice.then(function (r) { responder(r.outcome === 'accepted' ? 'instalou' : 'nao'); }, function () { responder('nao'); });
+        return;
+      }
       if (b.copiar) {
         var i = entradas[0]; i.focus(); i.select();
         try { i.setSelectionRange(0, i.value.length); } catch (x) {}
@@ -10722,8 +10784,9 @@ func checar_conquistas_skin() -> void:
 # ------------------------------------------------------------ coleção de skins
 func lista_skins() -> Array:
 	var l := [""]
+	var temp := temporada_idx() + 1
 	for it in LOJA_ITENS:
-		if it["tipo"] == "skin":
+		if it["tipo"] == "skin" and (int(it.get("temp", 0)) <= temp or tem(it["id"])):
 			l.append(it["skin"])
 	return l
 
@@ -11145,6 +11208,15 @@ const TEMPORADAS := [
 		"pago": {1: {"conforto": true}, 3: {"item": "aura_magma"}, 5: {"item": "skin_magma"}, 8: {"item": "moldura_estrelas"},
 			10: {"titulo": "Viajante das Estrelas (T2)"}, 12: {"item": "skin_essencia"}, 15: {"item": "aura_estrelas"},
 			18: {"titulo": "Eco do Infinito (T2)"}, 20: {"item": "skin_galaxia"}}},
+	# começa em 16/1/2027
+	{"nome": "Temporada 3 · A Biblioteca do Fim",
+		"gratis": {1: {"frag": 10}, 2: {"frag": 10}, 3: {"frag": 12}, 4: {"frag": 12}, 5: {"frag": 40},
+			6: {"frag": 14}, 7: {"frag": 14}, 8: {"frag": 16}, 9: {"frag": 16}, 10: {"frag": 50},
+			11: {"frag": 18}, 12: {"frag": 18}, 13: {"frag": 20}, 14: {"frag": 20}, 15: {"frag": 60},
+			16: {"frag": 22}, 17: {"frag": 22}, 18: {"frag": 24}, 19: {"frag": 24}, 20: {"item": "skin_pergaminho"}},
+		"pago": {1: {"conforto": true}, 3: {"item": "aura_tinta"}, 5: {"item": "skin_tinta"}, 8: {"item": "moldura_vitral"},
+			10: {"titulo": "Leitor do Fim (T3)"}, 12: {"item": "skin_runas"}, 15: {"item": "aura_runas"},
+			18: {"titulo": "Guardião das Palavras (T3)"}, 20: {"item": "skin_vitral"}}},
 ]
 var rol_passe := 0.0
 
@@ -11245,7 +11317,7 @@ func texto_premio(pr: Dictionary) -> String:
 		var curto := tx(it["nome"]).replace("Kravenox ", "").replace(" Kravenox", "")
 		return curto + " skin" if idioma == "en" else "Skin " + curto
 	if pr.has("titulo"):
-		return tx("Título")
+		return tx(str(pr["titulo"])).get_slice(" (", 0)
 	if pr.has("conforto"):
 		return tx("4× e Vigília 24 h")
 	return ""
@@ -11312,15 +11384,21 @@ func desenhar_premio_passe(r: Rect2, pr: Dictionary, trilha: String, n: int) -> 
 		var it := item_loja(pr["item"])
 		if it["tipo"] == "skin":
 			desenhar_arte_skin(it["skin"], c + Vector2(0, 24), 50, true)
+		elif it["tipo"] == "moldura":
+			icone_moldura(c, 38, it["cor"])
 		else:
-			brilho_suave(c, 26, it["cor"], 1.0)
-			draw_arc(c, 13, 0, TAU, 24, it["cor"], 3, true)
+			brilho_suave(c, 34, it["cor"], 1.8)
+			desenhar_arte_skin("", c + Vector2(0, 23), 46, true)
 	elif pr.has("titulo"):
 		icone_ui("coroa", c, 36)
 	elif pr.has("conforto"):
 		icone_ui("tempo2", c, 34)
 	var a := 0.45 if (travado or (n > nivel_passe() and not pego)) else 1.0
-	escrever_esq(encurtar(texto_premio(pr), fonte, 14, r.size.x - 80), r.position + Vector2(66, 28), 14, Color(BRANCO, a))
+	var tp := tx(texto_premio(pr))
+	var tam_p := 14
+	while tam_p > 11 and fonte.get_string_size(tp, HORIZONTAL_ALIGNMENT_LEFT, -1, tam_p).x > r.size.x - 74:
+		tam_p -= 1
+	escrever_esq(encurtar(tp, fonte, tam_p, r.size.x - 74), r.position + Vector2(66, 28), tam_p, Color(BRANCO, a))
 	var estado_txt := tx("pego") if pego else (tx("Pegar!") if pode else (tx("trilha paga") if travado else tx("nível %d") % n))
 	escrever_esq(estado_txt, r.position + Vector2(66, 48), 12, VERDE if pego else (OURO if pode else CINZA))
 	if travado and not pego:
@@ -11475,6 +11553,47 @@ func confirmar(titulo: String, texto: String, sim: String) -> bool:
 	return str(r["acao"]) == "sim"
 
 
+# ------------------------------------------------------------ instalar como aplicativo (só no site, 23/12)
+# No Android o Chrome instala com um toque e o progresso é o mesmo. No iPhone é pelo
+# botão Compartilhar, e o ícone novo começa do zero (o Safari guarda separado): por
+# isso ali a janela fala da conta antes.
+var instala := ""   # "" (não dá, ou já é aplicativo), "sim" (Chrome) ou "iphone"; visto ao abrir Ajustes ou o início
+
+
+func ver_instalar() -> void:
+	instala = str(JavaScriptBridge.eval("window.kxComoInstalar ? window.kxComoInstalar() : ''", true)) if OS.has_feature("web") else ""
+
+
+func instalar_jogo() -> void:
+	if instala == "sim":
+		var r := await formulario("Instalar no celular", "", [], [{"id": "instalar", "texto": "Instalar", "cheio": true, "instalar": true}, {"id": "nao", "texto": "Agora não", "linha": true}],
+			["Tela cheia, sem a barra do navegador.", "Abre pelo ícone, como um aplicativo.", "O seu progresso continua igual."])
+		if r["acao"] == "instalou":
+			popup = {"titulo": "INSTALADO", "texto": "Pronto! Agora é só abrir pelo ícone do Kravenox."}
+		ver_instalar()
+		return
+	var passos := ["Toque em Compartilhar, o quadrado com a seta. Se não aparecer, está nos três pontinhos.", "Escolha Adicionar à Tela de Início.", "Abra pelo ícone novo: tela cheia, como um aplicativo."]
+	if conta() != "":
+		await formulario("Instalar no celular", tx("No ícone novo, toque em Já tenho conta e entre com %s para continuar de onde parou.") % conta(), [], [{"id": "ok", "texto": "Certo", "cheio": true}], passos, true)
+	elif estreia():
+		await formulario("Instalar no celular", "", [], [{"id": "ok", "texto": "Certo", "cheio": true}], passos, true)
+	else:
+		var r2 := await formulario("Instalar no celular", "O ícone novo começa do zero. Crie uma conta antes, para levar o seu progresso.", [], [{"id": "ok", "texto": "Certo"}, {"id": "conta", "texto": "Criar conta", "cheio": true}], passos, true)
+		if r2["acao"] == "conta":
+			abrir_conta()
+
+
+# Uma vez só, e longe do pedido de conta: depois do capítulo 4, para quem não perde nada ao instalar.
+func talvez_sugerir_instalar() -> void:
+	if robo or tela != "inicio" or not popup.is_empty() or janela_aberta or prog.get("instalar_visto", false) or prog["feitos"].size() < 4:
+		return
+	ver_instalar()
+	if instala == "sim" or instala == "iphone" and conta() != "":
+		prog["instalar_visto"] = true
+		salvar()
+		instalar_jogo()
+
+
 func _resposta_janela(args: Array) -> void:
 	var d = JSON.parse_string(str(args[0]))
 	if d is Dictionary and d.get("valores", null) is Array:
@@ -11552,7 +11671,7 @@ func botao_janela(bt: Dictionary, ao_tocar: Callable) -> Button:
 
 
 # Monta a janela: título, vantagens, campos, nota e botões. Devolve {acao, valores}.
-func formulario(titulo: String, nota: String, campos: Array, botoes: Array, itens := []) -> Dictionary:
+func formulario(titulo: String, nota: String, campos: Array, botoes: Array, itens := [], passos := false) -> Dictionary:
 	if janela_aberta:
 		return {"acao": "cancelar", "valores": []}
 	janela_aberta = true
@@ -11563,7 +11682,7 @@ func formulario(titulo: String, nota: String, campos: Array, botoes: Array, iten
 			JavaScriptBridge.eval(JS_JANELA, true)
 		var em_cima := titulo == "" or campos.is_empty()
 		var d := {"titulo": tx(titulo), "texto": tx(nota) if em_cima else "", "nota": "" if em_cima else tx(nota),
-			"itens": itens.map(func(t): return tx(t)), "campos": [], "botoes": []}
+			"itens": itens.map(func(t): return tx(t)), "passos": passos, "campos": [], "botoes": []}
 		for cp in campos:
 			var c2: Dictionary = cp.duplicate()
 			c2["rotulo"] = tx(str(cp.get("rotulo", "")))
@@ -11577,7 +11696,7 @@ func formulario(titulo: String, nota: String, campos: Array, botoes: Array, iten
 		r = await formulario_respondido
 		janela_aberta = false
 		return r
-	var camada := montar_janela(titulo, nota, campos, botoes, itens)
+	var camada := montar_janela(titulo, nota, campos, botoes, itens, passos)
 	r = await formulario_respondido
 	DisplayServer.virtual_keyboard_hide()
 	camada.queue_free()
@@ -11585,7 +11704,7 @@ func formulario(titulo: String, nota: String, campos: Array, botoes: Array, iten
 	return r
 
 
-func montar_janela(titulo: String, nota: String, campos: Array, botoes: Array, itens: Array) -> CanvasLayer:
+func montar_janela(titulo: String, nota: String, campos: Array, botoes: Array, itens: Array, passos := false) -> CanvasLayer:
 	var camada := CanvasLayer.new()
 	camada.layer = 50
 	camada.name = "Formulario"
@@ -11634,13 +11753,21 @@ func montar_janela(titulo: String, nota: String, campos: Array, botoes: Array, i
 	for t in itens:
 		var lh := HBoxContainer.new()
 		lh.add_theme_constant_override("separation", 10)
-		var ic := TextureRect.new()
-		ic.texture = ui("ic_certo")
-		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		ic.custom_minimum_size = Vector2(24, 24)
-		ic.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-		lh.add_child(ic)
+		if passos:
+			var num := rotulo_janela(str(caixa_v.get_child_count() + 1), 19, OURO)
+			num.add_theme_font_override("font", fonte_titulo)
+			num.custom_minimum_size = Vector2(24, 24)
+			num.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			num.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+			lh.add_child(num)
+		else:
+			var ic := TextureRect.new()
+			ic.texture = ui("ic_certo")
+			ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			ic.custom_minimum_size = Vector2(24, 24)
+			ic.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+			lh.add_child(ic)
 		lh.add_child(rotulo_janela(t, 16, Color8(238, 230, 220), dentro - 34))
 		caixa_v.add_child(lh)
 	if (titulo == "" or campos.is_empty()) and nota != "":

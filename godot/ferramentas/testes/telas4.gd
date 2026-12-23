@@ -2,7 +2,7 @@
 extends SceneTree
 var j
 var S := ""
-var telas := ["horda", "horda_fim", "colosso", "refugio", "cacada", "cacada_hab", "abismo", "desafio", "risco", "duelo_lobby", "duelo_sala", "cronicas", "como_jogar", "creditos", "privacidade", "perfil", "jogos", "beta", "furia", "arrasto", "janela_modo", "fim_colosso", "abismo_fim", "forma", "compra", "vitoria_cedo", "forma9"]
+var telas := ["horda", "horda_fim", "colosso", "refugio", "cacada", "cacada_hab", "abismo", "desafio", "risco", "duelo_lobby", "duelo_sala", "cronicas", "como_jogar", "creditos", "privacidade", "perfil", "jogos", "beta", "furia", "arrasto", "janela_modo", "fim_colosso", "abismo_fim", "forma", "compra", "vitoria_cedo", "forma9", "passe_t", "passe_t2", "skins_t", "skin_nova_t", "luta_vitral", "aviso_temp", "loja_t"]
 func arg(nome: String, padrao: String) -> String:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--" + nome + "="): return a.substr(nome.length() + 3)
@@ -52,6 +52,15 @@ func _initialize() -> void:
 			"forma", "forma9": j.ir_para("melhorias"); j.popup = {"titulo": "NOVA FORMA!", "texto": "A aura e a Fúria do Kravenox mudaram.", "forma": 3 if t == "forma" else 9, "t": 3.0}
 			"compra": j.ir_para("melhorias"); j.t_tela = 9.0; j.clique_menu(j.botoes_menu()["melhoria2"].get_center()); j.popup = {}; j.compra["t"] = 0.22
 			"vitoria_cedo": j.prog["melhorias"] = {}; j.comecar_capitulo(2); j.onda = 4; j.estado = "vitoria"; j.premio_fim = 9; j.t_fim = 5.0; j.bonus_res = ""
+			"passe_t", "passe_t2": j.ir_para("passe"); j.rol_passe = 0.0 if t == "passe_t" else 9999.0; print("TEMPORADA ", j.temporada_def()["nome"], " · ", j.dias_temporada(), " dias · skins na coleção ", j.lista_skins().size(), " · itens na loja ", j.itens_loja().size())
+			"aviso_temp": j.prog["temp_vista"] = 1; j.ir_para("inicio"); j.popup["t"] = 3.0; print("AVISO ", j.popup.get("titulo", "nenhum"))
+			"loja_t": j.ir_para("loja"); j.rol_loja = 99999.0
+			"skins_t":
+				j.prog["compras"] = {}
+				for sk in ["pergaminho", "tinta", "runas", "vitral", "magma"]: j.prog["compras"]["skin_" + sk] = "passe"
+				j.prog["skin"] = "vitral"; j.ir_para("colecao")
+			"skin_nova_t": j.ir_para("passe"); j.dar_skin("vitral"); j.skin_ganha_t = 3.0
+			"luta_vitral": j.prog["skin"] = "vitral"; j.comecar_capitulo(54); j.pagina = {}; monta(); j.escolha = {}; j.onda = 3; j.iniciar_onda(); anda(6.0)
 			"jogos": j.ir_para("jogos")
 			"beta": j.ir_para("beta")
 			"furia": j.comecar_capitulo(18); monta(); j.escolha = {}; j.pagina = {}; j.onda = 2; j.iniciar_onda(); anda(6.0); j.furia = 100.0; j.soltar_furia(); anda(0.35)
@@ -60,6 +69,6 @@ func _initialize() -> void:
 			"janela_modo": j.ir_para("modos"); j.modo_aberto = "refugio"
 		if t != "cronicas": j.pagina = {}
 		j.t_tela = 5.0
-		for k in (2 if t == "compra" else 6): await process_frame
+		for k in (2 if t == "compra" else (34 if t == "skins_t" else 6)): await process_frame
 		root.get_texture().get_image().save_png("%s/%02d_%s.png" % [S, n, t]); print("foto ", t, " tela ", j.tela)
 	quit()

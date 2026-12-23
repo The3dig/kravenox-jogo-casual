@@ -127,6 +127,75 @@ def especial(skin, im):
         faixa = (np.sin((x + y * 0.9) / (5.2 * esc) + nuvem(h, w, 3)[..., None][..., 0] * 2.2) > 0.15)[..., None]
         cor = np.where(faixa, np.array([0.80, 0.07, 0.10]), np.array([0.95, 0.93, 0.96])) * (0.34 + 0.95 * t)
         destaque = np.array([0.35, 1.0, 0.45])
+    # ---- 23/12: temporada 3, A Biblioteca do Fim (papel, tinta, vitral e runas)
+    elif skin == "pergaminho":
+        # papel velho com linhas de escrita, manchas e a beirada queimada
+        from PIL import ImageDraw, ImageFilter
+        mancha = nuvem(h, w, 21)[..., None]
+        cor = np.array([0.50, 0.37, 0.22]) + t * np.array([0.66, 0.64, 0.54]) - np.clip(mancha - 0.55, 0, 1) * np.array([0.40, 0.45, 0.46])
+        q = 3; letra = Image.new("L", (w * q, h * q), 0); dl = ImageDraw.Draw(letra); rg = np.random.default_rng(5); y = 2.5 * esc; linha = 0
+        while y < h:
+            x = -rg.random() * 6 * esc; linha += 1
+            while x < w:
+                n = max(4, int(4 + rg.random() * 11)); passo = 0.62 * esc
+                pts = []
+                for k in range(n):   # letra corrida: sobe e desce miúdo, com uma haste de vez em quando
+                    alto = (1.55 if rg.random() < 0.16 else 0.62) * esc
+                    xx = x + k * passo; yy = y + np.sin(xx / (22 * esc) + linha) * 1.1 * esc + (alto if k % 2 else -alto) * (0.6 + 0.4 * rg.random())
+                    pts.append((xx * q, yy * q))
+                dl.line(pts, fill=255, width=max(1, int(0.42 * esc * q)), joint="curve"); x += n * passo + (1.1 + rg.random() * 1.3) * esc
+            y += 4.0 * esc
+        letra = np.asarray(letra.resize((w, h), Image.LANCZOS)).astype(np.float32)[..., None] / 255
+        cor = cor * (1 - 0.70 * letra) + np.array([0.17, 0.08, 0.05]) * 0.70 * letra
+        dentro = np.asarray(im.split()[3].filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(2.0 * esc))).astype(np.float32) / 255
+        queima = np.clip((0.94 - dentro) * 1.8, 0, 1)[..., None]
+        cor = cor * (1 - queima) + np.array([0.22, 0.09, 0.03]) * queima; destaque = np.array([1.0, 0.42, 0.16])
+    elif skin == "tinta":
+        # tinta fresca escorrendo: brilho molhado em cima, pingos redondos e preto-azulado embaixo
+        yy, xx = np.mgrid[0:h, 0:w]; rg = np.random.default_rng(23); eixo = np.arange(w, dtype=np.float32)
+        base = h * 0.40 + np.sin(eixo / (17 * esc) + 0.8) * 3.0 * esc + np.sin(eixo / (7.3 * esc)) * 1.6 * esc
+        divisa = base.copy()
+        for k in range(13):   # cada pingo é um dedo comprido de ponta redonda
+            x0 = (k + 0.2 + 0.6 * rg.random()) * w / 13; larg = (2.0 + 2.2 * rg.random()) * esc; comp = (5 + 34 * rg.random() ** 1.7) * esc
+            divisa = np.maximum(divisa, base + comp * np.sqrt(np.clip(1 - np.abs((eixo - x0) / larg) ** 2.6, 0, 1)))
+        molhado = np.clip((divisa[None, :] - yy) / (1.0 * esc), 0, 1)[..., None]
+        dist = np.abs(yy - divisa[None, :]); beira = np.exp(-(dist / (0.9 * esc)) ** 2)[..., None] * molhado
+        fundo = np.array([0.015, 0.018, 0.05]) + t * np.array([0.13, 0.15, 0.30])
+        cima = np.array([0.04, 0.04, 0.20]) + t * np.array([0.24, 0.26, 0.86])
+        cor = fundo * (1 - molhado) + cima * molhado + beira * np.array([0.40, 0.52, 1.0]) * 0.55
+        cor = cor + np.clip(t - 0.60, 0, 1) * 1.7 * np.array([0.75, 0.85, 1.0]) * (0.30 + 0.70 * molhado); destaque = np.array([0.45, 0.86, 1.0])
+    elif skin == "vitral":
+        # pedaços de vidro colorido presos por chumbo preto, com luz vindo de trás
+        d1, d2, i = celulas(h, w, 74, 31); rg = np.random.default_rng(12)
+        vidros = np.array([[0.92, 0.10, 0.16], [0.10, 0.30, 0.95], [0.06, 0.66, 0.36], [1.0, 0.66, 0.10], [0.58, 0.16, 0.90], [0.10, 0.74, 0.88]])
+        vidro = vidros[rg.integers(0, len(vidros), 74)][i] * (0.75 + 0.5 * rg.random(74))[i][..., None]
+        luz = np.clip(1.15 - d1 / (11.0 * esc), 0.25, 1.15)[..., None]
+        cor = vidro * (0.22 + 1.05 * t) * (0.55 + 0.75 * luz) + luz ** 3 * 0.14
+        chumbo = np.clip(1 - (d2 - d1) / (1.5 * esc), 0, 1)[..., None] ** 0.7
+        cor = cor * (1 - chumbo) + np.array([0.03, 0.03, 0.05]) * chumbo; destaque = np.array([1.0, 0.95, 0.70])
+    elif skin == "runas":
+        # pedra escura gravada com letras antigas acesas
+        from PIL import ImageDraw, ImageFilter
+        n1 = nuvem(h, w, 41, 5)[..., None]
+        cor = (np.array([0.06, 0.07, 0.09]) + t * np.array([0.30, 0.34, 0.38])) * (0.65 + 0.7 * n1)
+        g = Image.new("L", (w, h), 0); dl = ImageDraw.Draw(g); rg = np.random.default_rng(17); lado = 9.5 * esc
+        tracos = [((0, 0), (0, 1)), ((0, 0), (0.6, 0.35)), ((0.6, 0.35), (0, 0.6)), ((0, 0.5), (0.6, 1)), ((0.6, 0), (0.6, 1)), ((0, 0.3), (0.6, 0.7)), ((0, 1), (0.6, 0.62)), ((0.3, 0), (0.3, 1)), ((0, 0.25), (0.3, 0)), ((0.6, 0.25), (0.3, 0))]
+        y = -lado * 0.3; linha = 0
+        while y < h:
+            x = (-0.4 if linha % 2 else 0.1) * lado
+            while x < w:
+                if rg.random() < 0.80:
+                    ox, oy = x + rg.random() * lado * 0.25, y + rg.random() * lado * 0.3
+                    for k in rg.choice(len(tracos), rg.integers(2, 5), replace=False):
+                        (ax, ay), (bx, by) = tracos[k]
+                        dl.line([(ox + ax * lado * 0.62, oy + ay * lado * 0.72), (ox + bx * lado * 0.62, oy + by * lado * 0.72)], fill=255, width=max(1, int(1.05 * esc)))
+                x += lado * 0.98
+            y += lado * 1.12; linha += 1
+        aceso = np.asarray(g).astype(np.float32)[..., None] / 255
+        halo = np.asarray(g.filter(ImageFilter.GaussianBlur(1.7 * esc))).astype(np.float32)[..., None] / 255
+        forca = 0.45 + 0.75 * nuvem(h, w, 77, 2)[..., None]
+        cor = cor + halo * np.array([0.04, 0.55, 0.46]) * 1.3 * forca; cor = cor * (1 - aceso) + aceso * (np.array([0.35, 1.0, 0.86]) * forca + 0.05)
+        destaque = np.array([0.45, 1.0, 0.88])
     else:  # eclipse: preto com a beirada dourada acesa
         from PIL import ImageFilter
         dentro = np.asarray(im.split()[3].filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(2.6 * esc))).astype(np.float32) / 255
@@ -145,3 +214,11 @@ for skin in ("eclipse", "magma", "essencia", "galaxia", "natal"):
     for origem, nome in FONTES:
         especial(skin, Image.open(origem).convert("RGBA")).save(os.path.join(pasta, nome))
 print("skins da temporada 2 prontas")
+
+
+for skin in ("pergaminho", "tinta", "vitral", "runas"):
+    pasta = "assets/skins/%s" % skin
+    os.makedirs(pasta, exist_ok=True)
+    for origem, nome in FONTES:
+        especial(skin, Image.open(origem).convert("RGBA")).save(os.path.join(pasta, nome))
+print("skins da temporada 3 prontas")
