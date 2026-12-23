@@ -1,0 +1,21 @@
+# Testes do Quadros do Cisma
+
+Robôs e conferências usados na revisão de dezembro de 2026. Os caminhos dentro
+dos scripts (`/home/user/ferr/...`, `/tmp/...`) são os da máquina da nuvem em
+que rodaram: numa sessão nova, ajustar o caminho do Godot e das pastas.
+
+| Arquivo | O que faz |
+|---|---|
+| `massacre.sh` + `macaco.gd` | "macacos" que tocam e arrastam ao acaso em todas as telas e contam erros e travas |
+| `saves.gd` | abre o jogo com 137 progressos estragados e desenha todas as telas |
+| `bal.sh` + `balanco.gd` + `resumo_bal.py` | campanhas completas de robô: em que capítulo ele perde e quantas vezes |
+| `inicio.sh` | mede a dificuldade dos primeiros capítulos com vários sorteios |
+| `modos.sh` + `modos.gd` | robôs de Horda, Colosso, Refúgio e Caçada, por capítulo e nível |
+| `abismo.sh` + `abismo.gd` | ondas e dano do robô no Abismo |
+| `online.gd` | conta, nuvem, ranking, Ordem e Duelo contra o servidor local (`wrangler dev`) |
+| `atualiza.js` | quem tem a versão velha recebe a nova sem perder progresso |
+| `navegador.js` | abre o site como um iPhone, confere música e o modo sem internet |
+| `entalhe.js` | fotos com a área do relógio e do entalhe do iPhone |
+| `fotografar.sh` + `fotos.gd`, `luta.gd`, `grade.py` | fotos de todas as telas e de lutas, numa folha só |
+| `desempenho.gd` | tempo gasto por quadro em cada tela |
+| `sem_traducao.py` | textos que ainda não têm inglês |

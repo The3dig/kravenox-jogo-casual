@@ -40,7 +40,7 @@ conversa nova sem perder nada. Leia inteiro antes de mexer.
 ## O jogo hoje
 
 Tudo em `godot/scripts/jogo.gd` (um nó só, desenho em `_draw()`).
-Versão atual em Ajustes: **2026-12-23a** (códigos de beta tester por pessoa: godot/ferramentas/codigo_beta.py) (português e inglês: dicionário em godot/dados/en.json, função tx()) (Loja do Apoiador: 7 toques na versão em Ajustes liberam tudo para testar) (constante `VERSAO`).
+Versão atual em Ajustes: **2026-12-23b** (códigos de beta tester por pessoa: godot/ferramentas/codigo_beta.py) (português e inglês: dicionário em godot/dados/en.json, função tx()) (Loja do Apoiador: 7 toques na versão em Ajustes liberam tudo para testar) (constante `VERSAO`).
 Branch de trabalho desde 9/11: `claude/new-session-7fm2ni` (saiu da
 `claude/kravenox-ultima-fogueira`).
 
@@ -134,6 +134,11 @@ GD=./Godot_v4.7.2-stable_linux.x86_64
 cd godot && $GD --headless --import        # depois de mudar artes
 ```
 
+- **Testes prontos:** `godot/ferramentas/testes/` (macacos, robôs, saves
+  estragados, online, atualização no navegador). Rodar antes de publicar.
+- **Imagens e vídeo de divulgação:** `godot/ferramentas/loja/` (`fotos.gd` +
+  `prints.js` para as imagens; `video.sh` + `legendas.js` + `monta-video.sh`
+  para o vídeo).
 - **Testar sem tela (robô):** `$GD --headless -- --robo` joga os capítulos em
   sequência, compra melhorias e imprime `ROBO cap N: venceu/perdeu ... bônus`.
   `-- --robo --cap=60` começa no 60 com melhorias no máximo.

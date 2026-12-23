@@ -829,3 +829,20 @@ algo vendável" e "pode fazer tudo que achar de melhoria, está autorizado".
   skin Natalino.
 - **Loja.** O modo de teste (7 toques na versão) funciona só na conta do
   dono do jogo.
+- **Complemento (versão 2026-12-23b):**
+  - **Loja sem "Em breve".** Enquanto a compra não estiver ligada, a loja
+    mostra onde cada visual sai de graça ("Nos baús", "Baú do Dia",
+    "Conquista"). O pacote e os confortos voltam quando a compra ligar. No app
+    das lojas, a trilha paga do Passe também só aparece com a compra ligada,
+    porque a Apple recusa app com partes inacabadas. No site ela continua.
+  - **Baú do Dia** não dá mais auras e molduras que são só do Passe.
+  - **Fúria.** Ganhou uma faixa com o olhar do Kravenox. Corrigido: cada Fúria
+    contava duas vezes nas missões e conquistas.
+  - **Horda e Duelo.** O chão escuro virou uma praça de pedra com runas; a
+    torre é sólida também no Duelo.
+  - **Logo.** O enfeite em cima do "E" parecia acento ("KRAVÊNOX"); virou uma
+    crista de espinhos. Há uma versão em inglês ("Schism Tiles").
+  - **Conta.** Página na internet para excluir a conta (exigência do Google) e
+    política de privacidade em inglês.
+  - **Lojas.** Textos, imagens e passo a passo em `lojas/`. Baú com sorteio
+    nunca será vendido (Lei 15.211/2025, ECA Digital).
