@@ -23,6 +23,15 @@ rodado sozinho, mostra os acordes de cada faixa e onde a melodia raspa num acord
 do celular toca (acima de 300 Hz). `mede.py` acusa apito agudo, e `confere_musica.py`
 compara duas gravações (brilho, tom, emenda do laço). `espectro.py` desenha os sons.
 
+## Trilha da abertura animada
+
+`abertura.py` compõe os 22 segundos da abertura do jogo, com cada golpe num corte de cena.
+Os tempos são os mesmos das constantes `CINE_*` do `jogo.gd`: mudou num, mude no outro.
+
+```
+python3 abertura.py wav && python3 finaliza.py wav ogg m4a abertura
+```
+
 No navegador a música não vai dentro do pacote do jogo: `versionar.py` põe os
 arquivos ao lado da página e `musica-web.js` toca um por vez. As versões antigas
 estão em `versoes-antigas/musicas-2026-11` e `sons-2026-11`, `musicas-2026-12-22` e

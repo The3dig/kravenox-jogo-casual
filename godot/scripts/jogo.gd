@@ -20,7 +20,7 @@ var OX := 57.0
 var OY := 200.0
 var LOJA_Y := 600.0      # onde começa o painel da loja: ALT - 220
 const NIVEL_MAX := 5
-const VERSAO := "2026-12-23j"   # aparece em Ajustes: diz qual versão está no aparelho
+const VERSAO := "2026-12-23k"   # aparece em Ajustes: diz qual versão está no aparelho
 const FASES := 4             # ondas por capítulo; a 4ª tem chefe
 const DANO_MONSTROS := 1.12
 const ABISMO_VIDA := 2.05   # 14/11: o Abismo estava fácil (ficou fora do reforço dos capítulos)
@@ -596,7 +596,7 @@ func tocar_musica(nome: String) -> void:
 	tw.tween_property(musica, "volume_db", volume_db_musica(), 0.8)
 
 
-func som(nome: String, tom := 1.0) -> void:
+func som(nome: String, tom := 1.0, ganho := 0.0) -> void:
 	if robo or not efeitos_ligados or not efeitos_som.has(nome):
 		return
 	var t_ms := Time.get_ticks_msec()
@@ -616,7 +616,7 @@ func som(nome: String, tom := 1.0) -> void:
 	for v in vozes:
 		if not v.playing:
 			v.stream = lista[k]
-			v.volume_db = volume_db_efeitos() - minf(8.0, maxf(0.0, q - 1.0) * 1.6)
+			v.volume_db = volume_db_efeitos() - minf(8.0, maxf(0.0, q - 1.0) * 1.6) + ganho
 			v.pitch_scale = tom * randf_range(0.95, 1.05)
 			v.play()
 			return
@@ -695,14 +695,17 @@ func preparar_interface() -> void:
 
 
 func adiantar_artes() -> void:
+	# a abertura animada primeiro; e nada entra na memória no meio dela (daria um tranco no corte)
+	if tela == "cine" and float(cine.get("t", 0.0)) > 2.6:
+		return
+	if not cine_fila.is_empty():
+		if (tela == "cine" or t_tela > 0.3) and Engine.get_process_frames() % 2 == 0:
+			cine_tex(cine_fila.pop_front())
+		return
 	if not fila_ui.is_empty() and (tela != "abertura" or t_tela > 0.3):
 		ui(fila_ui.pop_front())
 		if fila_ui.is_empty():
 			fundo_do_mundo(mundo_de(cap_atual()))   # a pintura da tela inicial também já fica pronta
-		return
-	if not cine_fila.is_empty():
-		if Engine.get_process_frames() % 4 == 0:
-			cine_tex(cine_fila.pop_front())
 		return
 	if fila_arte.is_empty() or Engine.get_process_frames() % 5 != 0:
 		return
@@ -790,7 +793,7 @@ func consertar_save(d: Dictionary) -> void:
 		if d.has(k) and typeof(d[k]) != typeof(TIPOS_SAVE[k]):
 			d.erase(k)
 	for k in ["liberado", "liberado_p", "fragmentos", "seq", "chance_skin", "baus_est", "abismo_rec", "abismo_dano", "coleta_fora", "salvo_em",
-			"vol_musica", "vol_efeitos", "furia_presente"]:
+			"vol_musica", "vol_efeitos", "furia_presente", "cine"]:
 		if d.has(k) and not (d[k] is float or d[k] is int):
 			d.erase(k)
 	for k in ["presente", "bau_loja", "desafio_dia", "desafio_tentado", "conta", "token", "nome_duelo", "skin", "aura", "moldura", "eco", "titulo", "idioma", "modo",
@@ -1621,6 +1624,7 @@ func novo_jogo() -> void:
 	else:
 		aviso("Capítulo %d · %s" % [capitulo, CAPITULOS[capitulo - 1]], 3.0)
 	sortear_loja()
+	loja_do_tutorial()
 	# a Forja do acampamento já deixa um poder no primeiro quadro
 	var fj := nivel_obra("forja")
 	if fj > 0 and tipo_partida != "desafio":
@@ -1661,6 +1665,19 @@ func sortear_loja() -> void:
 		ids = Array(desafio.get("armas", ids))
 	for _i in 3:
 		loja.append(ids.pick_random())
+
+
+# 23/12: a primeira loja de quem nunca jogou não é sorteada. Podiam sair três Cristais (só
+# cura) e a primeira luta ficava sem ataque. São 25 de essência: 8 + 8 + 9, tudo cabe. Na
+# segunda sempre vem um poder igual a um que está no quadro: a dica de fundir tem o que mostrar.
+func loja_do_tutorial() -> void:
+	match passo_tutorial():
+		0:
+			loja = ["garras", "garras", "cristal"]
+		2:
+			var iguais := quadros.filter(func(q): return q != null and int(q["nv"]) == 1).map(func(q): return q["id"])
+			if not iguais.is_empty() and not iguais.any(func(x): return loja.has(x)):
+				loja[1] = "garras" if iguais.has("garras") else iguais[0]
 
 
 # 23/12: trocar custava sempre 2, e com cristal sobrando dava para trocar até achar
@@ -2803,6 +2820,7 @@ func descanso_entre_ondas() -> int:
 	trocas_gratis = trocas_por_onda()
 	trocas_pagas = 0
 	sortear_loja()
+	loja_do_tutorial()
 	return premio
 
 
@@ -5680,13 +5698,16 @@ const CINE_FIM := 19.6
 const CINE_CHEFE := [["coisa", "A Coisa que Dormia", 420.0, 0.690, Color(0.45, 0.35, 1.0)], ["devorador", "O Primeiro Devorador", 392.0, 0.660, Color(1.0, 0.27, 0.14)],
 	["reivazio", "O Rei do Vazio", 590.0, 0.745, Color(0.72, 0.50, 1.0)], ["gigante", "O Gigante do Vazio", 600.0, 0.840, Color(0.85, 0.35, 1.0)]]
 const CINE_ANEL := [["garras", -1, -1], ["raio", 0, -1], ["esmagamento", 1, -1], ["espinhos", 1, 0], ["rasgo", 1, 1], ["cristal", 0, 1], ["escudo", -1, 1], ["fonte", -1, 0]]
-# segundo, som, tom, tremor, vibração (ms)
-const CINE_SONS := [[0.55, "batida", 1.0, 0.0, 0], [1.45, "batida", 1.0, 0.0, 0], [2.15, "batida", 1.05, 0.0, 0], [2.70, "batida", 1.10, 0.0, 0],
-	[3.125, "esmagamento", 0.85, 1.0, 90], [3.75, "estouro", 0.9, 0.7, 60],
-	[5.625, "esmagamento", 1.0, 0.6, 40], [6.875, "corte", 0.8, 0.6, 40], [8.125, "raio", 0.8, 0.6, 40], [9.375, "esmagamento", 0.8, 0.9, 60],
-	[10.625, "colocar", 0.90, 0.2, 0], [10.833, "colocar", 0.93, 0.2, 0], [11.042, "colocar", 0.96, 0.2, 0], [11.25, "colocar", 0.99, 0.2, 0],
-	[11.458, "colocar", 1.02, 0.25, 0], [11.667, "colocar", 1.05, 0.25, 0], [11.875, "colocar", 1.08, 0.3, 0], [12.083, "colocar", 1.12, 0.3, 0],
-	[12.5, "fusao", 0.9, 1.0, 80], [15.625, "estouro", 0.8, 1.0, 120]]
+# segundo, som, tom, tremor, vibração (ms), volume (dB). Quem manda é a trilha: os efeitos
+# ficam por baixo. "fusao" e "corte" batem um pouco depois de começar, por isso saem antes;
+# "-" cala tudo (o respiro antes dos golpes grandes) e "" só treme.
+const CINE_CORACAO := [0.55, 1.45, 2.15, 2.62]
+const CINE_SONS := [[0.55, "batida", 1.0, 0.0, 0, -9.0], [1.45, "batida", 1.0, 0.0, 0, -9.0], [2.15, "batida", 1.05, 0.0, 0, -9.5], [2.62, "batida", 1.10, 0.0, 0, -12.0], [2.93, "-", 1.0, 0.0, 0, 0.0],
+	[3.125, "esmagamento", 0.85, 1.0, 90, -4.0], [3.75, "estouro", 0.9, 0.7, 60, -7.0],
+	[5.625, "esmagamento", 1.0, 0.6, 40, -6.0], [6.805, "corte", 0.8, 0.0, 0, -4.0], [6.875, "", 1.0, 0.6, 40, 0.0], [8.12, "raio", 0.8, 0.6, 40, -5.0], [9.375, "esmagamento", 0.8, 0.9, 60, -5.0],
+	[10.625, "colocar", 0.90, 0.2, 0, -7.0], [10.833, "colocar", 0.93, 0.2, 0, -7.0], [11.042, "colocar", 0.96, 0.2, 0, -7.0], [11.25, "colocar", 0.99, 0.2, 0, -6.5],
+	[11.458, "colocar", 1.02, 0.25, 0, -6.5], [11.667, "colocar", 1.05, 0.25, 0, -6.0], [11.875, "colocar", 1.08, 0.3, 0, -6.0], [12.083, "colocar", 1.12, 0.3, 0, -5.5],
+	[12.2, "fusao", 1.0, 0.0, 0, -5.0], [12.5, "raio", 0.8, 1.0, 80, -7.0], [15.42, "-", 1.0, 0.0, 0, 0.0], [15.625, "estouro", 0.8, 1.0, 120, -4.0]]
 var cine := {}        # t = segundo da cena, i = próximo som, volta = para onde ir quando acaba
 var cine_artes := {}  # imagens da abertura: soltas da memória quando ela acaba
 var cine_fila := []
@@ -5739,18 +5760,46 @@ func sair_da_abertura() -> void:
 		comecar_capitulo(1)   # 23/12: quem é novo cai direto na história e na primeira luta
 
 
+# Em que segundo a trilha da abertura está (-1 = não está tocando).
+func segundo_da_trilha() -> float:
+	if faixa != "abertura" or OS.has_feature("movie"):
+		return -1.0
+	if js_musica != null:
+		return float(js_musica.posicao())
+	if musica.playing and musica.stream != null and musica.stream.resource_path.ends_with("abertura.ogg"):
+		return musica.get_playback_position() + AudioServer.get_time_since_last_mix() - AudioServer.get_output_latency()
+	return -1.0
+
+
 func atualizar_cine(delta: float) -> void:
-	cine["t"] = float(cine["t"]) + minf(delta, 0.1)
+	var dt := minf(delta, 0.1)
+	var m := segundo_da_trilha()
+	if m >= 0.0:
+		# a imagem segue o relógio do som: corrige aos poucos, ou de uma vez se o celular engasgou
+		var dif := m - float(cine["t"]) - dt
+		dt = maxf(0.0, dt + (dif if absf(dif) > 0.35 else dif * 0.15))
+	cine["t"] = float(cine["t"]) + dt
 	while int(cine["i"]) < CINE_SONS.size() and float(cine["t"]) >= float(CINE_SONS[int(cine["i"])][0]):
 		var s: Array = CINE_SONS[int(cine["i"])]
 		cine["i"] = int(cine["i"]) + 1
 		if float(cine["t"]) - float(s[0]) < 0.3:   # se o celular engasgou, não despeja os atrasados
-			cansaco.erase(s[1])
-			som(s[1], s[2])
+			if s[1] == "-":
+				calar_efeitos(0.1)
+			elif s[1] != "":
+				cansaco.erase(s[1])
+				som(s[1], s[2], s[5])
 			if float(s[3]) > 0:
 				tremer(s[3], s[4])
 	if float(cine["t"]) >= CINE_FIM:
 		acabar_cine()
+
+
+func calar_efeitos(em: float) -> void:
+	for v in vozes:
+		if v.playing:
+			var tw := create_tween()
+			tw.tween_property(v, "volume_db", -50.0, em)
+			tw.tween_callback(v.stop)
 
 
 # A trilha começa no mesmo segundo da cena, mesmo se demorar a baixar.
@@ -5867,9 +5916,9 @@ func cine_escuro(t: float) -> void:
 		cine["letras"] = int(cine["letras"]) + 1
 	draw_rect(TELA, Color.BLACK)
 	var pulso := 0.0
-	for b in CINE_SONS.slice(0, 4):
-		if t >= b[0]:
-			pulso = maxf(pulso, exp(-(t - b[0]) * 5.0))
+	for b in CINE_CORACAO:
+		if t >= b:
+			pulso = maxf(pulso, exp(-(t - b) * 5.0))
 	var abre := no_tempo(t, [[0.0, 0.0], [0.55, 0.0], [0.80, 0.34], [1.40, 0.28], [1.47, 0.04], [1.70, 0.66], [2.10, 0.60], [2.16, 0.08], [2.42, 1.0], [9.0, 1.0]])
 	var v := 0.02 + 0.13 * pulso * minf(1.0, t / 1.4) + 0.05 * smoothstep(2.2, 3.0, t)
 	var r := cine_figura(Vector2(LARG / 2, ALT * 0.40), 560.0 + 14.0 * t, Color(v, v * 0.8, v * 0.9))
@@ -7173,8 +7222,9 @@ func ontem() -> String:
 # Ao chegar à tela inicial: presente de quem voltou depois de muito tempo e
 # o aviso de cada novidade liberada (uma por vez).
 # Uma vez por versão grande, quem já jogava vê a lista do que mudou.
-const NOTAS_VERSAO := "2026-12-23j"
+const NOTAS_VERSAO := "2026-12-23k"
 const NOTAS := [   # [versão em que entrou, ícone, texto], da mais nova para a mais velha
+	["2026-12-23k", "batalha", "Abertura animada: para ver de novo, toque em Ver abertura na primeira tela"],
 	["2026-12-23j", "som", "Som mais sombrio: músicas regravadas e efeitos novos na luta"],
 	["2026-12-23i", "caveira", "Todos os monstros e chefes refeitos, do jeito que o livro descreve"],
 	["2026-12-23i", "modos", "Colosso: o Gigante do Vazio agora é uma montanha viva"],

@@ -1020,3 +1020,25 @@ a cada passada e ficou chato; e pediu "ar mais sombrio pras músicas e efeitos".
 - **Guardado:** as versões anteriores estão em `versoes-antigas/sons-2026-12-22` e
   `versoes-antigas/musicas-2026-12-22`, com os programas que as geraram.
 
+## 2026-12-23: abertura animada dentro do jogo (versão 2026-12-23k)
+
+O Rone mandou o vídeo de divulgação a um amigo e disse: "isso aí vai ser a abertura e
+a propaganda, né, ficou lindo".
+
+- **Era:** só a tela de título (o Kravenox parado e o nome). O vídeo era só propaganda.
+- **Passou a ser:** a propaganda continua sendo o vídeo. O jogo ganhou uma abertura
+  própria de 19,6 segundos, no mesmo estilo e com as mesmas frases: os olhos no escuro,
+  "Você é o vilão", quatro chefes do livro, "Cada quadro é um golpe", Thornox na luz e
+  Kravenox na sombra, e o nome.
+- **Por que não o vídeo:** ele tem 12 MB e dobraria o download. A abertura é desenhada na
+  hora (`cine_*` em `jogo.gd`) e soma 0,3 MB, mais 0,26 MB da trilha, baixada uma vez.
+- **Trilha própria** (`godot/ferramentas/musica/abertura.py`), com um golpe em cada corte
+  e o tema do Kravenox no fim. A imagem segue o relógio do som.
+- Toca uma vez, depois do primeiro toque (no navegador o som só sai depois de um toque).
+  Um toque pula. Para rever: "Ver abertura" na tela de título.
+- O Thornox da abertura foi recortado da estátua original
+  (`kravenox/3d/thornox-estatua-base.jpg`) por `godot/ferramentas/cinema.py`.
+- **Primeira loja do novato:** era sorteada e podia vir só cura, deixando a primeira luta
+  sem ataque. Agora são duas Garras e um Cristal (8 + 8 + 9, a essência inicial inteira),
+  e a segunda loja sempre traz algo que dá para fundir. O resto do jogo continua sorteado.
+

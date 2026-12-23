@@ -14,7 +14,7 @@ func toque(p: Vector2) -> void:
 		var e := InputEventMouseButton.new(); e.button_index = MOUSE_BUTTON_LEFT; e.position = j.get_global_transform_with_canvas() * p; e.pressed = ap
 		j._unhandled_input(e)
 func zera() -> void:
-	j.prog = {"liberado": 1, "feitos": {}, "fragmentos": 0, "melhorias": {}, "vistos": {}, "bonus": {}, "notas_vistas": j.NOTAS_VERSAO, "festa_vista": j.festa_ano()}
+	j.prog = {"liberado": 1, "feitos": {}, "fragmentos": 0, "melhorias": {}, "vistos": {}, "bonus": {}, "notas_vistas": j.NOTAS_VERSAO, "festa_vista": j.festa_ano(), "cine": j.CINE}
 	j.popup = {}; j.pagina = {}; j.modo = "normal"; j.cap_sel = 0; j.cache_menu = {}; j.lento = {}; j.rol = {}; j.skin_ganha_t = 0.0; j.conta_pedida = true; j.ultrapassagem_vista = true; j.pausado = false; j.estado = "loja"
 func feitos(n: int) -> void:
 	for c in range(1, n + 1): j.prog["feitos"][str(c)] = true
@@ -35,8 +35,29 @@ func _initialize() -> void:
 	toque(Vector2(240, 500)); ve("2º toque fecha", j.pagina.is_empty())
 	ve("tutorial começa", j.passo_tutorial() == 0)
 	j.comecar_capitulo(1); ve("página não volta", j.pagina.is_empty())
+	# a primeira loja não é sorteada: dois ataques iguais e uma cura, e a essência dá para os três
+	for q in 12:
+		zera(); j.comecar_capitulo(1); j.pagina = {}
+		if j.loja != ["garras", "garras", "cristal"] or j.essencia != j.preco("garras") * 2 + j.preco("cristal"): ve("primeira loja do novato", false, [j.loja, j.essencia]); break
+	for q in 12:
+		zera(); j.comecar_capitulo(1); j.pagina = {}; j.quadros[0] = {"id": "garras", "nv": 1}; j.quadros[1] = {"id": "cristal", "nv": 1}; j.onda = 1; j.estado = "loja"; j.sortear_loja(); j.loja_do_tutorial()
+		if not (j.loja.has("garras") or j.loja.has("cristal")): ve("segunda loja tem o que fundir", false, j.loja); break
+	zera(); feitos(3); j.prog["tutorial"] = true; var iguais := 0
+	for q in 30: j.comecar_capitulo(1); iguais += 1 if j.loja == ["garras", "garras", "cristal"] else 0
+	ve("quem já jogou continua no sorteio", iguais < 12, iguais)
 	# com conta e sem capítulo: vai ao início (o progresso pode vir da nuvem)
 	zera(); j.prog["conta"] = "x"; j.tela = "abertura"; j.t_tela = 9.0; toque(Vector2(240, 500)); ve("com conta abre o início", j.tela == "inicio", j.tela)
+	# A2. abertura animada: toca uma vez, um toque pula, e dá para rever
+	zera(); j.prog.erase("cine"); j.tela = "abertura"; j.t_tela = 9.0; toque(Vector2(240, 500)); ve("1ª vez: o toque abre a cena", j.tela == "cine" and not j.cine.is_empty(), j.tela)
+	toque(Vector2(240, 500)); ve("toque grudado no primeiro não pula", j.tela == "cine")
+	j.atualizar_cine(0.05); for q in 8: j.atualizar_cine(0.1)
+	j.popup = {"titulo": "CONTA", "texto": "chegou no meio"}; toque(Vector2(240, 500)); ve("pular leva o novato à luta", j.tela == "jogo" and j.capitulo == 1 and int(j.prog["cine"]) == j.CINE, j.tela); ve("janela que chegou no meio não se perde", not j.popup.is_empty()); ve("as artes saem da memória", j.cine_artes.is_empty() and j.cine_fila.is_empty())
+	zera(); feitos(5); j.prog.erase("cine"); j.tela = "abertura"; j.t_tela = 9.0; toque(Vector2(240, 500)); var seg := 0.0; var sons := 0
+	while j.tela == "cine" and seg < 40.0: var antes: int = j.cine["i"]; j.atualizar_cine(1.0 / 60.0); seg += 1.0 / 60.0; sons += (int(j.cine["i"]) - antes) if not j.cine.is_empty() else 0
+	ve("a cena acaba sozinha", j.tela == "inicio" and absf(seg - j.CINE_FIM) < 0.1, seg); ve("todos os sons na hora", sons == j.CINE_SONS.size(), sons)
+	j.ir_para("abertura"); toque(Vector2(240, 500)); ve("não repete", j.tela == "inicio", j.tela)
+	j.ir_para("abertura"); toque(Vector2(j.LARG / 2, j.ALT - 70)); ve("Ver abertura", j.tela == "cine"); j.voltou_em = -9999; j.voltou_quadro = -99; j.voltar_do_aparelho(); ve("voltar do Android sai da cena", j.tela == "inicio" and j.cine.is_empty(), j.tela)
+	ve("tempos em ordem", range(1, j.CINE_SONS.size()).all(func(q): return j.CINE_SONS[q][0] > j.CINE_SONS[q - 1][0]) and j.CINE_SONS.all(func(q): return q[1] in ["", "-"] or j.efeitos_som.has(q[1])))
 	# B. botão voltar na página
 	zera(); j.comecar_capitulo(1); ve("página de novo", not j.pagina.is_empty())
 	for k in 2:

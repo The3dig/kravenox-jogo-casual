@@ -37,7 +37,7 @@ window.kxMus = (function () {
 		var c = ctx(), s = c.createBufferSource(), g = c.createGain();
 		s.buffer = buf; g.gain.value = 0; s.connect(g); g.connect(c.destination);
 		if (laco && dur) { s.loop = true; s.loopStart = 0.5; s.loopEnd = 0.5 + dur; }
-		solta(atual, 0.6); atual = { s: s, g: g };
+		solta(atual, 0.6); atual = { s: s, g: g, em: c.currentTime, de: de };
 		s.start(0, de !== undefined ? de : laco && dur ? 0.5 : 0);
 		g.gain.linearRampToValueAtTime(vol, c.currentTime + (sobe || 0.9));
 	}
@@ -75,6 +75,8 @@ window.kxMus = (function () {
 			if (de < b.duration) comeca(n, b, false, 0, de, 0.15);
 			return true;
 		},
+		// em que segundo a trilha da abertura está sendo ouvida (-1 = não está tocando)
+		posicao: function () { return atual && atual.de !== undefined && C.state === 'running' ? C.currentTime - atual.em + atual.de - (C.outputLatency || C.baseLatency || 0) : -1; },
 		calar: function (t) { nome = ''; if (atual) { solta(atual, +t || 0.5); atual = null; } },
 		// baixa com calma as próximas músicas, para tocarem sem internet depois
 		guardar: function (lista) { String(lista).split(',').forEach(function (n) { if (n && fila.indexOf(n) < 0) fila.push(n); }); setTimeout(proxima, 4000); },

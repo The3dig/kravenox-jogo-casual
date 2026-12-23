@@ -225,6 +225,8 @@ func _process(_d: float) -> bool:
 			j.atualizar_esp(1.0 / 60.0)
 	elif j.tela == "abertura":
 		j.t_tela += 0.5
+	elif j.tela == "cine":
+		for _i in 6: if j.tela == "cine": j.atualizar_cine(1.0 / 60.0)
 	# travou? (onda sem fim)
 	var ck := "%s|%s|%s|%s|%d" % [j.tela, j.estado, j.onda, j.capitulo, j.mortes]
 	if j.tela == "jogo" and j.estado == "onda" and ck == ult_chave:

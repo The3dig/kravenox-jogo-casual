@@ -159,6 +159,10 @@ func _process(dt: float) -> bool:
 		j.aplicar_volumes()
 		match cena:
 			"abertura": j.ir_para("abertura")
+			"cine":              # a abertura animada, com a trilha dela (19,6 s)
+				j.vol_musica = 80
+				j.aplicar_volumes()
+				j.comecar_cine()
 			"batalha": luta(60, 5.0, 60 * 31, 3)
 			"furia": luta(68, 4.6, 68 * 31, 3)
 			"chefe":
