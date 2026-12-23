@@ -63,6 +63,7 @@ jobs:
         run: bash .github/testes/mostra.sh
 
   aab:
+    if: github.event_name == 'workflow_dispatch'   # já passou em 23/12/2026; roda só à mão
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -105,11 +106,12 @@ jobs:
         run: |
           cd godot
           ../Godot.app/Contents/MacOS/Godot --headless --import || true
-          mkdir -p build/ios && ../Godot.app/Contents/MacOS/Godot --headless --export-debug "iOS" build/ios/Kravenox.ipa | tail -5; ls build/ios
+          mkdir -p build/ios && ../Godot.app/Contents/MacOS/Godot --headless --export-release "iOS" build/ios/Kravenox.ipa
+          ls build/ios
       - name: Compilar para o simulador
         run: |
           cd godot/build/ios
-          xcodebuild -project Kravenox.xcodeproj -scheme Kravenox -configuration Debug -sdk iphonesimulator \
+          xcodebuild -project Kravenox.xcodeproj -scheme Kravenox -configuration Release -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath dd ARCHS=x86_64 ONLY_ACTIVE_ARCH=NO \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build | grep -E "error|warning: .*arch|BUILD|ld:" | tail -30
           find dd/Build/Products -name "*.app" -maxdepth 3
