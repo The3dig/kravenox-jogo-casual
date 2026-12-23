@@ -12,8 +12,9 @@ read W H < <(adb shell wm size | tail -1 | grep -oE '[0-9]+x[0-9]+' | tr x ' ');
 toque() { adb shell input tap $((W * $1 / 1000)) $((H * $2 / 1000)); sleep ${3:-2}; }
 ATIV=$(adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER $P | tail -1 | tr -d '\r'); echo "atividade $ATIV"
 adb logcat -c; abre; sleep 16; foto 1-abertura
-toque 500 600 5; foto 2-inicio
-toque 500 845 5; foto 3-batalha
+# quem é novo cai direto na página do livro (1 toque mostra o texto todo, outro fecha) e na luta
+toque 500 600 4; foto 2-pagina-do-livro
+toque 500 600 2; toque 500 600 4; foto 3-batalha
 # arrasta o primeiro poder da loja até um quadro do caminho e começa a onda
 arrasta() { adb shell input swipe $((W * $1 / 1000)) $((H * $2 / 1000)) $((W * $3 / 1000)) $((H * $4 / 1000)) 800; sleep 2; }
 arrasta 190 885 300 390; arrasta 500 885 500 390; foto 4-arrastou

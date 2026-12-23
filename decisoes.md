@@ -873,3 +873,48 @@ algo vendável" e "pode fazer tudo que achar de melhoria, está autorizado".
   por dois, e na luta ele saía da partida em vez de abrir a pausa. Achado no
   teste do Android simulado. No site nada muda, por isso ele continua na 23d
   (publicar de novo faria todo mundo baixar 12 MB à toa).
+- **Complemento (versão 2026-12-23f): segunda revisão de tudo, tela por tela.**
+  - **Começo.** *Era:* abertura → tela inicial → Começar. *Passou a ser:* quem
+    é novo toca na abertura e cai direto na história e na primeira luta. Os
+    botões da tela inicial aparecem aos poucos (Loja, Presente e Missões depois
+    do capítulo 1; Baús, Vigília e Online depois do 2; Passe, Evento e Mais
+    jogos depois do 3; "Arriscar" a partir do 3). *Por quê:* eram 9 botões de
+    uma vez, antes de a pessoa saber jogar.
+  - **A página do livro.** Na primeira vez em cada mundo, a pintura do mundo e
+    o trecho do capítulo, escrito aos poucos; também no fim do Livro I e do
+    Livro II. No primeiro mundo o Kravenox sai da sombra enquanto o texto
+    conta. *Por quê:* o livro é o que o jogo tem de único e quase não
+    aparecia para quem só jogava.
+  - **Maestria do Cisma.** *Era:* com todas as melhorias no máximo, os
+    fragmentos não serviam para mais nada. *Passou a ser:* uma melhoria sem
+    fim (+1% de vida e de dano por nível, preço 60 + 12 por nível). Fragmento
+    só se ganha jogando: não é "pagar para vencer".
+  - **Conta.** O convite mostra as vantagens, espera os outros avisos e, para
+    quem disser "Agora não", só volta depois de 3 dias ou 4 capítulos (antes,
+    a cada abertura do jogo).
+  - **Confirmações.** Apagar progresso, colar progresso, excluir conta e sair
+    da Ordem abrem uma janela com Cancelar e Confirmar (era "toque de novo").
+    A mesma janela serve no site e nos apps.
+  - **Avisos.** As novidades liberadas vêm juntas numa janela, na hora certa.
+    Quem perde e tem fragmentos vê o botão Melhorias no lugar de Mundos.
+  - **Melhorias com festa.** Comprar acende a linha e mostra o ganho; quando o
+    nível muda a forma do Kravenox, uma janela mostra a forma nova (antes
+    mudava em silêncio). Nas primeiras vitórias o segundo botão é Melhorias,
+    porque quem só apertava "Próximo capítulo" nem descobria que elas existem.
+    Um aviso conta que o Pesadelo abriu. Recorde no Abismo tem cara de vitória.
+  - **Telas.** Conquistas com os prêmios prontos em cima e "Pegar os prêmios";
+    ficha do monstro com desenho e barra de caça; Ecos, Formas, Loja e baú do
+    beta tester com as artes em alta; mão desenhada no tutorial.
+  - **Sem trancos.** Os ícones e a pintura da tela inicial carregam durante a
+    barra da abertura; os monstros do capítulo, enquanto a pessoa monta os
+    quadros (o chefe chegava com um tranco); skins em miniatura nas listas
+    (menos 30 MB de memória). Num celular lento simulado, abrir a tela inicial
+    caiu de 1 s para 0,4 s.
+  - **Colar no app.** Dentro do app não existe o "Colar" do sistema: as janelas
+    de código ganharam um botão Colar.
+  - **Erros corrigidos.** Entrar na conta pela abertura não mostrava resposta;
+    trocar rápido de aba no ranking podia deixar a lista da outra aba; com 12
+    nomes ou mais, o último ficava embaixo do texto; relógio adiantado travava
+    a Vigília; o evento da semana virava às 21h de domingo (agora à
+    meia-noite); o Altar dos Ecos não valia para o Eco Dourado; "+1
+    fragmentos"; textos em português na versão em inglês.

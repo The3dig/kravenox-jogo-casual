@@ -22,4 +22,6 @@ que rodaram: numa sessão nova, ajustar o caminho do Godot e das pastas.
 | `historia.gd`, `telas3.gd` | fotos do jogador novo (do 1º toque ao cap. 5) e de todas as telas no meio e no fim do jogo |
 | `novidades.gd` | confere a página do livro, a Maestria, os botões aos poucos, as conquistas e os avisos |
 | `janela_web.js` | as janelas de texto no navegador: conta, copiar e colar o progresso |
+| `telas4.gd` | fotos dos modos em ação, telas de leitura, janelas de festa |
+| `trancos.js` | quanto a tela trava ao abrir cada lugar, num celular lento simulado |
 | `sem_traducao.py` | textos que ainda não têm inglês |

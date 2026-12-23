@@ -45,7 +45,7 @@ func base() -> void:
 	j.prog.erase("partida")
 func _process(_d: float) -> bool:
 	esp += 1
-	if esp < 9: return false
+	if esp < int(arg("espera", "9")): return false
 	esp = 0
 	if i >= 0: root.get_texture().get_image().save_png("%s/%02d_%s.png" % [S, i, telas[i]])
 	i += 1
@@ -79,7 +79,7 @@ func _process(_d: float) -> bool:
 		"conta": j.ir_para("inicio"); j.prog["conta"] = ""; j.abrir_conta(true)
 		"conta2": j.ir_para("online"); j.abrir_conta()
 		"codigo": j.ir_para("ajustes"); j.copiar_progresso()
-		"perguntar": j.ir_para("ajustes"); j.perguntar("Cole aqui o código do outro celular:")
+		"perguntar": j.ir_para("ajustes"); j.colar_progresso()
 		"pagina": j.prog["feitos"] = {}; j.prog["paginas"] = {}; j.comecar_capitulo(1); j.pagina["t"] = 2.2
 		"pagina2": j.prog["feitos"].erase("25"); j.prog["paginas"] = {}; j.comecar_capitulo(25); j.pagina["t"] = 20.0
 		"fim_livro1": j.comecar_capitulo(35); j.prog["paginas"] = {}; j.prog["feitos"].erase("35"); j.fim_capitulo(true); j.estado = "vitoria"; j.pagina["t"] = 20.0

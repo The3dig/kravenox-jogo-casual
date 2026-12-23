@@ -19,8 +19,8 @@ const url = process.argv[2], pasta = process.argv[3];
   let p = await abre(null); await p.toque(240, 600, 2500); await p.screenshot({ path: pasta + '/j1.png' }); await p.toque(240, 600, 900); await p.toque(240, 600, 1500); await p.screenshot({ path: pasta + '/j2.png' });
   await p.context().close();
   // 2. com progresso e sem conta: a janela da conta abre sozinha
-  const feitos = {}; for (let c = 1; c < 7; c++) feitos[c] = true; const nov = {}; for (const n of ['bencaos', 'sinergias', 'encruzilhada', 'acampamento', 'furia', 'elites', 'terreno', 'abismo', 'desafio', 'modos', 'pactos']) nov[n] = true;
-  const save = { liberado: 7, feitos, fragmentos: 77, melhorias: { vida: 2 }, tutorial: true, idioma: 'pt', salvo_em: 9999999999, novidades: nov, notas_vistas: '2026-12-23', festa_vista: '2026', vistos: { larva: true }, bonus: {} };
+  const feitos = {}; for (let c = 1; c < 7; c++) feitos[c] = true; const nov = {}; for (const n of ['bencaos', 'sinergias', 'encruzilhada', 'acampamento', 'furia', 'elites', 'terreno', 'abismo', 'desafio', 'modos', 'pesadelo', 'pactos']) nov[n] = true;
+  const save = { liberado: 7, feitos, fragmentos: 77, melhorias: { vida: 2 }, tutorial: true, idioma: 'pt', salvo_em: 9999999999, novidades: nov, notas_vistas: '9999', festa_vista: '2026', vistos: { larva: true }, bonus: {} };
   p = await abre(save); await p.toque(240, 600, 1800); await p.screenshot({ path: pasta + '/j3.png' });
   const texto = await p.evaluate(() => { const f = document.getElementById('kx-janela'); return f ? f.innerText.replace(/\n+/g, ' | ') : null; }); console.log('conta:', texto);
   if (texto) { await p.fill('#kx-janela input >> nth=0', 'ZeTeste'); await p.fill('#kx-janela input >> nth=1', 'segredo1'); await p.click('text=Criar conta'); await p.waitForTimeout(1800); await p.screenshot({ path: pasta + '/j4.png' }); }

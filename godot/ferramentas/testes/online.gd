@@ -38,6 +38,7 @@ func conta() -> void:
 	print("compras ", j.prog.get("compras", {}))
 	j.prog["modo_nv"] = {"horda": 4}
 	j.prog["melhorias"]["vida"] = 6
+	j.prog["melhorias"]["maestria"] = 3
 	j.salvar()
 	await j.enviar_conta("criar", u, "senha123")
 	ok("criar conta", j.conta() == u and str(j.prog["token"]) != "", j.popup.get("texto", ""))
@@ -70,6 +71,15 @@ func conta() -> void:
 	await j.enviar_conta("entrar", u, "senha123")
 	await espera(0.5)
 	ok("progresso voltou", int(j.prog["liberado"]) == 22 and int(j.prog["fragmentos"]) == 777 and j.tem("skin_ouro") and int(j.prog.get("modo_nv", {}).get("horda", 0)) == 4 and int(j.prog["melhorias"]["vida"]) == 6, "cap %d, %d frag, compras %s, modos %s" % [int(j.prog["liberado"]), int(j.prog["fragmentos"]), j.prog.get("compras", {}), j.prog.get("modo_nv", {})])
+	ok("Maestria volta com a conta", j.maestria() == 3, j.maestria())
+	# troca rápida de aba no ranking: fica a lista da última aba
+	for volta in 4:
+		j.rank["cat"] = "abismo"; j.rank["dados"] = {}
+		j.carregar_ranking()
+		j.rank["cat"] = "colosso"; j.rank["dados"] = {}
+		await j.carregar_ranking()
+		await espera(0.4)
+		ok("aba do ranking certa", str(j.rank["dados"].get("cat", "")) == "colosso", j.rank["dados"].get("cat", ""))
 	# celular zerado com a conta ligada não apaga o save grande
 	var tk = j.prog["token"]
 	var idj = j.prog["id_jogador"]

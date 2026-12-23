@@ -7,7 +7,7 @@ const url = process.argv[2], pasta = process.argv[3] || '/tmp/kxweb';
   const p = await cx.newPage(); const errs = [];
   p.on('pageerror', e => errs.push('PAGE ' + e.message)); p.on('console', m => { if (m.type() === 'error' || /SCRIPT ERROR|USER ERROR/.test(m.text())) errs.push(m.text().slice(0, 300)); });
   await cx.route('**/*workers.dev/**', r => r.fulfill({ status: 200, contentType: 'application/json', body: '{"erro":"sem internet"}' }));
-  const feitos = {}; for (let c = 1; c < 22; c++) feitos[c] = true; const nov = {}; for (const n of ['bencaos', 'sinergias', 'encruzilhada', 'acampamento', 'furia', 'elites', 'terreno', 'abismo', 'desafio', 'modos', 'pactos']) nov[n] = true;
+  const feitos = {}; for (let c = 1; c < 22; c++) feitos[c] = true; const nov = {}; for (const n of ['bencaos', 'sinergias', 'encruzilhada', 'acampamento', 'furia', 'elites', 'terreno', 'abismo', 'desafio', 'modos', 'pesadelo', 'pactos']) nov[n] = true;
   await p.addInitScript(s => { if (!localStorage.getItem('kx_progresso')) localStorage.setItem('kx_progresso', s); }, JSON.stringify({ liberado: 22, feitos, fragmentos: 240, melhorias: { vida: 6, forca: 6, essencia: 5 }, tutorial: true, conta: 'zzteste', token: 'x', idioma: 'pt', salvo_em: 9999999999, novidades: nov, vistos: { larva: true, esfera: true }, bonus: {} }));
   const t0 = Date.now(); await p.goto(url);
   await p.waitForFunction(() => { const s = document.getElementById('status'); return !s || getComputedStyle(s).display === 'none' || s.style.visibility === 'hidden'; }, null, { timeout: 40000 }).catch(() => errs.push('não abriu em 40 s'));

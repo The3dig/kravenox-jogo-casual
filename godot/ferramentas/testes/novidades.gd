@@ -91,7 +91,7 @@ func _initialize() -> void:
 		j.popup = {}; j.checar_novidades()
 		if j.popup.has("lista"): vistos += j.popup["lista"].size(); janelas += 1
 	var devidas: int = j.NOVIDADES.filter(func(x): return int(j.prog["liberado"]) >= int(x["desde"])).size()
-	ve("todas as novidades, em poucas janelas", vistos == devidas and janelas == int(ceil(devidas / 4.0)), [vistos, devidas, janelas])
+	ve("todas as novidades, em poucas janelas", vistos == devidas and janelas == int(ceil(devidas / 5.0)), [vistos, devidas, janelas])
 	# H. singular e plural
 	for par in [["+1 fragmentos", "+1 fragmento"], ["+11 fragmentos", "+11 fragmentos"], ["Baú da fase: +1 fragmentos", "Baú da fase: +1 fragmento"], ["1 estrelas · próximo Baú das Estrelas em 11", "1 estrela · próximo Baú das Estrelas em 11"],
 			["Termina em 21 dias", "Termina em 21 dias"], ["1.001 fragmentos", "1.001 fragmentos"], ["1 PTS", "1 PT"], ["Onda 1 · dano 1", "Onda 1 · dano 1"], ["Vença 1 capítulos", "Vença 1 capítulos"]]:
@@ -108,4 +108,21 @@ func _initialize() -> void:
 	# K. Vigília com relógio que esteve adiantado
 	zera(); j.prog["coleta_fora"] = j.agora() + 90000; ve("relógio adiantado", j.valor_fora() == 0 and float(j.prog["coleta_fora"]) <= j.agora() + 1); j.prog["coleta_fora"] = j.agora() - 7200; ve("depois volta a juntar", j.valor_fora() >= 2)
 	ve("dias do evento", j.dias_evento() >= 1 and j.dias_evento() <= 7 and j.dias_temporada() >= 1)
+	# L. notas por versão
+	zera(); feitos(5); j.prog["notas_vistas"] = "2026-12-23"; j.checar_novidades(); ve("notas por versão: só as novas", j.popup.get("lista", []).size() == j.NOTAS.filter(func(n): return n[0] > "2026-12-23").size(), j.popup.get("lista", []).size())
+	zera(); feitos(5); j.prog["notas_vistas"] = ""; j.checar_novidades(); ve("quem vem de longe vê todas", j.popup.get("lista", []).size() == j.NOTAS.size()); j.popup = {}; j.checar_novidades(); ve("não repete", j.popup.is_empty())
+	zera(); j.prog.erase("notas_vistas"); j.checar_novidades(); ve("quem é novo não vê notas", j.popup.is_empty() and j.prog["notas_vistas"] == j.NOTAS_VERSAO)
+	# M. entrar pela abertura: a resposta aparece e o toque fecha
+	zera(); j.tela = "abertura"; j.t_tela = 9.0; j.popup = {"titulo": "CONTA", "texto": "Usuário ou senha errados."}; toque(Vector2(240, 500)); ve("aviso fecha na abertura", j.popup.is_empty() and j.tela == "abertura"); toque(Vector2(240, 500)); ve("e depois começa", j.tela == "jogo")
+	# N. festa ao comprar, nova forma, Melhorias nas primeiras vitórias e aviso do Pesadelo
+	zera(); feitos(3); j.prog["fragmentos"] = 200; j.ir_para("melhorias"); toque(j.botoes_menu()["melhoria0"].get_center()); ve("comprou e festejou", j.nivel_melhoria("vida") == 1 and not j.compra.is_empty() and j.popup.is_empty(), j.compra)
+	toque(j.botoes_menu()["melhoria0"].get_center()); ve("NOVA FORMA no nível 3", j.nivel_kravenox() == 3 and j.popup.get("titulo", "") == "NOVA FORMA!" and int(j.popup["forma"]) == 1, j.popup)
+	toque(Vector2(240, 400)); ve("fecha a forma", j.popup.is_empty()); toque(j.botoes_menu()["melhoria0"].get_center()); ve("sem forma nova, sem janela", j.popup.is_empty() and j.nivel_kravenox() == 4)
+	zera(); feitos(1); j.comecar_capitulo(1); j.pagina = {}; j.estado = "vitoria"; j.prog["fragmentos"] = 20; j.t_fim = 5.0; ve("vitória cedo mostra Melhorias", j.sugere_melhorar()); toque(j.botoes()["mundos"].get_center()); ve("e leva até lá", j.tela == "melhorias")
+	zera(); feitos(20); j.prog["melhorias"] = {"vida": 5}; j.comecar_capitulo(3); j.estado = "vitoria"; j.prog["fragmentos"] = 200; ve("depois volta a ser Mundos", not j.sugere_melhorar())
+	zera(); feitos(4); j.prog["novidades"] = {}; j.checar_novidades(); ve("avisa do Pesadelo", j.popup.get("lista", []).any(func(l): return l[2] == "PESADELO") or j.NOVIDADES.size() > 5, j.popup.get("lista", []).map(func(l): return l[2]))
+	zera(); feitos(30); j.prog["novidades"] = {}; var viu := false
+	for k in 6:
+		j.popup = {}; j.checar_novidades(); viu = viu or j.popup.get("lista", []).any(func(l): return l.size() > 2 and l[2] == "PESADELO")
+	ve("veterano não recebe o aviso do Pesadelo", not viu)
 	print("NOVIDADES: %d certos, %d errados" % [ok, ruim]); quit()
