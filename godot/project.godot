@@ -11,7 +11,7 @@ config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icone.png"
 boot_splash/bg_color=Color(0.03, 0.02, 0.04, 1)
 boot_splash/image="res://splash.png"
-boot_splash/fullsize=true
+boot_splash/stretch_mode=4
 boot_splash/use_filter=true
 
 [display]

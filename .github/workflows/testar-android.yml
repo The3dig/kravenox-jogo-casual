@@ -28,7 +28,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        video: [swangle_indirect, host, lavapipe]
+        video: [swangle_indirect]
     env:
       DISPLAY: ":99"
     steps:

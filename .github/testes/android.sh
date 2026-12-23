@@ -12,10 +12,11 @@ toque() { adb shell input tap $((W * $1 / 1000)) $((H * $2 / 1000)); sleep ${3:-
 ATIV=$(adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER $P | tail -1 | tr -d '\r'); echo "atividade $ATIV"
 adb logcat -c; abre; sleep 16; foto 1-abertura
 toque 500 600 5; foto 2-inicio
-toque 500 800 5; foto 3-batalha
-# arrasta o primeiro poder da loja até um quadro do caminho
-adb shell input swipe $((W * 185 / 1000)) $((H * 845 / 1000)) $((W * 325 / 1000)) $((H * 390 / 1000)) 700; sleep 2; foto 4-arrastou
-toque 700 960 7; foto 5-onda
+toque 500 845 5; foto 3-batalha
+# arrasta o primeiro poder da loja até um quadro do caminho e começa a onda
+arrasta() { adb shell input swipe $((W * $1 / 1000)) $((H * $2 / 1000)) $((W * $3 / 1000)) $((H * $4 / 1000)) 800; sleep 2; }
+arrasta 190 885 300 390; arrasta 500 885 500 390; foto 4-arrastou
+toque 740 965 5; foto 5-onda
 adb shell input keyevent 4; sleep 2; foto 6-botao-voltar
 adb shell input keyevent 3; sleep 3; abre; sleep 5; foto 7-saiu-e-voltou
 adb shell am force-stop $P; sleep 1; abre; sleep 12; toque 500 600 5; foto 8-fechou-e-abriu

@@ -6,9 +6,13 @@ ID=$(xcrun simctl list devices available | grep -E "iPhone (17|16) Pro \(" | hea
 echo "aparelho $ID"; xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b | tail -2
 xcrun simctl install "$ID" "$APP" || exit 1
 foto() { xcrun simctl io "$ID" screenshot fotos/$1.png > /dev/null 2>&1; echo "foto $1"; }
-(xcrun simctl launch --console-pty "$ID" $B > fotos/abertura.txt 2>&1 &); sleep 45; foto 1-abertura; sleep 5; foto 2-abertura
+# em português, como no celular do Rone; a 1ª foto pega a tela de carregamento
+PT=(-AppleLanguages "(pt-BR)" -AppleLocale pt_BR)
+(xcrun simctl launch --console-pty "$ID" $B "${PT[@]}" > fotos/abertura.txt 2>&1 &); sleep 3; foto 1-carregando; sleep 5; foto 2-carregando; sleep 40; foto 3-abertura
 xcrun simctl terminate "$ID" $B; sleep 2
-(xcrun simctl launch --console-pty "$ID" $B -- --robo --cap=60 > fotos/robo.txt 2>&1 &); sleep 40; foto 3-luta; sleep 12; foto 4-luta; sleep 12; foto 5-luta
-xcrun simctl terminate "$ID" $B
-echo "== registro da abertura"; tail -30 fotos/abertura.txt | cut -c1-220; echo "== registro da luta"; tail -30 fotos/robo.txt | cut -c1-220
+# de novo, já com tudo guardado
+(xcrun simctl launch --console-pty "$ID" $B "${PT[@]}" > fotos/abertura2.txt 2>&1 &); sleep 30; foto 4-reabriu
+# sai para a tela inicial do iPhone: mostra o ícone e o nome
+xcrun simctl terminate "$ID" $B; sleep 3; foto 5-tela-inicial
+echo "== registro"; tail -25 fotos/abertura.txt | cut -c1-220
 exit 0

@@ -858,3 +858,14 @@ algo vendável" e "pode fazer tudo que achar de melhoria, está autorizado".
 - **Testes nos apps:** o GitHub passou a abrir e jogar o app de Android num
   Android 16 simulado e o de iPhone num iPhone simulado
   (`.github/workflows/testar-android.yml` e `testar-iphone.yml`).
+- **Complemento (versão 2026-12-23d):**
+  - **Crônicas.** Os trechos agora têm tradução para o inglês
+    (`godot/dados/trechos-en.json`; tradução a revisar pelo Rone). Saíram as
+    instruções de jogo que vinham do RPG ("leve-a até a borda da cidade, a
+    leste"), e os capítulos 24 e 35, que estavam sem trecho de história,
+    ganharam falas do próprio RPG. Os textos do RPG não mudaram.
+  - **Duelo e Ordem** ganharam cena (antes eram só texto e botões).
+  - **Tela de carregamento** ocupa o celular inteiro. No app aparecia pequena
+    no meio do preto; achado no teste do iPhone simulado.
+  - **Nome embaixo do ícone no iPhone:** só "Kravenox" (o nome inteiro
+    aparecia cortado).
