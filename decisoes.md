@@ -940,3 +940,41 @@ algo vendável" e "pode fazer tudo que achar de melhoria, está autorizado".
   - **Testes.** O robô que toca em tudo agora também troca de progresso no meio
     do jogo (é o que teria achado o erro da 23f), e há um teste que abre o
     jogo em qualquer data e fuso.
+
+## 2026-12-23: monstros e chefes esculpidos em 3D, e o cristal que sobrava (versão 2026-12-23i)
+
+O Rone jogou e avisou duas coisas: um dos chefes "parecia desenho de criança de
+4 anos", e a fase deu cristal demais para trocar a loja, então ficou fácil.
+
+- **Arte dos monstros.**
+  - **Era:** A Coisa que Dormia, o Devorador, o Rei do Vazio e cinco monstros
+    eram recortes chapados feitos por código; a Larva-Mãe, a Sentinela sem Rosto
+    e o Gigante do Colosso eram a pintura do monstro comum esticada.
+  - **Passou a ser:** os 14 monstros e chefes e o Gigante foram esculpidos em 3D
+    (`godot/ferramentas/esculpir`), cada um como o livro descreve. A Coisa não
+    tem mais olho nem boca: é "pedra, sombra e raízes", com uma abertura
+    vertical no lugar do rosto e os dedos cobertos por cristais (cap. 7). O
+    Gigante é "uma montanha que se move", de armadura e olhos dourados (cap. 17).
+    O Servo tem corpo comprido, asas de cristal e olhos vazios (cap. 21). O
+    Thornox continua o mesmo.
+  - **Por quê:** os recortes destoavam dos cenários, e o ciclope de boca em
+    zigue-zague contrariava o livro. As artes antigas ficam em
+    `godot/ferramentas/esculpir/antes`.
+- **Cristal (essência).** Medido com robôs: até 154 cristais de uma Fonte numa
+  fase só, e até 184 trocas de loja numa parada.
+  - Trocar custava sempre 2; agora cada troca seguida custa 1 a mais (2, 3, 4...)
+    e volta a 2 na fase seguinte.
+  - A Fonte rende nas 5 primeiras passadas de cada fase e depois seca. Pedra
+    maldita, Raio Faminto e Eco Dourado têm um tanto por fase (10, 15 e 12).
+  - O cristal dos monstros cai aos poucos do capítulo 7 ao 16 (até 72%) e volta
+    a subir do 30 ao 56, porque os preços também sobem. No Abismo não mudou.
+- **Conta forte.**
+  - **Era:** com as melhorias no máximo, a vida não caía de 85% até o capítulo
+    30, com ou sem cristal sobrando.
+  - **Passou a ser:** nos capítulos do modo normal, os monstros acompanham parte
+    da vantagem de quem tem mais melhorias que o esperado para o capítulo. Quem
+    está no esperado não sente nada. A Maestria vale inteira, e o Pesadelo, os
+    modos, o Abismo e o Desafio não mudaram.
+  - **Por quê:** só limitar o cristal quase não mudava a dificuldade para quem
+    já é forte.
+

@@ -20,7 +20,7 @@ var OX := 57.0
 var OY := 200.0
 var LOJA_Y := 600.0      # onde começa o painel da loja: ALT - 220
 const NIVEL_MAX := 5
-const VERSAO := "2026-12-23h"   # aparece em Ajustes: diz qual versão está no aparelho
+const VERSAO := "2026-12-23i"   # aparece em Ajustes: diz qual versão está no aparelho
 const FASES := 4             # ondas por capítulo; a 4ª tem chefe
 const DANO_MONSTROS := 1.12
 const ABISMO_VIDA := 2.05   # 14/11: o Abismo estava fácil (ficou fora do reforço dos capítulos)
@@ -142,7 +142,7 @@ const CONQUISTAS := [
 # Quadros vizinhos no caminho que combinam. "*" = dois poderes iguais lado a lado.
 const SINERGIAS := [
 	{"a": "garras", "b": "espinhos", "nome": "Sangria", "desc": "os golpes desses quadros fazem o monstro sangrar por 3 s"},
-	{"a": "raio", "b": "fonte", "nome": "Raio Faminto", "desc": "o raio dá +1 de essência por monstro atingido; a fonte rende em dobro"},
+	{"a": "raio", "b": "fonte", "nome": "Raio Faminto", "desc": "o raio dá +1 de essência por monstro atingido, até 15 por fase; a fonte rende em dobro"},
 	{"a": "cristal", "b": "escudo", "nome": "Cristal Blindado", "desc": "a cura também vira escudo e o escudo também cura"},
 	{"a": "esmagamento", "b": "rasgo", "nome": "Tremor do Abismo", "desc": "esses golpes deixam os monstros tontos por 1 s"},
 	{"a": "passo", "b": "garras", "nome": "Bote", "desc": "o quadro onde o salto cai dispara duas vezes"},
@@ -197,7 +197,7 @@ const REGRAS_DESAFIO := [
 const ECOS := [
 	{"id": "rubro", "nome": "Eco Rubro", "desc": "ataca um monstro perto a cada 2 s", "bau": 1, "cor": Color8(255, 80, 70)},
 	{"id": "verde", "nome": "Eco Verde", "desc": "cura 4 de vida a cada 4 s", "bau": 2, "cor": Color8(110, 230, 140)},
-	{"id": "dourado", "nome": "Eco Dourado", "desc": "+1 de essência a cada 4 s de onda", "bau": 3, "cor": Color8(255, 210, 90)},
+	{"id": "dourado", "nome": "Eco Dourado", "desc": "+1 de essência a cada 4 s de onda, até 12 por fase", "bau": 3, "cor": Color8(255, 210, 90)},
 	{"id": "azul", "nome": "Eco Azul", "desc": "+5 de escudo a cada 4 s", "bau": 4, "cor": Color8(120, 180, 255)},
 ]
 const CONSTRUCOES := [
@@ -271,28 +271,28 @@ var ITENS := {
 	"passo": {"nome": "Passo Predador", "custo": 7, "cor": Color8(110, 210, 120), "curta": "Pula quadros", "desc": "o Kravenox dá um salto e pula quadros para a frente: 2 no nível 1, 4 no nível 2, 6 no nível 3, e assim por diante; só o quadro onde ele cai dispara"},
 	"corrida": {"nome": "Corrida do Cisma", "custo": 9, "cor": Color8(255, 150, 60), "curta": "Corre mais rápido", "desc": "o Kravenox dispara correndo e todas as casas por onde passa disparam: 2x por 2 casas no nível 1, 4x por 4 casas no nível 2, 6x por 6 casas no nível 3, e assim por diante"},
 	"escudo": {"nome": "Escudo de Espinhos", "custo": 10, "cor": Color8(110, 170, 255), "curta": "Escudo extra", "desc": "cria um escudo por cima da vida; quanto maior o nível, mais escudo ele guarda"},
-	"fonte": {"nome": "Fonte de Essência", "custo": 10, "cor": Color8(190, 130, 255), "curta": "Dá essência", "desc": "rende essência para gastar na loja"},
+	"fonte": {"nome": "Fonte de Essência", "custo": 10, "cor": Color8(190, 130, 255), "curta": "Dá essência", "desc": "rende essência para gastar na loja, nas 5 primeiras passadas de cada fase"},
 }
 
 # Monstros do livro e do gibi (universo/inimigos, biblia/personagens).
 # "alt" é a altura na tela em pixels; "anda" é o jeito de se mexer.
 var MONSTROS := {
 	"larva": {"nome": "Larva da Essência", "hp": 22.0, "vel": 34.0, "dano": 5.0, "premio": 2, "img": "larva", "alt": 44.0, "anda": "rasteja"},
-	"esfera": {"nome": "Sentinela Esférica", "hp": 14.0, "vel": 70.0, "dano": 4.0, "premio": 2, "img": "esfera", "alt": 46.0, "anda": "flutua"},
-	"verme": {"nome": "Verme de Dentes", "hp": 34.0, "vel": 58.0, "dano": 7.0, "premio": 3, "img": "verme", "alt": 50.0, "anda": "morde"},
-	"sentinela": {"nome": "Sentinela do Vazio", "hp": 55.0, "vel": 30.0, "dano": 10.0, "premio": 4, "img": "sentinela", "alt": 82.0, "anda": "marcha"},
-	"larvamae": {"nome": "Larva-Mãe", "hp": 420.0, "vel": 18.0, "dano": 20.0, "premio": 40, "img": "larva", "alt": 118.0, "anda": "rasteja", "chefe": true, "tinta": Color(1.0, 0.72, 0.95)},
-	"semrosto": {"nome": "Sentinela sem Rosto", "hp": 1100.0, "vel": 14.0, "dano": 28.0, "premio": 80, "img": "sentinela", "alt": 150.0, "anda": "marcha", "chefe": true, "tinta": Color(0.8, 0.7, 1.0)},
+	"esfera": {"nome": "Sentinela Esférica", "hp": 14.0, "vel": 70.0, "dano": 4.0, "premio": 2, "img": "esfera", "alt": 54.0, "anda": "flutua"},
+	"verme": {"nome": "Verme de Dentes", "hp": 34.0, "vel": 58.0, "dano": 7.0, "premio": 3, "img": "verme", "alt": 54.0, "anda": "morde"},
+	"sentinela": {"nome": "Sentinela do Vazio", "hp": 55.0, "vel": 30.0, "dano": 10.0, "premio": 4, "img": "sentinela", "alt": 100.0, "anda": "marcha"},
+	"larvamae": {"nome": "Larva-Mãe", "hp": 420.0, "vel": 18.0, "dano": 20.0, "premio": 40, "img": "larvamae", "alt": 118.0, "anda": "rasteja", "chefe": true},
+	"semrosto": {"nome": "Sentinela sem Rosto", "hp": 1100.0, "vel": 14.0, "dano": 28.0, "premio": 80, "img": "semrosto", "alt": 168.0, "anda": "marcha", "chefe": true},
 	"thornox": {"nome": "Thornox", "hp": 2300.0, "vel": 16.0, "dano": 35.0, "premio": 0, "img": "thornox", "alt": 130.0, "anda": "marcha", "chefe": true},
 	# 22/12: monstros e chefes do RPG do livro (kravenox-jogar/rpg), cada um com um jeito
-	"raiz": {"nome": "Raiz Rastejante", "hp": 44.0, "vel": 27.0, "dano": 7.0, "premio": 4, "img": "raiz", "alt": 70.0, "anda": "rasteja"},
-	"eco": {"nome": "Eco Faminto", "hp": 21.0, "vel": 48.0, "dano": 6.0, "premio": 3, "img": "eco", "alt": 64.0, "anda": "flutua"},
-	"fragmento": {"nome": "Fragmento Errante", "hp": 18.0, "vel": 52.0, "dano": 6.0, "premio": 3, "img": "fragmento", "alt": 56.0, "anda": "gira"},
-	"soldado": {"nome": "Soldado de Pedra", "hp": 42.0, "vel": 28.0, "dano": 10.0, "premio": 5, "img": "soldado", "alt": 82.0, "anda": "marcha"},
-	"servo": {"nome": "Servo do Primeiro", "hp": 20.0, "vel": 74.0, "dano": 6.0, "premio": 3, "img": "servo", "alt": 58.0, "anda": "flutua"},
-	"coisa": {"nome": "A Coisa que Dormia", "hp": 900.0, "vel": 17.0, "dano": 26.0, "premio": 60, "img": "coisa", "alt": 138.0, "anda": "marcha", "chefe": true},
-	"devorador": {"nome": "O Primeiro Devorador", "hp": 1000.0, "vel": 22.0, "dano": 26.0, "premio": 60, "img": "devorador", "alt": 122.0, "anda": "flutua", "chefe": true},
-	"reivazio": {"nome": "O Rei do Vazio", "hp": 1400.0, "vel": 15.0, "dano": 30.0, "premio": 80, "img": "reivazio", "alt": 146.0, "anda": "flutua", "chefe": true},
+	"raiz": {"nome": "Raiz Rastejante", "hp": 44.0, "vel": 27.0, "dano": 7.0, "premio": 4, "img": "raiz", "alt": 72.0, "anda": "rasteja"},
+	"eco": {"nome": "Eco Faminto", "hp": 21.0, "vel": 48.0, "dano": 6.0, "premio": 3, "img": "eco", "alt": 74.0, "anda": "flutua"},
+	"fragmento": {"nome": "Fragmento Errante", "hp": 18.0, "vel": 52.0, "dano": 6.0, "premio": 3, "img": "fragmento", "alt": 62.0, "anda": "gira"},
+	"soldado": {"nome": "Soldado de Pedra", "hp": 42.0, "vel": 28.0, "dano": 10.0, "premio": 5, "img": "soldado", "alt": 94.0, "anda": "marcha"},
+	"servo": {"nome": "Servo do Primeiro", "hp": 20.0, "vel": 74.0, "dano": 6.0, "premio": 3, "img": "servo", "alt": 70.0, "anda": "flutua"},
+	"coisa": {"nome": "A Coisa que Dormia", "hp": 900.0, "vel": 17.0, "dano": 26.0, "premio": 60, "img": "coisa", "alt": 146.0, "anda": "marcha", "chefe": true},
+	"devorador": {"nome": "O Primeiro Devorador", "hp": 1000.0, "vel": 22.0, "dano": 26.0, "premio": 60, "img": "devorador", "alt": 150.0, "anda": "flutua", "chefe": true},
+	"reivazio": {"nome": "O Rei do Vazio", "hp": 1400.0, "vel": 15.0, "dano": 30.0, "premio": 80, "img": "reivazio", "alt": 172.0, "anda": "flutua", "chefe": true},
 }
 const FILHOTES := {"larvamae": "larva", "semrosto": "esfera", "thornox": "verme", "coisa": "raiz", "devorador": "esfera", "reivazio": "eco"}
 const MULT_CHEFE := {"larvamae": 1.0, "semrosto": 1.4, "thornox": 1.8, "coisa": 1.25, "devorador": 1.25, "reivazio": 1.55}
@@ -624,6 +624,8 @@ func carregar(nome: String, pasta := "arte") -> void:
 	var cor := img.duplicate()
 	cor.generate_mipmaps()
 	tex[nome] = ImageTexture.create_from_image(cor)
+	if img.get_height() > 400:
+		img.shrink_x2()   # a silhueta só faz o contorno e o piscar: metade do tamanho basta
 	img.adjust_bcs(1.0, 0.0, 1.0)   # tudo cinza médio...
 	img.adjust_bcs(2.0, 1.0, 1.0)   # ...e o dobro do brilho: branco, com a mesma transparência
 	img.generate_mipmaps()
@@ -1148,7 +1150,7 @@ func salvar_partida() -> void:
 	for q in quadros:
 		qs.append(null if q == null else {"id": q["id"], "nv": int(q["nv"]), "lend": bool(q.get("lend", false))})
 	prog["partida"] = {"modo": modo, "capitulo": capitulo, "onda": onda, "essencia": essencia, "hp": hp, "escudo": escudo, "dano": dano_partida,
-		"quadros": qs, "loja": loja, "trocas": trocas_gratis, "bonus_pendente": bonus_pendente,
+		"quadros": qs, "loja": loja, "trocas": trocas_gratis, "pagas": trocas_pagas, "bonus_pendente": bonus_pendente,
 		"premio_fim": premio_fim, "mortes": mortes, "tamanho": ANEL.size(), "tipo": tipo_partida,
 		"bencaos": bencaos, "escolha": escolha, "onda_elite": onda_elite, "furia": furia, "desafio": desafio}
 	salvar()
@@ -1186,6 +1188,7 @@ func retomar_partida() -> void:
 	escudo = float(pt.get("escudo", 0.0))
 	dano_partida = float(pt.get("dano", 0.0))
 	trocas_gratis = int(pt.get("trocas", 1))
+	trocas_pagas = maxi(0, int(pt.get("pagas", 0)))
 	bonus_pendente = bool(pt.get("bonus_pendente", false))
 	premio_fim = int(pt.get("premio_fim", 0))
 	mortes = int(pt.get("mortes", 0))
@@ -1544,6 +1547,9 @@ func novo_jogo() -> void:
 	selec = []
 	vender = false
 	trocas_gratis = trocas_por_onda()
+	trocas_pagas = 0
+	rendeu = {}
+	renda_resto = 0.0
 	mortes = 0
 	if tipo_partida == "abismo":
 		aviso(tx("Abismo sem Fim · recorde: %s de dano") % num_grande(int(prog.get("abismo_dano", 0))), 3.0)
@@ -1594,9 +1600,52 @@ func sortear_loja() -> void:
 		loja.append(ids.pick_random())
 
 
+# 23/12: trocar custava sempre 2, e com cristal sobrando dava para trocar até achar
+# a loja perfeita (medido com robôs: até 152 trocas numa parada só).
+var trocas_pagas := 0
+
+
+func custo_troca() -> int:
+	return 0 if trocas_gratis > 0 else 2 + trocas_pagas
+
+
 func preco(iid: String) -> int:
 	var c: int = ITENS[iid]["custo"] + (capitulo - 1) / 6 - nb("barganha") + 3 * nb("avareza") + (3 if pacto("cara") else 0)
 	return maxi(1, c)
+
+
+# 23/12: Fonte, pedra maldita, Raio Faminto e Eco Dourado rendiam a cada passo, sem
+# fim: quanto mais a luta demorava, mais cristal entrava (medido: 154 de uma Fonte
+# numa fase só). Agora cada um rende até um tanto por fase.
+const FONTE_USOS := 5
+# Do capítulo 7 em diante o cristal dos monstros comprava o dobro de peças do começo
+# do jogo; a renda desce aos poucos até RENDA_MIN no capítulo 16 e, como os preços
+# sobem com os capítulos, volta a subir do 30 ao 56.
+const RENDA_MIN := 0.72
+const RENDA_FIM := 0.90
+var renda_resto := 0.0
+
+
+func renda_monstros() -> float:
+	if tipo_partida != "capitulo":
+		return 1.0
+	if capitulo <= 16:
+		return lerpf(1.0, RENDA_MIN, clampf((capitulo - 6) / 10.0, 0.0, 1.0))
+	return lerpf(RENDA_MIN, RENDA_FIM, clampf((capitulo - 30) / 26.0, 0.0, 1.0))
+
+
+const TETO_FASE := {"pedra": 10, "faminto": 15, "dourado": 12}
+var rendeu := {}   # de onde -> quanto já rendeu nesta fase
+
+
+func rende(de: String, v: int, teto: int) -> int:
+	var g := clampi(teto - int(rendeu.get(de, 0)), 0, v)
+	rendeu[de] = int(rendeu.get(de, 0)) + g
+	return g
+
+
+func fonte_seca(i: int) -> bool:
+	return estado == "onda" and rendeu.has("seca%d" % i)
 
 
 func valor_venda(q: Dictionary) -> int:
@@ -1639,6 +1688,7 @@ func iniciar_onda() -> void:
 		prog["tutorial"] = true   # o tutorial curto acaba na segunda onda
 	salvar_partida()
 	onda += 1
+	rendeu = {}
 	estado = "onda"
 	som("onda")
 	selec = []
@@ -1760,6 +1810,32 @@ func tipos_do_capitulo(cap: int) -> Array:
 var filho_nasce := false   # o monstro que está nascendo veio de um Divisor
 
 
+# 23/12: com as melhorias no máximo, a vida nem caía de 85% até o capítulo 30 (medido
+# com um robô que joga como gente). Nos capítulos do modo normal, os monstros
+# acompanham parte da vantagem de quem tem mais melhorias do que o esperado para o
+# capítulo. Quem está no esperado, ou abaixo, não sente nada; a Maestria fica de fora
+# (vale inteira) e o Pesadelo já é feito para conta forte.
+const ACOMPANHA_VIDA := 0.62
+const ACOMPANHA_DANO := 0.62
+
+
+func melhoria_esperada(id: String) -> float:
+	for m in MELHORIAS:
+		if m["id"] == id:
+			return float(m["max"]) * clampf((capitulo - 1) / 34.0, 0.0, 1.0)
+	return 0.0
+
+
+func acompanha() -> Vector2:
+	if tipo_partida != "capitulo" or pesadelo_ativo():
+		return Vector2.ONE
+	var ataque := func(f: float, c: float) -> float: return (1.0 + 0.1 * f) * (1.0 + 0.03 * c)
+	var corpo := func(v: float, d: float) -> float: return (150.0 + 20.0 * v) / (1.0 - 0.03 * d)
+	var a: float = ataque.call(nivel_melhoria("forca"), nivel_melhoria("critico")) / ataque.call(melhoria_esperada("forca"), melhoria_esperada("critico"))
+	var c: float = corpo.call(nivel_melhoria("vida"), nivel_melhoria("defesa")) / corpo.call(melhoria_esperada("vida"), melhoria_esperada("defesa"))
+	return Vector2(pow(maxf(1.0, a), ACOMPANHA_VIDA), pow(maxf(1.0, c), ACOMPANHA_DANO))
+
+
 func criar_monstro(tipo: String, p = null) -> void:
 	var m: Dictionary = MONSTROS[tipo]
 	if p == null:
@@ -1804,6 +1880,9 @@ func criar_monstro(tipo: String, p = null) -> void:
 		dano *= ajuste_dano
 	elif not pesadelo_ativo() and tipo_partida == "capitulo":
 		dano *= CHEFE_SUAVE.get(capitulo, 1.0)
+	var junto := acompanha()
+	vida *= junto.x
+	dano *= junto.y
 	var premio: int = m["premio"] if not chefe else 10 + capitulo
 	# elite: um traço especial, o dobro de vida e de prêmio
 	var traco := ""
@@ -1842,8 +1921,9 @@ func ativar(i: int, repete := false) -> void:
 					hp = minf(hp_max, hp + 3)
 					texto_voa(kb + Vector2(0, -40), "+3", VERDE)
 			"maldita":
-				essencia += 1
-				texto_voa(kb + Vector2(0, -40), "+1", OURO)
+				if rende("pedra", 1, TETO_FASE["pedra"]) > 0:
+					essencia += 1
+					texto_voa(kb + Vector2(0, -40), "+1", OURO)
 	var q = quadros[i]
 	if q != null and apagados.has(i):
 		texto_voa(centro_quadro(i), "apagado", Color8(170, 130, 230), 14)
@@ -1906,8 +1986,10 @@ func ativar(i: int, repete := false) -> void:
 			if lend and pegou > 0:
 				hp = minf(hp_max, hp + pegou)
 			if "Raio Faminto" in sins and pegou > 0:
-				essencia += mini(3, pegou)
-				texto_voa(k + Vector2(0, -44), "+%d" % mini(3, pegou), OURO)
+				var come := rende("faminto", mini(3, pegou), TETO_FASE["faminto"])
+				if come > 0:
+					essencia += come
+					texto_voa(k + Vector2(0, -44), "+%d" % come, OURO)
 		"esmagamento":
 			som("esmagamento")
 			var r := 900.0 if lend else 150.0 + nv * 12
@@ -1962,10 +2044,15 @@ func ativar(i: int, repete := false) -> void:
 				if "Cristal Blindado" in sins:
 					hp = minf(hp_max, hp + ganho / 2)
 		"fonte":
-			som("gema")
 			var e := nv * (2 if "Raio Faminto" in sins else 1) + (nv + 4 if lend else 0)
-			essencia += e
-			texto_voa(k + Vector2(0, -40), "+%d" % e, OURO)
+			var veio := rende("fonte%d" % i, e, e * FONTE_USOS)
+			if veio > 0:
+				som("gema")
+				essencia += veio
+				texto_voa(k + Vector2(0, -40), "+%d" % veio, OURO)
+				if int(rendeu["fonte%d" % i]) >= e * FONTE_USOS:
+					rendeu["seca%d" % i] = 1
+					texto_voa(centro_quadro(i) + Vector2(0, 8), "secou", Color8(190, 180, 205), 13)
 			if lend:
 				hp = minf(hp_max, hp + 8)
 	golpe = {}
@@ -2134,7 +2221,10 @@ func ferir(m: Dictionary, dano: float, critico_ok := true) -> void:
 			esp["mortes_base"] = int(esp["mortes_base"]) + 1
 		contar_missao("mortes")
 		var premio: int = (m["premio"] + nb("ganancia")) * int(pow(2, nb("avareza")))
-		essencia += premio
+		renda_resto += premio * renda_monstros()
+		var paga := int(renda_resto + 0.001)
+		renda_resto -= paga
+		essencia += paga
 		if liberou("furia"):
 			furia = minf(100.0, furia + (25.0 if m["chefe"] else (6.0 if m["traco"] != "" else 3.0)))
 		if nb("vampiro") > 0:
@@ -2643,6 +2733,7 @@ func descanso_entre_ondas() -> int:
 	if not pacto("sem_cura"):
 		hp = minf(hp_max, hp + 20 + 5 * nivel_obra("fogueira"))
 	trocas_gratis = trocas_por_onda()
+	trocas_pagas = 0
 	sortear_loja()
 	return premio
 
@@ -2867,10 +2958,16 @@ func clique_jogo(p: Vector2) -> void:
 		if desafio_regra_ativa("sem_trocas"):
 			aviso("Desafio Sem Trocas: a loja não troca")
 			return
-		var custo := 0 if trocas_gratis > 0 else 2
+		var custo := custo_troca()
 		if essencia >= custo:
 			essencia -= custo
-			trocas_gratis = maxi(0, trocas_gratis - 1)   # 22/12: antes usar uma troca grátis gastava todas
+			if trocas_gratis > 0:
+				trocas_gratis -= 1   # 22/12: antes usar uma troca grátis gastava todas
+			else:
+				trocas_pagas += 1
+				if trocas_pagas == 2 and not robo and not prog.get("dica_troca", false):
+					prog["dica_troca"] = true
+					aviso("Cada troca seguida custa 1 a mais. Na próxima fase volta a 2.", 4.0)
 			sortear_loja()
 			selec = []
 		else:
@@ -2891,7 +2988,7 @@ func clique_jogo(p: Vector2) -> void:
 				return
 			if quadros[i] == null and terreno[i] != "" and selec.is_empty() and not vender:
 				aviso({"fenda": "Fenda: o poder deste quadro dá +50% de dano", "altar": "Altar: cura 3 de vida a cada passo",
-					"maldita": "Pedra maldita: não aceita poder, mas dá 1 de essência a cada passo"}[terreno[i]], 3.0)
+					"maldita": "Pedra maldita: não aceita poder, mas dá 1 de essência a cada passo, até 10 por fase"}[terreno[i]], 3.0)
 				return
 			clique_quadro(i)
 			return
@@ -3020,7 +3117,7 @@ func passo_robo() -> bool:
 				clique(ret_quadro(alvo).get_center())
 			else:
 				selec = []
-	if essencia >= 14 and quadros.any(func(q): return q == null or q["nv"] < 3):
+	if essencia - custo_troca() >= 12 and quadros.any(func(q): return q == null or q["nv"] < 3):
 		clique(b["trocar"].get_center())
 		return true
 	clique(b["onda"].get_center())
@@ -3299,7 +3396,7 @@ func desenhar_arte(nome: String, base: Vector2, alt: float, virar: bool, mod := 
 
 # Contorno de luz: a silhueta branca tingida, desenhada em volta da arte.
 func contorno(nome: String, base: Vector2, alt: float, virar: bool, cor: Color, giro := 0.0, esmaga := Vector2.ONE) -> void:
-	for d in [Vector2(-2, 0), Vector2(2, 0), Vector2(0, -2), Vector2(0, 2)]:
+	for d in [Vector2(-1.6, 0), Vector2(1.6, 0), Vector2(0, -1.6), Vector2(0, 1.6)]:
 		desenhar_arte(nome, base + d, alt, virar, cor, true, giro, esmaga)
 
 
@@ -3826,6 +3923,8 @@ func desenhar_quadro(i: int) -> void:
 		if apagados.has(i):
 			icone_ui(q["id"], c + Vector2(0, -4), 52, Color(0.22, 0.18, 0.3))
 			icone_ui("abismo", c + Vector2(0, -4), 40, Color(1, 1, 1, 0.75), -tempo * 2.5)
+		elif q["id"] == "fonte" and fonte_seca(i):
+			icone_ui("fonte", c + Vector2(0, -4), 52, Color(0.42, 0.40, 0.48))   # já rendeu o que podia nesta fase
 		else:
 			icone(q["id"], c + Vector2(0, -4), 0.95)
 		if lend:
@@ -4056,12 +4155,10 @@ func desenhar_monstro(m: Dictionary, k: Vector2) -> void:
 	if info["anda"] == "gira":
 		giro = t * 1.1
 		sobe = 8 + sin(t * 2.6) * 4
-	if info["img"] == "larva" or info["img"] == "verme":
-		virar = p.x < k.x     # estas pinturas olham para a esquerda
 	sombra_chao(base, alt * 0.42, 0.6)
 	if m["chefe"]:
 		brilho_suave(p, alt * 0.9, ROXO if m["tipo"] != "thornox" else AZUL, 0.6 + 0.2 * sin(tempo * 2))
-	var mod: Color = info.get("tinta", Color.WHITE)
+	var mod := Color.WHITE
 	var luz := AZUL if m["tipo"] == "thornox" else ROXO
 	if m["filho"]:
 		alt *= 0.75
@@ -4076,7 +4173,7 @@ func desenhar_monstro(m: Dictionary, k: Vector2) -> void:
 	if m["traco"] != "":
 		luz = TRACOS[m["traco"]][1]
 		brilho_suave(p, alt * 0.8, luz, 0.6)
-	contorno(info["img"], base - Vector2(0, sobe), alt, virar, Color(luz, 0.9 if m["traco"] != "" else (0.75 if m["chefe"] else 0.5)), giro, esmaga)
+	contorno(info["img"], base - Vector2(0, sobe), alt, virar, Color(luz, 0.8 if m["traco"] != "" else (0.5 if m["chefe"] else 0.36)), giro, esmaga)
 	var r := desenhar_arte(info["img"], base - Vector2(0, sobe), alt, virar, mod, false, giro, esmaga)
 	if m["flash"] > 0:
 		desenhar_arte(info["img"], base - Vector2(0, sobe), alt, virar, Color(1, 1, 1, 0.85), true, giro, esmaga)
@@ -4134,7 +4231,7 @@ func desenhar_loja() -> void:
 		botao(b["trocar"], "Sem trocas", CINZA, false)
 	else:
 		var gratis := trocas_gratis > 0
-		var pode_t := ativa and (gratis or essencia >= 2)
+		var pode_t := ativa and essencia >= custo_troca()
 		botao(b["trocar"], "", AZUL, pode_t, gratis)
 		var rt: Rect2 = b["trocar"]
 		icone_ui("dado", rt.position + Vector2(24, 23), 28, Color.WHITE if pode_t else Color(0.5, 0.5, 0.55))
@@ -4143,7 +4240,7 @@ func desenhar_loja() -> void:
 			escrever_caber(tx("grátis") + (" ×%d" % trocas_gratis if trocas_gratis > 1 else ""), rt.position + Vector2(84, 33), 13, Color8(150, 240, 180) if ativa else CINZA, 84)
 		else:
 			icone_ui("essencia", rt.position + Vector2(76, 33), 15)
-			escrever_esq("2", rt.position + Vector2(86, 38), 14, BRANCO if pode_t else CINZA)
+			escrever_esq(str(custo_troca()), rt.position + Vector2(86, 38), 14, BRANCO if pode_t else CINZA)
 	botao(b["lixo"], "", VERMELHO, ativa, vender)
 	icone_ui("vender", b["lixo"].position + Vector2(20, 24), 26, Color.WHITE if ativa else Color(0.5, 0.5, 0.55))
 	escrever_caber("Vender", b["lixo"].position + Vector2(56, 24), 14, BRANCO if ativa else CINZA, 46)
@@ -5623,8 +5720,7 @@ func retrato_monstro(tipo: String, base: Vector2, alto: float, visto := true) ->
 		desenhar_arte(info["img"], base, alto, false, Color(0, 0, 0, 0.92))
 		return
 	contorno(info["img"], base, alto, false, Color(luz.lightened(0.35), 0.5))
-	var tinta: Color = info.get("tinta", Color.WHITE)
-	desenhar_arte(info["img"], base, alto, false, Color(tinta.r * 1.25, tinta.g * 1.25, tinta.b * 1.25))
+	desenhar_arte(info["img"], base, alto, false)
 
 
 func desenhar_bestiario() -> void:
@@ -6452,8 +6548,10 @@ func atualizar_eco(dt: float) -> void:
 			eco_sobra += f
 			var g := int(eco_sobra)
 			eco_sobra -= g
-			essencia += g
-			texto_voa(pe, "+%d" % g, OURO, 15)
+			g = rende("dourado", g, TETO_FASE["dourado"])
+			if g > 0:
+				essencia += g
+				texto_voa(pe, "+%d" % g, OURO, 15)
 		"azul":
 			eco_t = 4.0
 			escudo = minf(60.0, escudo + 5.0 * f)
@@ -6588,8 +6686,11 @@ func ontem() -> String:
 # Ao chegar à tela inicial: presente de quem voltou depois de muito tempo e
 # o aviso de cada novidade liberada (uma por vez).
 # Uma vez por versão grande, quem já jogava vê a lista do que mudou.
-const NOTAS_VERSAO := "2026-12-23f"
+const NOTAS_VERSAO := "2026-12-23i"
 const NOTAS := [   # [versão em que entrou, ícone, texto], da mais nova para a mais velha
+	["2026-12-23i", "caveira", "Todos os monstros e chefes refeitos, do jeito que o livro descreve"],
+	["2026-12-23i", "modos", "Colosso: o Gigante do Vazio agora é uma montanha viva"],
+	["2026-12-23i", "dado", "Loja mais justa: cada troca seguida custa 1 a mais, e a Fonte seca depois de 5 passadas"],
 	["2026-12-23f", "livro", "A história do livro abre cada mundo novo"],
 	["2026-12-23f", "coroa", "Maestria: sem fim, para quem já comprou todas as melhorias"],
 	["2026-12-23f", "conquistas", "Conquistas: pegue todos os prêmios de uma vez"],
@@ -7056,7 +7157,11 @@ func comecar_modo(id: String) -> void:
 		"nv": nivel_do_modo(id) if id in MODOS_COM_NIVEL else 1}
 	hp_max = calc_hp_max()
 	hp = hp_max
-	preparar_artes(tipos_do_capitulo(int(prog["liberado"])) + ["sentinela", "thornox"])
+	preparar_artes(tipos_do_capitulo(int(prog["liberado"])) + ["larvamae", "semrosto", "thornox"])
+	if id == "colosso":
+		for n in ["gigante", "punho"]:
+			if not tex.has(n):
+				carregar(n)
 	tela = "especial"
 	t_tela = 0.0
 	if id == "duelo":
@@ -8239,8 +8344,11 @@ func desenhar_painel_refugio() -> void:
 # tempestade, lua, ruínas, brasas, névoa, chão de pedra, o gigante nas cores
 # da arte com olhos e núcleo acesos (racha conforme perde vida), punho que
 # desce, meteoros, raio do céu e onda de fogo com o ponto seguro marcado.
-const COL_BASE := Vector2(240, 612)
-const COL_ALT := 448.0
+# 23/12: o gigante e o punho foram esculpidos em 3D (ferramentas/esculpir/gigante.py),
+# como no capítulo 17: uma montanha de armadura, de olhos dourados.
+const COL_BASE := Vector2(240, 640)
+const COL_ALT := 484.0
+const COL_NUCLEO := 0.468   # altura do buraco do núcleo na arte
 
 
 func pos_gigante() -> Vector2:
@@ -8253,7 +8361,7 @@ func pos_gigante() -> Vector2:
 
 
 func pos_nucleo() -> Vector2:
-	return pos_gigante() + Vector2(0, -COL_ALT * 0.75)
+	return pos_gigante() + Vector2(0, -COL_ALT * COL_NUCLEO)
 
 
 func fx_colosso(p: Vector2, v: Vector2, vida: float, cor: Color, tam: float, gravidade: float) -> void:
@@ -8345,41 +8453,41 @@ func desenhar_colosso() -> void:
 	# o gigante
 	var g := pos_gigante()
 	brilho_suave(g + Vector2(0, -COL_ALT * 0.55), 300, Color8(255, 40, 70) if furia else Color8(140, 70, 255), 0.55 + 0.15 * sin(tempo * 2))
-	contorno("sentinela", g, COL_ALT, false, Color(Color8(255, 70, 90) if furia else Color8(190, 130, 255), 0.85))
-	desenhar_arte("sentinela", g, COL_ALT, false, Color(1.0, 0.92, 1.05))
+	contorno("gigante", g, COL_ALT, false, Color(Color8(255, 70, 90) if furia else Color8(190, 130, 255), 0.6))
+	desenhar_arte("gigante", g, COL_ALT, false, Color(1.0, 0.86, 0.90) if furia else Color.WHITE)
 	if boss["flash"] > 0:
-		desenhar_arte("sentinela", g, COL_ALT, false, Color(1, 0.9, 1, 0.18), true)
-	var w := COL_ALT * 157.0 / 300.0
+		desenhar_arte("gigante", g, COL_ALT, false, Color(1, 0.9, 1, 0.14), true)
+	var w := COL_ALT * 955.0 / 900.0
 	# a parte de baixo da arte (névoa clara) some numa bruma escura
 	var cor_bruma := Color8(72, 18, 48) if not furia else Color8(100, 20, 34)
-	var rb := Rect2(g.x - w / 2 - 30, g.y - COL_ALT * 0.36, w + 60, COL_ALT * 0.36 + 4)
+	var rb := Rect2(-20, 486, LARG + 40, 116)
 	degrade(rb, Color(cor_bruma, 0.0), cor_bruma)
 	for k in 5:
-		brilho_suave(Vector2(g.x - w * 0.4 + k * w * 0.2, g.y - 30 + sin(tempo + k) * 6), 90, Color(cor_bruma).darkened(0.2), 1.0)
+		brilho_suave(Vector2(g.x - w * 0.4 + k * w * 0.2, 590 + sin(tempo + k) * 6), 90, Color(cor_bruma).darkened(0.2), 1.0)
 	# rachaduras que acendem conforme ele perde vida
 	var nucleo := pos_nucleo()
 	var cor_racha := Color8(255, 90, 120) if furia else Color8(200, 140, 255)
 	if vida < 0.7:
-		for rr in [[Vector2(-6, -10), Vector2(-30, -40), Vector2(-52, -46)], [Vector2(8, -6), Vector2(34, -30), Vector2(40, -62)], [Vector2(0, 12), Vector2(-14, 46), Vector2(-6, 80)]]:
+		for rr in [[Vector2(-28, -28), Vector2(-56, -58), Vector2(-94, -66)], [Vector2(30, -26), Vector2(62, -54), Vector2(72, -98)], [Vector2(-4, 40), Vector2(-18, 74), Vector2(-8, 112)]]:
 			var pts := PackedVector2Array()
 			for v in rr:
 				pts.append(nucleo + v)
 			draw_polyline(pts, Color(cor_racha, 0.35), 6, true)
 			draw_polyline(pts, Color(1, 0.9, 1, 0.9), 1.5, true)
 	if vida < 0.35:
-		for rr in [[Vector2(-50, 40), Vector2(-70, 90), Vector2(-60, 130)], [Vector2(46, 30), Vector2(70, 80)], [Vector2(-20, -70), Vector2(-40, -100)]]:
+		for rr in [[Vector2(-40, 18), Vector2(-84, 48), Vector2(-92, 100)], [Vector2(40, 14), Vector2(88, 40), Vector2(84, 92)], [Vector2(-14, -40), Vector2(-24, -82), Vector2(-60, -118)]]:
 			var pts2 := PackedVector2Array()
 			for v in rr:
 				pts2.append(nucleo + v)
 			draw_polyline(pts2, Color(cor_racha, 0.35), 6, true)
 			draw_polyline(pts2, Color(1, 0.9, 1, 0.9), 1.5, true)
-	# olhos
-	var olhos_y := g.y - COL_ALT * (1.0 - 0.097)
-	var cor_olho := Color8(255, 60, 60) if furia else Color8(255, 210, 120)
-	for ox in [-0.045 * w, 0.035 * w]:
-		var po := Vector2(g.x + ox, olhos_y)
-		brilho_suave(po, 22, cor_olho, 1.2)
-		draw_circle(po, 2.6, Color(1, 1, 0.9))
+	# olhos: dourados na arte; na fúria ficam vermelhos
+	var cor_olho := Color8(255, 60, 60) if furia else Color8(255, 190, 90)
+	for ox in [-0.053 * w, 0.053 * w]:
+		var po := Vector2(g.x + ox, g.y - COL_ALT * 0.776)
+		brilho_suave(po, 34, cor_olho, 1.0 + 0.25 * sin(tempo * 3))
+		if furia:
+			brilho_suave(po, 15, cor_olho, 1.6)
 	# núcleo: fica vermelho quando um ataque está carregando
 	var carregando := false
 	for a in esp["ataques"]:
@@ -8387,12 +8495,17 @@ func desenhar_colosso() -> void:
 			carregando = true
 	var cor_n := Color8(255, 60, 80) if carregando or furia else Color8(190, 120, 255)
 	var pulso := 1.0 + 0.15 * sin(tempo * 6)
-	brilho_suave(nucleo, 70 * pulso, cor_n, 1.0)
-	draw_circle(nucleo, 13 * pulso, Color(cor_n, 0.9))
-	draw_circle(nucleo, 6, Color(1, 1, 1, 0.95))
+	brilho_suave(nucleo, 92 * pulso, cor_n, 1.0)
+	draw_circle(nucleo, 27, Color(cor_n.darkened(0.6), 0.85))
+	draw_circle(nucleo, 19 * pulso, Color(cor_n, 0.65))
+	draw_circle(nucleo, 12 * pulso, Color(cor_n.lightened(0.45), 0.85))
+	draw_circle(nucleo, 6.5, Color(1, 1, 1, 0.95))
+	for k in 3:
+		var gi := tempo * (2.4 - k * 0.6) * (-1 if k == 1 else 1) + k * 2.1
+		draw_arc(nucleo, 18.0 + k * 4.0, gi, gi + 1.8, 14, Color(cor_n.lightened(0.4), 0.8), 2.2, true)
 	for k in 6:
 		var an := tempo * 1.5 + k * TAU / 6
-		draw_line(nucleo + Vector2.from_angle(an) * 16, nucleo + Vector2.from_angle(an) * (24 + 4 * sin(tempo * 8 + k)), Color(cor_n, 0.8), 2, true)
+		draw_line(nucleo + Vector2.from_angle(an) * 34, nucleo + Vector2.from_angle(an) * (44 + 6 * sin(tempo * 8 + k)), Color(cor_n, 0.55), 2, true)
 	# névoa onde ele pisa
 	for k in 7:
 		var fx := fmod(k * 83.0 + t * (8 + k * 2), LARG + 160) - 80
@@ -8513,20 +8626,9 @@ func desenhar_colosso_frente() -> void:
 
 
 func desenhar_punho(c: Vector2, alfa: float) -> void:
-	# um punho de armadura descendo do céu (pedra escura com runas acesas)
-	brilho_suave(c + Vector2(0, -40), 110, Color8(150, 80, 255), 0.8 * alfa)
-	var braco := PackedVector2Array([c + Vector2(-34, -200), c + Vector2(34, -200), c + Vector2(30, -60), c + Vector2(-30, -60)])
-	draw_colored_polygon(braco, Color(Color8(30, 22, 40), alfa))
-	var punho := PackedVector2Array([c + Vector2(-52, -72), c + Vector2(52, -72), c + Vector2(60, -30), c + Vector2(48, 4),
-		c + Vector2(-48, 4), c + Vector2(-60, -30)])
-	draw_colored_polygon(punho, Color(Color8(44, 32, 58), alfa))
-	var borda := punho.duplicate()
-	borda.append(punho[0])
-	draw_polyline(borda, Color(Color8(190, 130, 255), 0.9 * alfa), 3, true)
-	for k in 4:
-		var x := -36 + k * 24
-		draw_line(c + Vector2(x, -34), c + Vector2(x, 0), Color(0, 0, 0, 0.5 * alfa), 3)
-	draw_line(c + Vector2(-26, -54), c + Vector2(26, -54), Color(Color8(255, 120, 200), 0.9 * alfa), 2)
+	brilho_suave(c + Vector2(0, -40), 120, Color8(150, 80, 255), 0.8 * alfa)
+	contorno("punho", c + Vector2(0, 14), 240, false, Color(Color8(190, 130, 255), 0.45 * alfa))
+	desenhar_arte("punho", c + Vector2(0, 14), 240, false, Color(1, 1, 1, alfa))
 
 
 func desenhar_fim_esp() -> void:
@@ -9308,11 +9410,11 @@ func trocar_idioma() -> void:
 const TEXTOS := {
 	"ajuda": ["COMO JOGAR", [
 		["O caminho", "O Kravenox anda sozinho pelo caminho de quadros. Quando pisa num quadro com um poder, o poder dispara nos monstros."],
-		["A loja", "Entre as ondas, arraste um poder da loja até um quadro. A essência roxa paga tudo: ela vem dos monstros e do fim de cada onda."],
+		["A loja", "Entre as ondas, arraste um poder da loja até um quadro. A essência roxa paga tudo: ela vem dos monstros e do fim de cada onda. Trocar renova os três poderes, e cada troca seguida custa 1 a mais."],
 		["Fundir", "Solte um poder em cima de outro igual, do mesmo nível. Os dois viram um só, um nível acima. O máximo é o nível 5."],
 		["Combinações", "Alguns poderes, lado a lado, acendem uma corrente de luz e ganham um efeito a mais. O Grimório guarda as que você já descobriu."],
 		["Poderes lendários", "Um poder no nível 5, com o parceiro certo no caminho, vira lendário na onda seguinte."],
-		["Quadros especiais", "Rachadura de fogo: o poder dali dá +50% de dano. Altar: cura 3 de vida a cada passo. Pedra maldita: não aceita poder, mas dá 1 de essência a cada passo. Quadro ×2: o Kravenox passa duas vezes por volta."],
+		["Quadros especiais", "Rachadura de fogo: o poder dali dá +50% de dano. Altar: cura 3 de vida a cada passo. Pedra maldita: não aceita poder, mas dá 1 de essência a cada passo, até 10 por fase. Quadro ×2: o Kravenox passa duas vezes por volta."],
 		["Fúria", "A barra enche enquanto ele luta. Cheia, toque nela: acerta a tela toda e cura um pouco."],
 		["Fases e estrelas", "Cada capítulo tem 4 fases, com um chefe na última, e uma fase bônus para defender a torre. São 3 estrelas: vencer o chefe, terminar o chefe com metade da vida e defender a torre."],
 		["Ficar mais forte", "Os fragmentos vermelhos compram Melhorias e obras no Acampamento, que valem para sempre. Perder também dá fragmentos. Com todas as melhorias no máximo, abre a Maestria, que não tem fim."],

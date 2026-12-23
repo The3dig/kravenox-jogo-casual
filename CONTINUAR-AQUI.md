@@ -40,7 +40,7 @@ conversa nova sem perder nada. Leia inteiro antes de mexer.
 ## O jogo hoje
 
 Tudo em `godot/scripts/jogo.gd` (um nó só, desenho em `_draw()`).
-Versão atual em Ajustes: **2026-12-23h** (site e apps) (códigos de beta tester por pessoa: godot/ferramentas/codigo_beta.py) (português e inglês: dicionário em godot/dados/en.json, função tx()) (Loja do Apoiador: 7 toques na versão em Ajustes liberam tudo para testar) (constante `VERSAO`).
+Versão atual em Ajustes: **2026-12-23i** (site e apps) (códigos de beta tester por pessoa: godot/ferramentas/codigo_beta.py) (português e inglês: dicionário em godot/dados/en.json, função tx()) (Loja do Apoiador: 7 toques na versão em Ajustes liberam tudo para testar) (constante `VERSAO`).
 Branch de trabalho desde 9/11: `claude/new-session-7fm2ni` (saiu da
 `claude/kravenox-ultima-fogueira`).
 
@@ -53,9 +53,17 @@ Branch de trabalho desde 9/11: `claude/new-session-7fm2ni` (saiu da
   só o quadro onde cai dispara), Corrida do Cisma (nível n: corre 2n× por 2n
   casas, todas disparam), Escudo de Espinhos (escudo azul por cima da vida),
   Fonte de Essência. Liberados aos poucos (`ITEM_DESDE`).
-- **Monstros (artes oficiais recortadas):** Larva da Essência, Sentinela
-  Esférica, Verme de Dentes (nome provisório), Sentinela do Vazio. Chefes:
-  Larva-Mãe, Sentinela sem Rosto, Thornox.
+- **Monstros:** Larva da Essência, Sentinela Esférica, Verme de Dentes (nome
+  provisório), Sentinela do Vazio, Raiz Rastejante, Eco Faminto, Fragmento
+  Errante, Soldado de Pedra, Servo do Primeiro. Chefes: Larva-Mãe, Sentinela
+  sem Rosto, A Coisa que Dormia, O Primeiro Devorador, O Rei do Vazio, Thornox.
+  Desde 23/12 são esculpidos em 3D (Blender) por `godot/ferramentas/esculpir/`
+  (tem LEIAME); as artes antigas estão em `esculpir/antes/`.
+- **Equilíbrio (23/12):** `custo_troca()` (trocar encarece a cada vez), `rende()`
+  (tanto por fase da Fonte e afins), `renda_monstros()` e `acompanha()` (os
+  monstros seguem parte da vantagem de conta forte). Medir com
+  `ferramentas/testes/`: `esperto.sh` (robô que joga como gente), `eco.sh`
+  (de onde vem o cristal) e `bal2.sh` (campanhas inteiras).
 - **Estrutura:** 76 capítulos (35 do Livro I + 41 do Livro II, títulos do RPG)
   em 19 mundos de 4. Cada capítulo: 4 fases (a 4ª com chefe) + **fase bônus**
   (monstros atacam uma torre no meio; se aguentar, fragmentos extras).
@@ -87,7 +95,8 @@ Branch de trabalho desde 9/11: `claude/new-session-7fm2ni` (saiu da
   `godot/ferramentas/pintar_mundos.py`; mundos 1, 2 e 8 usam as pinturas
   oficiais); letras Cinzel e Alegreya Sans.
 
-Origem de cada arte: `versoes-antigas/python/assets/LEIAME.md`.
+Origem de cada arte: `versoes-antigas/python/assets/LEIAME.md` (pinturas) e
+`godot/ferramentas/esculpir/LEIAME.md` (monstros e chefes em 3D).
 Histórico de decisões: `decisoes.md` (raiz deste repositório).
 
 ## Evoluções de 9/11 (pesquisa de jogos parecidos)

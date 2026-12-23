@@ -9,6 +9,11 @@ que rodaram: numa sessão nova, ajustar o caminho do Godot e das pastas.
 | `massacre.sh` + `macaco.gd` | "macacos" que tocam e arrastam ao acaso em todas as telas e contam erros e travas |
 | `saves.gd` | abre o jogo com 137 progressos estragados e desenha todas as telas |
 | `bal.sh` + `balanco.gd` + `resumo_bal.py` | campanhas completas de robô: em que capítulo ele perde e quantas vezes |
+| `bal2.sh` | muitas campanhas de robô, 4 por vez, com as derrotas por capítulo |
+| `esperto.sh` + `esperto.gd` | robô que joga como gente (troca a loja até achar peça igual e funde tudo), com conta normal ou com tudo no máximo |
+| `instrumenta.py` + `eco.sh` + `economia.gd` + `resumo_eco.py` | de onde vem cada cristal, quantas trocas e quanto sobra, por capítulo |
+| `varia.sh` | cópia leve do projeto com constantes trocadas, para comparar equilíbrios |
+| `chefes.gd` | fotos de cada chefe, dos monstros e do Colosso dentro da luta |
 | `inicio.sh` | mede a dificuldade dos primeiros capítulos com vários sorteios |
 | `modos.sh` + `modos.gd` | robôs de Horda, Colosso, Refúgio e Caçada, por capítulo e nível |
 | `abismo.sh` + `abismo.gd` | ondas e dano do robô no Abismo |
