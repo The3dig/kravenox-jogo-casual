@@ -6,7 +6,7 @@ var i := -1
 var esp := 0
 var t := 0.0
 var alvo := Vector2.ZERO
-var cenas := ["batalha", "furia", "chefe", "horda", "colosso", "cacada", "refugio", "kravenox", "duelo", "mundos"]
+var cenas := ["batalha", "furia", "chefe", "horda", "colosso", "cacada", "refugio", "kravenox", "duelo", "historia", "mundos"]
 func arg(nome: String, padrao: String) -> String:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--" + nome + "="):
@@ -44,6 +44,7 @@ func base() -> void:
 func luta(cap: int, seg: float, semente: int, nivel := 2, furia := false) -> void:
 	seed(semente)
 	j.comecar_capitulo(cap)
+	j.pagina = {}
 	var ids := ["garras", "espinhos", "raio", "cristal", "esmagamento", "rasgo", "fonte", "escudo"]
 	for k in j.ANEL.size():
 		if j.terreno[k] != "maldita" and k % 7 != 6:
@@ -199,6 +200,11 @@ func _process(_d: float) -> bool:
 		"refugio": modo("refugio", 50.0, 11)
 		"kravenox": j.ir_para("kravenox")
 		"mundos": j.ir_para("mundos")
+		"historia":
+			j.prog["feitos"] = {}
+			j.prog["paginas"] = {}
+			j.comecar_capitulo(1)
+			j.pagina["t"] = 9.0
 		"duelo":
 			j.duelo = {"codigo": "K7QX", "fase": "jogando", "nomes": ["Rone", "Luna"], "voce": 0, "op": {"torre": 46, "onda": 5, "mortes": 71}, "msg": "", "conta": 0.0, "semente": 77}
 			modo("duelo", 120.0, 13)

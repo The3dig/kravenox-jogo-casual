@@ -20,12 +20,13 @@ COMO SE JOGA
 • Encheu a Fúria? Solte e veja a tela tremer.
 
 O QUE TEM NO JOGO
-• 19 mundos e 76 capítulos, com a história do livro do Kravenox.
+• 19 mundos e 76 capítulos. Cada mundo abre com uma página do livro do Kravenox.
 • Chefes de verdade: o Rei do Vazio, o Primeiro Devorador, a Coisa que Dormia.
-• Modo Pesadelo para quem terminou tudo.
+• Modo Pesadelo: os capítulos de volta, bem mais difíceis.
+• Melhorias, formas novas e uma Maestria que não tem fim.
 • Horda, Colosso, Refúgio e Caçada, com níveis sem fim.
 • Abismo sem Fim: até onde você chega?
-• Desafio do Dia, missões, evento da semana e 34 conquistas.
+• Desafio do Dia, missões, evento da semana e 36 conquistas.
 • 23 visuais para colecionar.
 • Duelo ao vivo contra um amigo, Ordem e ranking da semana.
 
@@ -55,12 +56,13 @@ HOW TO PLAY
 • Is the Fury full? Unleash it and feel the screen shake.
 
 WHAT'S IN THE GAME
-• 19 worlds and 76 chapters, telling the story of the Kravenox book.
+• 19 worlds and 76 chapters. Every world opens with a page from the Kravenox book.
 • Real bosses: the King of the Void, the First Devourer, the Thing That Slept.
-• Nightmare mode for those who finish it all.
+• Nightmare mode: the chapters again, much harder.
+• Upgrades, new forms and a Mastery that never ends.
 • Horde, Colossus, Refuge and Hunt, with endless levels.
 • Endless Abyss: how far can you go?
-• Daily Challenge, missions, a weekly event and 34 achievements.
+• Daily Challenge, missions, a weekly event and 36 achievements.
 • 23 looks to collect.
 • Live duels against a friend, Orders and a weekly ranking.
 

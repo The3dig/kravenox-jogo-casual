@@ -14,6 +14,7 @@ var parado := 0
 var ult_chave := ""
 var travas := []
 var t0 := 0
+var trocas := 0
 
 func arg(nome: String, padrao: String) -> String:
 	for a in OS.get_cmdline_user_args():
@@ -61,6 +62,34 @@ func montar_perfil() -> void:
 				j.prog["melhorias"][m["id"]] = int(m["max"])
 	if arg("conta", "") != "":
 		j.prog["conta"] = arg("conta", "")
+
+# Como se o progresso chegasse da conta, de um código ou da recuperação, no meio de qualquer tela.
+func troca_de_progresso() -> void:
+	var d := {"liberado": 1, "feitos": {}, "fragmentos": rng.randi() % 3000, "melhorias": {}, "vistos": {}, "bonus": {}, "tutorial": true}
+	var ate: int = [0, 1, 3, 5, 20, 40, 76][rng.randi() % 7]
+	for c in range(1, ate + 1): d["feitos"][str(c)] = true
+	d["liberado"] = clampi(ate + 1, 1, 76)
+	if rng.randf() < 0.4:
+		d["feitos_p"] = {}
+		for c in range(1, ate / 2 + 1): d["feitos_p"][str(c)] = true
+	var nivel := rng.randf()
+	for m in j.MELHORIAS: d["melhorias"][m["id"]] = int(int(m["max"]) * nivel) if rng.randf() < 0.7 else int(m["max"])
+	if rng.randf() < 0.3: d["melhorias"]["maestria"] = rng.randi() % 60
+	if rng.randf() < 0.5:
+		d["compras"] = {}
+		for it in j.LOJA_ITENS: if rng.randf() < 0.4: d["compras"][it["id"]] = "bau"
+	if rng.randf() < 0.3: d["ordem"] = "ABCDE"
+	if rng.randf() < 0.3: d["eco"] = ["rubro", "verde", "nenhum"][rng.randi() % 3]; d["baus"] = {"1": true, "2": true}
+	if rng.randf() < 0.2: d[["compras", "melhorias", "partida", "missoes", "evento", "paginas", "novidades"][rng.randi() % 7]] = [null, 5, "x", [], {"a": []}][rng.randi() % 5]
+	if rng.randf() < 0.3: d["conta"] = "zzmacaco1"; d["token"] = "t"
+	for k in ["user://progresso.json", "user://progresso-copia.json"]:
+		if FileAccess.file_exists(k): DirAccess.remove_absolute(k)
+	j.apagar_saves()
+	j.gravar_save(JSON.stringify(d))
+	j.carregar_progresso()
+	if rng.randf() < 0.7: j.cap_sel = 0
+	trocas += 1
+
 
 func toque(p: Vector2, solta := true) -> void:
 	var e := InputEventMouseButton.new()
@@ -177,6 +206,8 @@ func _process(_d: float) -> bool:
 		j.ir_para(ts[rng.randi() % ts.size()])
 	elif s < 0.955:
 		j.trocar_idioma()
+	elif s < 0.9575:
+		troca_de_progresso()
 	elif s < 0.962 and not (j.tela in ["jogo", "especial"]):
 		var md := rng.randi() % 7
 		if md < 4: j.comecar_modo(["horda", "colosso", "refugio", "cacada"][md])
@@ -208,7 +239,7 @@ func _process(_d: float) -> bool:
 func fim() -> bool:
 	if feitas >= acoes:
 		var seg := (Time.get_ticks_msec() - t0) / 1000.0
-		print("MACACO fim: %d ações em %.0f s · telas %d · travas %s" % [feitas, seg, visitas.size(), str(travas)])
+		print("MACACO fim: %d ações em %.0f s · telas %d · trocas de progresso %d · travas %s" % [feitas, seg, visitas.size(), trocas, str(travas)])
 		var ks := visitas.keys()
 		ks.sort()
 		print("VISITAS ", ", ".join(ks.map(func(k): return "%s=%d" % [k, visitas[k]])))
