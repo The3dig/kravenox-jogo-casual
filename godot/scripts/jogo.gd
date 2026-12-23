@@ -9155,8 +9155,51 @@ func clique_duelo(p: Vector2) -> void:
 		sair_duelo()
 
 
+# 23/12: as telas do Duelo e da Ordem eram só texto e botões. Agora têm cena:
+# os dois Kravenox frente a frente, e o clã diante do Gigante.
+func figura_skin(sk: String, base: Vector2, alto: float, virar := false) -> void:
+	var t: Texture2D = tex["kravenox"] if sk == "" else textura_skin(sk, "kravenox")
+	var w := alto * t.get_width() / float(t.get_height())
+	girar(base, 0.0, Vector2(-1.0 if virar else 1.0, 1.0))
+	draw_texture_rect(t, Rect2(-w / 2, -alto, w, alto), false)
+	soltar_giro()
+
+
+func cena_do_duelo(topo: float) -> void:
+	var base := ALT - 126.0
+	var h := minf(base - topo - 16.0, 236.0)
+	if h < 80:
+		return
+	var ar := sin(tempo * 1.7) * 2.5
+	var sk := skin_atual()
+	for lado in [[0.27, sk, false, Color8(255, 60, 44), ar], [0.73, "magma" if sk == "gelo" else "gelo", true, Color8(70, 150, 255), -ar]]:
+		var p := Vector2(LARG * lado[0], base)
+		brilho_suave(p + Vector2(0, -h * 0.52), h * 0.78, lado[3], 0.75)
+		pedestal(p + Vector2(0, 2), h * 0.86)
+		figura_skin(lado[1], p + Vector2(0, -h * 0.05), h + lado[4], lado[2])
+	letreiro("×", Vector2(LARG / 2, base - h * 0.48), int(clampf(h * 0.30, 30, 62)), 100)
+
+
+func cena_da_ordem(topo: float) -> void:
+	var base := ALT - 122.0
+	var h := minf(base - topo, 340.0)
+	var g := Vector2(LARG / 2, base - h * 0.06)
+	brilho_suave(g + Vector2(0, -h * 0.55), h * 0.85, ROXO, 0.9 + 0.15 * sin(tempo * 1.6))
+	contorno("sentinela", g, h, false, Color(0.72, 0.48, 1.0, 0.8))
+	desenhar_arte("sentinela", g, h, false, Color(0.86, 0.78, 1.0))
+	brilho_suave(g + Vector2(-h * 0.03, -h * 0.885), h * 0.10, Color8(255, 230, 150), 0.9)
+	degrade(Rect2(0, base - h * 0.42, LARG, h * 0.42 + 8), Color(0.06, 0.03, 0.10, 0.0), Color(0.06, 0.03, 0.10, 0.94))
+	var alto := h * 0.40
+	var cla := ["magma", "gelo", skin_atual(), "galaxia", "ouro"]
+	for k in [0, 4, 1, 3, 2]:
+		var p := Vector2(LARG / 2 + (k - 2) * 88.0, base + 4 - absf(k - 2) * 9.0)
+		sombra_chao(p, alto * 0.30)
+		figura_skin(cla[k], p, alto * (1.14 if k == 2 else 0.94) + sin(tempo * 1.8 + k) * 1.5, k > 2)
+
+
 func desenhar_duelo() -> void:
 	desenhar_fundo(0.65)
+	cena_do_duelo(560.0 if str(duelo.get("fase", "")) in ["", "erro"] else 700.0)
 	cabecalho("DUELO AO VIVO", "Só este modo usa internet. O resto do jogo funciona sem ela.")
 	brilho_suave(Vector2(LARG / 2, 240), 160, VERMELHO, 0.5 + 0.1 * sin(tempo * 2))
 	texto_quebrado("Os dois enfrentam a mesma horda ao mesmo tempo, cada um com o seu nível. A cada 12 monstros espantados, 2 vão para o outro. Quem segurar a torre por mais tempo vence.", Vector2(40, 160), LARG - 80, 15, BRANCO, 4, true)
@@ -9605,6 +9648,7 @@ func desenhar_ordem() -> void:
 	sair_ordem_confirma = maxf(0.0, sair_ordem_confirma - 0.016)
 	var d := ordem_dados
 	if str(prog.get("ordem", "")) == "":
+		cena_da_ordem(478.0)
 		texto_quebrado("Uma Ordem é o seu clã. Toda semana nasce um Gigante do Vazio para a Ordem inteira: cada partida no Colosso conta golpes. Derrubando, todos ganham fragmentos e mais chance de skin.", Vector2(36, 140), LARG - 72, 15, BRANCO, 6, true)
 		botao(Rect2(90, 330, 300, 58), "Criar uma Ordem", VERMELHO, true, true)
 		botao(Rect2(90, 402, 300, 58), "Entrar com código", AZUL, true, false)
