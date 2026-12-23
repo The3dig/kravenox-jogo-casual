@@ -53,6 +53,13 @@ jobs:
           ../Godot.app/Contents/MacOS/Godot --headless --export-release "iOS" build/ios/Kravenox.ipa
           ls build/ios
 
+      # embaixo do ícone cabem uns 12 caracteres: fica só "Kravenox", como no Android
+      - name: Nome curto embaixo do ícone
+        run: |
+          cd godot/build/ios
+          for p in $(find . -name "*Info.plist" -not -path "*.xcframework*"); do /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName Kravenox" "$p" 2> /dev/null && echo "$p"; done
+          grep -rl CFBundleDisplayName . --include=InfoPlist.strings | while read -r s; do sed -i '' 's/CFBundleDisplayName *= *".*";/CFBundleDisplayName = "Kravenox";/' "$s" && echo "$s"; done
+
       - name: Compilar (sem assinatura)
         run: |
           cd godot/build/ios

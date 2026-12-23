@@ -857,4 +857,4 @@ algo vendável" e "pode fazer tudo que achar de melhoria, está autorizado".
   As anteriores estão em `versoes-antigas/mapas-2026-12/`.
 - **Testes nos apps:** o GitHub passou a abrir e jogar o app de Android num
   Android 16 simulado e o de iPhone num iPhone simulado
-  (`.github/workflows/testar-apps.yml`).
+  (`.github/workflows/testar-android.yml` e `testar-iphone.yml`).
