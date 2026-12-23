@@ -13,6 +13,11 @@ on:
 permissions:
   contents: write
 
+# um push novo cancela a montagem anterior que ainda não acabou
+concurrency:
+  group: app-android-${{ github.ref }}
+  cancel-in-progress: true
+
 env:
   GODOT: 4.7.2
   CHAVE_LOJA: ${{ secrets.ANDROID_CHAVE_BASE64 }}

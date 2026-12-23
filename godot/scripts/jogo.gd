@@ -20,7 +20,7 @@ var OX := 57.0
 var OY := 200.0
 var LOJA_Y := 600.0      # onde começa o painel da loja: ALT - 220
 const NIVEL_MAX := 5
-const VERSAO := "2026-12-23a"   # aparece em Ajustes: diz qual versão está no aparelho
+const VERSAO := "2026-12-23b"   # aparece em Ajustes: diz qual versão está no aparelho
 const FASES := 4             # ondas por capítulo; a 4ª tem chefe
 const DANO_MONSTROS := 1.12
 const ABISMO_VIDA := 2.05   # 14/11: o Abismo estava fácil (ficou fora do reforço dos capítulos)
@@ -1022,7 +1022,7 @@ func voltar_do_aparelho() -> void:
 	if tem_formulario():
 		return
 	if not popup.is_empty():
-		popup = {}
+		fechar_popup()
 	elif tela == "modos" and modo_aberto != "":
 		modo_aberto = ""
 	elif tela == "jogo" or tela == "especial":
@@ -2048,8 +2048,16 @@ func atualizar_enfeites(dt: float) -> void:
 	voos = voos.filter(func(x): return x["t"] < x["d"])
 	if voos.size() < antes:
 		som("gema")
-	if voos.is_empty():
+	if voos.is_empty() and not popup.has("valor"):
 		frag_vis = move_toward(frag_vis, alvo, maxf(4.0, absf(alvo - frag_vis) * 6.0) * dt * 2.0)
+
+
+# Fecha a janela; se ela dava fragmentos, eles voam até o contador lá em cima.
+func fechar_popup() -> void:
+	var n := int(popup.get("valor", 0))
+	popup = {}
+	if n > 0 and tela != "jogo" and tela != "especial":
+		voar_fragmentos(Vector2(LARG / 2 - 30, ALT / 2 - 20), n)
 
 
 func voar_fragmentos(de: Vector2, n: int) -> void:
@@ -4193,7 +4201,10 @@ func abas(p: Vector2, b: Dictionary) -> bool:
 func clique_menu(p: Vector2) -> void:
 	var b := botoes_menu()
 	if not popup.is_empty():
-		popup = {}
+		fechar_popup()
+		return
+	if skin_ganha_t > 0.3:
+		skin_ganha_t = 0.3   # tocar fecha a janela da skin nova
 		return
 	if tela == "modos" and modo_aberto != "":
 		clique_janela_modo(p)
@@ -4633,6 +4644,7 @@ func transicao() -> void:
 
 func desenhar_popup() -> void:
 	if popup.is_empty():
+		desenhar_skin_ganha()   # skin ganha no Passe, num evento ou numa conquista: mostra o desenho
 		return
 	popup["t"] = float(popup.get("t", 0.0)) + 0.016
 	var t := float(popup["t"])
@@ -4647,7 +4659,10 @@ func desenhar_popup() -> void:
 	var linhas := 0.0
 	if not premio:
 		linhas = altura_texto(str(popup["texto"]), LARG - 124, 16)
+	var lista: Array = popup.get("lista", [])
 	var alt := 236.0 if premio else clampf(linhas + 142, 200, 430)
+	if not lista.is_empty():
+		alt = 118.0 + lista.size() * 52
 	var r := Rect2(36, ALT / 2 - alt / 2, LARG - 72, alt)
 	if premio:
 		# raios de luz girando atrás do prêmio
@@ -4670,6 +4685,13 @@ func desenhar_popup() -> void:
 		escrever("fragmentos", Vector2(LARG / 2, cy + 44), 16, Color8(255, 180, 165), false)
 		if popup.has("extra"):
 			escrever_caber(popup["extra"], Vector2(LARG / 2, cy + 68), 15, Color8(200, 180, 255), r.size.x - 40, false)
+	elif not lista.is_empty():
+		for k in lista.size():
+			var ap := clampf((t - 0.12 - k * 0.07) * 6, 0, 1)
+			var py := r.position.y + 44 + k * 52
+			icone_ui(lista[k][0], Vector2(r.position.x + 48 - (1 - ap) * 20, py + 22), 36, Color(1, 1, 1, ap))
+			var alt_t := altura_texto(lista[k][1], r.size.x - 104, 15)
+			texto_quebrado(lista[k][1], Vector2(r.position.x + 80, py + 20 - alt_t / 2), r.size.x - 104, 15, Color(0.94, 0.91, 0.88, ap), 2)
 	else:
 		texto_quebrado(popup["texto"], Vector2(r.position.x + 26, r.position.y + 46), r.size.x - 52, 16, Color8(238, 230, 220), 14, true)
 	var bo := Rect2(LARG / 2 - 76, r.end.y - 60, 152, 42)
@@ -6048,7 +6070,26 @@ func ontem() -> String:
 
 # Ao chegar à tela inicial: presente de quem voltou depois de muito tempo e
 # o aviso de cada novidade liberada (uma por vez).
+# Uma vez por versão grande, quem já jogava vê a lista do que mudou.
+const NOTAS_VERSAO := "2026-12-23"
+const NOTAS := [
+	["coroa", "Visual novo em todas as telas, agora de ponta a ponta do celular"],
+	["estrelaOuro", "Estrelas nos capítulos: a cada 12, um Baú das Estrelas"],
+	["modos", "Horda, Colosso, Refúgio e Caçada com níveis sem fim"],
+	["batalha", "Monstros e chefes novos, vindos do livro"],
+	["som", "Músicas com orquestra e volumes separados"],
+	["passe", "Passe do Cisma: temporada 2, O Eco das Estrelas"],
+]
+
+
 func checar_novidades() -> void:
+	if not robo and popup.is_empty() and str(prog.get("notas_vistas", "")) != NOTAS_VERSAO:
+		prog["notas_vistas"] = NOTAS_VERSAO
+		if not prog["feitos"].is_empty():
+			salvar()
+			popup = {"titulo": "O QUE HÁ DE NOVO", "texto": "", "lista": NOTAS}
+			som("nivel")
+			return
 	if festa() and not robo and str(prog.get("festa_vista", "")) != festa_ano() and not prog["feitos"].is_empty() and popup.is_empty():
 		prog["festa_vista"] = festa_ano()
 		salvar()
@@ -6647,7 +6688,7 @@ func andar_kx(desejada: Vector2, dt: float) -> void:
 	if rapidez < 8.0:
 		return
 	var novo := k_vis + v * dt
-	if esp["id"] == "horda":
+	if esp["id"] in ["horda", "duelo"]:
 		# a torre é sólida: o Kravenox desliza pela borda dela
 		var c := CENTRO + Vector2(0, 8)
 		var raio := 46.0
@@ -8187,8 +8228,19 @@ var rol_loja := 0.0
 const TOPO_LOJA := 210.0
 
 
+# 23/12: enquanto a compra não estiver ligada, a loja mostra só o que dá para
+# conseguir jogando (skins nos baús das fases, auras e molduras no Baú do Dia,
+# conquistas, eventos e passe). Nada de fileira de "Em breve": parece jogo
+# inacabado e a Apple recusa. O pacote e os confortos voltam quando a compra
+# ligar (COMPRAS_LIGADAS), ou no modo de teste do dono.
+func itens_loja() -> Array:
+	if COMPRAS_LIGADAS or teste_da_loja():
+		return LOJA_ITENS
+	return LOJA_ITENS.filter(func(it): return tem(it["id"]) or not (it["tipo"] in ["pacote", "conforto"]))
+
+
 func rol_loja_max() -> float:
-	return maxf(0.0, TOPO_LOJA + LOJA_ITENS.size() * 73 + 20 - (ALT - 82))
+	return maxf(0.0, TOPO_LOJA + itens_loja().size() * 73 + 20 - (ALT - 82))
 
 
 func ret_loja(i: int) -> Rect2:
@@ -8207,7 +8259,7 @@ func abrir_bau_loja() -> void:
 	prog["bau_loja"] = hoje()
 	var w := mundo_de(int(prog["liberado"]))
 	var sorte := randf()
-	var visuais := LOJA_ITENS.filter(func(it): return it["tipo"] in ["aura", "moldura"] and not tem(it["id"]))
+	var visuais := LOJA_ITENS.filter(func(it): return it["tipo"] in ["aura", "moldura"] and not it.get("exclusivo", false) and not tem(it["id"]))   # as do Passe e dos eventos não saem aqui
 	if sorte < 0.05 and not visuais.is_empty():
 		var it: Dictionary = visuais.pick_random()
 		var c: Dictionary = prog.get("compras", {})
@@ -8247,15 +8299,21 @@ func clique_loja(p: Vector2) -> void:
 		return
 	if p.y < TOPO_LOJA or p.y > ALT - 82:
 		return
-	for i in LOJA_ITENS.size():
+	var itens := itens_loja()
+	for i in itens.size():
 		if not Rect2(LARG - 128, ret_loja(i).position.y + 14, 108, 40).has_point(p):
 			continue
-		var it: Dictionary = LOJA_ITENS[i]
+		var it: Dictionary = itens[i]
 		if not tem(it["id"]) and it.get("exclusivo", false):
 			popup = {"titulo": tx(it["nome"]).to_upper(), "texto": it.get("como", "Exclusiva dos beta testers: abre com o código de presente (Ajustes → Código de presente).")}
 			return
 		if not tem(it["id"]):
-			popup = {"titulo": it["nome"].to_upper(), "texto": "A compra ainda não está ligada. Ela começa a funcionar quando o jogo estiver na loja da Apple ou do Google. Obrigado pela vontade de apoiar!"}
+			var t_como := tx("A compra ainda não está ligada. Ela começa a funcionar quando o jogo estiver na loja da Apple ou do Google. Obrigado pela vontade de apoiar!")
+			if it["tipo"] == "skin":
+				t_como = tx("Sai no baú que abre no fim de cada fase dos capítulos. Chance agora: %d%%. Cada baú sem skin aumenta a chance.") % chance_skin()
+			elif it["tipo"] in ["aura", "moldura"]:
+				t_como = tx("Pode sair no Baú do Dia, aqui em cima: é grátis e abre uma vez por dia.")
+			popup = {"titulo": tx(it["nome"]).to_upper(), "texto": t_como}
 			return
 		var liga := not usando(it)
 		match it["tipo"]:
@@ -8277,8 +8335,9 @@ func clique_loja(p: Vector2) -> void:
 func desenhar_loja_apoiador() -> void:
 	desenhar_fundo(0.7)
 	rol_loja = clampf(rol_loja, 0.0, rol_loja_max())
-	for i in LOJA_ITENS.size():
-		var it: Dictionary = LOJA_ITENS[i]
+	var itens := itens_loja()
+	for i in itens.size():
+		var it: Dictionary = itens[i]
 		var r := ret_loja(i)
 		if r.end.y < TOPO_LOJA - 10 or r.position.y > ALT - 80:
 			continue   # fora da tela: não gasta desenho
@@ -8309,7 +8368,7 @@ func desenhar_loja_apoiador() -> void:
 		texto_quebrado(it["desc"], r.position + Vector2(76, 27), r.size.x - 200, 12, Color8(210, 200, 220), 3)
 		var bb := Rect2(LARG - 128, r.position.y + 14, 108, 40)
 		if not dono:
-			botao(bb, preco_mostrado(str(it["preco"])), OURO, true, true)
+			botao(bb, etiqueta_loja(it), OURO, true, true)
 		elif it["tipo"] == "conforto":
 			botao(bb, "Ativo", VERDE, true, false)
 		else:
@@ -8317,7 +8376,7 @@ func desenhar_loja_apoiador() -> void:
 	# topo fixo (por cima da lista que rola)
 	draw_rect(Rect2(0, TELA.position.y, LARG, TOPO_LOJA - TELA.position.y), Color8(16, 12, 22))
 	degrade(Rect2(0, TOPO_LOJA, LARG, 14), Color8(16, 12, 22), Color(0.06, 0.05, 0.09, 0.0))
-	cabecalho("LOJA", "Nada aqui deixa o Kravenox mais forte: é só visual e conforto, para apoiar o jogo.")
+	cabecalho("LOJA", "Nada aqui deixa o Kravenox mais forte: é só visual e conforto, para apoiar o jogo." if COMPRAS_LIGADAS else "Só visual: nada aqui deixa o Kravenox mais forte.")
 	desenhar_bau_loja()
 	if not skins_faltando().is_empty():
 		escrever(tx("Baús das fases: %d%% de chance de skin") % chance_skin(), Vector2(LARG / 2, 136), 12, OURO, true)
@@ -9122,16 +9181,27 @@ func bau_de_fase() -> void:
 func desenhar_skin_ganha() -> void:
 	if skin_ganha_t <= 0 or skin_ganha == "":
 		return
-	skin_ganha_t -= 0.016
-	var a := clampf(skin_ganha_t * 2, 0, 1)
+	skin_ganha_t -= get_process_delta_time()
+	var a := clampf(skin_ganha_t * 3, 0, 1) * clampf((4.5 - skin_ganha_t) * 5, 0, 1)
 	var it := item_loja("skin_" + skin_ganha)
-	var r := Rect2(40, 210, LARG - 80, 230)
-	caixa(r, Color(0.06, 0.04, 0.09, 0.95 * a), 14, 3, Color(OURO, a), true, 8)
-	brilho_suave(r.get_center() + Vector2(0, 10), 140, it["cor"], 1.2 * a)
-	escrever("BAÚ RARO!", r.position + Vector2(r.size.x / 2, 30), 24, Color(OURO, a), true, fonte_titulo)
-	draw_texture_rect(textura_skin(skin_ganha, "kravenox-passo-0"), Rect2(r.get_center() + Vector2(-50, -60), Vector2(100, 92)), false, Color(1, 1, 1, a))
-	escrever(tx("Você ganhou a skin %s!") % tx(it["nome"]), r.position + Vector2(r.size.x / 2, 180), 17, Color(BRANCO, a), true)
-	escrever("Já está em uso. Troque na Loja.", r.position + Vector2(r.size.x / 2, 206), 13, Color(CINZA, a), false)
+	if it.is_empty():
+		return
+	var r := Rect2(44, ALT / 2 - 230, LARG - 88, 330)
+	var c := r.get_center() + Vector2(0, -8)
+	draw_rect(TELA, Color(0, 0, 0, 0.5 * a))
+	for k in 12:
+		var g := tempo * 0.4 + k * TAU / 12
+		draw_polygon(PackedVector2Array([c, c + Vector2.from_angle(g - 0.11) * 330, c + Vector2.from_angle(g + 0.11) * 330]), PackedColorArray([Color(it["cor"], 0.34 * a), Color(it["cor"], 0), Color(it["cor"], 0)]))
+	placa9("painel", r, 24, Color(1, 1, 1, a))
+	placa9("fita", Rect2(LARG / 2 - 150, r.position.y - 24, 300, 52), 18, Color(1, 1, 1, a))
+	letreiro("SKIN NOVA!", Vector2(LARG / 2, r.position.y + 1), 22, 250, Color(1, 0.95, 0.8, a), Color(0.84, 0.59, 0.28, a))
+	brilho_suave(c, 130, it["cor"], 1.1 * a)
+	var t: Texture2D = textura_skin(skin_ganha, "kravenox")
+	var alto := 190.0 + sin(tempo * 2.4) * 4
+	var larg_t := alto * t.get_width() / float(t.get_height())
+	draw_texture_rect(t, Rect2(Vector2(LARG / 2 - larg_t / 2, r.position.y + 232 - alto), Vector2(larg_t, alto)), false, Color(1, 1, 1, a))
+	escrever_caber(tx(it["nome"]), Vector2(LARG / 2, r.end.y - 72), 22, Color(OURO, a), r.size.x - 40, true, fonte_titulo)
+	escrever_caber("Já está em uso. Troque em Skins ou na Loja.", Vector2(LARG / 2, r.end.y - 40), 14, Color(0.86, 0.82, 0.9, a), r.size.x - 40, false)
 
 
 # ============================================================ online: ranking semanal e Ordem (13/11)
@@ -10378,7 +10448,7 @@ func temporada_def() -> Dictionary:
 
 
 func temporada_tem_pago() -> bool:
-	return not temporada_def()["pago"].is_empty()
+	return mostra_pago() and not temporada_def()["pago"].is_empty()
 
 
 func dias_temporada() -> int:
@@ -10443,7 +10513,11 @@ func texto_premio(pr: Dictionary) -> String:
 	if pr.has("frag"):
 		return "+%d" % int(pr["frag"])
 	if pr.has("item"):
-		return tx(item_loja(pr["item"])["nome"]).replace("Kravenox ", "")
+		var it := item_loja(pr["item"])
+		if it["tipo"] != "skin":
+			return tx(it["nome"])
+		var curto := tx(it["nome"]).replace("Kravenox ", "").replace(" Kravenox", "")
+		return curto + " skin" if idioma == "en" else "Skin " + curto
 	if pr.has("titulo"):
 		return tx("Título")
 	if pr.has("conforto"):
@@ -10482,7 +10556,8 @@ func pegar_passe(trilha: String, n: int) -> void:
 	prog["perfil_env"] = {}
 	salvar()
 	som("nivel")
-	popup = {"titulo": tx("PASSE · NÍVEL %d") % n, "texto": texto}
+	if not (pr.has("item") and item_loja(pr["item"])["tipo"] == "skin"):
+		popup = {"titulo": tx("PASSE · NÍVEL %d") % n, "texto": texto}
 
 
 func rol_passe_max() -> float:
@@ -10491,6 +10566,8 @@ func rol_passe_max() -> float:
 
 func ret_passe(trilha: String, n: int) -> Rect2:
 	var y := 312 + (n - 1) * 70.0 - rol_passe
+	if not temporada_tem_pago():
+		return Rect2(84, y, LARG - 100, 62) if trilha == "gratis" else Rect2(-900, y, 1, 1)
 	return Rect2(16, y, 196, 62) if trilha == "gratis" else Rect2(LARG - 212, y, 196, 62)
 
 
@@ -10536,19 +10613,21 @@ func desenhar_passe() -> void:
 	var tp := temporada_def()
 	var nv := nivel_passe()
 	var xp := xp_passe()
+	var tem_pago := temporada_tem_pago()
 	# lista (desenhada antes do topo, que fica por cima ao rolar)
 	for n in range(1, PASSE_NIVEIS + 1):
 		var rg := ret_passe("gratis", n)
 		if rg.end.y < 300 or rg.position.y > ALT - 90:
 			continue
-		var cn := Vector2(LARG / 2, rg.get_center().y)
+		var cn := Vector2(LARG / 2 if tem_pago else 46.0, rg.get_center().y)
 		var feito := n <= nv
 		if n < PASSE_NIVEIS:
 			draw_line(cn, cn + Vector2(0, 70), OURO if n < nv else Color8(60, 52, 72), 4)
 		medalha(cn, 44, "medalha_atual" if feito else "medalha_trancado")
 		escrever(str(n), cn, 16, Color8(70, 34, 10) if feito else Color8(190, 180, 200), not feito, fonte_titulo)
 		desenhar_premio_passe(rg, premio_passe("gratis", n), "gratis", n)
-		desenhar_premio_passe(ret_passe("pago", n), premio_passe("pago", n), "pago", n)
+		if tem_pago:
+			desenhar_premio_passe(ret_passe("pago", n), premio_passe("pago", n), "pago", n)
 	draw_rect(Rect2(0, TELA.position.y, LARG, 304 - TELA.position.y), Color8(14, 9, 20))
 	draw_texture_rect(ui("borda_topo"), Rect2(0, 301, LARG, 8), false)
 	seta_de_mais()
@@ -10568,9 +10647,10 @@ func desenhar_passe() -> void:
 		escrever("TRILHA PAGA LIBERADA", bp.get_center(), 16, OURO, true, fonte_titulo)
 	else:
 		botao_ic(bp, tx("Liberar trilha paga · %s") % tx(preco_mostrado(PASSE_PRECO)), OURO, "coroa", true)
-	escrever_esq(tx("GRÁTIS"), Vector2(20, 296), 13, Color8(170, 200, 255), fonte_titulo)
-	var wp := fonte_titulo.get_string_size(tx("PAGA"), HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
-	escrever_esq(tx("PAGA"), Vector2(LARG - 20 - wp, 296), 13, OURO, fonte_titulo)
+	if tem_pago:
+		escrever_esq(tx("GRÁTIS"), Vector2(20, 296), 13, Color8(170, 200, 255), fonte_titulo)
+		var wp := fonte_titulo.get_string_size(tx("PAGA"), HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+		escrever_esq(tx("PAGA"), Vector2(LARG - 20 - wp, 296), 13, OURO, fonte_titulo)
 	desenhar_abas()
 	desenhar_popup()
 
@@ -10604,6 +10684,22 @@ func clique_passe(p: Vector2) -> void:
 # que não dá para comprar. Quando ligar, troque para true.
 const COMPRAS_LIGADAS := false
 var excluir_ate := -1.0
+
+
+# O que aparece no botão de um item que a pessoa ainda não tem.
+func etiqueta_loja(it: Dictionary) -> String:
+	if COMPRAS_LIGADAS or not str(it["preco"]).begins_with("R$"):
+		return str(it["preco"])
+	return {"skin": "Nos baús", "aura": "Baú do Dia", "moldura": "Baú do Dia"}.get(it["tipo"], "Em breve")
+
+
+# A trilha paga do Passe: no site aparece como "Em breve"; no app das lojas só
+# aparece quando a compra estiver ligada.
+var pago_visivel: bool = COMPRAS_LIGADAS or OS.has_feature("web") or OS.has_feature("editor")
+
+
+func mostra_pago() -> bool:
+	return pago_visivel or teste_da_loja()
 
 
 func preco_mostrado(preco: String) -> String:

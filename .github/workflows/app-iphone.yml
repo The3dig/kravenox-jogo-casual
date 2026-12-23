@@ -12,10 +12,17 @@ on:
 permissions:
   contents: write
 
+# um push novo cancela a montagem anterior que ainda não acabou
+concurrency:
+  group: app-iphone-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   ipa:
-    # macos-26 tem o Xcode 26: desde 28/04/2026 a App Store só aceita app feito com o SDK do iOS 26
-    runs-on: macos-26
+    # macOS 26 tem o Xcode 26: desde 28/04/2026 a App Store só aceita app feito
+    # com o SDK do iOS 26. Mac Intel porque os Macs ARM do GitHub vivem sem vaga
+    # (em 22/12/2026, 4 montagens seguidas foram canceladas na fila).
+    runs-on: macos-26-intel
     steps:
       - uses: actions/checkout@v4
 

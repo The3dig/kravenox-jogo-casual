@@ -1171,5 +1171,18 @@
  "já vencido": "already beaten",
  "Perigo ×%s · prêmio ×%s": "Danger ×%s · reward ×%s",
  "Nível %d aberto!": "Level %d unlocked!",
- "Próximo nível": "Next level"
+ "Próximo nível": "Next level",
+ "Sai no baú que abre no fim de cada fase dos capítulos. Chance agora: %d%%. Cada baú sem skin aumenta a chance.": "Comes from the chest that opens at the end of every chapter stage. Current chance: %d%%. Every chest without a skin raises it.",
+ "Pode sair no Baú do Dia, aqui em cima: é grátis e abre uma vez por dia.": "May come from the Daily Chest, right above: it's free and opens once a day.",
+ "Nos baús": "In chests",
+ "Baú do Dia": "Daily Chest",
+ "Já está em uso. Troque em Skins ou na Loja.": "Already equipped. Change it in Skins or in the Shop.",
+ "O QUE HÁ DE NOVO": "WHAT'S NEW",
+ "Visual novo em todas as telas, agora de ponta a ponta do celular": "New look on every screen, now edge to edge on your phone",
+ "Estrelas nos capítulos: a cada 12, um Baú das Estrelas": "Stars in every chapter: 12 of them open a Star Chest",
+ "Horda, Colosso, Refúgio e Caçada com níveis sem fim": "Horde, Colossus, Refuge and Hunt now have endless levels",
+ "Monstros e chefes novos, vindos do livro": "New monsters and bosses, straight from the book",
+ "Músicas com orquestra e volumes separados": "Orchestral music and separate volume controls",
+ "Passe do Cisma: temporada 2, O Eco das Estrelas": "Schism Pass: season 2, The Echo of the Stars",
+ "Só visual: nada aqui deixa o Kravenox mais forte.": "Looks only: nothing here makes Kravenox stronger."
 }
