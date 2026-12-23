@@ -1,12 +1,12 @@
-# Kravenox: Quadros do Cisma (Godot 4.5)
+# Kravenox: Quadros do Cisma (Godot 4.7.2)
 
-A versão oficial do jogo, em Godot 4.5, com o
+A versão oficial do jogo, em Godot 4.7.2, com o
 renderizador Compatibility (o que roda no navegador do iPhone), em pé
-(480 × 820).
+(480 de largura; a altura acompanha a tela).
 
 ## Abrir e jogar
 
-1. Abra o Godot 4.5 e importe a pasta `godot/` (o arquivo `project.godot`).
+1. Abra o Godot 4.7.2 e importe a pasta `godot/` (o arquivo `project.godot`).
 2. Aperte F5.
 
 No celular, toque; no computador, use o mouse. Espaço inicia a onda.
@@ -33,6 +33,6 @@ terminal como foi cada onda e onde a partida terminou.
 
 A versão Web usa um service worker (`ferramentas/sw-modelo.js`) e nomes de
 arquivo com impressão digital (`ferramentas/versionar.py`, chamado pelo
-`publicar.sh`). Na primeira vez o jogo baixa ~42 MB (o motor do Godot tem
-38 MB). Depois disso, abrir o jogo não gasta internet. Numa versão nova, só
-baixa o que mudou: normalmente só o pacote do jogo (~5 MB).
+`publicar.sh`). Na primeira vez o jogo baixa ~28 MB (o motor enxuto, o pacote e
+as músicas, uma por vez). Depois disso, abrir o jogo não gasta internet. Numa
+versão nova, só baixa o que mudou: normalmente só o pacote (~11 MB).

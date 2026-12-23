@@ -1,6 +1,6 @@
 # Kravenox: Quadros do Cisma
 
-Jogo casual do universo Kravenox, em **Godot 4.5**, na pasta `godot/` (veja
+Jogo casual do universo Kravenox, em **Godot 4.7.2**, na pasta `godot/` (veja
 `godot/LEIAME.md`). Jogar: https://the3dig.github.io/kravenox-jogar/quadros/
 
 O Kravenox anda sem parar por um caminho de quadros. Na loja de baixo você
@@ -20,8 +20,13 @@ dispara. Entre as ondas ele espera no meio do anel.
 - **Fase bônus:** depois das 4 fases, os monstros vão atrás de uma torre no
   meio do caminho em vez do Kravenox. Se a torre ficar de pé, rende
   fragmentos extras; se cair, o capítulo continua vencido.
-- **4 fases por capítulo**; a 4ª tem chefe: Larva-Mãe nos dois primeiros
-  capítulos de cada mundo, Sentinela sem Rosto no terceiro e Thornox no último.
+- **4 fases por capítulo**; a 4ª tem chefe: Larva-Mãe, Sentinela sem Rosto e
+  Thornox se revezam, e três capítulos têm chefe próprio, saído do livro: a
+  Coisa que Dormia (7), o Rei do Vazio (34) e o Primeiro Devorador (45).
+- **3 estrelas por capítulo:** vencer o chefe, terminar com meia vida e
+  defender a torre. A cada 12 estrelas abre um Baú das Estrelas.
+- **Modos** (aba própria): Horda, Colosso, Refúgio e Caçada, com níveis sem
+  fim; Abismo sem Fim; Desafio do Dia; e o Duelo ao vivo, pela internet.
 - **Começa simples:** no capítulo 1 só existem Garras, Espinhos e Cristal e só
   aparece a Larva. Os outros poderes e monstros entram aos poucos (Raio no 2,
   Passo no 3, Esmagamento no 5, Fonte no 7, Rasgo no 9, Escudo no 4, Corrida no 6; Sentinela Esférica no
@@ -43,22 +48,27 @@ dispara. Entre as ondas ele espera no meio do anel.
   **Presente do dia**, **Missões do dia**, **Baús dos mundos** (um por mundo
   completo) e **Enquanto você estava fora** (fragmentos que juntam sozinhos,
   até 12 horas).
-- **Barra de baixo:** Melhorias · Bestiário · Batalha · Mundos · Ajustes.
+- **Barra de baixo:** Melhorias · Acampamento · Batalha · Modos · Mundos · Ajustes.
 - **Mundos:** cada mundo tem uma ilustração do lugar do livro
   (`godot/assets/mundos/`, pintadas por `godot/ferramentas/pintar_mundos.py`;
   os mundos 1, 2 e 8 usam as pinturas conceituais oficiais) e os 4 capítulos
   embaixo.
-- **Ajustes:** música, efeitos, apagar progresso e a versão instalada.
+- **Ajustes:** volumes de música e de efeitos, idioma (português e inglês), ajuda,
+  créditos, privacidade, levar o progresso para outro celular e a versão instalada.
+- **Loja, Passe do Cisma e Online:** visuais (nada deixa mais forte), temporadas,
+  ranking da semana, Ordem, Duelo e conta (opcional).
 - **Kravenox** (toque no rosto dele, no alto do início): Poder, nível, a
   forma atual (as formas da folha de sprites, de Despertar Frágil a Soberano
   do Reino Quebrado, mudam a cor da aura), atributos (Vida, Dano, Defesa,
   Crítico), cartas para evoluir esses quatro, e os botões Formas, Conquistas
-  (12, com fragmentos de prêmio) e Bestiário.
+  (34, com fragmentos de prêmio) e Bestiário.
 
 ## Como abrir
 
-No Godot 4.5, importe a pasta `godot/` e aperte F5. Para publicar a versão Web,
-rode `godot/ferramentas/publicar.sh`.
+No Godot 4.7.2, importe a pasta `godot/` e aperte F5. Para publicar a versão Web,
+rode `godot/ferramentas/publicar.sh`. Os apps de Android e iPhone são montados
+sozinhos pelo GitHub (`.github/workflows/`). Para as lojas, ver
+`lojas/PARA-PUBLICAR.md`.
 
 ## Como se joga
 
@@ -100,19 +110,23 @@ Cisma. Letras: Cinzel nos títulos e Alegreya Sans no texto (licença OFL, em
 `godot/fontes/`). Origem de cada arquivo em
 `versoes-antigas/python/assets/LEIAME.md` (as mesmas artes de `godot/assets/`).
 
+As molduras, os botões e os ícones são desenhados pelo kit em
+`godot/ferramentas/kit/`. Os cenários dos mundos foram pintados pelo Rone no
+Gemini (originais em `pedidos-de-arte/originais/`); os dos mundos 10 e 13 são
+composições dessas pinturas, até chegarem as próprias
+(`godot/ferramentas/compor_fundos.py`).
+
 ## Som
 
-As músicas são as do RPG 2D (`kravenox-jogar/rpg/music`): **Reino** nos menus, **Abismo** na loja,
-**Batalha** nas ondas, **Chefe** na fase do chefe, **Espinhos** contra o
-Thornox, e **Vitória** e **Game over** no fim. Os efeitos (golpe,
-raio, esmagamento, dano, essência, chefe) são os do Cratera do Cisma. O botão
-de alto-falante no alto liga e desliga o som.
+25 músicas: uma por mundo, mais loja, ondas, chefes, vitória e derrota. São as
+composições do RPG 2D (`kravenox-jogar/rpg/music`), tocadas com um banco livre
+de instrumentos de orquestra (`godot/ferramentas/musica/`).
 
-## Monstros (do livro e do gibi)
+## Monstros
 
-Larva da Essência, Sentinela Esférica, Verme de Dentes e Sentinela do Vazio.
-Chefes: **Larva-Mãe** (onda 5), **Sentinela sem Rosto** (onda 10) e
-**Thornox** (onda 15).
+Larva da Essência, Sentinela Esférica, Verme de Dentes, Sentinela do Vazio,
+Raiz, Eco, Fragmento, Soldado e Servo do Vazio. Cada mundo tem a sua fauna
+(`FAUNA`, em `jogo.gd`).
 
 Versões anteriores guardadas em `versoes-antigas/`: a fogueira em HTML e a
 versão em Python (pygame), que deixou de ser atualizada.

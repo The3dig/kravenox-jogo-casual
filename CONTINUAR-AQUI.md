@@ -206,7 +206,8 @@ Guia completo: `The3dig/kravenox` → `jogos/JOGAR-SEM-INTERNET.md`.
       Safari parou de reiniciar.
 - [ ] Pedido de conta depois da 1ª vitória (antes era na entrada): o Rone
       dizer se prefere como está.
-- [ ] Imagens dos mundos 10 e 13 (pedidos prontos em `pedidos-de-arte/`).
+- [ ] Mundos 10 e 13 usam cenários compostos com as outras pinturas; se o Rone
+      fizer as imagens próprias (pedidos em `pedidos-de-arte/`), é só trocar.
 - [ ] Lojas: ver `lojas/PARA-PUBLICAR.md`.
 - [ ] "Verme de Dentes" é nome provisório (no livro não tem nome).
 

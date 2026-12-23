@@ -846,3 +846,8 @@ algo vendável" e "pode fazer tudo que achar de melhoria, está autorizado".
     política de privacidade em inglês.
   - **Lojas.** Textos, imagens e passo a passo em `lojas/`. Baú com sorteio
     nunca será vendido (Lei 15.211/2025, ECA Digital).
+- **Complemento (cenários dos mundos 10 e 13):** eram os únicos sem fundo
+  próprio e usavam a Cratera. Agora têm cenários compostos com pedaços das
+  pinturas que o Rone fez no Gemini: Valdora em chamas contra as montanhas
+  geladas, partidas por uma fenda (10), e torres de espinho sob um eclipse
+  (13). As imagens próprias, quando chegarem, entram no lugar.
