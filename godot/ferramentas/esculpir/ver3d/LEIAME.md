@@ -7,6 +7,7 @@ npm install three@0.149 && cp ../../../fontes/cinzel.ttf .        # nesta pasta,
 node ver.js MODELO.glb SAIDA '[["andando",0.25,60],[null,0,180]]'  # clipe, segundo, ângulo, altura, distância
 node todos.js PASTA SAIDA                                           # PASTA/0..9/modelo.glb: mede e fotografa as dez formas
 node criaturas.js PASTA SAIDA coisa,reivazio                        # PASTA/nome.glb: mede e fotografa três lados
+node desfile.js SAIDA 130 coisa=PASTA/coisa.glb@-20                 # recortes sem fundo, na mesma escala (nome=arquivo@ângulo)
 ```
 
 **O vídeo das evoluções** (16,4 s, no ritmo da trilha da abertura): copie os dez modelos para

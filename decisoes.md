@@ -1083,6 +1083,6 @@ era horrível, vou pedir pra aproveitar essa evolução no mmo".
   oficial e lado, costas e cauda pela folha da criatura. As dez formas saem dele, com 18
   ossos e três animações (parado, andando, atacando), em arquivos de menos de 1 MB.
 - Ficam em `kravenox-jogar/kit-kravenox/evolucoes`, só no ramo `claude/new-session-7fm2ni`.
-- O mesmo exportador transforma os chefes e monstros do jogo em modelos leves
-  (`godot/ferramentas/esculpir/criatura_glb.py`).
+- Os 16 chefes e monstros esculpidos para o jogo também viraram modelos leves, em
+  `kravenox-jogar/kit-kravenox/criaturas` (`godot/ferramentas/esculpir/criatura_glb.py`).
 - Se o arquivo da estátua (STL) aparecer, ele passa a valer no lugar deste corpo.

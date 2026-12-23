@@ -81,6 +81,7 @@ fv = mv.no('LayerWeight', {'Blend': 0.5}).outputs['Facing']
 pv = mv.no('BsdfPrincipled', {'Base Color': cor('#1a0430'), 'Roughness': 0.06, 'Coat Weight': 1.0, 'Emission Color': mv.mistura(mv.faixa(fv, 0.25, 0.80), mv.mistura(mv.faixa(fv, 0.02, 0.24), cor('#e8ccff'), cor('#9a38ff')), cor('#2c0670'))})
 mv.t.links.new(mv.faixa(fv, 0.0, 0.75, 2.2, 0.35), pv.inputs['Emission Strength'])
 mv = mv.liga(pv.outputs[0])
+if arg('glb'): mv = m_luz('#d28fff', 1.6)      # a borda roxa depende de onde se olha e não vai para a textura: no modelo, o olho inteiro é roxo
 for ox, oy, oz, r in olhos:
     for l in (-1, 1):
         bola_de_luz(P(ox * l, oy + r * 0.20, oz + r * 0.06), r * 0.96, mv)

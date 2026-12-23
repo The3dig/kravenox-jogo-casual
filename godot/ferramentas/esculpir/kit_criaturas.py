@@ -6,7 +6,7 @@ MOD, SAI = sys.argv[1:3]
 RPG = 'nome do RPG do livro'
 # arquivo, nome, papel, como anda no Quadros do Cisma, de onde veio
 L = [
-    ('larva', 'Larva da Essência', 'monstro', 'rasteja', 'Universo do Rone (`universo/inimigos`): "larvas grandes, cinza-arroxeadas, olhos roxos brilhando, boca cheia de dentes"'),
+    ('larva', 'Larva da Essência', 'monstro', 'rasteja', 'Universo do Rone (`universo/inimigos`, repositório `kravenox`): "larvas grandes, cinza-arroxeadas, olhos roxos brilhando, boca cheia de dentes"'),
     ('esfera', 'Sentinela Esférica', 'monstro', 'flutua', 'Universo do Rone: o autômato redondo da arte da Cratera do Cisma (o nome é do jogo)'),
     ('verme', 'Verme de Dentes', 'monstro', 'avança mordendo', 'Universo do Rone: os vermes de dentes, que ainda não têm nome (este é provisório)'),
     ('sentinela', 'Sentinela do Vazio', 'monstro', 'marcha', 'Universo do Rone: "guerreiros de armadura negra rachada por veios roxos"'),
@@ -32,17 +32,28 @@ def mede(f):
     return hi - lo, lo, t, j.get('extensionsUsed', []), len(b) // 1024, len(j['materials'])
 
 
-def copia(de, para):
-    """copia o .glb com a malha e o objeto sempre chamados "corpo" (o Blender às vezes põe corpo.001)"""
-    b = open(de, 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; j = json.loads(b[20:20 + n]); j['meshes'][0]['name'] = 'corpo'
-    for o in j['nodes']: o['name'] = 'corpo'
-    t = json.dumps(j, separators=(',', ':'), ensure_ascii=False).encode(); t += b' ' * (-len(t) % 4); r = b[20 + n:]; open(para, 'wb').write(b'glTF' + struct.pack('<II', 2, 20 + len(t) + len(r)) + struct.pack('<I', len(t)) + b'JSON' + t + r)
+# para onde a escultura olha (graus, de +Z para +X): no jogo em 2D várias olham para a direita
+OLHA = {'verme': 90, 'servo': 86, 'larva': 50, 'larvamae': 50}      # larvas: entre a cabeça (40) e o corpo (55), para rastejarem reto
+
+
+def copia(de, para, olha=0):
+    """copia o .glb com a malha chamada "corpo", virada para +Z e com o centro no meio"""
+    b = open(de, 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; j = json.loads(b[20:20 + n]); bi = bytearray(b[28 + n:]); j['meshes'][0]['name'] = 'corpo'
+    for o in j['nodes']: o['name'] = 'corpo'; assert not {'rotation', 'scale', 'matrix'} & set(o), o
+    a = np.radians(-olha); R = np.array([[np.cos(a), 0, np.sin(a)], [0, 1, 0], [-np.sin(a), 0, np.cos(a)]])
+    for p in j['meshes'][0]['primitives']:
+        for at in ('POSITION', 'NORMAL', 'TANGENT'):
+            if at not in p['attributes']: continue
+            ac = j['accessors'][p['attributes'][at]]; bv = j['bufferViews'][ac['bufferView']]; k = 4 if at == 'TANGENT' else 3; assert ac['componentType'] == 5126 and bv.get('byteStride', k * 4) == k * 4; q0 = bv.get('byteOffset', 0) + ac.get('byteOffset', 0); v = np.frombuffer(bytes(bi[q0:q0 + ac['count'] * k * 4]), np.float32).reshape(-1, k).copy(); v[:, :3] = v[:, :3] @ R.T
+            if at == 'POSITION': m = (v.min(0) + v.max(0)) / 2; v[:, 0] -= m[0]; v[:, 2] -= m[2]; ac['min'], ac['max'] = v.min(0).tolist(), v.max(0).tolist()
+            bi[q0:q0 + v.nbytes] = v.astype(np.float32).tobytes()
+    t = json.dumps(j, separators=(',', ':'), ensure_ascii=False).encode(); t += b' ' * (-len(t) % 4); open(para, 'wb').write(b'glTF' + struct.pack('<II', 2, 28 + len(t) + len(bi)) + struct.pack('<I', len(t)) + b'JSON' + t + struct.pack('<I', len(bi)) + b'BIN\0' + bytes(bi))
 
 
 if __name__ == '__main__':
     os.makedirs(SAI, exist_ok=True); T = []
     for a, nome, papel, anda, de in L:
-        f = f'{MOD}/{a}.glb'; tam, lo, tri, ext, kb, mat = mede(f); assert not ext and mat == 1 and abs(lo[1]) < .01, (a, ext, mat, lo); copia(f, f'{SAI}/{a}.glb')
+        f = f'{SAI}/{a}.glb'; copia(f'{MOD}/{a}.glb', f, OLHA.get(a, 0)); tam, lo, tri, ext, kb, mat = mede(f); assert not ext and mat == 1 and abs(lo[1]) < .01, (a, ext, mat, lo)
         n = lambda x, c=2: f'{x:.{c}f}'.replace('.', ',')
         T.append(f'| `{a}.glb` | {nome} | {papel} | {n(tam[1])} | {n(tam[0])} x {n(tam[2])} | {tri:,} | {kb} KB | {anda} | {de} |'.replace(f'{tri:,}', f'{tri:,}'.replace(',', '.'))); print(T[-1][:110])
     open(SAI + '/LEIA-ME.md', 'w').write('''# Chefes e monstros do Kravenox em 3D
@@ -57,6 +68,10 @@ A altura já está na proporção do Quadros do Cisma, com o Kravenox (`../evolu
 | Arquivo | Nome | Papel | Altura | Largura x fundo | Triângulos | Peso | Como anda no Quadros do Cisma | De onde veio |
 |---|---|---|---|---|---|---|---|---|
 ''' + '\n'.join(T) + '''
+
+**O Gigante** é da cintura para cima e não tem mãos: no Quadros do Cisma ele surge do fundo do
+cenário e o punho, que é outra peça, cai do alto. Ponha a base dele atrás de um muro, de montanhas ou
+dentro da névoa. A bola acesa no peito é o núcleo, o ponto fraco.
 
 As frases entre aspas são do livro (pelo RPG, que o adapta) ou das fichas do universo. Onde está
 "criada para o jogo", não há nada no livro. **Thornox não está aqui**: dele só existem imagens da estátua.

@@ -98,6 +98,7 @@ if qual == 'corpo':
     objeto('corpo', V.malha({'fenda': fenda, 'preto': preto.astype(F)}), m_montanha())
     for l in (-1, 1):
         bola_de_luz(H(0.142 * l, -0.418, 2.146), hr(0.082, 0.030, 0.0215), m_luz('#ffa818', 6), (0, 21 * l, 0))
+    if arg('glb'): bola_de_luz((0, -0.46, nz), (0.150, 0.110, 0.150), m_luz('#d06aff', 3), (0, 0, 0))      # no Quadros do Cisma o núcleo é desenhado pelo jogo; no modelo ele vem junto
     luz('POINT', (0, -0.62, nz), (0, 0, 0), 7, '#a050ff', 0.10)
     luz('POINT', H(0, -0.62, 2.12), (0, 0, 0), 2.0, '#ffb040', 0.05)
     estudio(alvo=(0, 0, 1.4), chave=820, borda=1700, enche=170, mundo='#3a2f58', f_mundo=0.5)

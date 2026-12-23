@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;background:transparent;overflow:hidden}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// recorte sem fundo de um .glb, sempre na mesma escala: window.recorta(url, pontos por unidade, ângulo, clipe, tempo)
+import * as T from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const r = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true, premultipliedAlpha: false }); r.setClearColor(0, 0); r.outputEncoding = T.sRGBEncoding; document.body.append(r.domElement); const L = new GLTFLoader();
+window.recorta = async (url, ppu, ang, clipe, tempo) => {
+  const g = await L.loadAsync(url), s = new T.Scene(), o = g.scene; s.add(o); if (clipe) { const m = new T.AnimationMixer(o); m.clipAction(g.animations.find(a => a.name === clipe)).play(); m.setTime(tempo); } o.rotation.y = -ang * Math.PI / 180; o.updateMatrixWorld(true);
+  s.add(new T.HemisphereLight('#b9aee0', '#1a1020', .30)); const k = new T.DirectionalLight('#fff0e2', 1.25); k.position.set(-3, 5, 6); s.add(k); const a = new T.DirectionalLight('#ff6a34', 1.1); a.position.set(-6, 2, -4); s.add(a); const b = new T.DirectionalLight('#8a5cff', 1.5); b.position.set(6, 3, -4); s.add(b);
+  const x = new T.Box3(), v = new T.Vector3(); o.traverse(q => { if (!q.isMesh) return; const p = q.geometry.attributes.position; for (let i = 0; i < p.count; i += 1) { v.fromBufferAttribute(p, i); if (q.isSkinnedMesh) q.boneTransform(i, v); x.expandByPoint(v.applyMatrix4(q.matrixWorld)); } });
+  const mg = .25, w = x.max.x - x.min.x + 2 * mg, h = x.max.y - Math.min(0, x.min.y) + 2 * mg, W = Math.ceil(w * ppu), H = Math.ceil(h * ppu); r.setSize(W, H); const c = new T.OrthographicCamera(x.min.x - mg, x.max.x + mg, x.max.y + mg, Math.min(0, x.min.y) - mg, .1, 60); c.position.set(0, 0, 25); r.render(s, c); return { png: r.domElement.toDataURL('image/png'), chao: Math.round((x.max.y + mg) * ppu), W, H };
+};
+window.pronto = 1;
+</script>
