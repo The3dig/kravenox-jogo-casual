@@ -968,6 +968,9 @@ O Rone jogou e avisou duas coisas: um dos chefes "parecia desenho de criança de
     maldita, Raio Faminto e Eco Dourado têm um tanto por fase (10, 15 e 12).
   - O cristal dos monstros cai aos poucos do capítulo 7 ao 16 (até 72%) e volta
     a subir do 30 ao 56, porque os preços também sobem. No Abismo não mudou.
+  - O preço da troca e o limite da Fonte também valem no Abismo. Medido com 36
+    partidas de cada versão (capítulo 40): dano do meio 5,4 contra 5,0 milhões,
+    dentro da variação normal, então os recordes antigos seguem alcançáveis.
 - **Conta forte.**
   - **Era:** com as melhorias no máximo, a vida não caía de 85% até o capítulo
     30, com ou sem cristal sobrando.

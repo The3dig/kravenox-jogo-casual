@@ -17,6 +17,7 @@ que rodaram: numa sessão nova, ajustar o caminho do Godot e das pastas.
 | `inicio.sh` | mede a dificuldade dos primeiros capítulos com vários sorteios |
 | `modos.sh` + `modos.gd` | robôs de Horda, Colosso, Refúgio e Caçada, por capítulo e nível |
 | `abismo.sh` + `abismo.gd` | ondas e dano do robô no Abismo |
+| `abismo2.sh` + `abismo2.py` | muitas partidas de Abismo, 4 por vez, para comparar duas versões |
 | `online.gd` | conta, nuvem, ranking, Ordem e Duelo contra o servidor local (`wrangler dev`) |
 | `atualiza.js` | quem tem a versão velha recebe a nova sem perder progresso |
 | `navegador.js` | abre o site como um iPhone, confere música e o modo sem internet |
