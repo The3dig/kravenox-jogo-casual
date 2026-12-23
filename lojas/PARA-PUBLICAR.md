@@ -12,6 +12,7 @@ As lojas mudam as regras: conferir de novo na hora de enviar.
 | Nome, descrições e palavras-chave, em português e inglês | `lojas/textos.md` |
 | 8 imagens por idioma para cada loja, capa e ícones | `lojas/imagens/` |
 | Política de privacidade | https://the3dig.github.io/kravenox-jogar/privacidade.html (inglês: `privacy.html`) |
+| Vídeo de divulgação de 32 segundos, em português e inglês | entregue ao Rone na conversa; para refazer, `godot/ferramentas/loja/` (`video.sh`, `legendas.js`, `monta-video.sh`) |
 | Página para excluir a conta (o Google exige uma na internet) | https://the3dig.github.io/kravenox-jogar/excluir-conta.html |
 | Excluir conta dentro do jogo (as duas exigem) | Online → Excluir conta |
 
@@ -88,7 +89,9 @@ empresa (CNPJ) antes de ligar as compras. Vale decidir isso antes do passo 2.
 2. No GitHub, em Settings → Secrets and variables → Actions, criar
    `ANDROID_CHAVE_BASE64` (o arquivo em base64) e `ANDROID_CHAVE_SENHA`.
 3. Rodar a montagem "App de Android": além do APK, sai o arquivo `.aab` para
-   enviar à Play. **Esse passo ainda não foi testado**, porque depende da chave.
+   enviar à Play. Testado em 23/12/2026 com uma chave descartável: o arquivo é
+   válido, funciona do Android 7 ao 16, atende a exigência de memória de 16 KB
+   e o download na loja fica em cerca de 68 MB.
 4. Para as compras: criar os produtos na Play, instalar o plugin de cobrança e
    mudar `COMPRAS_LIGADAS` para `true` em `godot/scripts/jogo.gd`.
 
@@ -117,6 +120,7 @@ node godot/ferramentas/loja/prints.js FOTOS lojas/imagens
 - Google, Android 16 (API 36) para app novo desde 31/08/2026: https://support.google.com/googleplay/android-developer/answer/11926878
 - Google, 12 testadores por 14 dias: https://support.google.com/googleplay/android-developer/answer/14151465
 - Google, o que aparece do desenvolvedor: https://support.google.com/googleplay/android-developer/answer/13628312
+- Google, memória de 16 KB: https://developer.android.com/guide/practices/page-sizes
 - Google, exclusão de conta: https://support.google.com/googleplay/android-developer/answer/13327111
 - Google, imagens da loja: https://support.google.com/googleplay/android-developer/answer/9866151
 - Google, taxas: https://support.google.com/googleplay/android-developer/answer/112622
