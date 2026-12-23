@@ -41,6 +41,7 @@ func base() -> void:
 func luta(cap: int, seg: float, semente: int, nivel: int) -> void:
 	seed(semente)
 	j.comecar_capitulo(cap)
+	j.pagina = {}
 	var ids := ["garras", "espinhos", "raio", "cristal", "esmagamento", "rasgo", "fonte", "escudo"]
 	for k in j.ANEL.size():
 		if j.terreno[k] != "maldita" and k % 7 != 6:
@@ -160,7 +161,14 @@ func _process(dt: float) -> bool:
 			"abertura": j.ir_para("abertura")
 			"batalha": luta(60, 5.0, 60 * 31, 3)
 			"furia": luta(68, 4.6, 68 * 31, 3)
-			"chefe": luta(51, 6.0, 51 * 31, 2)
+			"chefe":
+				# 23/12: o Rei do Vazio, inteiro na cena
+				luta(34, 10.0, 34 * 31, 2)
+				var lugar := Vector2(322, 280)
+				j.monstros = j.monstros.filter(func(m): return m["chefe"] or m["pos"].distance_to(lugar) > 95)
+				for m in j.monstros:
+					if m["chefe"]:
+						m["pos"] = lugar
 			"horda": modo("horda", 120.0, 5, 12)
 			"colosso": modo("colosso", 15.0, 7, 0)
 			"cacada": modo("cacada", 90.0, 9, 6)
