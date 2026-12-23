@@ -1,5 +1,5 @@
 # Monta o kit das evoluções para outro projeto (kravenox-jogar/kit-kravenox/evolucoes).
-# python3 kit_mmo.py FOTOS_3D MODELOS LAMINAS_EM_ALTA SAIDA
+# python3 kit_mmo.py FOTOS_3D MODELOS LAMINAS_EM_ALTA SAIDA [0,1,2]
 #   FOTOS_3D/N/lado.png, costas.png · MODELOS/N/modelo.glb · LAMINAS_EM_ALTA/fN.png (formas.py --w=1190)
 import os, sys, shutil
 import numpy as np
@@ -36,16 +36,17 @@ def foto(f):
     halo = sum(nd.gaussian_filter(ac, (s * z, s * z, 0)) * g for s, g in ((7, .40), (20, .40), (42, .35))); A0 = al + np.clip(halo.max(2, keepdims=True), 0, .7) * (1 - al); med = nd.gaussian_filter(c, (22 * z, 22 * z, 0)) / np.maximum(nd.gaussian_filter(al, (22 * z, 22 * z, 0)), .05) * al; C = c + (c - med) * .18 + halo * (.30 + .70 * (1 - al)); return reduz(np.dstack([np.minimum(C, A0).clip(0, 1), A0]).astype(np.float32), (Q, Q))
 def andando(n):
     """os quadros de passo do Quadros do Cisma (de lado, 4 quadros), com as lâminas da forma atrás"""
-    w, h = 320, 288; o = Image.new('RGBA', (w * 4, h)); lam = None
+    w, h = 352, 336; o = Image.new('RGBA', (w * 4, h)); lam = None
     if n >= 2:
         r = {2: (-280, -467), 3: (-311, -510), 4: (-337, -551), 5: (-356, -598), 6: (-377, -649), 7: (-406, -741), 8: (-416, -777), 9: (-468, -823)}[n]; lam = Image.open(A + f'formas/forma-{n}.png').convert('RGBA'); e = .112 / .85 * 3; lam = lam.resize((int(lam.width * e), int(lam.height * e)), Image.LANCZOS)
     for k in range(4):
-        p = Image.open(G + f'assets/kravenox-passo-{k}.png').convert('RGBA'); s = 68 * 3 / p.height; p = p.resize((int(p.width * s), int(p.height * s)), Image.LANCZOS); c = Image.new('RGBA', (w, h)); bx, by = w // 2, h - 14
+        p = Image.open(G + f'assets/kravenox-passo-{k}.png').convert('RGBA'); s = 68 * 3 / p.height; p = p.resize((int(p.width * s), int(p.height * s)), Image.LANCZOS); c = Image.new('RGBA', (w, h)); bx, by = w // 2, h - 16
         if lam: c.alpha_composite(lam, (int(bx + r[0] * .336), int(by + r[1] * .336)))
-        c.alpha_composite(p, (bx - p.width // 2, by - p.height)); o.alpha_composite(c, (k * w, 0))
+        c.alpha_composite(p, (bx - p.width // 2, by - p.height)); b = c.getbbox(); assert b[0] > 2 and b[1] > 2 and b[2] < w - 2 and b[3] < h - 2, (n, 'passo encostou na borda', b); o.alpha_composite(c, (k * w, 0))
     return o
 if __name__ == '__main__':
     for n, nome in enumerate(NOMES):
+        if len(sys.argv) > 5 and str(n) not in sys.argv[5].split(','): continue      # só algumas formas: 0,1,2
         d = f'{SAI}/{n + 1:02d}-{nome}'; os.makedirs(d, exist_ok=True); b = [salva(frente(n), d + '/frente.png')]
         for v in ('lado', 'costas'):
             if os.path.exists(f'{FOT}/{n}/{v}.png'): b.append(salva(foto(f'{FOT}/{n}/{v}.png'), f'{d}/{v}.png'))

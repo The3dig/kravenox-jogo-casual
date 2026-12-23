@@ -462,7 +462,7 @@ def estudio(alvo=(0, 0, 0.9), chave=420, borda=900, enche=60, c_chave='#ffe9d2',
 
 def fotografa(saida, larg, alt, centro, altura_vista, amostras=64, lado=0.0, cima=6.0, exposicao=0.0, vista='Khronos PBR Neutral'):
     """câmera sem perspectiva forte: lado = quanto gira (graus), cima = quanto olha de cima"""
-    if arg('glb'):      # em vez da foto, o modelo leve para outro jogo (ver criatura_glb.py)
+    if str(arg('glb', '')).endswith('.glb'):      # em vez da foto, o modelo leve para outro jogo (ver criatura_glb.py)
         import criatura_glb
         return criatura_glb.exporta(arg('glb'), float(arg('altura', '1.8')), int(arg('tri', '10000')))
     s = bpy.context.scene

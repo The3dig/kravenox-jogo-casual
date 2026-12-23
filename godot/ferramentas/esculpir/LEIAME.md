@@ -56,5 +56,5 @@ silhueta é fixa; a evolução acrescenta espinhos, marcas, olhos, aura e corrup
 PY=/tmp/bl/bin/python
 for f in 2 3 4 5 6 7 8 9; do $PY formas.py --forma=$f --saida=/tmp/f/f$f.png --w=1000 --am=40; done
 python3 marcas.py && python3 formas_acabamento.py /tmp/f && python3 ../ajustar_imports.py
-$PY evolucoes3d.py --forma=9 --saida=/tmp/k/9 --vistas=lado,costas --w=1536 --am=24 --glb=1
+$PY evolucoes3d.py --forma=9 --saida=/tmp/k/9 --vistas=lado,costas --w=1280 --am=18 --glb=1
 ```
