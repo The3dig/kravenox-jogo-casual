@@ -1,0 +1,22 @@
+#!/bin/bash
+# Roda dentro do emulador de Android: instala o app, joga um pouco, usa o botão
+# voltar, sai e volta, fecha e abre de novo. As fotos ficam em fotos/.
+P=io.github.the3dig.kravenox.quadros; mkdir -p fotos
+abre() { adb shell am start -W -n $P/com.godot.game.GodotApp 2>&1 | grep -E "Status|TotalTime|Error" | tr '\n' ' '; echo; }
+foto() { adb exec-out screencap -p > fotos/$1.png; echo "foto $1"; }
+adb shell getprop ro.build.version.release; adb shell getconf PAGE_SIZE
+adb install -r teste.apk || exit 1
+read W H < <(adb shell wm size | tail -1 | grep -oE '[0-9]+x[0-9]+' | tr x ' '); echo "tela $W x $H"
+toque() { adb shell input tap $((W * $1 / 1000)) $((H * $2 / 1000)); sleep ${3:-2}; }
+adb logcat -c; abre; sleep 16; foto 1-abertura
+toque 500 600 5; foto 2-inicio
+toque 500 800 5; foto 3-batalha
+# arrasta o primeiro poder da loja até um quadro do caminho
+adb shell input swipe $((W * 185 / 1000)) $((H * 845 / 1000)) $((W * 325 / 1000)) $((H * 390 / 1000)) 700; sleep 2; foto 4-arrastou
+toque 700 960 7; foto 5-onda
+adb shell input keyevent 4; sleep 2; foto 6-botao-voltar
+adb shell input keyevent 3; sleep 3; abre; sleep 5; foto 7-saiu-e-voltou
+adb shell am force-stop $P; sleep 1; abre; sleep 12; toque 500 600 5; foto 8-fechou-e-abriu
+echo "== memória"; adb shell dumpsys meminfo $P | grep -E "TOTAL PSS|Graphics:|Native Heap:" | head -4
+echo "== registro"; adb logcat -d > fotos/tudo.txt; grep -E " godot|AndroidRuntime|FATAL|SCRIPT ERROR|Force finishing" fotos/tudo.txt | grep -vE "GodotFragment|onGodot" | cut -c1-220 | tail -45
+exit 0
