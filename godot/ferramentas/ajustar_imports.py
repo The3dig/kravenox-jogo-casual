@@ -12,4 +12,5 @@ for f in glob.glob(P+'assets/ui/*.import'): n+=muda(f,{'mipmaps/generate':'true'
 for f in glob.glob(P+'assets/fundos/*.import'): n+=muda(f,{'compress/mode':'1','compress/lossy_quality':'0.82','mipmaps/generate':'false'})
 for f in glob.glob(P+'assets/skins/*/kravenox.png.import')+[P+'assets/arte/kravenox.png.import']: n+=muda(f,{'compress/mode':'1','compress/lossy_quality':'0.9'})
 for f in glob.glob(P+'assets/mundos/*.import')+glob.glob(P+'assets/jogos/*.import')+[P+'assets/arte/cratera.png.import']: n+=muda(f,{'compress/mode':'1','compress/lossy_quality':'0.88'})
+n+=muda(P+'assets/ui/arena.png.import',{'compress/mode':'1','compress/lossy_quality':'0.85'})
 print(n,'imports ajustados')

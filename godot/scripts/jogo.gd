@@ -3159,6 +3159,7 @@ func desenhar_jogo() -> void:
 	desenhar_skin_ganha()
 	desenhar_arrasto()
 	desenhar_aviso()
+	desenhar_faixa_furia()
 	if not escolha.is_empty() and estado == "loja":
 		desenhar_escolha()
 	if estado == "derrota" or estado == "vitoria":
@@ -4233,7 +4234,7 @@ func clique_menu(p: Vector2) -> void:
 				ir_para(leitura_volta)
 				return
 			if leitura == "privacidade" and Rect2(LARG / 2 - 130, ALT - 150, 260, 46).has_point(p):
-				abrir_link(LINK_PRIVACIDADE)
+				abrir_link(LINK_PRIVACIDADE if idioma == "pt" else LINK_PRIVACIDADE.replace("privacidade.html", "privacy.html"))
 				return
 		"colecao":
 			if b["voltar"].has_point(p):
@@ -5046,7 +5047,7 @@ func arrastar_volume(p: Vector2) -> bool:
 
 func logo(centro: Vector2, larg := 420.0) -> void:
 	brilho_suave(centro + Vector2(0, -8), larg * 0.42, VERMELHO, 0.7 + 0.12 * sin(tempo * 2))
-	var t := ui("logo")
+	var t := ui("logo_en" if idioma == "en" else "logo")
 	var s := Vector2(larg, larg * t.get_height() / t.get_width())
 	draw_texture_rect(t, Rect2(centro - s / 2, s), false)
 
@@ -5890,8 +5891,50 @@ func soltar_furia() -> void:
 	tremer(1.0, 160)
 	lento_t = 0.5
 	som("thornox")
-	texto_voa(k_vis + Vector2(0, -84), tx("FÚRIA: ") + tx(FORMAS_KX[f][1]).to_upper(), cor_forma().lightened(0.35), 22)
-	contar_total("furias")
+	fx_furia = {"t": 0.0, "nome": str(FORMAS_KX[f][1]), "cor": cor_forma()}
+
+
+# 23/12: a Fúria é o golpe mais forte do jogo e ganhou uma entrada à altura: um
+# clarão e uma faixa com o olhar do Kravenox (na skin em uso) e o nome da forma.
+var fx_furia := {}
+
+
+func desenhar_faixa_furia() -> void:
+	if fx_furia.is_empty():
+		return
+	fx_furia["t"] += get_process_delta_time()
+	var t: float = fx_furia["t"]
+	if t > 1.25:
+		fx_furia = {}
+		return
+	var cor: Color = fx_furia["cor"]
+	if t < 0.3:
+		draw_rect(TELA, Color(cor.lightened(0.55), 0.55 * (1.0 - t / 0.3)))
+	var entra := 1.0 - pow(1.0 - clampf(t / 0.18, 0, 1), 3)
+	var sai := pow(clampf((t - 1.0) / 0.25, 0, 1), 2)
+	var x := lerpf(-LARG - 60, 0, entra) + sai * (LARG + 60)
+	var y := 150.0 + (ALT - ALT_BASE) * 0.12
+	var h := 112.0
+	var topo_e := Vector2(x - 30, y + 14)
+	var topo_d := Vector2(x + LARG + 30, y - 14)
+	var baixo := Vector2(0, h)
+	draw_polygon(PackedVector2Array([topo_e, topo_d, topo_d + baixo, topo_e + baixo]), PackedColorArray([Color(cor.darkened(0.78), 0.97), Color(cor.darkened(0.25), 0.97), Color(cor.darkened(0.62), 0.97), Color(0.03, 0.01, 0.05, 0.97)]))
+	# riscos de velocidade
+	for k in 11:
+		var py := 10.0 + float((k * 37) % 96)
+		var px := fmod(float((k * 131) % 560) + t * (700.0 + 60 * k), 620.0) - 70
+		draw_line(Vector2(x + px, y + 14 - px * 0.053 + py), Vector2(x + px + 90, y + 14 - (px + 90) * 0.053 + py), Color(1, 1, 1, 0.13), 2)
+	var sk := skin_atual()
+	var tk: Texture2D = tex["kravenox"] if sk == "" else textura_skin(sk, "kravenox")
+	var s := tk.get_size()
+	brilho_suave(Vector2(x + 108, y + 62), 110, cor, 1.1)
+	draw_texture_rect_region(tk, Rect2(Vector2(x + 8, y - 26 - 4 * entra), Vector2(212, 140)), Rect2(Vector2(s.x * 0.10, 0.0), Vector2(s.x * 0.80, s.x * 0.80 * 140.0 / 212.0)))
+	for b in [topo_e, topo_e + baixo]:
+		draw_line(b, b + (topo_d - topo_e), Color(0.10, 0.04, 0.02), 7, true)
+		draw_line(b, b + (topo_d - topo_e), OURO, 3.5, true)
+	var pulo := 1.0 + 0.35 * (1.0 - clampf(t / 0.28, 0, 1))
+	letreiro("FÚRIA!", Vector2(x + 342, y + 40), int(42 * pulo), 250, Color8(255, 246, 226), cor.lightened(0.25))
+	escrever_caber(tx(fx_furia["nome"]).to_upper(), Vector2(x + 342, y + 78), 16, Color8(255, 226, 170), 240, true, fonte_titulo)
 
 
 func eco_liberado(e: Dictionary) -> bool:
@@ -7359,10 +7402,26 @@ func nome_modo(id: String) -> String:
 	return id
 
 
+# Horda e Duelo: praça de pedra com runas em volta da torre (23/12). As runas
+# acendem quando a torre apanha e ficam vermelhas quando ela está perto de cair.
+func desenhar_arena() -> void:
+	var c := CENTRO + Vector2(0, 26)
+	var r := Rect2(c - Vector2(258, 215), Vector2(516, 430))
+	draw_texture_rect(ui("arena"), r, false)
+	var fr := clampf(torre_hp / maxf(1.0, torre_max), 0, 1)
+	var luz := ROXO.lerp(VERMELHO, clampf(1.2 - fr * 1.6, 0, 1))
+	brilho_suave(c, 215, luz, 0.35 + 0.12 * sin(tempo * 2.0) + (0.5 if torre_flash > 0 else 0.0))
+	for p in [Vector2(-196, -128), Vector2(196, -128), Vector2(-196, 150), Vector2(196, 150)]:
+		sombra_chao(c + p + Vector2(0, 16), 16)
+		tocha(c + p)
+
+
 func desenhar_esp() -> void:
-	desenhar_fundo(0.45)
+	desenhar_fundo(0.32 if esp["id"] in ["horda", "duelo"] else 0.45)
 	var id: String = esp["id"]
 	match id:
+		"horda", "duelo":
+			desenhar_arena()
 		"cacada":
 			desenhar_sala()
 		"refugio":
@@ -10714,6 +10773,9 @@ func excluir_conta() -> void:
 		popup = {"titulo": "EXCLUIR CONTA", "texto": "Entre de novo na conta (toque em Conta, acima) e depois toque em Excluir conta."}
 		return
 	popup = {"titulo": "EXCLUIR CONTA", "texto": "Excluindo…"}
+	if str(prog.get("ordem", "")) != "":   # o nome também sai da lista da Ordem
+		await chamar_api("POST", "/ordem/%s/sair" % prog["ordem"], {"id": id_jogador()})
+		prog.erase("ordem")
 	var r := await chamar_api("POST", "/conta/excluir", {"id": id_jogador(), "token": str(prog["token"])})
 	if r.has("erro"):
 		popup = {"titulo": "EXCLUIR CONTA", "texto": "Sem internet: tente de novo depois." if r["erro"] == "sem internet" else str(r["erro"])}

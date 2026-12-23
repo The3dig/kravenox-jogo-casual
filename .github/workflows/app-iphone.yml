@@ -5,6 +5,11 @@ name: App de iPhone
 
 on:
   workflow_dispatch:
+    inputs:
+      loja:
+        description: "Enviar também para a App Store Connect (precisa da conta da Apple ligada)"
+        type: boolean
+        default: false
   push:
     branches: [claude/kravenox-ultima-fogueira, claude/new-session-7fm2ni, main]
     paths: ["godot/**", ".github/workflows/app-iphone.yml"]
@@ -16,6 +21,13 @@ permissions:
 concurrency:
   group: app-iphone-${{ github.ref }}
   cancel-in-progress: true
+
+# Só existem quando o Rone tiver a conta da Apple (ver lojas/PARA-PUBLICAR.md).
+env:
+  APPLE_TIME: ${{ secrets.APPLE_TIME }}
+  APPLE_EMISSOR: ${{ secrets.APPLE_EMISSOR }}
+  APPLE_CHAVE_ID: ${{ secrets.APPLE_CHAVE_ID }}
+  APPLE_CHAVE: ${{ secrets.APPLE_CHAVE_BASE64 }}
 
 jobs:
   ipa:
@@ -68,3 +80,23 @@ jobs:
             App de iPhone do Kravenox: Quadros do Cisma, sem assinatura.
             Instale com o SideStore ou o AltStore (Apple ID grátis). Montado a partir de ${{ github.sha }}.
           files: godot/build/ios/Kravenox-Quadros-do-Cisma.ipa
+
+      # Ainda não testado: só dá para testar com a conta da Apple. Assina na nuvem
+      # da Apple com a chave da App Store Connect e envia para o TestFlight.
+      - name: Enviar para a App Store Connect
+        if: ${{ inputs.loja && env.APPLE_CHAVE != '' }}
+        run: |
+          cd godot/build/ios
+          CHAVE="$RUNNER_TEMP/AuthKey_$APPLE_CHAVE_ID.p8"
+          echo "$APPLE_CHAVE" | base64 -d > "$CHAVE"
+          AUT=(-allowProvisioningUpdates -authenticationKeyPath "$CHAVE" -authenticationKeyID "$APPLE_CHAVE_ID" -authenticationKeyIssuerID "$APPLE_EMISSOR")
+          xcodebuild -project Kravenox.xcodeproj -scheme Kravenox -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -archivePath "$PWD/Loja.xcarchive" archive \
+            CODE_SIGN_STYLE=Automatic CODE_SIGN_IDENTITY="Apple Development" PROVISIONING_PROFILE_SPECIFIER="" DEVELOPMENT_TEAM="$APPLE_TIME" "${AUT[@]}" | tail -30
+          plutil -create xml1 opcoes.plist
+          plutil -insert method -string app-store-connect opcoes.plist
+          plutil -insert destination -string upload opcoes.plist
+          plutil -insert signingStyle -string automatic opcoes.plist
+          plutil -insert teamID -string "$APPLE_TIME" opcoes.plist
+          xcodebuild -exportArchive -archivePath Loja.xcarchive -exportOptionsPlist opcoes.plist -exportPath loja "${AUT[@]}"
+          rm -f "$CHAVE"

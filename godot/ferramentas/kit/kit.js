@@ -165,8 +165,11 @@ const medalha = (w, tipo) => { const r = w / 2 - 3, c = w / 2, [a, b] = { normal
 
 // Letras do título em metal incandescente, com a fonte do jogo (Cinzel, licença OFL).
 const FONTE = `<style>@font-face{font-family:Cz;src:url(data:font/ttf;base64,${fs.readFileSync(path.join(__dirname, '../../fontes/cinzel.ttf')).toString('base64')});font-weight:400 900}</style>`;
-function logo(w, h, sub = true) {
-  const cx = w / 2, y = 78;
+function logo(w, h, sub = 'QUADROS DO CISMA') {
+  const cx = w / 2, y = 78, lado = sub.length > 13 ? 118 : 86;
+  // crista de espinhos, como a da cabeça do Kravenox (o enfeite antigo, só em cima do E, parecia acento)
+  const crista = [-4, -3, -2, -1, 0, 1, 2, 3, 4].map(i => { const k = Math.abs(i), x = cx + i * 15.5, alt = [22, 18.5, 14.5, 10.5, 7][k], b = 26.5, l = [6.6, 6.1, 5.4, 4.6, 3.8][k], px = x + i * 2.6;
+    return `<path d="M${x - l} ${b} Q${x - l * .25} ${b - alt * .42} ${px} ${b - alt} Q${x + l * .25} ${b - alt * .42} ${x + l} ${b} Q${x} ${b - 2.4} ${x - l} ${b} Z" fill="url(#lg)"/>`; }).join('');
   return `${FONTE}${lin('lg', [[0, '#fff0c4'], [.22, '#ffb27a'], [.45, '#f2453a'], [.7, '#a81420'], [1, '#5a0a14']])}${lin('ls', [[0, '#ffe9b0'], [.5, '#d49a48'], [1, '#8a5420']])}${rad('lb', [[0, 'rgba(255,50,30,.55)'], [1, 'rgba(255,20,20,0)']], .5, .5, .5)}
   <filter id="lf" x="-10%" y="-30%" width="120%" height="170%" color-interpolation-filters="sRGB">
     <feMorphology in="SourceAlpha" operator="dilate" radius="2.6" result="g1"/><feFlood flood-color="#1a070c"/><feComposite in2="g1" operator="in" result="fora"/>
@@ -174,13 +177,14 @@ function logo(w, h, sub = true) {
     <feGaussianBlur in="SourceAlpha" stdDeviation="1.1" result="b"/><feSpecularLighting in="b" surfaceScale="3.6" specularConstant=".95" specularExponent="22" lighting-color="#fff2d0" result="e"><feDistantLight azimuth="240" elevation="46"/></feSpecularLighting><feComposite in="e" in2="SourceAlpha" operator="in" result="e2"/>
     <feOffset in="g1" dy="4" result="s1"/><feGaussianBlur in="s1" stdDeviation="3" result="s2"/><feFlood flood-color="#000" flood-opacity=".75"/><feComposite in2="s2" operator="in" result="so"/>
     <feMerge><feMergeNode in="so"/><feMergeNode in="fora"/><feMergeNode in="aro"/><feMergeNode in="SourceGraphic"/><feMergeNode in="e2"/></feMerge></filter>
-  <g filter="url(#lf)"><path d="M${cx - 16} 24 L${cx - 6} 4 L${cx} 15 L${cx + 6} 4 L${cx + 16} 24 L${cx + 5} 20 L${cx} 27 L${cx - 5} 20 Z" fill="url(#lg)"/>
+  <g filter="url(#lf)">${crista}
   <text x="${cx}" y="${y}" text-anchor="middle" font-family="Cz" font-weight="900" font-size="66" letter-spacing="1" fill="url(#lg)" textLength="${w - 34}" lengthAdjust="spacingAndGlyphs">KRAVENOX</text></g>
-  ${sub ? `<g filter="url(#metal)"><path d="M${cx - 178} 104 L${cx - 118} 101.6 L${cx - 118} 106.4 Z M${cx + 178} 104 L${cx + 118} 101.6 L${cx + 118} 106.4 Z" fill="url(#ls)"/></g><g filter="url(#lf)"><text x="${cx}" y="111" text-anchor="middle" font-family="Cz" font-weight="800" font-size="19.5" letter-spacing="2" fill="url(#ls)">QUADROS DO CISMA</text></g>` : ''}`;
+  ${sub ? `<g filter="url(#metal)"><path d="M${cx - 178} 104 L${cx - lado} 101.6 L${cx - lado} 106.4 Z M${cx + 178} 104 L${cx + lado} 101.6 L${cx + lado} 106.4 Z" fill="url(#ls)"/></g><g filter="url(#lf)"><text x="${cx}" y="111" text-anchor="middle" font-family="Cz" font-weight="800" font-size="19.5" letter-spacing="2" fill="url(#ls)">${sub}</text></g>` : ''}`;
 }
 
 const PECAS = {
   'logo': [430, 130, logo(430, 130)],
+  'logo_en': [430, 130, logo(430, 130, 'SCHISM TILES')],
   // nome: [largura, altura, svg]
   'painel': [84, 84, painel(84, 84)],
   'cartao': [66, 66, painel(66, 66, { c: 9, e: 1.7, centro: ['#1f182b', '#120d1b'], fino: false, cravos: false, borda: 'url(#ouroEsc)' })],

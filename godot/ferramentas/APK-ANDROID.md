@@ -1,5 +1,15 @@
 # Como gerar o app de Android (APK) para testar
 
+> **Desde 22/12/2026 o app de Android sai sozinho** pelo GitHub
+> (`.github/workflows/app-android.yml`), a cada mudança em `godot/`:
+> https://github.com/The3dig/kravenox-jogo-casual/releases/tag/app-android
+> Para a loja, ver `lojas/PARA-PUBLICAR.md`. O que está abaixo é o jeito
+> manual, com o Godot 4.7.2 no lugar do 4.5.
+>
+> Quem tinha o APK antigo (de novembro) precisa desinstalar antes, porque a
+> chave de teste é outra. **Entre na conta no jogo antes de desinstalar**, para
+> o progresso voltar.
+
 Gerado pela primeira vez em 23/11/2026, numa sessão na nuvem, sem o Android
 Studio. O que precisa:
 

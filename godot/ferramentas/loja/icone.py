@@ -54,3 +54,8 @@ Image.fromarray((np.dstack([recorta(lit), al]) * 255).astype(np.uint8), 'RGBA').
 esc = np.where(verm[..., None], f, np.clip(f * 1.12, 0, 1))
 Image.fromarray((np.dstack([recorta(esc), al]) * 255).astype(np.uint8), 'RGBA').save(os.path.join(AQUI, 'kravenox-escuro.png'))
 print('kravenox em alta pronto')
+
+# ---- a figura em alta, sem fundo, para os cartazes das lojas (não vai para o jogo)
+if len(sys.argv) > 2:
+    figura = np.dstack([np.clip(corpo * .92 + beira[..., None] * esq[..., None] * np.array([.35, .05, .0]), 0, 1), masc]); ys, xs = np.nonzero(masc > .02)
+    Image.fromarray((figura * 255).astype(np.uint8), 'RGBA').crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)).save(sys.argv[2]); print('cartaz', sys.argv[2])
