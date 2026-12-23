@@ -7,6 +7,7 @@ echo "aparelho $ID"; xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b |
 xcrun simctl install "$ID" "$APP" || exit 1
 foto() { xcrun simctl io "$ID" screenshot fotos/$1.png > /dev/null 2>&1; echo "foto $1"; }
 # em português, como no celular do Rone; a 1ª foto pega a tela de carregamento
+# (storyboard/image_scale_mode=3 no export_presets.cfg: com 0 ela saía pequena)
 PT=(-AppleLanguages "(pt-BR)" -AppleLocale pt_BR)
 (xcrun simctl launch --console-pty "$ID" $B "${PT[@]}" > fotos/abertura.txt 2>&1 &); sleep 3; foto 1-carregando; sleep 5; foto 2-carregando; sleep 40; foto 3-abertura
 xcrun simctl terminate "$ID" $B; sleep 2
