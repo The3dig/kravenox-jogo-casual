@@ -32,3 +32,27 @@ python3 acabamento.py /tmp/fotos ../../assets/arte coisa
 Depois: `godot --headless --import`, `python3 ../ajustar_imports.py` e importar de
 novo. O tamanho na tela é o `"alt"` de cada um em `MONSTROS` (`scripts/jogo.gd`).
 Todas as artes olham para a direita; o jogo vira sozinho.
+
+## As formas do Kravenox (23/12/2026)
+
+A tela Formas dizia "o Kravenox muda de forma", mas só a cor da aura mudava. Agora ele
+segue a folha original do Rone ("evolução visual por níveis") e a regra do universo: a
+silhueta é fixa; a evolução acrescenta espinhos, marcas, olhos, aura e corrupção.
+
+| Arquivo | O que faz |
+|---|---|
+| `formas.py` | as lâminas em brasa e as asas de cada forma (`--forma=2` a `9`), que ficam atrás do boneco no jogo |
+| `marcas.py` | as rachaduras acesas do corpo, em três graus |
+| `formas_acabamento.py` | clarão, recorte, versões pequenas e a tabela `FORMA_RET` do `jogo.gd` |
+| `folha_formas.py` | a folha com as dez formas lado a lado |
+| `kravenox3d.py` | o Kravenox inteiro em 3D: a frente medida em cima da arte; lado, costas e cauda pela folha da criatura |
+| `evolucoes3d.py` | junta corpo, rachaduras e lâminas: fotos dos três lados e o `modelo.glb` |
+| `esqueleto.py` | malha leve, textura, 18 ossos e as animações parado, andando e atacando |
+| `kit_mmo.py` | monta o kit `kravenox-jogar/kit-kravenox/evolucoes`, feito para o Reino Quebrado Online |
+
+```
+PY=/tmp/bl/bin/python
+for f in 2 3 4 5 6 7 8 9; do $PY formas.py --forma=$f --saida=/tmp/f/f$f.png --w=1000 --am=40; done
+python3 marcas.py && python3 formas_acabamento.py /tmp/f && python3 ../ajustar_imports.py
+$PY evolucoes3d.py --forma=9 --saida=/tmp/k/9 --vistas=lado,costas --w=1536 --am=24 --glb=1
+```

@@ -20,7 +20,7 @@ var OX := 57.0
 var OY := 200.0
 var LOJA_Y := 600.0      # onde começa o painel da loja: ALT - 220
 const NIVEL_MAX := 5
-const VERSAO := "2026-12-23l"   # aparece em Ajustes: diz qual versão está no aparelho
+const VERSAO := "2026-12-23m"   # aparece em Ajustes: diz qual versão está no aparelho
 const FASES := 4             # ondas por capítulo; a 4ª tem chefe
 const DANO_MONSTROS := 1.12
 const ABISMO_VIDA := 2.05   # 14/11: o Abismo estava fácil (ficou fora do reforço dos capítulos)
@@ -809,7 +809,7 @@ func consertar_save(d: Dictionary) -> void:
 			"ordem", "ordem_premio", "beta", "beta_nome", "id_jogador", "festa_vista"]:
 		if d.has(k) and not d[k] is String:
 			d.erase(k)
-	for k in ["mudo", "vibracao", "tutorial", "admin", "teste_compras", "abismo_v2", "abismo_v3", "eco_estelar", "beta_frag", "soberano"]:
+	for k in ["mudo", "vibracao", "tutorial", "admin", "teste_compras", "abismo_v2", "abismo_v3", "eco_estelar", "beta_frag", "soberano", "forma_escondida"]:
 		if d.has(k) and not d[k] is bool:
 			d.erase(k)
 	if d.has("fragmentos"):
@@ -1052,7 +1052,7 @@ func desenhar_compra() -> void:
 
 func mudou_de_forma(antes: int) -> void:
 	if forma_atual() > antes and not robo and tela != "jogo":
-		popup = {"titulo": "NOVA FORMA!", "texto": "A aura e a Fúria do Kravenox mudaram.", "forma": forma_atual()}
+		popup = {"titulo": "NOVA FORMA!", "texto": "O corpo, a aura e a Fúria do Kravenox mudaram.", "forma": forma_atual()}
 		som("chefe")
 
 
@@ -3664,7 +3664,7 @@ func desenhar_fim() -> void:
 		titulo = "O POTE CRESCEU" if bonus_res == "risco" else "CAIU ARRISCANDO"
 	var tem_estrelas := venceu and tipo_partida == "capitulo"
 	brilho_suave(base + Vector2(0, -70), 130, OURO if bom else VERMELHO, 0.8)
-	desenhar_arte("kravenox", base, 150, false, Color.WHITE if bom else Color(0.45, 0.4, 0.5))
+	desenhar_kx(base, 150, Color.WHITE if bom else Color(0.45, 0.4, 0.5))
 	var zanga := raiva_guardada() if estado == "derrota" else 0
 	var pn := Rect2(24, meio - 112, LARG - 48, 214 if tem_estrelas else (194 if zanga > 0 else 176))
 	placa9("painel", pn, 24)
@@ -4221,6 +4221,8 @@ func desenhar_kravenox(k: Vector2) -> void:
 			draw_line(ini, ini + Vector2(-k_dir * tam, 0), Color(laranja, 0.55), 3, true)
 	brilho_suave(k + Vector2(0, -4), 48, cor_forma(), 0.4 + (0.6 * (0.5 + 0.5 * sin(tempo * 8)) if furia >= 100.0 else 0.0))
 	desenhar_rastro_skin(k)
+	if mostra_forma():
+		desenhar_costas(base, 0.112, forma_atual())
 	desenhar_arte(nome, base, 68, k_dir < 0)
 	var e := eco_atual()
 	if not e.is_empty():
@@ -4757,6 +4759,8 @@ func clique_menu(p: Vector2) -> void:
 			if b["voltar"].has_point(p):
 				ir_para("kravenox")
 				return
+			if tela == "formas" and clique_formas(p):
+				return
 	if tela != "abertura" and abas(p, b):
 		return
 	match tela:
@@ -5245,9 +5249,9 @@ func desenhar_popup() -> void:
 		var cf: Color = CORES_FORMA[fm]
 		var bf := Vector2(LARG / 2, r.position.y + 236 - sin(tempo * 1.4) * 2)
 		brilho_suave(bf + Vector2(0, -95), 150, cf, 1.8 + 0.3 * sin(tempo * 3))
-		contorno("kravenox", bf, 190, false, Color(cf.lightened(0.2), 0.9))
-		desenhar_arte("kravenox", bf, 190, false)
-		escrever_caber(FORMAS_KX[fm][1], Vector2(LARG / 2, r.position.y + 262), 21, cf.lightened(0.45), r.size.x - 40, true, fonte_titulo)
+		var sobe: float = maxf(600.0, -float(FORMA_RET[fm][1]) if FORMA_RET.has(fm) else 0.0) / 600.0 * float(FORMA_TAM[fm])
+		desenhar_kx(bf, minf(176.0, 200.0 / sobe), Color(0.03, 0.02, 0.05) if popup.get("sombra", false) else Color.WHITE, fm)
+		escrever_caber("Nível %d" % int(FORMAS_KX[fm][0]) if popup.get("so_ver", false) else FORMAS_KX[fm][1], Vector2(LARG / 2, r.position.y + 262), 17 if popup.get("so_ver", false) else 21, cf.lightened(0.45), r.size.x - 40, true, fonte_titulo)
 		escrever_caber(popup["texto"], Vector2(LARG / 2, r.position.y + 290), 15, Color8(230, 222, 214), r.size.x - 40, false)
 	elif popup.has("bicho"):
 		retrato_monstro(popup["bicho"], Vector2(LARG / 2, r.position.y + 196 - absf(sin(tempo * 1.6)) * 3), 150)
@@ -5333,9 +5337,9 @@ func desenhar_inicio() -> void:
 	brilho_suave(base + Vector2(0, -100), 130, cor_forma(), 0.5 + 0.1 * sin(tempo * 1.5))
 	var pe := base + Vector2(0, -12 - sin(tempo * 1.4) * 3)
 	var alto := minf(212 + (ALT - ALT_BASE) * 0.30, (pe.y - b["normal"].end.y - 134) * (0.84 if festa() else 1.0))   # sem cobrir o título
-	desenhar_arte("kravenox", pe, alto, false)
+	desenhar_kx(pe, alto)
 	if festa():
-		gorro(pe, alto)
+		gorro(pe, alt_kx(alto))
 		neve()
 	# barra do alto: o Kravenox, o poder e os fragmentos
 	var av: Rect2 = b["avatar"]
@@ -6132,9 +6136,9 @@ func desenhar_abertura() -> void:
 	logo(Vector2(LARG / 2, 150 + (ALT - ALT_BASE) * 0.25), 430)
 	pedestal(base, 250)
 	brilho_suave(base + Vector2(0, -130), 170, VERMELHO, 0.55)
-	desenhar_arte("kravenox", base + Vector2(0, -26 - sin(tempo * 1.4) * 3), 270, false)
+	desenhar_kx(base + Vector2(0, -26 - sin(tempo * 1.4) * 3), 270)
 	if festa():
-		gorro(base + Vector2(0, -26 - sin(tempo * 1.4) * 3), 270)
+		gorro(base + Vector2(0, -26 - sin(tempo * 1.4) * 3), alt_kx(270))
 		neve()
 	var fr := clampf(t_tela / dura_abertura, 0, 1)
 	if fr < 1:
@@ -6408,9 +6412,83 @@ func desenhar_torre() -> void:
 
 # ============================================================ a tela do Kravenox
 const CARTAS_KX := ["vida", "forca", "defesa", "critico"]
-const CORES_FORMA := [Color8(180, 40, 40), Color8(210, 40, 44), Color8(230, 50, 40), Color8(220, 30, 80),
-	Color8(190, 40, 150), Color8(150, 60, 220), Color8(120, 70, 255), Color8(90, 140, 255),
-	Color8(255, 120, 60), Color8(255, 200, 80)]
+const CORES_FORMA := [Color8(180, 40, 40), Color8(255, 60, 30), Color8(255, 84, 28), Color8(255, 60, 34),
+	Color8(255, 44, 74), Color8(250, 50, 150), Color8(190, 70, 255), Color8(120, 110, 255),
+	Color8(255, 112, 34), Color8(255, 176, 60)]
+
+
+# ============================================================ as formas (23/12)
+# A tela Formas dizia "o Kravenox muda de forma", mas só a cor da aura mudava. Agora segue
+# a folha original do Rone (evolução visual por níveis) e a regra do universo: a silhueta é
+# fixa; a evolução acrescenta espinhos, marcas, olhos, aura e corrupção.
+# Camadas: lâminas em brasa atrás, o corpo (com a skin que a pessoa usa), as rachaduras e os
+# olhos acesos. Peças feitas em ferramentas/esculpir (formas.py, marcas.py, formas_acabamento.py).
+const FORMA_TAM := [0.88, 0.90, 0.92, 0.94, 0.95, 0.96, 0.98, 1.0, 1.02, 1.04]
+const FORMA_MARCA := [0, 1, 1, 1, 2, 2, 3, 3, 3, 3]
+const FORMA_RET := {2: [-280, -467, 568, 184], 3: [-311, -510, 615, 481], 4: [-337, -551, 667, 532], 5: [-356, -598, 707, 586], 6: [-377, -649, 762, 639], 7: [-406, -741, 797, 736], 8: [-416, -777, 832, 773], 9: [-468, -823, 936, 819]}      # x, y, largura e altura das lâminas; 600 pontos = altura do boneco, pés em (0, 0)
+const FORMA_TXT := ["Acordou fraco, com os poderes perdidos.", "A Essência volta a correr por dentro da casca.", "As primeiras lâminas brotam das costas.",
+	"Quanto mais força, mais ele quer.", "A corrupção se espalha e as lâminas não param de crescer.", "O Abismo chama, e ele responde.",
+	"A casca já não segura o que tem dentro.", "As lâminas viram asas.", "Até o vazio desvia do caminho dele.", "Tudo o que foi tomado, ele recuperou."]
+var tex_formas := {}
+var tex_mini_formas: Texture2D
+
+
+func mostra_forma() -> bool:
+	return not bool(prog.get("forma_escondida", false))
+
+
+func alt_kx(alt: float) -> float:
+	return alt * float(FORMA_TAM[forma_atual()]) if mostra_forma() else alt
+
+
+# Imagens grandes: ficam só as quatro últimas na memória (lâminas e rachaduras de duas formas).
+func tex_forma(nome: String) -> Texture2D:
+	if not tex_formas.has(nome):
+		while tex_formas.size() >= 4:
+			tex_formas.erase(tex_formas.keys()[0])
+		var img := (load("res://assets/formas/%s.png" % nome) as Texture2D).get_image()
+		if img.is_compressed():
+			img.decompress()
+		img.generate_mipmaps()   # na luta ele aparece pequeno
+		tex_formas[nome] = ImageTexture.create_from_image(img)
+	return tex_formas[nome]
+
+
+# As lâminas (e as asas), que respiram devagar. e = tamanho (1 = 600 pontos de altura)
+func desenhar_costas(base: Vector2, e: float, f: int, mod := Color.WHITE) -> void:
+	if not FORMA_RET.has(f):
+		return
+	var q: Array = FORMA_RET[f]
+	var bate := sin(tempo * 1.7) * (0.012 + 0.004 * f)
+	girar(base - Vector2(0, 300 * e), 0.0, Vector2(1.0 + bate, 1.0 - bate * 0.6))
+	draw_texture_rect(tex_forma("forma-%d" % f), Rect2(q[0] * e, (q[1] + 300) * e, q[2] * e, q[3] * e), false, mod)
+	soltar_giro()
+
+
+# O Kravenox de frente, com a forma dele. f = -1: a atual (respeita a opção de esconder)
+func desenhar_kx(base: Vector2, alt: float, mod := Color.WHITE, f := -1) -> void:
+	if f < 0:
+		if not mostra_forma():
+			desenhar_arte("kravenox", base, alt, false, mod)
+			return
+		f = forma_atual()
+	alt *= float(FORMA_TAM[f])
+	var e := alt / 600.0
+	var cor: Color = CORES_FORMA[f]
+	desenhar_costas(base, e, f, mod)
+	desenhar_arte("kravenox", base, alt, false, mod)
+	if int(FORMA_MARCA[f]) > 0:
+		draw_texture_rect(tex_forma("marcas-%d" % int(FORMA_MARCA[f])), Rect2(base.x - 240 * e, base.y - 600 * e, 480 * e, 600 * e), false, Color(cor.lightened(0.12) * mod, (0.84 + 0.16 * sin(tempo * 2.1)) * mod.a))
+	if f > 0:
+		for x in [-71.0, 70.0]:
+			brilho_suave(Vector2(base.x + x * e, base.y - 417 * e), 74 * e, cor, (0.18 + 0.13 * f) * mod.v * (0.9 + 0.1 * sin(tempo * 3.0)))
+
+
+# Miniatura pronta (as dez numa imagem só), para a tela Formas.
+func mini_forma(f: int, r: Rect2, mod := Color.WHITE) -> void:
+	if tex_mini_formas == null:
+		tex_mini_formas = load("res://assets/formas/mini.png")
+	draw_texture_rect_region(tex_mini_formas, r, Rect2((f % 5) * 260, (f / 5) * 234, 260, 234), mod)
 
 
 func contar_total(id: String, n := 1) -> void:
@@ -6530,14 +6608,14 @@ func desenhar_kravenox_tela() -> void:
 	# poder e forma
 	escrever("PODER", Vector2(LARG / 2, 136), 13, Color8(255, 170, 120), true, fonte_titulo)
 	escrever(str(poder()), Vector2(LARG / 2, 166), 34, OURO, true)
-	escrever(FORMAS_KX[f][1].to_upper(), Vector2(LARG / 2, 202), 16, cf.lightened(0.3), true, fonte_titulo)
+	escrever(FORMAS_KX[f][1].to_upper(), Vector2(LARG / 2, 202), 16, cf.lightened(0.55), true, fonte_titulo)
 	# o Kravenox com a aura da forma
 	var b := botoes_menu()
 	var base := Vector2(LARG / 2, b["kx_carta0"].position.y - 118)
 	brasas(base, 14)
 	pedestal(base + Vector2(0, 12), 210)
 	brilho_suave(base + Vector2(0, -95), 150, cf, 0.7 + 0.15 * sin(tempo * 2))
-	desenhar_arte("kravenox", base + Vector2(0, -10 - sin(tempo * 1.4) * 3), minf(196.0 + (ALT - ALT_BASE) * 0.6, 270.0), false)
+	desenhar_kx(base + Vector2(0, -10 - sin(tempo * 1.4) * 3), minf(196.0 + (ALT - ALT_BASE) * 0.6, 270.0))
 	botao_icone(b["kx_formas"], "formas", "Formas")
 	botao_icone(b["kx_conquistas"], "conquistas", "Conquistas", conquistas_prontas() > 0)
 	botao_icone(b["kx_bestiario"], "bestiario", "Bestiário")
@@ -6591,28 +6669,56 @@ func desenhar_kravenox_tela() -> void:
 	desenhar_popup()
 
 
+func ret_forma(i: int) -> Rect2:
+	var topo := TOPO_MUNDOS + 4.0
+	var h := minf(150.0, (ALT - 130.0 - topo) / 5.0)
+	return Rect2(12 + (i % 2) * 231, topo + (i / 2) * h, 225, h - 7)
+
+
+func ret_mostra_forma() -> Rect2:
+	return Rect2(LARG / 2 - 140, ret_forma(8).end.y + 7, 280, 34)
+
+
 func desenhar_formas() -> void:
 	desenhar_fundo(0.65)
 	cabecalho("FORMAS", "O Kravenox muda de forma conforme o nível: cada melhoria comprada soma 1.")
 	var f := forma_atual()
 	var nv := nivel_kravenox()
 	for i in FORMAS_KX.size():
-		var r := Rect2(16, TOPO_MUNDOS + 4 + i * 61, LARG - 32, 56)
+		var r := ret_forma(i)
 		var tem := nv >= int(FORMAS_KX[i][0])
 		var cor: Color = CORES_FORMA[i]
 		caixa(r, Color(0.06, 0.05, 0.08, 0.93), 10, 2 if i == f else 1, OURO if i == f else Color(PEDRA_BORDA, 0.8), true, 4)
-		var c := r.position + Vector2(36, 28)
-		brilho_suave(c, 38, cor, 2.2 if tem else 0.15)
-		if tem:
-			contorno("kravenox", c + Vector2(0, 21), 42, false, Color(cor.lightened(0.15), 0.8))
-		draw_texture_rect(tex["kravenox"], Rect2(c - Vector2(20, 21), Vector2(40, 42)), false, Color.WHITE if tem else Color(0.05, 0.03, 0.08, 0.92))
-		escrever_esq(FORMAS_KX[i][1], r.position + Vector2(68, 25), 16, BRANCO if tem else CINZA, fonte_titulo)
-		escrever_esq("Nível %d" % int(FORMAS_KX[i][0]), r.position + Vector2(68, 45), 13, CINZA)
+		# como uma carta: a figura no meio, o nome embaixo, o nível no canto
+		var h := r.size.y - 18
+		brilho_suave(Vector2(r.get_center().x, r.position.y + h * 0.58), h * 0.72, cor, 1.1 if tem else 0.6)
+		mini_forma(i, Rect2(r.get_center().x - h * 0.555, r.position.y + 2, h * 1.111, h), Color.WHITE if tem else Color(0.03, 0.02, 0.05, 1.0))
+		degrade(Rect2(r.position.x + 3, r.end.y - 40, r.size.x - 6, 37), Color(0.04, 0.03, 0.06, 0.0), Color(0.04, 0.03, 0.06, 0.94))
+		escrever_caber(FORMAS_KX[i][1], Vector2(r.get_center().x, r.end.y - 13), 15, BRANCO if tem else CINZA, r.size.x - 14, true)
+		escrever_esq(str(int(FORMAS_KX[i][0])), r.position + Vector2(10, 21), 14, cor.lightened(0.45) if tem else CINZA, fonte_titulo)
 		if i == f:
-			escrever_caber("ATUAL", Vector2(r.end.x - 48, r.get_center().y), 13, OURO, 64, false, fonte_titulo)
+			escrever_caber("ATUAL", Vector2(r.end.x - 32, r.position.y + 15), 12, OURO, 56, true, fonte_titulo)
 		elif not tem:
-			icone_ui("cadeado", Vector2(r.end.x - 40, r.get_center().y), 26, Color(0.75, 0.73, 0.8))
+			icone_ui("cadeado", Vector2(r.end.x - 18, r.position.y + 17), 20, Color(0.75, 0.73, 0.8))
+	botao(ret_mostra_forma(), "Mostrar no Kravenox: Sim" if mostra_forma() else "Mostrar no Kravenox: Não", VERDE if mostra_forma() else CINZA, true, mostra_forma())
 	desenhar_abas()
+	desenhar_popup()
+
+
+func clique_formas(p: Vector2) -> bool:
+	if ret_mostra_forma().has_point(p):
+		prog["forma_escondida"] = mostra_forma()
+		salvar()
+		som("toque")
+		return true
+	for i in FORMAS_KX.size():
+		if ret_forma(i).has_point(p):
+			var falta := int(FORMAS_KX[i][0]) - nivel_kravenox()
+			popup = {"titulo": FORMAS_KX[i][1], "forma": i, "so_ver": true, "sombra": falta > 0,
+				"texto": FORMA_TXT[i] if falta <= 0 else (tx("Falta comprar %d melhorias") % falta if falta > 1 else tx("Falta comprar 1 melhoria"))}
+			som("toque")
+			return true
+	return false
 
 
 const CONQ_ALTO := 62.0
@@ -7236,8 +7342,9 @@ func ontem() -> String:
 # Ao chegar à tela inicial: presente de quem voltou depois de muito tempo e
 # o aviso de cada novidade liberada (uma por vez).
 # Uma vez por versão grande, quem já jogava vê a lista do que mudou.
-const NOTAS_VERSAO := "2026-12-23l"
+const NOTAS_VERSAO := "2026-12-23m"
 const NOTAS := [   # [versão em que entrou, ícone, texto], da mais nova para a mais velha
+	["2026-12-23m", "formas", "O Kravenox agora muda de forma de verdade: lâminas, rachaduras em brasa e asas"],
 	["2026-12-23l", "tempo2", "Abre mais rápido: tela de carregamento nova e 2,5 MB a menos para baixar"],
 	["2026-12-23k", "batalha", "Abertura animada: para ver de novo, toque em Ver abertura na primeira tela"],
 	["2026-12-23j", "som", "Som mais sombrio: músicas regravadas e efeitos novos na luta"],
@@ -9197,7 +9304,7 @@ func desenhar_fim_esp() -> void:
 			var c0 := base + Vector2(0, -78)
 			draw_polygon(PackedVector2Array([c0, c0 + Vector2.from_angle(a - 0.11) * 330, c0 + Vector2.from_angle(a + 0.11) * 330]), PackedColorArray([Color(OURO, 0.30), Color(OURO, 0), Color(OURO, 0)]))
 	brilho_suave(base + Vector2(0, -70), 130, OURO if bom else VERMELHO, 0.8)
-	desenhar_arte("kravenox", base, 150, false, Color.WHITE if bom else Color(0.45, 0.4, 0.5))
+	desenhar_kx(base, 150, Color.WHITE if bom else Color(0.45, 0.4, 0.5))
 	var titulo := "NOVO RECORDE!" if esp.get("recorde", false) and not venceu else ("VITÓRIA!" if venceu else "FIM")
 	if id == "duelo":
 		titulo = "VOCÊ VENCEU!" if venceu else "VOCÊ PERDEU"

@@ -58,6 +58,13 @@ func _initialize() -> void:
 	j.ir_para("abertura"); toque(Vector2(240, 500)); ve("não repete", j.tela == "inicio", j.tela)
 	j.ir_para("abertura"); toque(Vector2(j.LARG / 2, j.ALT - 70)); ve("Ver abertura", j.tela == "cine"); j.voltou_em = -9999; j.voltou_quadro = -99; j.voltar_do_aparelho(); ve("voltar do Android sai da cena", j.tela == "inicio" and j.cine.is_empty(), j.tela)
 	ve("tempos em ordem", range(1, j.CINE_SONS.size()).all(func(q): return j.CINE_SONS[q][0] > j.CINE_SONS[q - 1][0]) and j.CINE_SONS.all(func(q): return q[1] in ["", "-"] or j.efeitos_som.has(q[1])))
+	# A3. as formas: tocar numa carta mostra, a que falta aparece em silhueta, e dá para esconder
+	zera(); feitos(12); j.prog["melhorias"] = {"vida": 11}; j.ir_para("formas"); ve("nível 12 = Sede de Poder", j.nivel_kravenox() == 12 and j.forma_atual() == 3, j.forma_atual())
+	toque(j.ret_forma(2).get_center()); ve("carta aberta mostra a forma", int(j.popup.get("forma", -1)) == 2 and not j.popup["sombra"], j.popup); toque(Vector2(240, 400))
+	toque(j.ret_forma(9).get_center()); ve("a que falta é silhueta e diz quanto falta", j.popup.get("sombra", false) and j.popup["texto"] == "Falta comprar 46 melhorias", j.popup); toque(Vector2(240, 400)); ve("fecha e continua nas Formas", j.popup.is_empty() and j.tela == "formas", j.tela)
+	toque(j.ret_mostra_forma().get_center()); ve("dá para esconder", not j.mostra_forma() and j.alt_kx(100.0) == 100.0); toque(j.ret_mostra_forma().get_center()); ve("e mostrar de novo", j.mostra_forma() and j.alt_kx(100.0) < 100.0)
+	for alt in [820.0, 1060.0]: j.medidas(alt); ve("cartas e botão cabem na tela de %d" % int(alt), j.ret_mostra_forma().end.y < alt - 80, j.ret_mostra_forma())
+	for q in 10: ve("forma %d tem imagem e texto" % q, (q < 2 or ResourceLoader.exists("res://assets/formas/forma-%d.png" % q)) and j.FORMA_TXT[q] != "" and j.FORMA_TAM.size() == 10)
 	# B. botão voltar na página
 	zera(); j.comecar_capitulo(1); ve("página de novo", not j.pagina.is_empty())
 	for k in 2:

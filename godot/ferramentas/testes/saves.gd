@@ -16,7 +16,7 @@ func _initialize() -> void:
 			d[k] = ruins[randi() % ruins.size()]
 			casos.append(JSON.stringify(d))
 	for c in ruins:      # 23/12: a marca da abertura animada, com todo tipo de lixo
-		var d: Dictionary = cheio.duplicate(true); d["cine"] = c; casos.append(JSON.stringify(d))
+		var d: Dictionary = cheio.duplicate(true); d["cine"] = c; d["forma_escondida"] = c; casos.append(JSON.stringify(d))
 	for a in OS.get_cmdline_user_args():      # --parte=1/3 : divide os casos, para rodar em paralelo
 		if a.begins_with("--parte="):
 			var q := a.substr(8).split("/"); var todos := casos; casos = []
