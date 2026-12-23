@@ -989,3 +989,34 @@ O Rone jogou e avisou duas coisas: um dos chefes "parecia desenho de criança de
   ficaram um pouco mais leves.
 - **Lojas.** As imagens de batalha, Fúria, chefe, modos e duelo foram refeitas com
   os monstros novos, e as fotos da janela de instalar também.
+
+## 2026-12-23: sons e músicas mais sombrios (versão 2026-12-23j)
+
+O Rone jogou e avisou: o som que faz "clain" ao pegar o item da loja toca de novo
+a cada passada e ficou chato; e pediu "ar mais sombrio pras músicas e efeitos".
+
+- **Efeitos.**
+  - **Era:** um sino agudo (celesta e glockenspiel) servia para tudo: menus,
+    encaixar item e cada passada por Cristal e Fonte. O Escudo tocava uma
+    fanfarra de harpa e sino a cada passada. Fundir tocava dois sons juntos.
+  - **Passou a ser:** cada ação tem o seu som, e nenhum tem sino agudo. Encaixar
+    é uma laje de pedra; fundir, um golpe grave; Cristal, Fonte e Escudo são quase
+    um sussurro, com quase 1 segundo de espera entre um e outro, e o Cristal fica
+    calado com a vida cheia. Garras, morte de monstro e raio têm variações, e
+    qualquer som repetido vai ficando mais baixo.
+  - Feitos com pedra, osso, ferro grosso, respiração, metais graves e coro baixo
+    (`godot/ferramentas/musica/efeitos.py`), com volume medido no alto-falante do
+    celular.
+- **Músicas (as 25).** A composição é a mesma do RPG; mudou o clima
+  (`godot/ferramentas/musica/sombrio.py` e `orquestra.py`):
+  - cinco temas estavam em tom maior e passaram para o tom menor (Além, A Cidade,
+    Origem, Estrelas e Sem Nome);
+  - os acordes "de esperança" dos outros foram trocados por acordes escuros que
+    também servem à melodia (conferido nota por nota por `sombrio.py`);
+  - tudo desceu três semitons e ficou um pouco mais lento;
+  - no lugar de flauta, celesta, caixinha de música e sinos agudos: clarineta
+    grave, fagote, violoncelos, coro de homens, trombones, um sino de igreja ao
+    longe, um zumbido grave que nunca para, vento e gemidos de metal.
+- **Guardado:** as versões anteriores estão em `versoes-antigas/sons-2026-12-22` e
+  `versoes-antigas/musicas-2026-12-22`, com os programas que as geraram.
+

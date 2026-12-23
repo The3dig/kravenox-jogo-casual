@@ -1174,7 +1174,6 @@
  "Estrelas nos capítulos: a cada 12, um Baú das Estrelas": "Stars in every chapter: 12 of them open a Star Chest",
  "Horda, Colosso, Refúgio e Caçada com níveis sem fim": "Horde, Colossus, Refuge and Hunt now have endless levels",
  "Monstros e chefes novos, vindos do livro": "New monsters and bosses, straight from the book",
- "Músicas com orquestra e volumes separados": "Orchestral music and separate volume controls",
  "Passe do Cisma: temporada 2, O Eco das Estrelas": "Schism Pass: season 2, The Echo of the Stars",
  "Só visual: nada aqui deixa o Kravenox mais forte.": "Looks only: nothing here makes Kravenox stronger.",
  "FÚRIA!": "FURY!",
@@ -1290,5 +1289,6 @@
  "Raiva do Cisma: +%d%% de dano na próxima tentativa": "Schism Rage: +%d%% damage on your next try",
  "Raiva do Cisma": "Schism Rage",
  "Perdeu? Cada derrota seguida no mesmo capítulo dá +8% de dano na próxima tentativa, até 40%. Vencer zera a raiva.": "Lost? Each defeat in a row on the same chapter gives +8% damage on your next try, up to 40%. Winning resets the rage.",
- "Perdeu? A Raiva do Cisma dá +8% de dano na próxima tentativa": "Lost? Schism Rage gives +8% damage on your next try"
+ "Perdeu? A Raiva do Cisma dá +8% de dano na próxima tentativa": "Lost? Schism Rage gives +8% damage on your next try",
+ "Som mais sombrio: músicas regravadas e efeitos novos na luta": "Darker sound: re-recorded music and new battle effects"
 }

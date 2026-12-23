@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://h0sh6hidclhg"
-path="res://.godot/imported/acerto.wav-f7c47da1dc433632fd78e0c4939c5440.sample"
+uid="uid://divy8d1xk3etv"
+path="res://.godot/imported/raio1.wav-47e3fa7b8d331a1baa1ad1d60817c737.sample"
 
 [deps]
 
-source_file="res://sons/acerto.wav"
-dest_files=["res://.godot/imported/acerto.wav-f7c47da1dc433632fd78e0c4939c5440.sample"]
+source_file="res://sons/raio1.wav"
+dest_files=["res://.godot/imported/raio1.wav-47e3fa7b8d331a1baa1ad1d60817c737.sample"]
 
 [params]
 

@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Regrava as trilhas do Kravenox com instrumentos de orquestra de verdade.
 
+23/12/2026: versão sombria (o Rone pediu "ar mais sombrio pras músicas"). A harmonia
+muda em sombrio.py; aqui a orquestra desce: clarineta grave, fagote, violoncelos, coro
+baixo, trombones, sino de igreja distante, um zumbido que nunca para, gemidos de metal
+e vento. Saem celesta, caixinha de música, flauta e sinos agudos.
+
 Lê as mesmas partituras do RPG (kravenox-jogar/tools/musica/tracks.js, exportadas
 por exporta.js para partituras.json): acordes, melodias e ritmos são os mesmos,
 composição original do projeto. Aqui cada camada vira uma seção de orquestra,
@@ -19,7 +24,9 @@ from scipy.io import wavfile
 AQUI = os.path.dirname(os.path.abspath(__file__))
 SF2 = os.environ.get("SF2", "/usr/share/sounds/sf2/MuseScore_General_Full.sf2")
 SR = 44100
-P = json.load(open(os.path.join(AQUI, "partituras.json")))
+import sombrio
+P = {k: sombrio.escurece(k, v) for k, v in json.load(open(os.path.join(AQUI, "partituras.json"))).items()}
+DESCE = sombrio.DESCE
 NOTA = {'C': 0, 'C#': 1, 'Db': 1, 'D': 2, 'D#': 3, 'Eb': 3, 'E': 4, 'F': 5, 'F#': 6, 'Gb': 6, 'G': 7, 'G#': 8, 'Ab': 8, 'A': 9, 'A#': 10, 'Bb': 10, 'B': 11}
 QUAL = {'': [0, 4, 7], 'm': [0, 3, 7], 'dim': [0, 3, 6], 'sus': [0, 5, 7], '7': [0, 4, 7, 10], 'm7': [0, 3, 7, 10], '5': [0, 7]}
 rng = np.random.default_rng(7)
@@ -86,10 +93,14 @@ def conduz(acordes, faixas):
 class Secao:
     def __init__(s, nome, alvo, envio=0.35, pan=0.0, hp=0, lp=0, amp=None, sala='hall'):
         s.nome, s.alvo, s.envio, s.pan, s.hp, s.lp, s.amp, s.sala = nome, alvo, envio, pan, hp, lp, amp, sala
+        s.desce = DESCE if nome != 'x' else 0     # 'x' = efeitos sonoros, que já vêm na altura certa
         s.vozes = {}     # (banco, prog, pan, vol) -> eventos
         s.extra = None   # áudio pronto (vento etc.)
 
     def nota(s, inst, t, d, n, v=90, pan=64, vol=100, exp=None):
+        if inst[0] != 128 and inst[1] not in (116, 117, 119):
+            n = n + s.desce
+            while n < 28: n += 12
         s.vozes.setdefault((inst, pan, vol), []).append((t, d, int(n), int(np.clip(v, 1, 127)), exp))
 
 
@@ -255,9 +266,16 @@ KIT, KIT_ORQ, CAIXA_MARCHA = (128, 16), (128, 48), (128, 56)
 CELLO_SOLO, VIOLINO_SOLO = (0, 42), (8, 40)
 
 # volume de cada seção na mistura (dB médio): [faixas calmas, faixas pesadas]
-MESA = {'cordas': (-21.5, -23.5), 'ostinato': (-26, -23), 'coro': (-24, -23.5), 'orgao': (-25, -24.5), 'pads': (-27, -29), 'drone': (-26, -27),
-        'arpejo': (-24, -25), 'baixo': (-24, -20.5), 'guitE': (-30, -21.5), 'guitD': (-30, -21.5), 'metais': (-23, -22), 'melodia': (-19.5, -20), 'dobra': (-24, -23),
-        'contra': (-26, -26), 'bateria': (-24, -17.5), 'tambores': (-24, -21), 'timpano': (-24, -23.5), 'sinos': (-26, -26), 'coracao': (-24, -24), 'vento': (-33, -33), 'pratos': (-31, -28)}
+MESA = {'cordas': (-21.5, -23.5), 'ostinato': (-26, -23), 'coro': (-22, -22.5), 'orgao': (-24.5, -24.5), 'pads': (-27, -29), 'drone': (-24.5, -26),
+        'arpejo': (-27.5, -27), 'baixo': (-23.5, -20.5), 'guitE': (-30, -21.5), 'guitD': (-30, -21.5), 'metais': (-22, -21), 'melodia': (-19.5, -19), 'dobra': (-23.5, -22),
+        'contra': (-25, -26), 'altos': (-31, -30), 'bateria': (-24, -18), 'tambores': (-22.5, -20.5), 'timpano': (-23, -23), 'sinos': (-28, -28), 'coracao': (-23, -23), 'vento': (-34, -34), 'pratos': (-34, -31),
+        'zumbido': (-27.5, -30), 'gemido': (-33, -35)}
+GRAVE = {}      # quanto cada melodia desce, em oitavas inteiras, para ficar na voz de um homem
+
+
+def desce_melodia(l, alvo=60.5):
+    ns = [(midi(a), float(b)) for a, b in (t.split(':') for t in re.split(r'[\s|]+', l['notes'].strip()) if t) if a != 'r']
+    med = sum(a * b for a, b in ns) / sum(b for _, b in ns) + l.get('shift', 0); return l.get('shift', 0) + 12 * int(round((alvo - med) / 12))
 
 
 def monta(nome, tr):
@@ -275,9 +293,9 @@ def monta(nome, tr):
         return S[n]
 
     fundos = [acorde(s) for s in ac]
-    satb = conduz(ac, [(45, 57), (53, 66), (58, 72), (64, 79)])
-    coro4 = conduz(ac, [(45, 57), (53, 65), (58, 70), (63, 76)])
-    trompas3 = conduz(ac, [(48, 58), (53, 64), (57, 69)])
+    satb = conduz(ac, [(43, 55), (50, 62), (55, 67), (60, 74)])
+    coro4 = conduz(ac, [(43, 55), (50, 61), (55, 66), (59, 71)])
+    trompas3 = conduz(ac, [(45, 56), (50, 61), (54, 66)])
 
     def trechos(a, b):
         """Compassos vizinhos com o mesmo acorde viram uma nota só (até 2 compassos)."""
@@ -307,12 +325,14 @@ def monta(nome, tr):
                     for k, (ins, pn) in enumerate(zip(tim, [88, 76, 46, 34])):
                         s.nota(ins, o + i * bb - 0.06 / spb * (0 if trem else 1), d * 1.02, satb[i][k], 78 if v == 0 else 90, pn, 100, ex)
                     s.nota(BXO, o + i * bb, d * 1.0, raiz(i, 2) if fundos[i][0] < 5 else raiz(i, 1), 80, 92, 92, ex)
+                    if v == 1 and not trem: s.nota(VLAT, o + i * bb, d, satb[i][2], 58, 50, 84, (30, 92, 36)); s.nota(CELT, o + i * bb, d, satb[i][1], 54, 82, 84, (30, 88, 36))
             elif t == 'pad' and inst == 'choir':
                 s = sec('coro', envio=0.6, hp=120)
-                ins = CORO_O if l.get('vow') == 'o' else CORO_A
+                ins = CORO_O
                 for i, n in trechos(de, ate):
                     for k, pn in enumerate([84, 70, 54, 40]):
-                        s.nota(ins, o + i * bb - 0.05 / spb, n * bb * 1.0, coro4[i][k], 82 if v == 0 else 94, pn, 100, (70, 110, 80))
+                        s.nota(ins, o + i * bb - 0.05 / spb, n * bb * 1.0, coro4[i][k], 88 if v == 0 else 98, pn, 100, (70, 112, 80))
+                        if v == 1 and k < 3: s.nota(CORO_A, o + i * bb, n * bb * 1.0, coro4[i][k], 70, 128 - pn, 84, (54, 100, 60))
             elif t == 'pad' and inst == 'organ':
                 s = sec('orgao', envio=0.6, hp=45)
                 for i, n in trechos(de, ate):
@@ -323,7 +343,7 @@ def monta(nome, tr):
                 for i, n in trechos(de, ate):
                     if inst == 'pad':
                         for k in (0, 1, 2): s.nota(QUENTE, o + i * bb, n * bb * 1.05, satb[i][k], 80, 50 + 14 * k, 100, (70, 108, 80))
-                        if v == 1: s.nota(HALO, o + i * bb, n * bb, satb[i][3], 70, 64, 80, (50, 96, 60))
+                        if v == 1: sec('coro', envio=0.6, hp=110).nota(CORO_O, o + i * bb, n * bb, coro4[i][1], 66, 64, 84, (44, 96, 50))
                         # cordas em surdina por baixo do sintetizador: dá corpo de orquestra
                         c = sec('cordas', envio=0.5, hp=40)
                         for k, (ins, pn) in enumerate(zip([CEL, VLA, VL2], [88, 72, 46])): c.nota(ins, o + i * bb, n * bb * 1.02, satb[i][k], 62 if v == 0 else 76, pn, 90, (50, 98, 60))
@@ -339,7 +359,7 @@ def monta(nome, tr):
                 div = l.get('div', 2); passo = 1 / div; pat = l.get('pat') or [0, 1, 2, 1]
                 n = int(round(bb / passo))
                 for i in range(de, ate):
-                    r, q = fundos[i]; base = 12 * (l.get('oct', 4) + 1) + r
+                    r, q = fundos[i]; base = 12 * (min(3, l.get('oct', 4)) + 1) + r
                     for k in range(n):
                         p = pat[k % len(pat)]
                         if p is None or p < 0: continue
@@ -347,11 +367,11 @@ def monta(nome, tr):
                         tt = o + i * bb + k * passo
                         if inst == 'harp': s.nota(HARPA, tt, 2.0, nt, ve, 50, 100)
                         elif inst == 'pluck':
-                            s.nota(VLNP if nt >= 60 else (VLAP if nt >= 52 else CELP), tt, 0.8, nt, ve + 8, 44 if nt >= 60 else 82, 100)
+                            s.nota(VLAP if nt >= 60 else CELP, tt, 0.8, nt, ve + 6, 48 if nt >= 60 else 82, 100)
                             if v: s.nota(HARPA, tt, 1.5, nt, ve - 22, 58, 84)
                         elif inst == 'musicbox':
-                            s.nota(CAIXINHA, tt, 1.5, nt, ve - 6, 70, 96)
-                            if v: s.nota(CELESTA, tt, 1.5, nt, ve - 20, 48, 90)
+                            s.nota(PIANO, tt, 2.2, nt, ve - 26, 70, 96)
+                            if v: s.nota(HARPA, tt, 1.8, nt - 12, ve - 14, 48, 96)
                         else: s.nota(PIANO, tt, 1.4, nt, ve - 16, 60, 100)
             elif t == 'bass':
                 s = sec('baixo', envio=0.12 if metal else 0.3, hp=32)
@@ -407,11 +427,11 @@ def monta(nome, tr):
                                 s = sec('bateria', envio=0.35 if orq else 0.16, hp=30, sala='hall' if orq else 'sala')
                                 kit = KIT_ORQ if orq else KIT
                                 nt = {'k': 36, 's': 40 if metal else 38, 'h': 42, 'o': 46}[k]
-                                s.nota(kit, tt, 0.4, nt, ve if k != 'h' else ve - 26, 64, 110)
+                                s.nota(kit, tt, 0.4, nt, ve if k != 'h' else ve - 48, 64, 110)
                                 if k == 's' and metal: s.nota(kit, tt, 0.4, 38, ve - 8, 64, 110)
                                 if k == 'k' and metal and ch == 'X': sec('tambores', envio=0.35, hp=35).nota(TAIKO, tt, 1, 40, 84, 64, 100)
                             elif k == 'c':
-                                sec('pratos', envio=0.35, hp=300).nota(KIT, tt, 3, 49, ve, 50, 110)
+                                sec('pratos', envio=0.45, hp=250, lp=5000).nota(KIT, tt, 3, 49, ve - 14, 50, 110)
                             else:
                                 s = sec('tambores', envio=0.4, hp=35)
                                 s.nota(TAIKO, tt, 1.0, 36 if k == 'T' else 45, ve, 56 if k == 'T' else 74, 110)
@@ -426,40 +446,42 @@ def monta(nome, tr):
                         for q in range(8): s.nota(TIMPANO, o + (i + l.get('every', 1)) * bb - 2 + q / 4, 0.3, nt, 46 + 8 * q, 70, 110)
             elif t == 'melody':
                 mel, tt, fim, j = melodia(l['notes']), de * bb, ate * bb, 0
+                muda = desce_melodia(l, 64 if metal or inst in ('lead', 'choir') else 61.5 if inst == 'horn' else 60)
                 gate = l.get('gate', 0.96)
                 while tt < fim - 1e-6:
                     n, d = mel[j % len(mel)]
                     if n != 'r':
-                        nt = midi(n) + l.get('shift', 0); dd = min(d, fim - tt) * gate; ve = 100 if v == 0 else 108
+                        nt = midi(n) + muda; dd = min(d, fim - tt) * gate; ve = 100 if v == 0 else 108
                         ex = (84, 118, 88) if dd >= 1.5 else (104, 116, 100)
                         notas = [nt] + ([nt + l['harm']] if l.get('harm') else [])
                         T = o + tt
                         for q, nx in enumerate(notas):
-                            m, w = sec('melodia', envio=0.42, hp=60), sec('dobra', envio=0.45, hp=60)
+                            m, w = sec('melodia', envio=0.46, hp=60), sec('dobra', envio=0.5, hp=60)
                             if inst == 'horn':
                                 m.nota(TROMPA, T, dd, nx, ve, 58, 110, ex)
-                                w.nota(CEL if nx < 64 else VLA, T - 0.03, dd * 1.04, nx, 88, 78, 100, ex)
-                                if v == 1: w.nota(TROMBONE, T, dd, nx - 12 if nx > 58 else nx, 84, 74, 90, ex)
+                                w.nota(CEL, T - 0.03, dd * 1.04, nx, 92, 78, 100, ex)
+                                if v == 1: w.nota(TROMBONE, T, dd, nx, 88, 74, 92, ex); w.nota(FAGOTE, T, dd, nx - 12 if nx > 58 else nx, 78, 90, 84, ex)
                             elif inst == 'flute':
-                                m.nota(FLAUTA, T, dd * 1.02, nx, ve, 58, 110, ex)
-                                if v == 1:
-                                    w.nota(VLN, T - 0.05, dd * 1.04, nx, 88, 40, 100, ex); w.nota(OBOE, T, dd, nx, 70, 80, 78, ex)
+                                m.nota(CLARINETE, T, dd * 1.02, nx, ve, 58, 110, ex)
+                                w.nota(FAGOTE, T, dd * 1.0, nx - 12 if nx > 57 else nx, 70, 76, 86, ex)
+                                if v == 1: w.nota(CELLO_SOLO, T - 0.05, dd * 1.04, nx, 90, 42, 100, ex)
                             elif inst == 'strings':
-                                m.nota(VLN if dd * spb > 0.5 else VLNF, T - 0.04, dd * 1.05, nx, ve, 42, 110, ex)
-                                w.nota(VLA, T - 0.04, dd * 1.05, nx - 12, 90, 80, 100, ex)
-                                if v == 1: w.nota(TROMPA, T, dd, nx - 12, 78, 60, 86, ex)
+                                m.nota(VLA if dd * spb > 0.5 else VLAF, T - 0.04, dd * 1.05, nx, ve, 46, 110, ex)
+                                w.nota(CEL, T - 0.04, dd * 1.05, nx, 94, 80, 100, ex)
+                                if v == 1: w.nota(TROMPA, T, dd, nx, 82, 60, 90, ex); w.nota(BXO, T - 0.04, dd, nx - 12, 80, 88, 84, ex)
                             elif inst == 'piano':
-                                m.nota(PIANO, T, dd * 1.6, nx, ve - 14, 62, 112)
-                                if v == 1: m.nota(PIANO, T, dd * 1.6, nx + 12, ve - 30, 66, 100); w.nota(CELLO_SOLO, T, dd, nx - 12, 80, 76, 100, (60, 104, 70))
+                                m.nota(PIANO, T, dd * 1.9, nx, ve - 16, 62, 112); m.nota(PIANO, T, dd * 1.9, nx - 12, ve - 34, 70, 100)
+                                if v == 1: w.nota(CELLO_SOLO, T, dd, nx, 82, 76, 100, (56, 104, 66))
                             elif inst == 'choir':
-                                m.nota(CORO_A if l.get('vow') != 'o' else CORO_O, T - 0.05, dd * 1.03, nx, ve, 60, 110, ex)
-                                w.nota(VLN if nx >= 60 else VLA, T - 0.05, dd * 1.03, nx, 84, 44, 90, ex)
-                            else:   # solo (era guitarra/sintetizador): violinos em oitava, trompete e guitarra
+                                m.nota(CORO_O, T - 0.05, dd * 1.03, nx, ve, 60, 110, ex)
+                                w.nota(VLA if nx >= 60 else CEL, T - 0.05, dd * 1.03, nx, 84, 44, 90, ex)
+                            else:   # solo das batalhas: violas e violoncelos, trompas e a guitarra grave
                                 rapido = dd * spb < 0.4
-                                m.nota(VLNF if rapido else VLN, T - (0 if rapido else 0.04), dd, nx, 112, 42, 110, ex)
-                                m.nota(VL2F if rapido else VL2, T - (0 if rapido else 0.04), dd, nx - 12, 106, 82, 100, ex)
-                                g = S.setdefault('soloG', Secao('soloG', MESA['melodia'][1] - 4.5, envio=0.3, amp=16, pan=0.12)); g.nota(SOLO, T, dd, nx - 12 if nx > 76 else nx, 108, 64, 112)
-                                if v == 1 or not laco or nb >= 32: w.nota(TROMPETE, T, dd, nx - 12 if nx > 79 else nx, 98, 56, 92, ex)
+                                m.nota(VLAF if rapido else VLA, T - (0 if rapido else 0.04), dd, nx, 114, 44, 112, ex)
+                                m.nota(CELF if rapido else CEL, T - (0 if rapido else 0.04), dd, nx, 108, 84, 104, ex)
+                                w.nota(TROMPA, T, dd, nx, 104, 58, 96, ex)
+                                g = S.setdefault('soloG', Secao('soloG', MESA['melodia'][1] - 3.5, envio=0.3, amp=18, pan=0.12)); g.nota(SOLO, T, dd, nx, 108, 64, 112)
+                                if v == 1 or not laco or nb >= 32: w.nota(TROMBONE, T, dd, nx, 100, 72, 96, ex); sec('altos', envio=0.5, hp=200).nota(VL2F if rapido else VL2, T, dd, nx + 12, 82, 40, 90, ex)
                     tt += d; j += 1
                     if not l.get('repeat') and j >= len(mel): break
             elif t == 'hits':
@@ -468,7 +490,9 @@ def monta(nome, tr):
                     ve = int(100 * min(1.2, h[4] if len(h) > 4 and h[4] else 1)); T = o + b * bb + bt
                     if oq == 'bell':
                         for n in ns:
-                            nt = midi(n); sec('sinos', envio=0.65, hp=120).nota(SINO if nt >= 55 else SINO_IGREJA, T, 5, nt if nt >= 55 else nt + 12, ve - 10, 70, 100)
+                            nt = midi(n)
+                            while nt > 55: nt -= 12
+                            sec('sinos', envio=0.9, hp=90, lp=1500).nota(SINO_IGREJA, T, 6, nt, ve - 16, 70, 100)
                     elif oq == 'guitar':
                         for lado in ('guitE', 'guitD'):
                             for n in ns: sec(lado, envio=0.12, pan=-0.82 if lado == 'guitE' else 0.82, amp=22, sala='sala').nota(GUIT, T, l.get('dur', 2) / spb, midi(n), 108, 64, 110)
@@ -480,6 +504,13 @@ def monta(nome, tr):
                     else:
                         for n in ns: sec('dobra', envio=0.5).nota(CORO_A, T, l.get('dur', 2) / spb, midi(n), 90, 64, 100)
     extras(nome, tr, S, sec, voltas, Lb, bb, nb, ac, fundos, satb, trompas3, metal, spb, raiz)
+    if laco:
+        dur = voltas * Lb * spb; semente = sum(ord(c) for c in nome); ton = 24 + fundos[0][0] + DESCE; ton += 12 if ton < 31 else 0
+        sec('zumbido', envio=0.25, hp=38).pronto = lambda total: zumbido(dur, total, ton, semente)
+        g = np.random.default_rng(semente); passo = (8 if not metal else 16) * bb * spb
+        sec('gemido', envio=0.8, hp=110).pronto = lambda total: gemido([(max(0, (k + 1) * passo - g.uniform(4.5, 7)), 38 + (fundos[0][0] + DESCE) % 12) for k in range(int(dur / passo))], total, semente + 1)
+        if not metal and 'vento' not in S:
+            sec('vento', envio=0.5).vento = [(k * 11.0 + g.uniform(0, 5), g.uniform(.7, 1.2)) for k in range(int(dur / 11))]
     return S, voltas * Lb * spb, laco
 
 
@@ -496,12 +527,12 @@ def extras(nome, tr, S, sec, voltas, Lb, bb, nb, ac, fundos, satb, trompas3, met
                 # ostinato em semicolcheias (violinos e violas), mais alto na segunda volta
                 if segunda or i >= nb // 2:
                     s = sec('ostinato', envio=0.25, hp=45)
-                    base = 60 + r if r < 8 else 48 + r
+                    base = 48 + r if r < 8 else 36 + r
                     des = [0, 7, 12, 7, 12 + q[1], 12, 7, 12] if i % 2 == 0 else [0, 7, 12, 7, 12 + q[1], 12 + 7, 12 + q[1], 12]
                     div = 4 if tr['bpm'] < 135 else 2
                     for k in range(bb * div):
                         nt = base + des[k % 8]
-                        s.nota(VLNF if nt >= 62 else VLAF, o + i * bb + k / div, 0.8 / div, nt, 96 if k % div == 0 else 74, 40 if nt >= 62 else 74, 96)
+                        s.nota(VLAF if nt >= 57 else CELF, o + i * bb + k / div, 0.8 / div, nt, 98 if k % div == 0 else 74, 44 if nt >= 57 else 80, 96)
                 # metais marcam a harmonia
                 s = sec('metais', envio=0.45, hp=70)
                 if segunda:
@@ -509,10 +540,10 @@ def extras(nome, tr, S, sec, voltas, Lb, bb, nb, ac, fundos, satb, trompas3, met
                     s.nota(TROMBONE, o + i * bb, bb * 0.9, raiz(i, 2) + (12 if r < 4 else 0), 96, 76, 100, (112, 112, 76)); s.nota(TUBA, o + i * bb, bb * 0.9, raiz(i, 1) + 12, 92, 80, 90, (112, 108, 70))
                 elif i % 4 == 0:
                     for k in range(3): s.nota(METAIS, o + i * bb, 0.9, trompas3[i][k], 108, 60, 100)
-                if i % 8 == 0: sec('pratos', envio=0.35, hp=300).nota(KIT, o + i * bb, 4, 49 if i % 16 else 57, 104, 46, 110)
+                if i % 8 == 0: sec('pratos', envio=0.45, hp=250, lp=5000).nota(KIT, o + i * bb, 4, 49 if i % 16 else 57, 84, 46, 110)
             else:
                 # contracanto do violoncelo na segunda volta: terça do acorde, depois a nota mais perto do próximo
-                if v == 1 and nome not in ('origem', 'primeiroMundo', 'entre'):
+                if v == 1 and nome not in ('primeiroMundo', 'entre'):
                     s = sec('contra', envio=0.45, hp=60)
                     a = satb[i][1] - (12 if satb[i][1] > 60 else 0); prox = satb[(i + 1) % nb][1] - (12 if satb[(i + 1) % nb][1] > 60 else 0)
                     tons = [n for n in range(43, 65) if (n - r) % 12 in q]
@@ -521,10 +552,37 @@ def extras(nome, tr, S, sec, voltas, Lb, bb, nb, ac, fundos, satb, trompas3, met
         # respiração no fim de cada 8 compassos: prato que cresce
         for i in range(7, nb, 8):
             if voltas == 2 or metal:
-                sec('pratos', envio=0.4, hp=300).nota(PRATO_REV, o + (i + 1) * bb - 1.35 / spb, 1.35 / spb, 60, 84 if metal else 62, 64, 100)
+                sec('pratos', envio=0.5, hp=200, lp=3200).nota(PRATO_REV, o + (i + 1) * bb - 1.35 / spb, 1.35 / spb, 60, 84 if metal else 66, 64, 100)
 
 
 ALVO = {'batalha': -14.5, 'chefe': -14.0, 'reiVazio': -15.0, 'guerraMundos': -15.0, 'espinhos': -16.5, 'guerra': -16.5, 'reino': -15.5, 'valdora': -16.0, 'vitoria': -13.5, 'gameover': -16.0, 'fortaleza': -17.0}
+
+
+def zumbido(dur, total, tonica, seed):
+    """pedal grave que nunca para: dentes de serra desafinados num filtro que respira. Todas as
+    frequências fecham um número inteiro de voltas no laço, então a emenda não aparece"""
+    r = np.random.default_rng(seed); L = int(round(dur * SR)); t = np.arange(L) / SR; T = L / SR; q = lambda f: max(1, round(f * T)) / T
+    f0 = 440 * 2 ** ((tonica - 69) / 12); x = np.zeros((L, 2)); lfo = lambda n, fase: 0.5 + 0.5 * np.sin(2 * np.pi * q(n) * t + fase)
+    for k in range(1, 26):          # soma de harmônicos, cada um com um passeio próprio de volume
+        f = f0 * k
+        if f > 1500: break
+        for c in (0, 1):
+            corte = 260 + 420 * lfo(1 / 17, 1.3 * c) * lfo(1 / 41, 0.7); g = 1 / k * 1 / np.sqrt(1 + (f / corte) ** 4)
+            x[:, c] += g * (0.55 + 0.45 * lfo(1 / r.uniform(7, 19), r.uniform(0, 6.28))) * (np.sin(2 * np.pi * q(f) * t + r.uniform(0, 6.28)) + 0.7 * np.sin(2 * np.pi * q(f * (1.004 + .001 * c)) * t + r.uniform(0, 6.28)))
+    return np.pad(x, ((0, max(0, int(total * SR) - L)), (0, 0)))[:int(total * SR)].astype(np.float32)
+
+
+def gemido(eventos, total, seed):
+    """metal velho cedendo, ao longe: parciais tortos que incham, escorregam e somem"""
+    r = np.random.default_rng(seed); n = int(total * SR); x = np.zeros((n, 2), np.float32)
+    for t0, tom in eventos:
+        d = r.uniform(3.8, 5.6); m = int(d * SR); t = np.arange(m) / SR; e = np.sin(np.linspace(0, np.pi, m)) ** 2 * np.exp(-np.linspace(0, 1.2, m)); y = np.zeros((m, 2))
+        for p in r.uniform(1.0, 7.5, 9):
+            f = 440 * 2 ** ((tom - 69) / 12) * p * 2 ** (-r.uniform(.02, .12) * t / d); s = np.sin(2 * np.pi * np.cumsum(f) / SR + r.uniform(0, 6.28)) * (1 + .5 * np.sin(2 * np.pi * r.uniform(3, 9) * t)); a = r.uniform(.2, .8)
+            y += np.stack([s * a, s * (1 - a)], 1) / p ** .7
+        a = int(t0 * SR); k = min(m, n - a)
+        if k > 0: x[a:a + k] += (y * e[:, None])[:k].astype(np.float32)
+    return filtra(x, sos('lowpass', 1300)).astype(np.float32)
 
 
 def vento(sec, total_s):
@@ -532,44 +590,52 @@ def vento(sec, total_s):
     for t0, g in getattr(sec, 'vento', []):
         d = 5.0; m = int(d * SR); a = int(t0 * SR); m = min(m, n - a)
         if m <= 0: continue
-        r = rng.standard_normal((int(d * SR), 2)); f = rng.uniform(500, 1100)
+        r = rng.standard_normal((int(d * SR), 2)); f = rng.uniform(260, 620)
         r = signal.sosfilt(signal.butter(2, [f * 0.6, f * 1.7], 'bandpass', fs=SR, output='sos'), r, axis=0)
         e = np.sin(np.linspace(0, np.pi, int(d * SR))) ** 2
         x[a:a + m] += (r * e[:, None])[:m].astype(np.float32) * g
     return x
 
 
+MED = {}
+
+
 def mixa(nome):
+    MED.clear()
     tr = P[nome]
     S, dur, laco = monta(nome, tr)
     cauda = 7.0 if laco else tr.get('tail', 4) + 1.5
     total = dur + cauda
-    rev = min(4.2, 1.6 + tr.get('reverb', 3) * 0.42); brilho = 1.0
+    rev = min(4.8, (1.6 + tr.get('reverb', 3) * 0.42) * 1.12); brilho = 0.62
     hall, quarto = sala(rev, brilho, 3), sala(0.9, 1.2, 5, pre=0.008)
     n = int(total * SR); seco = np.zeros((n, 2)); ebs = {'hall': np.zeros((n, 2)), 'sala': np.zeros((n, 2))}
     info = []
     for s in S.values():
-        x = render(s, tr['bpm'], total) if s.nome != 'vento' else vento(s, total)
+        x = s.pronto(total) if hasattr(s, 'pronto') else render(s, tr['bpm'], total) if s.nome != 'vento' else vento(s, total)
         if s.amp: x = amplificador(x, s.amp)
         if s.hp: x = filtra(x, sos('highpass', s.hp))
         if s.lp: x = filtra(x, sos('lowpass', s.lp))
-        if s.nome == 'cordas': x = filtra(x, pico(300, -2, 0.8), prateleira(6500, 2.0))
+        if s.nome == 'cordas': x = filtra(x, pico(300, -1.5, 0.8), prateleira(4500, -4.0))
         if s.nome == 'baixo' and s.alvo > -22: x = np.tanh(x / (np.max(np.abs(x)) + 1e-9) * 2.2)
-        if s.nome == 'bateria': x = filtra(x, pico(65, 3, 1.0), pico(380, -4, 0.9), pico(4200, 2.5, 0.8)); 
-        if s.nome == 'melodia': x = filtra(x, pico(2600, 1.5, 0.8))
+        if s.nome == 'bateria': x = filtra(x, pico(65, 3, 1.0), pico(380, -3, 0.9), prateleira(6000, -7.0))
+        if s.nome == 'melodia': x = filtra(x, pico(950, 2.0, 0.8), prateleira(4500, -3.0))
         nv = nivel(x)
         if nv < -90: continue
         g = 10 ** ((s.alvo - nv) / 20); x = x * g
         if s.nome == 'bateria': x = compressor(x, -20, 3, 0.012, 0.14) * 1.35
         x = panorama(x, s.pan); info.append('%s %.0f' % (s.nome, nv))
         seco += x; ebs[s.sala] += x * s.envio
+        if os.environ.get('MEDE'): MED.setdefault('mel' if s.nome in ('melodia', 'dobra', 'soloG', 'altos') else 'fundo', np.zeros(n)); MED['mel' if s.nome in ('melodia', 'dobra', 'soloG', 'altos') else 'fundo'] += x.mean(1)
+    if os.environ.get('MEDE') and 'mel' in MED:
+        fb = lambda q: signal.sosfilt(signal.butter(2, [350, 2500], 'bandpass', fs=SR, output='sos'), q); a, b = fb(MED['mel']), fb(MED['fundo']); B = SR // 2; k = len(a) // B; pa = (a[:k * B].reshape(k, B) ** 2).mean(1); pb = (b[:k * B].reshape(k, B) ** 2).mean(1); tq = pa > pa.max() * .03
+        print('   %s: melodia em relação ao fundo, no alto-falante: %+.1f dB (pior trecho %+.1f)' % (nome, 10 * np.log10(pa[tq].mean() / pb[tq].mean()), 10 * np.log10(np.percentile(pa[tq] / (pb[tq] + 1e-12), 15))), flush=True)
     m = seco + 0.9 * filtra(convolui(ebs['hall'], hall), sos('highpass', 150)) + 0.8 * filtra(convolui(ebs['sala'], quarto), sos('highpass', 160))
     if laco:
         L = int(round(dur * SR)); y = m[:L].copy(); r = m[L:L + int(cauda * SR)]; y[:len(r)] += r
         y = np.concatenate([y, y])
     else:
         y = m; L = len(y)
-    y = filtra(y, sos('highpass', 28), pico(250, -1.5, 0.7), prateleira(9000, 2.0))
+    y = filtra(y, sos('highpass', 28), pico(250, -1.0, 0.7), pico(3000, -2.0, 0.8), prateleira(6500, -5.0))
     y = compressor(y, -20 + 0, 1.8, 0.03, 0.3)
     alvo = ALVO.get(nome, -18.5)
     for _ in range(2):   # acerta o volume final com o limitador ligado

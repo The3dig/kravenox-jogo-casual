@@ -13,6 +13,17 @@ toca: antes era um sintetizador do navegador, agora é uma orquestra de verdade
    `godot/musica/*.ogg` (apps) e `site-musicas/*.m4a` (navegador).
 4. `python3 efeitos.py pasta`: os efeitos sonoros de `godot/sons`.
 
+## Versão sombria (23/12/2026)
+
+O Rone pediu "ar mais sombrio pras músicas e efeitos". `sombrio.py` muda a harmonia
+(temas alegres para o tom menor, acordes escuros, três semitons abaixo, mais lento) e,
+rodado sozinho, mostra os acordes de cada faixa e onde a melodia raspa num acorde.
+`orquestra.py` já toca essa versão; a mesa (`MESA`) guarda o volume de cada naipe.
+`efeitos.py` faz os efeitos: nada de sino agudo; o volume é medido como o alto-falante
+do celular toca (acima de 300 Hz). `mede.py` acusa apito agudo, e `confere_musica.py`
+compara duas gravações (brilho, tom, emenda do laço). `espectro.py` desenha os sons.
+
 No navegador a música não vai dentro do pacote do jogo: `versionar.py` põe os
 arquivos ao lado da página e `musica-web.js` toca um por vez. As versões antigas
-estão em `versoes-antigas/musicas-2026-11` e `sons-2026-11`.
+estão em `versoes-antigas/musicas-2026-11` e `sons-2026-11`, `musicas-2026-12-22` e
+`sons-2026-12-22`.

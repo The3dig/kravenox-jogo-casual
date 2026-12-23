@@ -54,7 +54,7 @@ func _initialize() -> void:
 			"derrota_r": j.comecar_capitulo(20); j.pagina = {}; j.escolha = {}; j.prog["fragmentos"] = 2; j.onda = 4; j.prog["raiva"] = {"cap": "normal20", "n": 2}; j.estado = "derrota"; j.premio_fim = 3; j.t_fim = 5.0; j.bonus_res = ""; j.msg_t = 0.0
 			"derrota_m": j.comecar_capitulo(20); j.pagina = {}; j.escolha = {}; j.prog["fragmentos"] = 400; j.onda = 4; j.prog["raiva"] = {"cap": "normal20", "n": 5}; j.estado = "derrota"; j.premio_fim = 3; j.t_fim = 5.0; j.bonus_res = ""; j.msg_t = 0.0
 			"loja_troca": j.comecar_capitulo(14); j.pagina = {}; j.escolha = {}; monta(); j.trocas_gratis = 0; j.trocas_pagas = 4; j.essencia = 63; j.msg_t = 0.0
-			"notas_n": j.prog["notas_vistas"] = "2026-12-23f"; j.ir_para("inicio"); j.t_tela = 9.0; j.checar_novidades(); j.popup["t"] = 3.0; print("NOTAS ", j.popup.get("titulo", "nenhum"))
+			"notas_n": j.prog["notas_vistas"] = arg("vista", "2026-12-23f"); j.ir_para("inicio"); j.t_tela = 9.0; j.checar_novidades(); j.popup["t"] = 3.0; print("NOTAS ", j.popup.get("titulo", "nenhum"))
 			"ficha_coisa", "ficha_reivazio", "ficha_devorador":
 				var tp := t.substr(6)
 				for q in j.MONSTROS: j.prog["vistos"][q] = true

@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://dps7uelodxd3x"
-path="res://.godot/imported/corte.wav-f3cc8a144f5f07311d5a154d36e6e6f9.sample"
+uid="uid://dqsj8rqoyp75v"
+path="res://.godot/imported/cura.wav-cde6c0f6fc32f154a0fb7567eceddfd9.sample"
 
 [deps]
 
-source_file="res://sons/corte.wav"
-dest_files=["res://.godot/imported/corte.wav-f3cc8a144f5f07311d5a154d36e6e6f9.sample"]
+source_file="res://sons/cura.wav"
+dest_files=["res://.godot/imported/cura.wav-cde6c0f6fc32f154a0fb7567eceddfd9.sample"]
 
 [params]
 

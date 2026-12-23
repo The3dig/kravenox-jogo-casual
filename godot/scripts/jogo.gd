@@ -20,7 +20,7 @@ var OX := 57.0
 var OY := 200.0
 var LOJA_Y := 600.0      # onde começa o painel da loja: ALT - 220
 const NIVEL_MAX := 5
-const VERSAO := "2026-12-23i"   # aparece em Ajustes: diz qual versão está no aparelho
+const VERSAO := "2026-12-23j"   # aparece em Ajustes: diz qual versão está no aparelho
 const FASES := 4             # ondas por capítulo; a 4ª tem chefe
 const DANO_MONSTROS := 1.12
 const ABISMO_VIDA := 2.05   # 14/11: o Abismo estava fácil (ficou fora do reforço dos capítulos)
@@ -417,7 +417,15 @@ const TRILHAS_EM_LACO := ["abismo", "batalha", "chefe", "espinhos", "reino"]
 # Uma trilha do RPG por mundo: toca na tela inicial, no mapa e entre as ondas.
 const MUSICA_MUNDO := ["abismo", "floresta", "antigo", "valdora", "primeiro", "origem", "alem", "guerra", "reiVazio",
 	"guerraMundos", "primeiroMundo", "entre", "cidade", "biblioteca", "fortaleza", "estrelas", "semNome", "aster", "vale"]
-const EFEITOS := ["acerto", "corte", "raio", "esmagamento", "dano", "gema", "chefe", "nivel", "thornox", "toque", "estrela", "fusao", "estouro", "onda"]
+const EFEITOS := ["acerto", "corte", "raio", "esmagamento", "dano", "gema", "chefe", "nivel", "thornox", "toque", "estrela", "fusao", "estouro", "onda",
+	"colocar", "cura", "fonte", "escudo"]
+# 23/12: os que mais se repetem na luta têm variações (corte1, corte2...), sorteadas sem repetir a última.
+const VARIACOES := {"corte": 3, "acerto": 3, "raio": 2}
+# Tempo mínimo (ms) entre dois iguais. O Rone achou chato o som que tocava a cada
+# passada: os poderes que só curam, rendem ou protegem quase não se ouvem.
+const SOM_ESPERA := {"cura": 900, "fonte": 700, "escudo": 900, "corte": 110, "acerto": 90, "raio": 160, "esmagamento": 220, "gema": 90, "dano": 140, "estouro": 400}
+var cansaco := {}   # som -> [quanto já tocou, quando]
+var ultima_var := {}
 var musica: AudioStreamPlayer
 var faixa := ""
 var som_ligado := true
@@ -498,7 +506,13 @@ func preparar_som() -> void:
 	musica = AudioStreamPlayer.new()
 	add_child(musica)
 	for n in EFEITOS:
-		efeitos_som[n] = load("res://sons/%s.wav" % n)
+		var lista := []
+		if VARIACOES.has(n):
+			for k in VARIACOES[n]:
+				lista.append(load("res://sons/%s%d.wav" % [n, k + 1]))
+		else:
+			lista.append(load("res://sons/%s.wav" % n))
+		efeitos_som[n] = lista
 	for _i in 10:
 		var v := AudioStreamPlayer.new()
 		add_child(v)
@@ -519,11 +533,15 @@ func volume_db_musica() -> float:
 	return -5.0 + linear_to_db(maxf(0.001, vol_musica / 100.0))
 
 
+func volume_db_efeitos() -> float:
+	return -7.0 + linear_to_db(maxf(0.001, vol_efeitos / 100.0))
+
+
 func aplicar_volumes() -> void:
 	som_ligado = not mudo and vol_musica > 0
 	efeitos_ligados = not mudo and vol_efeitos > 0
 	for v in vozes:
-		v.volume_db = -7.0 + linear_to_db(maxf(0.001, vol_efeitos / 100.0))
+		v.volume_db = volume_db_efeitos()
 	if js_musica != null:
 		js_musica.volume(db_to_linear(volume_db_musica()) if som_ligado else 0.0)
 	if not som_ligado:
@@ -577,13 +595,24 @@ func som(nome: String, tom := 1.0) -> void:
 	if robo or not efeitos_ligados or not efeitos_som.has(nome):
 		return
 	var t_ms := Time.get_ticks_msec()
-	if t_ms - int(ultimo_som.get(nome, -1000)) < 70:
+	if t_ms - int(ultimo_som.get(nome, -10000)) < int(SOM_ESPERA.get(nome, 70)):
 		return
 	ultimo_som[nome] = t_ms
+	# quanto mais o mesmo som se repete, mais baixo ele fica (some a sensação de máquina)
+	var q := 0.0
+	if cansaco.has(nome):
+		q = maxf(0.0, float(cansaco[nome][0]) - (t_ms - int(cansaco[nome][1])) / 900.0)
+	cansaco[nome] = [minf(q + 1.0, 8.0), t_ms]
+	var lista: Array = efeitos_som[nome]
+	var k := 0
+	if lista.size() > 1:
+		k = (int(ultima_var.get(nome, 0)) + 1 + randi() % (lista.size() - 1)) % lista.size()
+		ultima_var[nome] = k
 	for v in vozes:
 		if not v.playing:
-			v.stream = efeitos_som[nome]
-			v.pitch_scale = tom * randf_range(0.96, 1.05)
+			v.stream = lista[k]
+			v.volume_db = volume_db_efeitos() - minf(8.0, maxf(0.0, q - 1.0) * 1.6)
+			v.pitch_scale = tom * randf_range(0.95, 1.05)
 			v.play()
 			return
 
@@ -2035,8 +2064,9 @@ func ativar(i: int, repete := false) -> void:
 				tiros.append({"p": k, "v": Vector2.from_angle(a + d) * 480, "dano": d_r, "fura": 99,
 					"vida": 1.4, "cor": Color8(220, 30, 90), "r": 12.0 if "Fenda Elétrica" in sins else 9.0, "acertos": [], "golpe": golpe.duplicate()})
 		"cristal":
-			som("gema")
 			var cura := 4 + 3 * nv
+			if hp < hp_max:
+				som("cura")
 			hp = minf(hp_max, hp + cura)
 			texto_voa(k + Vector2(0, -40), "+%d" % cura, Color8(90, 220, 160))
 			anel(k, 10, 50, 0.3, Color8(90, 220, 160))
@@ -2057,7 +2087,7 @@ func ativar(i: int, repete := false) -> void:
 		"escudo":
 			var teto := 20.0 + 20.0 * nv
 			if escudo < teto:
-				som("nivel")
+				som("escudo")
 				var ganho := minf(4.0 + 4.0 * nv, teto - escudo)
 				escudo += ganho
 				texto_voa(k + Vector2(0, -44), "+%d escudo" % int(ganho), AZUL)
@@ -2068,7 +2098,7 @@ func ativar(i: int, repete := false) -> void:
 			var e := nv * (2 if "Raio Faminto" in sins else 1) + (nv + 4 if lend else 0)
 			var veio := rende("fonte%d" % i, e, e * FONTE_USOS)
 			if veio > 0:
-				som("gema")
+				som("fonte")
 				essencia += veio
 				texto_voa(k + Vector2(0, -40), "+%d" % veio, OURO)
 				if int(rendeu["fonte%d" % i]) >= e * FONTE_USOS:
@@ -3034,9 +3064,11 @@ func clique_quadro(i: int) -> void:
 		var li: int = selec[1]
 		var iid: String = loja[li]
 		var custo := preco(iid)
+		var vazio: bool = quadros[i] == null
 		if essencia >= custo and colocar(i, {"id": iid, "nv": 1}):
 			essencia -= custo
-			som("gema")
+			if vazio:
+				som("colocar")   # quando funde, colocar() já toca o som de fundir
 			loja[li] = null
 		elif essencia >= custo:
 			aviso("Quadro ocupado (só funde item igual e de mesmo nível)")
@@ -3051,11 +3083,13 @@ func clique_quadro(i: int) -> void:
 		if q == null:
 			quadros[i] = item
 			quadros[de] = null
+			som("toque")
 		elif colocar(i, item.duplicate()):
 			quadros[de] = null
 		else:
 			quadros[i] = item   # troca de lugar
 			quadros[de] = q
+			som("toque")
 		return
 	if q != null:
 		selec = ["quadro", i]
@@ -6713,8 +6747,9 @@ func ontem() -> String:
 # Ao chegar à tela inicial: presente de quem voltou depois de muito tempo e
 # o aviso de cada novidade liberada (uma por vez).
 # Uma vez por versão grande, quem já jogava vê a lista do que mudou.
-const NOTAS_VERSAO := "2026-12-23i"
+const NOTAS_VERSAO := "2026-12-23j"
 const NOTAS := [   # [versão em que entrou, ícone, texto], da mais nova para a mais velha
+	["2026-12-23j", "som", "Som mais sombrio: músicas regravadas e efeitos novos na luta"],
 	["2026-12-23i", "caveira", "Todos os monstros e chefes refeitos, do jeito que o livro descreve"],
 	["2026-12-23i", "modos", "Colosso: o Gigante do Vazio agora é uma montanha viva"],
 	["2026-12-23i", "dado", "Loja mais justa: cada troca seguida custa 1 a mais, e a Fonte seca depois de 5 passadas"],
@@ -6725,7 +6760,6 @@ const NOTAS := [   # [versão em que entrou, ícone, texto], da mais nova para a
 	["2026-12-23", "modos", "Horda, Colosso, Refúgio e Caçada com níveis sem fim"],
 	["2026-12-23", "estrelaOuro", "Estrelas nos capítulos: a cada 12, um Baú das Estrelas"],
 	["2026-12-23", "batalha", "Monstros e chefes novos, vindos do livro"],
-	["2026-12-23", "som", "Músicas com orquestra e volumes separados"],
 	["2026-12-23", "passe", "Passe do Cisma: temporada 2, O Eco das Estrelas"],
 ]
 
@@ -6758,7 +6792,7 @@ func avisar_temporada() -> bool:
 
 func notas_novas() -> Array:
 	var vista := str(prog.get("notas_vistas", ""))
-	return NOTAS.filter(func(n): return str(n[0]) > vista).map(func(n): return [n[1], n[2]])
+	return NOTAS.filter(func(n): return str(n[0]) > vista).slice(0, 6).map(func(n): return [n[1], n[2]])   # as seis mais novas: mais que isso não cabe na tela
 
 
 func checar_novidades() -> void:
@@ -7894,7 +7928,7 @@ func clique_refugio(p: Vector2) -> void:
 					esp["porta_max"] *= 1.5
 					esp["porta"] = esp["porta_max"]
 					esp["quebrada"] = false
-					som("nivel")
+					som("fusao")
 					aviso("Porta reforçada!", 2.0)
 				else:
 					aviso("Essência insuficiente")
@@ -7907,7 +7941,7 @@ func clique_refugio(p: Vector2) -> void:
 				if essencia >= c:
 					essencia -= c
 					esp["slots"][i] = {"id": esp["sel"], "nv": 1, "t": 0.3}
-					som("gema")
+					som("colocar")
 				else:
 					aviso("Essência insuficiente")
 			elif int(s["nv"]) < NIVEL_MAX:
@@ -7915,7 +7949,7 @@ func clique_refugio(p: Vector2) -> void:
 				if essencia >= c:
 					essencia -= c
 					s["nv"] += 1
-					som("nivel")
+					som("fusao")
 					aviso("%s nível %d" % [ITENS[s["id"]]["nome"], s["nv"]])
 				else:
 					aviso("Melhorar custa %d" % c)

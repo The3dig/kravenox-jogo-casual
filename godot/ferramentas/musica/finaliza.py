@@ -10,7 +10,7 @@ import orquestra as o
 from orquestra import SR
 W, OG, M4 = sys.argv[1:4]; nomes = sys.argv[4:]
 FAIXAS = [(40, 120), (120, 300), (300, 800), (800, 2000), (2000, 5000), (5000, 12000)]
-ALVO = np.array([0, -2.5, -5.5, -11.0, -20.5, -33.0])
+ALVO = np.array([1.0, -1.0, -4.2, -13.4, -27.0, -43.0])   # 23/12: era [0, -2.5, -5.5, -11, -20.5, -33]; menos agudo, mais fundo
 CENTRO = [75, 190, 490, 1265, 3160, 7700]
 os.makedirs(OG, exist_ok=True); os.makedirs(M4, exist_ok=True)
 
@@ -32,7 +32,7 @@ for n in nomes:
     alvo = o.ALVO.get(n, -18.0)
     for _ in range(2): y = o.limitador(y * 10 ** ((alvo - o.lufs(y)) / 20), 0.87)
     y = y[-L:] if laco else y
-    b1 = bandas(y); t = f'/tmp/fin_{n}.wav'
+    b1 = bandas(y); t = f'{OG}/_{n}.wav'
     wavfile.write(t, SR, (np.clip(y, -1, 1) * 32767).astype(np.int16))
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', t, '-c:a', 'libvorbis', '-q:a', '3', f'{OG}/{n}.ogg'], check=True)
     if laco:
