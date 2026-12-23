@@ -26,7 +26,7 @@ conversa nova sem perder nada. Leia inteiro antes de mexer.
 
 | Repositório | O que tem | Branch |
 |---|---|---|
-| `The3dig/kravenox-jogo-casual` | **o jogo** (Godot 4.5 em `godot/`) | `claude/kravenox-ultima-fogueira` (ainda não foi para a `main`) |
+| `The3dig/kravenox-jogo-casual` | **o jogo** (Godot 4.7.2 em `godot/`) | `claude/new-session-7fm2ni` (ainda não foi para a `main`) |
 | `The3dig/kravenox-jogar` | o site publicado (GitHub Pages): raiz = Cratera do Cisma, `rpg/`, `plataforma/`, `quadros/` = este jogo | `main` (publicação direta) |
 | `The3dig/kravenox` | livro, universo, artes, Cratera do Cisma (fonte) | `claude/jogos-offline` (falta juntar na `main`) |
 | `The3dig/Gibi-kravenox-` | bíblia e roteiros do gibi | só leitura |
@@ -34,11 +34,13 @@ conversa nova sem perder nada. Leia inteiro antes de mexer.
 - Jogar no navegador: https://the3dig.github.io/kravenox-jogar/quadros/
 - App de iPhone (.ipa, sem assinatura): https://github.com/The3dig/kravenox-jogo-casual/releases/tag/app-iphone
   (montado sozinho pelo workflow `.github/workflows/app-iphone.yml` a cada push em `godot/**`).
+- App de Android de teste (.apk): https://github.com/The3dig/kravenox-jogo-casual/releases/tag/app-android
+  (montado sozinho por `.github/workflows/app-android.yml`, Android 16 / API 36).
 
 ## O jogo hoje
 
 Tudo em `godot/scripts/jogo.gd` (um nó só, desenho em `_draw()`).
-Versão atual em Ajustes: **2026-12-08a** (códigos de beta tester por pessoa: godot/ferramentas/codigo_beta.py) (português e inglês: dicionário em godot/dados/en.json, função tx()) (Loja do Apoiador: 7 toques na versão em Ajustes liberam tudo para testar) (constante `VERSAO`).
+Versão atual em Ajustes: **2026-12-23a** (códigos de beta tester por pessoa: godot/ferramentas/codigo_beta.py) (português e inglês: dicionário em godot/dados/en.json, função tx()) (Loja do Apoiador: 7 toques na versão em Ajustes liberam tudo para testar) (constante `VERSAO`).
 Branch de trabalho desde 9/11: `claude/new-session-7fm2ni` (saiu da
 `claude/kravenox-ultima-fogueira`).
 
@@ -124,11 +126,11 @@ se a `main` do `kravenox-jogar` tiver mudado, juntar com merge (sem forçar).
 Ferramentas usadas na nuvem (baixar de novo numa sessão nova):
 
 ```sh
-# Godot 4.5 (Linux)
-curl -sSL -o g.zip https://github.com/godotengine/godot/releases/download/4.5-stable/Godot_v4.5-stable_linux.x86_64.zip && unzip g.zip
-# modelo de exportação Web (só ele, sem baixar o pacote de 1,3 GB)
-python3 godot/ferramentas/baixar_modelo.py web_nothreads_release.zip ~/.local/share/godot/export_templates/4.5.stable
-GD=./Godot_v4.5-stable_linux.x86_64
+# Godot 4.7.2 (Linux)
+curl -sSL -o g.zip https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip && unzip g.zip
+# modelos de Android (o da Web já está no repositório: godot/motor-web/web_nothreads_release.zip)
+python3 godot/ferramentas/baixar_modelo.py android_debug.apk,android_release.apk ~/.local/share/godot/export_templates/4.7.2.stable
+GD=./Godot_v4.7.2-stable_linux.x86_64
 cd godot && $GD --headless --import        # depois de mudar artes
 ```
 
@@ -155,28 +157,29 @@ Guia completo: `The3dig/kravenox` → `jogos/JOGAR-SEM-INTERNET.md`.
 
 - Godot na Web **sem o PWA do Godot** (`progressive_web_app/enabled=false`).
 - `versionar.py` renomeia `index.wasm/js/pck` com hash e gera `sw.js` a partir
-  de `sw-modelo.js`: arquivos grandes saem do cache; a página sai da cópia
-  guardada na hora e a versão nova é buscada por trás (vale na **segunda**
-  abertura). Versão nova baixa só o pacote (~6 MB); o motor (38 MB) fica.
+  de `sw-modelo.js`: arquivos grandes saem do cache. Desde 23/12 a página
+  também é guardada já na primeira visita, e a versão nova entra na primeira
+  abertura com internet depois de publicada (testado com
+  `atualiza.js`: progresso, skin e conta continuam iguais).
+- Versão nova baixa só o pacote (~10 MB); o motor (17 MB, 5 MB comprimido) e
+  as músicas (`mus-*.m4a`, uma por vez) ficam guardados.
+- O motor da Web é compilado só com o que o jogo usa:
+  `godot/motor-web/montar.sh`. Precisa de `deprecated=yes` (sem isso o jogo
+  não abre, porque usa `Color8`).
 - `quadros/index.service.worker.js` = cópia do `sw.js` (para aparelhos que
   tinham o service worker antigo do Godot).
 - A raiz (Cratera do Cisma) foi convertida do mesmo jeito à mão;
   RPG e Plataforma: página e `version.json` com prazo de 2,5 s.
 - Resolução limitada a 2x (script no `head_include` do `export_presets.cfg`).
 
-## Problema em aberto: o Safari "reinicia" o jogo
+## O Safari que "reiniciava" o jogo (corrigido em 23/12, falta o Rone confirmar)
 
-- O Rone vê o jogo recarregar enquanto joga (só neste jogo; os outros não).
-- Medido e descartado: vazamento de memória (34 MB estável), memória de vídeo
-  (23 MB estável). Já feito para aliviar: resolução 2x, brilhos com textura,
-  lajes pré-pintadas, sem sombra desfocada (formas por quadro 38 mil → 9 mil).
-- Proteção feita: grava a partida **na hora** em que a onda acaba (inclusive
-  ao abrir a fase bônus) e volta no modo certo.
-- **Próximo passo combinado:** o Rone vai jogar com Música e Efeitos
-  desligados (Ajustes). Se parar de reiniciar, o culpado é o áudio (OGG + 8
-  canais de efeitos). Suspeitos seguintes: gravações frequentes, service
-  worker.
-- O app pelo AltStore (segunda) não passa pelo Safari e deve resolver.
+- Causa provável: o Godot na Web guarda cada música tocada na memória para
+  sempre (medido: de 13 para 34 MB só ao abrir, e crescendo a cada mundo).
+- Correção: na Web as músicas tocam por um tocador próprio
+  (`godot/ferramentas/musica-web.js`, `window.kxMus`), fora do pacote, com uma
+  ou duas na memória por vez. No app continuam no pacote.
+- Proteção que continua: a partida é gravada na hora em que a onda acaba.
 
 ## App de iPhone grátis (AltStore no Mac)
 
@@ -194,15 +197,13 @@ Guia completo: `The3dig/kravenox` → `jogos/JOGAR-SEM-INTERNET.md`.
 
 ## Pendências
 
-- [ ] Resultado do teste com som desligado (reinício).
-- [ ] Instalação do app no iPhone (segunda, 9/11) e corrigir o que aparecer.
-- [ ] Juntar `claude/jogos-offline` na `main` do `kravenox` (publicar.sh do
-      Cratera que funciona sem internet + o guia). Abrir PR se o Rone pedir.
-- [ ] Juntar `claude/kravenox-ultima-fogueira` na `main` deste repositório.
-- [ ] Plataforma: copiar o `three.min.js` r128 para dentro do jogo (hoje vem do cdnjs).
+- [ ] O Rone confirmar no iPhone: tela cheia sem tarjas, músicas novas e se o
+      Safari parou de reiniciar.
+- [ ] Pedido de conta depois da 1ª vitória (antes era na entrada): o Rone
+      dizer se prefere como está.
+- [ ] Imagens dos mundos 10 e 13 (pedidos prontos em `pedidos-de-arte/`).
+- [ ] Lojas: ver `lojas/PARA-PUBLICAR.md`.
 - [ ] "Verme de Dentes" é nome provisório (no livro não tem nome).
-- [ ] Ideias de loja, anúncios, equipamento, relíquias, desejos, masmorra:
-      `ideias-futuras.md` (o Rone decidiu que monetizar **não compensa** agora).
 
 ## Histórico rápido do que mudou de rumo
 

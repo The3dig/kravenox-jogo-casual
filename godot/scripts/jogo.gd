@@ -20,10 +20,10 @@ var OX := 57.0
 var OY := 200.0
 var LOJA_Y := 600.0      # onde começa o painel da loja: ALT - 220
 const NIVEL_MAX := 5
-const VERSAO := "2026-12-08a"   # aparece em Ajustes: diz qual versão está no aparelho
+const VERSAO := "2026-12-23a"   # aparece em Ajustes: diz qual versão está no aparelho
 const FASES := 4             # ondas por capítulo; a 4ª tem chefe
 const DANO_MONSTROS := 1.12
-const ABISMO_VIDA := 2.2   # 14/11: o Abismo estava fácil (ficou fora do reforço dos capítulos)
+const ABISMO_VIDA := 2.05   # 14/11: o Abismo estava fácil (ficou fora do reforço dos capítulos)
 const PESADELO_VIDA := 2.7   # 13/11: era 1.8; quem chega ao Pesadelo já tem as melhorias no máximo
 const PESADELO_DANO := 1.7   # era 1.4
 const VIDA_MONSTROS := 2.6  # 12/11: monstros mais duros (o jogo estava fácil demais)
@@ -778,6 +778,7 @@ func carregar_progresso() -> void:
 
 
 func salvar() -> void:
+	lento = {}
 	if robo:
 		return
 	prog["salvo_em"] = agora()
@@ -1790,7 +1791,7 @@ func curar_em_volta(r: Dictionary) -> void:
 			if tempo - float(m.get("curado", -9.0)) < 1.7:
 				continue   # duas raízes juntas não curam em dobro
 			m["curado"] = tempo
-			m["hp"] = minf(m["hp_max"], m["hp"] + m["hp_max"] * (0.01 if m["chefe"] else 0.08))
+			m["hp"] = minf(m["hp_max"], m["hp"] + m["hp_max"] * (0.01 if m["chefe"] else (0.035 if tipo_partida == "abismo" else 0.08)))
 			curou = true
 	if curou:
 		anel(r["pos"], 14, 120, 0.6, Color8(140, 240, 110))
@@ -4765,8 +4766,8 @@ func desenhar_inicio() -> void:
 	# botões laterais
 	if not estreia():
 		botao_icone(b["presente"], "presente", "Presente", presente_disponivel())
-		botao_icone(b["missoes"], "missoes", "Missões", missoes_prontas() > 0)
-		botao_icone(b["baus"], "baus", "Baús", not baus_prontos().is_empty() or baus_estrela() > 0)
+		botao_icone(b["missoes"], "missoes", "Missões", de_vez_em_quando("missoes", missoes_prontas) > 0)
+		botao_icone(b["baus"], "baus", "Baús", de_vez_em_quando("baus", func(): return baus_prontos().size() + baus_estrela()) > 0)
 		botao_icone(b["evento"], "evento", "Evento", evento_cumprido_sem_ver())
 		var vf := valor_fora()
 		botao_icone(b["fora"], "fora", "Vigília +%d" % vf if vf > 0 else "Vigília", vf >= 1)
@@ -5380,7 +5381,23 @@ func progresso_conquista(c: Dictionary) -> int:
 	return int(prog.get("total", {}).get(c["tipo"], 0))
 
 
+# Contas um pouco pesadas que as telas pedem a cada quadro: valem por meio segundo.
+var lento := {}
+
+
+func de_vez_em_quando(id: String, conta: Callable) -> int:
+	var c: Array = lento.get(id, [-9.0, 0])
+	if tempo - float(c[0]) > 0.5 or tempo < float(c[0]):
+		c = [tempo, conta.call()]
+		lento[id] = c
+	return c[1]
+
+
 func conquistas_prontas() -> int:
+	return de_vez_em_quando("conquistas", contar_conquistas_prontas)
+
+
+func contar_conquistas_prontas() -> int:
 	var n := 0
 	var pegas: Dictionary = prog.get("conquistas", {})
 	for c in CONQUISTAS:
@@ -7940,7 +7957,7 @@ func desenhar_fim_esp() -> void:
 	botao(botoes()["mundos"], "Modos", AZUL)
 
 
-const MODO_ALTO := 90.0
+const MODO_ALTO := 100.0
 
 
 func desenhar_modos() -> void:
@@ -8171,11 +8188,11 @@ const TOPO_LOJA := 210.0
 
 
 func rol_loja_max() -> float:
-	return maxf(0.0, TOPO_LOJA + LOJA_ITENS.size() * 73 + 8 - (ALT - 82))
+	return maxf(0.0, TOPO_LOJA + LOJA_ITENS.size() * 73 + 20 - (ALT - 82))
 
 
 func ret_loja(i: int) -> Rect2:
-	return Rect2(14, TOPO_LOJA + 2 + i * 73 - rol_loja, LARG - 28, 68)
+	return Rect2(14, TOPO_LOJA + 13 + i * 73 - rol_loja, LARG - 28, 68)
 
 
 func bau_loja_pronto() -> bool:
@@ -8263,6 +8280,8 @@ func desenhar_loja_apoiador() -> void:
 	for i in LOJA_ITENS.size():
 		var it: Dictionary = LOJA_ITENS[i]
 		var r := ret_loja(i)
+		if r.end.y < TOPO_LOJA - 10 or r.position.y > ALT - 80:
+			continue   # fora da tela: não gasta desenho
 		var dono := tem(it["id"])
 		var pacote: bool = it["tipo"] == "pacote"
 		caixa(r, Color8(34, 20, 24) if pacote else Color(0.06, 0.05, 0.08, 0.93), 10, 2 if pacote else 1, Color(it["cor"], 0.8) if pacote else Color(PEDRA_BORDA, 0.9), true, 4)

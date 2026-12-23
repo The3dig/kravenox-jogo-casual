@@ -775,3 +775,57 @@
   a faixa pequena do mapa (480×200) e o fundo ficava uma mancha borrada
   (print do Rone no capítulo 11). Agora ela usa o fundo vertical do mundo,
   nítido; mundo ainda sem fundo próprio continua com a faixa.
+
+## 23/12/2026: versão "de loja" (2026-12-23a)
+
+Pedido do Rone: "revisa o jogo todo e veja o que pode melhorar em qualidade,
+jogabilidade, músicas e até novidades (...) teste massacre o jogo pra termos
+algo vendável" e "pode fazer tudo que achar de melhoria, está autorizado".
+
+- **Visual.** Era: caixas lisas com borda fina e ícones feitos de riscos.
+  Passou a ser: molduras, botões e ícones próprios (kit em
+  `godot/assets/ui/`, gerado por `godot/ferramentas/kit/`), no estilo do
+  desenho da tela inicial que o Rone fez no Gemini. O Kravenox de frente e as
+  skins vêm agora da foto da estátua 3D em alta. Ícone do app e tela de
+  carregamento novos. Os antigos estão em `versoes-antigas/arte-2026-12/`.
+- **Tela.** Era: desenho fixo de 480×820, com tarjas pretas em cima e
+  embaixo nos celulares compridos. Passou a ser: ocupa a tela toda, respeita
+  o entalhe e, no computador, ganha cortinas dos lados.
+- **Motor.** Era: Godot 4.5. Passou a ser: Godot 4.7.2 (o Google exige apps
+  feitos para o Android 16, que o 4.7 já atende). No site usa um motor
+  enxuto, compilado só com o que o jogo precisa (`godot/motor-web/`).
+- **Peso.** Era: 72 MB na primeira abertura. Passou a ser: cerca de 28 MB,
+  com as músicas fora do pacote, baixadas uma vez e guardadas no celular.
+- **Música e efeitos.** Era: sintetizados. Passou a ser: as mesmas
+  composições, tocadas com um banco de instrumentos de orquestra livre. Os
+  arquivos antigos estão em `versoes-antigas/musicas-2026-11/` e
+  `versoes-antigas/sons-2026-11/`. O volume de música e o de efeitos agora
+  são separados.
+- **Primeira vez no jogo.** Era: pedido de conta na entrada (pedido do
+  Rone em novembro). Passou a ser: quem nunca jogou começa direto, e o pedido
+  de conta vem depois da primeira vitória; na abertura há o botão "Já tenho
+  conta". Por quê: pedir cadastro antes de mostrar o jogo é onde mais gente
+  desiste. Quem já joga não percebe diferença. **Se o Rone preferir o pedido
+  na entrada, é só voltar.**
+- **Capítulos.** Entraram 3 estrelas por capítulo (vencer o chefe, terminar
+  com meia vida, torre de pé), com um Baú das Estrelas a cada 12.
+- **Monstros e chefes.** Entraram 5 monstros (Raiz, Eco, Fragmento, Soldado
+  e Servo do Vazio) e 3 chefes (a Coisa que Dormia, o Devorador e o Rei do
+  Vazio), com nomes do RPG do livro. Cada mundo tem a sua fauna.
+- **Dificuldade.** Os capítulos 3, 4 e 8 derrubavam quase todo mundo na
+  primeira tentativa; os primeiros chefes ficaram mais leves.
+- **Modos.** Era: dificuldade única (robôs simples venciam 100% das vezes).
+  Passou a ser: níveis sem fim em Horda, Colosso, Refúgio e Caçada; vencer
+  abre o próximo, mais difícil e com prêmio maior.
+- **Abismo.** Vida dos monstros de 2,2× para 2,05×, porque os monstros novos
+  deixaram o começo mais duro. O recorde continua contado em dano.
+- **Missões e conquistas.** 9 missões sorteadas, 3 por dia, com um baú por
+  completar as três; 34 conquistas.
+- **Pausa.** Era: botão de recomeçar solto na luta. Passou a ser: botão de
+  pausa com volumes, continuar, recomeçar e sair.
+- **Passe.** Temporada 2, "O Eco das Estrelas", com 4 skins desenhadas.
+  Continua só visual: nada de Pay to Win.
+- **Festa de fim de ano.** De 20/12 a 6/1: neve, gorro, presente em dobro e a
+  skin Natalino.
+- **Loja.** O modo de teste (7 toques na versão) funciona só na conta do
+  dono do jogo.
