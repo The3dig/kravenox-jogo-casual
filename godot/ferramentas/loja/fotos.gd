@@ -64,6 +64,8 @@ func luta(cap: int, seg: float, semente: int, nivel := 2, furia := false) -> voi
 			j.fx_furia["t"] = 0.3
 		if j.estado == "onda":
 			j.atualizar(1.0 / 60.0)
+	for m in j.monstros:
+		m["flash"] = 0.0   # sem o clarão branco dos golpes na foto
 	j.t_tela = 5.0
 	j.msg_t = 0.0
 	if not furia:
@@ -90,6 +92,9 @@ func modo(id: String, seg: float, semente: int) -> void:
 			if id == "duelo":
 				j.esp["id"] = "duelo"
 			j.atualizar_esp(1.0 / 60.0)
+	for m in j.monstros:
+		m["flash"] = 0.0
+	j.k_flash = 0.0
 	j.t_tela = 5.0
 	j.msg_t = 0.0
 func perto(p: Vector2):
@@ -193,7 +198,16 @@ func _process(_d: float) -> bool:
 	match cenas[i]:
 		"batalha": luta(60, 9.0, 60 * 31, 3)
 		"furia": luta(int(arg("capf", "68")), float(arg("segf", "6.0")), 68 * 31, 3, true)
-		"chefe": luta(51, 7.6, 51 * 31, 2)
+		"chefe":
+			luta(int(arg("capc", "34")), float(arg("segc", "10")), int(arg("capc", "34")) * 31, 2)
+			# o chefe inteiro na foto, sem ninguém na frente
+			var lugar := Vector2(322, 274)
+			j.k_flash = 0.0
+			j.combo = 0
+			j.monstros = j.monstros.filter(func(m): return m["chefe"] or m["pos"].distance_to(lugar) > 105)
+			for m in j.monstros:
+				if m["chefe"]:
+					m["pos"] = lugar
 		"horda": modo("horda", 120.0, 5)
 		"colosso": modo("colosso", 17.0, 7)
 		"cacada": modo("cacada", 90.0, 9)

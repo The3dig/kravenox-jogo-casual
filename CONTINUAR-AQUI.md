@@ -61,7 +61,8 @@ Branch de trabalho desde 9/11: `claude/new-session-7fm2ni` (saiu da
   (tem LEIAME); as artes antigas estão em `esculpir/antes/`.
 - **Equilíbrio (23/12):** `custo_troca()` (trocar encarece a cada vez), `rende()`
   (tanto por fase da Fonte e afins), `renda_monstros()` e `acompanha()` (os
-  monstros seguem parte da vantagem de conta forte). Medir com
+  monstros seguem parte da vantagem de conta forte), `raiva_n` (Raiva do Cisma:
+  +8% de dano por derrota seguida). Medir com
   `ferramentas/testes/`: `esperto.sh` (robô que joga como gente), `eco.sh`
   (de onde vem o cristal) e `bal2.sh` (campanhas inteiras).
 - **Estrutura:** 76 capítulos (35 do Livro I + 41 do Livro II, títulos do RPG)

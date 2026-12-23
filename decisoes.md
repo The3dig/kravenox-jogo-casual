@@ -977,4 +977,12 @@ O Rone jogou e avisou duas coisas: um dos chefes "parecia desenho de criança de
     modos, o Abismo e o Desafio não mudaram.
   - **Por quê:** só limitar o cristal quase não mudava a dificuldade para quem
     já é forte.
-
+  - **Medida** (robô que joga como gente, tudo no máximo): de 100% de vitórias com
+    a vida em 88% no pior momento, para 97% com a vida em 77%.
+- **Raiva do Cisma (novo).** Cada derrota seguida no mesmo capítulo dá +8% de
+  dano na próxima tentativa, até 40%; vencer zera. Aparece na tela da derrota.
+  *Por quê:* com o jogo mais difícil, um robô chegou a perder 8 vezes no mesmo
+  capítulo; com a Raiva, no máximo 4. Os chefes dos capítulos 20 e 26 também
+  ficaram um pouco mais leves.
+- **Lojas.** As imagens de batalha, Fúria, chefe, modos e duelo foram refeitas com
+  os monstros novos, e as fotos da janela de instalar também.

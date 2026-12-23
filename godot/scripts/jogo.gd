@@ -309,7 +309,7 @@ const FAUNA := [
 ]
 # 22/12: os chefes que travavam quem está começando (medido com 16 campanhas de robô:
 # os capítulos 3, 4 e 8 derrubavam em média 1 vez cada; agora, menos da metade).
-const CHEFE_SUAVE := {2: 0.95, 3: 0.72, 4: 0.72, 7: 0.92, 8: 0.80, 11: 0.88, 12: 0.84}
+const CHEFE_SUAVE := {2: 0.95, 3: 0.72, 4: 0.72, 7: 0.92, 8: 0.80, 11: 0.88, 12: 0.84, 20: 0.84, 26: 0.86}
 # Chefes que têm a ver com o capítulo do livro.
 const CHEFE_DO_CAP := {7: "coisa", 17: "semrosto", 34: "reivazio", 45: "devorador"}
 
@@ -909,6 +909,20 @@ func estrelas_do_capitulo(c: int, centro: Vector2, tam: float) -> void:
 const FIM_DOS_LIVROS := [35, 76]   # o último capítulo de cada livro
 
 
+# 23/12, a Raiva do Cisma: cada derrota seguida no mesmo capítulo dá +8% de dano na
+# próxima tentativa, até 40%; vencer zera. Assim nenhum capítulo vira um muro.
+const RAIVA_PASSO := 0.08
+const RAIVA_MAX := 5
+var raiva_n := 0   # a desta partida
+
+
+func raiva_guardada() -> int:
+	var r = prog.get("raiva", null)
+	if tipo_partida != "capitulo" or not r is Dictionary or str(r.get("cap", "")) != modo + str(capitulo):
+		return 0
+	return clampi(int(r.get("n", 0)) if r.get("n", 0) is float or r.get("n", 0) is int else 0, 0, RAIVA_MAX)
+
+
 func fim_capitulo(venceu: bool) -> void:
 	estrelas_novas = 0
 	if tipo_partida == "abismo":
@@ -917,6 +931,10 @@ func fim_capitulo(venceu: bool) -> void:
 	if tipo_partida == "desafio":
 		fim_desafio(venceu)
 		return
+	if venceu:
+		prog.erase("raiva")
+	else:
+		prog["raiva"] = {"cap": modo + str(capitulo), "n": mini(RAIVA_MAX, raiva_guardada() + 1)}
 	var dobro := 2 if pesadelo_ativo() else 1
 	var primeira := venceu and modo == "normal" and not feito(capitulo)
 	# quem acabou de ler o trecho na página do mundo não precisa do convite para a crônica
@@ -1550,11 +1568,14 @@ func novo_jogo() -> void:
 	trocas_pagas = 0
 	rendeu = {}
 	renda_resto = 0.0
+	raiva_n = raiva_guardada()
 	mortes = 0
 	if tipo_partida == "abismo":
 		aviso(tx("Abismo sem Fim · recorde: %s de dano") % num_grande(int(prog.get("abismo_dano", 0))), 3.0)
 	elif tipo_partida == "desafio":
 		aviso("Desafio do Dia: %s" % regra_desafio()["nome"], 3.5)
+	elif raiva_n > 0:
+		aviso(tx("Raiva do Cisma: +%d%% de dano nesta tentativa") % int(round(RAIVA_PASSO * 100 * raiva_n)), 3.5)
 	else:
 		aviso("Capítulo %d · %s" % [capitulo, CAPITULOS[capitulo - 1]], 3.0)
 	sortear_loja()
@@ -3560,7 +3581,8 @@ func desenhar_fim() -> void:
 	var tem_estrelas := venceu and tipo_partida == "capitulo"
 	brilho_suave(base + Vector2(0, -70), 130, OURO if bom else VERMELHO, 0.8)
 	desenhar_arte("kravenox", base, 150, false, Color.WHITE if bom else Color(0.45, 0.4, 0.5))
-	var pn := Rect2(24, meio - 112, LARG - 48, (214 if tem_estrelas else 184) + (0 if tem_estrelas else -8))
+	var zanga := raiva_guardada() if estado == "derrota" else 0
+	var pn := Rect2(24, meio - 112, LARG - 48, 214 if tem_estrelas else (194 if zanga > 0 else 176))
 	placa9("painel", pn, 24)
 	placa9("fita", Rect2(34, pn.position.y - 25, LARG - 68, 54), 18)
 	letreiro(titulo, Vector2(LARG / 2, pn.position.y + 1), 25, 360, Color8(255, 240, 205) if bom else Color8(255, 190, 180), Color8(222, 150, 60) if bom else Color8(170, 30, 36))
@@ -3606,6 +3628,11 @@ func desenhar_fim() -> void:
 		cor_n = Color8(205, 196, 216)
 	if nota != "":
 		texto_quebrado(nota, Vector2(48, y + 42), LARG - 96, 14, cor_n, 2, true)
+	if zanga > 0:
+		var tz := tx("Raiva do Cisma: +%d%% de dano na próxima tentativa") % int(round(RAIVA_PASSO * 100 * zanga))
+		var wz := minf(LARG - 120, fonte.get_string_size(tz, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x)
+		icone_ui("fogueira", Vector2(LARG / 2 - wz / 2 - 8, pn.end.y - 27), 24 + 2 * sin(tempo * 6))
+		escrever_caber(tz, Vector2(LARG / 2 + 10, pn.end.y - 26), 15, Color8(255, 140, 110), LARG - 120)
 	if nova_cronica and venceu and tipo_partida == "capitulo":
 		botao_ic(ret_cronica_nova(), "Ler a crônica nova", ROXO, "cronicas")
 	var t_botao := "Início" if final else ("Próximo capítulo" if venceu else "Tentar de novo")
@@ -6209,7 +6236,7 @@ func mult_dano() -> float:
 	var m := (1.0 + 0.1 * nivel_melhoria("forca")) * bonus_maestria() * (1.0 + 0.12 * nb("furia")) * pow(1.5, nb("pacto_sangue"))
 	if desafio_regra_ativa("vidro"):
 		m *= 1.4
-	return m * (1.0 + 0.02 * mini(combo, 10))
+	return m * (1.0 + 0.02 * mini(combo, 10)) * (1.0 + RAIVA_PASSO * raiva_n)
 
 
 func mult_quadro(i: int) -> float:
@@ -6691,6 +6718,7 @@ const NOTAS := [   # [versão em que entrou, ícone, texto], da mais nova para a
 	["2026-12-23i", "caveira", "Todos os monstros e chefes refeitos, do jeito que o livro descreve"],
 	["2026-12-23i", "modos", "Colosso: o Gigante do Vazio agora é uma montanha viva"],
 	["2026-12-23i", "dado", "Loja mais justa: cada troca seguida custa 1 a mais, e a Fonte seca depois de 5 passadas"],
+	["2026-12-23i", "fogueira", "Perdeu? A Raiva do Cisma dá +8% de dano na próxima tentativa"],
 	["2026-12-23f", "livro", "A história do livro abre cada mundo novo"],
 	["2026-12-23f", "coroa", "Maestria: sem fim, para quem já comprou todas as melhorias"],
 	["2026-12-23f", "conquistas", "Conquistas: pegue todos os prêmios de uma vez"],
@@ -7132,6 +7160,7 @@ func comecar_modo(id: String) -> void:
 		tentar_desafio()
 		return
 	tipo_partida = "especial"
+	raiva_n = 0
 	bencaos = []
 	combo = 0
 	furia = 0.0
@@ -9417,6 +9446,7 @@ const TEXTOS := {
 		["Quadros especiais", "Rachadura de fogo: o poder dali dá +50% de dano. Altar: cura 3 de vida a cada passo. Pedra maldita: não aceita poder, mas dá 1 de essência a cada passo, até 10 por fase. Quadro ×2: o Kravenox passa duas vezes por volta."],
 		["Fúria", "A barra enche enquanto ele luta. Cheia, toque nela: acerta a tela toda e cura um pouco."],
 		["Fases e estrelas", "Cada capítulo tem 4 fases, com um chefe na última, e uma fase bônus para defender a torre. São 3 estrelas: vencer o chefe, terminar o chefe com metade da vida e defender a torre."],
+		["Raiva do Cisma", "Perdeu? Cada derrota seguida no mesmo capítulo dá +8% de dano na próxima tentativa, até 40%. Vencer zera a raiva."],
 		["Ficar mais forte", "Os fragmentos vermelhos compram Melhorias e obras no Acampamento, que valem para sempre. Perder também dá fragmentos. Com todas as melhorias no máximo, abre a Maestria, que não tem fim."],
 		["Sem internet", "O jogo inteiro funciona sem internet. Só a área Online precisa dela."],
 	]],

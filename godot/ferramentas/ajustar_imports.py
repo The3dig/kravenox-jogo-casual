@@ -16,5 +16,5 @@ n+=muda(P+'assets/ui/arena.png.import',{'compress/mode':'1','compress/lossy_qual
 # 23/12: criaturas esculpidas em 3D: WebP com perdas bem leves (a arte tem muito detalhe e ficaria pesada)
 for x in 'coisa devorador reivazio larvamae semrosto gigante punho larva sentinela esfera verme raiz eco fragmento soldado servo'.split():
     f=P+'assets/arte/%s.png.import'%x
-    if os.path.exists(f): n+=muda(f,{'compress/mode':'1','compress/lossy_quality':'0.86'})
+    if os.path.exists(f): n+=muda(f,{'compress/mode':'1','compress/lossy_quality':'0.86','mipmaps/generate':'false'})
 print(n,'imports ajustados')
