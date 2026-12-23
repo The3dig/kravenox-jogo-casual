@@ -1,6 +1,6 @@
 # Monta kravenox-jogar/kit-kravenox/criaturas: copia os .glb feitos com --glb (ver criatura_glb.py) e
 # escreve o LEIA-ME.md com as medidas lidas de cada arquivo.   python3 kit_criaturas.py MODELOS SAIDA
-import json, os, shutil, struct, sys
+import json, os, struct, sys
 import numpy as np
 MOD, SAI = sys.argv[1:3]
 RPG = 'nome do RPG do livro'
@@ -32,10 +32,17 @@ def mede(f):
     return hi - lo, lo, t, j.get('extensionsUsed', []), len(b) // 1024, len(j['materials'])
 
 
+def copia(de, para):
+    """copia o .glb com a malha e o objeto sempre chamados "corpo" (o Blender às vezes põe corpo.001)"""
+    b = open(de, 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; j = json.loads(b[20:20 + n]); j['meshes'][0]['name'] = 'corpo'
+    for o in j['nodes']: o['name'] = 'corpo'
+    t = json.dumps(j, separators=(',', ':'), ensure_ascii=False).encode(); t += b' ' * (-len(t) % 4); r = b[20 + n:]; open(para, 'wb').write(b'glTF' + struct.pack('<II', 2, 20 + len(t) + len(r)) + struct.pack('<I', len(t)) + b'JSON' + t + r)
+
+
 if __name__ == '__main__':
     os.makedirs(SAI, exist_ok=True); T = []
     for a, nome, papel, anda, de in L:
-        f = f'{MOD}/{a}.glb'; tam, lo, tri, ext, kb, mat = mede(f); assert not ext and mat == 1 and abs(lo[1]) < .01, (a, ext, mat, lo); shutil.copy(f, f'{SAI}/{a}.glb')
+        f = f'{MOD}/{a}.glb'; tam, lo, tri, ext, kb, mat = mede(f); assert not ext and mat == 1 and abs(lo[1]) < .01, (a, ext, mat, lo); copia(f, f'{SAI}/{a}.glb')
         n = lambda x, c=2: f'{x:.{c}f}'.replace('.', ',')
         T.append(f'| `{a}.glb` | {nome} | {papel} | {n(tam[1])} | {n(tam[0])} x {n(tam[2])} | {tri:,} | {kb} KB | {anda} | {de} |'.replace(f'{tri:,}', f'{tri:,}'.replace(',', '.'))); print(T[-1][:110])
     open(SAI + '/LEIA-ME.md', 'w').write('''# Chefes e monstros do Kravenox em 3D

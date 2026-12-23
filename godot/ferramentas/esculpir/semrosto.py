@@ -148,6 +148,7 @@ for i, t in enumerate(v):
     Pn[i, :, 0] = u * w + 0.05 * t * np.sin(t * 5)
     Pn[i, :, 1] = 0.17 + 0.16 * t - 0.10 * u * u + (0.02 + 0.065 * t) * np.sin(u * 15 + 2 * np.sin(t * 3)) + 0.03 * t * np.sin(u * 31 + 1)
     Pn[i, :, 2] = 1.76 - 1.62 * t - 0.16 * fr * t ** 3
+    if arg('glb'): Pn[i, :, 1] += 0.085 * np.exp(-((t - 0.14) / 0.20) ** 2)      # no modelo que gira, as costas da armadura não podem furar a capa
 m = Material('capa')
 t, nn = m.atributo('comp'), m.barulho(5, 7, 0.65, 0.6)
 c = m.mistura(m.faixa(nn, 0.3, 0.7), cor('#2a1744'), cor('#5e3692'))
