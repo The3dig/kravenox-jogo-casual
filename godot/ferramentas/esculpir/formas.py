@@ -14,11 +14,11 @@ COR = {0: ('#ff1a08', '#ff5a18'), 1: ('#ff1a08', '#ff5a18'), 2: ('#ff1a08', '#ff
 RS = np.random.RandomState(40 + FORMA)
 
 
-def m_brasa(meio, ponta, forca=2.1, verniz=.25, reflexo=.5):
+def m_brasa(meio, ponta, forca=2.1, verniz=.25, reflexo=.5, pedra=('#0b080e', '#2a1f30', '#7a5c74')):
     """obsidiana rachada: preta na raiz, em brasa na ponta; veios acesos no caminho"""
     m = Material('brasa')
     q, n = m.quina(), m.barulho(5, 7, .62, .6)
-    c = m.mistura(m.faixa(n, .32, .7), cor('#0b080e'), cor('#2a1f30')); c = m.mistura(m.faixa(q, .505, .58), c, cor('#7a5c74'))
+    c = m.mistura(m.faixa(n, .32, .7), cor(pedra[0]), cor(pedra[1])); c = m.mistura(m.faixa(q, .505, .58), c, cor(pedra[2]))
     normal = m.relevo(m.barulho(22, 7, .66), .55, .02)
     p = m.no('BsdfPrincipled', {'Base Color': c, 'Roughness': m.faixa(n, .3, .7, .28, .55), 'Normal': normal, 'Coat Weight': verniz, 'Coat Roughness': .25, 'Specular IOR Level': reflexo})
     b = m.atributo('brasa')

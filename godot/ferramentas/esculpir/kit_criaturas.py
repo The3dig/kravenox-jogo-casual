@@ -1,0 +1,76 @@
+# Monta kravenox-jogar/kit-kravenox/criaturas: copia os .glb feitos com --glb (ver criatura_glb.py) e
+# escreve o LEIA-ME.md com as medidas lidas de cada arquivo.   python3 kit_criaturas.py MODELOS SAIDA
+import json, os, shutil, struct, sys
+import numpy as np
+MOD, SAI = sys.argv[1:3]
+RPG = 'nome do RPG do livro'
+# arquivo, nome, papel, como anda no Quadros do Cisma, de onde veio
+L = [
+    ('larva', 'Larva da Essência', 'monstro', 'rasteja', 'Universo do Rone (`universo/inimigos`): "larvas grandes, cinza-arroxeadas, olhos roxos brilhando, boca cheia de dentes"'),
+    ('esfera', 'Sentinela Esférica', 'monstro', 'flutua', 'Universo do Rone: o autômato redondo da arte da Cratera do Cisma (o nome é do jogo)'),
+    ('verme', 'Verme de Dentes', 'monstro', 'avança mordendo', 'Universo do Rone: os vermes de dentes, que ainda não têm nome (este é provisório)'),
+    ('sentinela', 'Sentinela do Vazio', 'monstro', 'marcha', 'Universo do Rone: "guerreiros de armadura negra rachada por veios roxos"'),
+    ('raiz', 'Raiz Rastejante', 'monstro', 'rasteja', RPG[0].upper() + RPG[1:] + '; as raízes negras são do cap. 2'),
+    ('eco', 'Eco Faminto', 'monstro', 'flutua', 'Nome do RPG do livro (lá ele "sussurra seu nome")'),
+    ('fragmento', 'Fragmento Errante', 'monstro', 'flutua girando', 'Nome do RPG do livro'),
+    ('soldado', 'Soldado de Pedra', 'monstro', 'marcha', 'RPG do Livro 2: "quatro braços, quatro armas"'),
+    ('servo', 'Servo do Primeiro', 'monstro', 'voa', 'Cap. 21: "corpos alongados, asas de cristal, olhos vazios"; nome do RPG'),
+    ('larvamae', 'Larva-Mãe', 'chefe', 'rasteja', 'Criada para o jogo: a larva do universo, enorme, com a ninhada nas costas'),
+    ('semrosto', 'Sentinela sem Rosto', 'chefe', 'marcha', 'Criada para o jogo, a partir da Sentinela do Vazio'),
+    ('coisa', 'A Coisa que Dormia', 'chefe', 'marcha', 'Cap. 7: "O corpo era pedra, sombra e raízes. No lugar do rosto, apenas uma abertura vertical"'),
+    ('devorador', 'O Primeiro Devorador', 'chefe', 'voa', 'Caps. 29 e 30; "a asa que cobre o céu" é o golpe dele no RPG'),
+    ('reivazio', 'O Rei do Vazio', 'chefe', 'flutua', 'Cap. 34: "a primeira coisa que existiu antes da criação"'),
+    ('gigante', 'O Gigante do Vazio', 'chefe', 'fica no fundo do cenário', 'Cap. 17: "seu corpo era tão imenso que parecia parte do próprio céu"'),
+    ('gigante-punho', 'Punho do Gigante', 'peça', 'cai do alto', 'O golpe do Gigante no modo Colosso'),
+]
+
+
+def mede(f):
+    b = open(f, 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; j = json.loads(b[20:20 + n]); lo, hi, t = np.full(3, 9e9), np.full(3, -9e9), 0
+    for m in j['meshes']:
+        for p in m['primitives']: a = j['accessors'][p['attributes']['POSITION']]; lo, hi = np.minimum(lo, a['min']), np.maximum(hi, a['max']); t += j['accessors'][p['indices']]['count'] // 3
+    return hi - lo, lo, t, j.get('extensionsUsed', []), len(b) // 1024, len(j['materials'])
+
+
+if __name__ == '__main__':
+    os.makedirs(SAI, exist_ok=True); T = []
+    for a, nome, papel, anda, de in L:
+        f = f'{MOD}/{a}.glb'; tam, lo, tri, ext, kb, mat = mede(f); assert not ext and mat == 1 and abs(lo[1]) < .01, (a, ext, mat, lo); shutil.copy(f, f'{SAI}/{a}.glb')
+        n = lambda x, c=2: f'{x:.{c}f}'.replace('.', ',')
+        T.append(f'| `{a}.glb` | {nome} | {papel} | {n(tam[1])} | {n(tam[0])} x {n(tam[2])} | {tri:,} | {kb} KB | {anda} | {de} |'.replace(f'{tri:,}', f'{tri:,}'.replace(',', '.'))); print(T[-1][:110])
+    open(SAI + '/LEIA-ME.md', 'w').write('''# Chefes e monstros do Kravenox em 3D
+
+As criaturas do **Quadros do Cisma**, esculpidas em dezembro de 2026, em versão leve para o **Reino
+Quebrado Online** e outros projetos do universo Kravenox. `criaturas.jpg` mostra todas na mesma escala.
+
+## Tamanhos e origem
+
+A altura já está na proporção do Quadros do Cisma, com o Kravenox (`../evolucoes`) medindo 1,8.
+
+| Arquivo | Nome | Papel | Altura | Largura x fundo | Triângulos | Peso | Como anda no Quadros do Cisma | De onde veio |
+|---|---|---|---|---|---|---|---|---|
+''' + '\n'.join(T) + '''
+
+As frases entre aspas são do livro (pelo RPG, que o adapta) ou das fichas do universo. Onde está
+"criada para o jogo", não há nada no livro. **Thornox não está aqui**: dele só existem imagens da estátua.
+
+## O modelo
+
+- glTF binário **sem extensões**; uma malha (`corpo`), um material e três texturas JPG de 1024: cor,
+  brilho (`emissiveMap`) e relevo (`normalMap`). Testado no three.js r149 com `GLTFLoader`.
+- **Y para cima, frente para +Z, base em y = 0, centro em x = z = 0.** Quem voa ou flutua também está
+  com a parte mais baixa em y = 0: levante no jogo.
+- As sombras dos cantos já estão pintadas na cor. A luz, não: ela vem do jogo.
+- O material é visto dos dois lados, por causa das capas, asas e mantos.
+- **Não têm esqueleto nem animação.** No Quadros do Cisma elas se mexem por código, inteiras: balanço,
+  passo, mordida, flutuação. A coluna "como anda" diz qual combina com cada uma.
+
+## Como refazer ou mudar
+
+As esculturas são feitas por código em `kravenox-jogo-casual/godot/ferramentas/esculpir` (veja o
+`LEIAME.md` de lá). Exemplo, com menos triângulos:
+
+```
+python coisa.py --glb=coisa.glb --altura=3.86 --tri=5000 --passo=0.017
+```
+''')

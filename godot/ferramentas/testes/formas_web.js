@@ -1,0 +1,13 @@
+// As formas no navegador, como num iPhone: tela inicial, Kravenox, Formas, janela e esconder. Mede engasgos ao abrir.
+// node formas_web.js URL PASTA
+const { chromium } = require('playwright'); const [, , url, pasta] = process.argv; require('fs').mkdirSync(pasta, { recursive: true });
+(async () => {
+  const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] }); const cx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: 'pt-BR' }); const p = await cx.newPage(); const errs = [];
+  p.on('pageerror', e => errs.push('PAGE ' + e.message)); p.on('console', m => { if (m.type() === 'error' || /SCRIPT ERROR|USER ERROR/.test(m.text())) errs.push(m.text().slice(0, 200)); });
+  await cx.route('**/*workers.dev/**', r => r.fulfill({ status: 200, contentType: 'application/json', body: '{}' }));
+  const feitos = {}; for (let c = 1; c < 40; c++) feitos[c] = true; const nov = {}; for (const n of ['bencaos', 'sinergias', 'encruzilhada', 'acampamento', 'furia', 'elites', 'terreno', 'abismo', 'desafio', 'modos', 'pesadelo', 'pactos']) nov[n] = true;
+  await p.addInitScript(s => { if (!localStorage.getItem('kx_progresso')) localStorage.setItem('kx_progresso', s); const f = requestAnimationFrame.bind(window); window.QD = []; window.requestAnimationFrame = cb => f(t => { const a = performance.now(); cb(t); window.QD.push(performance.now() - a); }); }, JSON.stringify({ liberado: 40, feitos, fragmentos: 900, melhorias: { vida: 20, forca: 20, essencia: 5 }, tutorial: true, conta: 'zz', token: 'x', cine: 1, notas_vistas: '2099', festa_vista: '2026', novidades: nov, presente: new Date().toISOString().slice(0, 10) }));
+  await p.goto(url); await p.waitForFunction(() => !document.getElementById('status'), null, { timeout: 40000 }); await p.waitForTimeout(3000); let n = 0; const e = 390 / 480; const foto = async t => { const q = await p.evaluate(() => { const r = window.QD.slice(); window.QD.length = 0; return Math.max(0, ...r); }); await p.screenshot({ path: `${pasta}/${n++}.png` }); console.log(t, 'pior quadro', q.toFixed(0), 'ms'); }; const toque = async (x, y, t = 1500) => { await p.touchscreen.tap(x * e, y * e); await p.waitForTimeout(t); };
+  await foto('título'); await toque(240, 500, 2500); await foto('inicial'); for (let i = 0; i < 4; i++) await toque(240, 700, 500); await foto('inicial 2'); await toque(48, 46, 2000); await foto('Kravenox'); await toque(49, 161, 2000); await foto('Formas'); await toque(355, 790, 2000); await foto('janela');
+  console.log(errs.length ? errs.slice(0, 6).join('\n') : 'nenhum erro'); await b.close();
+})();

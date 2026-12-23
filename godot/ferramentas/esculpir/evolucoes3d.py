@@ -57,7 +57,7 @@ if arg('vistas', 'frente,lado,costas') != 'nenhuma':
     p = m.no('BsdfPrincipled', {'Base Color': c, 'Roughness': m.faixa(n2, .3, .7, .46, .68), 'Normal': m.relevo(m.conta('ADD', n2, m.conta('MULTIPLY', m.barulho(80, 4, .6), .4)), .30, .012)}); s = p.outputs[0]
     if MARCA: s = m.no('AddShader', {0: s, 1: m.no('Emission', {'Color': cor(VIVA), 'Strength': m.conta('MULTIPLY', tb.outputs[0], 1.9)}).outputs[0]}).outputs[0]
     ob = objeto('corpo', esc(ps['corpo']), m.liga(s)); uv(ob, lambda q: uv_arte(q / TAM)); objeto('espinhos', esc(ps['espinhos']), m_osso('#17161a', '#3f3c43')); objeto('dentes', esc(ps['dentes']), m_osso('#3c393f', '#77727a')); objeto('olhos', esc(ps['olhos']), m_luz('#ff0400', .95))
-    if laminas_: objeto('laminas', esc(junta(laminas_)), m_brasa(*COR, 1.45, 0.0, .12))
+    if laminas_: objeto('laminas', esc(junta(laminas_)), m_brasa(*COR, 1.45, 0.0, .08, ('#030204', '#0b080d', '#1d161c')))
     w = bpy.data.worlds.new('mundo'); bpy.context.scene.world = w; w.use_nodes = True; fu = w.node_tree.nodes.get('Background') or w.node_tree.nodes.new('ShaderNodeBackground'); fu.inputs[0].default_value = cor('#2c2830'); fu.inputs[1].default_value = .35
     for v in arg('vistas', 'frente,lado,costas').split(','):
         for o in [o for o in bpy.data.objects if o.type in ('LIGHT', 'CAMERA')]: bpy.data.objects.remove(o)

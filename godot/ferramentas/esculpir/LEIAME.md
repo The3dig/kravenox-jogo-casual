@@ -49,6 +49,8 @@ silhueta é fixa; a evolução acrescenta espinhos, marcas, olhos, aura e corrup
 | `evolucoes3d.py` | junta corpo, rachaduras e lâminas: fotos dos três lados e o `modelo.glb` |
 | `esqueleto.py` | malha leve, textura, 18 ossos e as animações parado, andando e atacando |
 | `kit_mmo.py` | monta o kit `kravenox-jogar/kit-kravenox/evolucoes`, feito para o Reino Quebrado Online |
+| `criatura_glb.py` | qualquer criatura desta pasta vira um modelo leve: `python coisa.py --glb=/tmp/coisa.glb --altura=3.86` |
+| `kit_criaturas.py` | monta o kit `kravenox-jogar/kit-kravenox/criaturas` e escreve o guia dele |
 
 ```
 PY=/tmp/bl/bin/python

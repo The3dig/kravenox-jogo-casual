@@ -1057,3 +1057,32 @@ O Rone gravou a tela do iPhone abrindo o jogo. A gravação mostrou duas falhas:
 - A mesma gravação confirmou a abertura animada num iPhone de verdade: imagem e som com
   3 a 5 centésimos de segundo de diferença, sem engasgo.
 
+## 2026-12-23: formas do Kravenox que mudam de verdade (versão 2026-12-23m, ainda não publicada)
+
+A tela Formas dizia que o Kravenox mudava de forma, mas só a cor da luz em volta mudava. O
+Rone viu as formas novas e aprovou: "Maravilhoso, isso mesmo, siga a essência, aquele outro
+era horrível, vou pedir pra aproveitar essa evolução no mmo".
+
+- **Era:** o mesmo boneco nas dez formas, com uma aura de cor diferente.
+- **Passou a ser:** cada forma tem corpo próprio, pela folha original dele ("evolução visual
+  por níveis"): rachaduras acesas na casca, lâminas em brasa que brotam dos ombros e do
+  quadril, e asas da forma 8 em diante. O tamanho também cresce um pouco.
+- **Regra do universo respeitada:** "a silhueta principal é fixa; a evolução acrescenta
+  espinhos, marcas, olhos, aura e corrupção". O boneco da estátua continua o mesmo.
+- **Níveis:** iguais aos de antes (1, 3, 6, 10, 15, 21, 28, 36, 46 e 58).
+- **Tela Formas:** dez cartas; as que faltam aparecem só como sombra. Tocar numa abre a
+  imagem grande e diz quantas melhorias faltam. O botão "Mostrar no Kravenox" esconde as
+  lâminas de quem prefere o boneco limpo.
+- **Por que não está no ar:** no pedido do kit para o MMO o Rone escreveu "não mude nada no
+  jogo publicado". A versão está testada e espera o OK dele.
+
+## 2026-12-23: o Kravenox inteiro em 3D, para o Reino Quebrado Online
+
+- **Era:** só existiam imagens. O arquivo 3D da estátua não está guardado em lugar nenhum.
+- **Passou a ser:** um corpo 3D esculpido por código, com a frente medida em cima da arte
+  oficial e lado, costas e cauda pela folha da criatura. As dez formas saem dele, com 18
+  ossos e três animações (parado, andando, atacando), em arquivos de menos de 1 MB.
+- Ficam em `kravenox-jogar/kit-kravenox/evolucoes`, só no ramo `claude/new-session-7fm2ni`.
+- O mesmo exportador transforma os chefes e monstros do jogo em modelos leves
+  (`godot/ferramentas/esculpir/criatura_glb.py`).
+- Se o arquivo da estátua (STL) aparecer, ele passa a valer no lugar deste corpo.
