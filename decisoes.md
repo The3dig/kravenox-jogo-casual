@@ -920,7 +920,7 @@ algo vendável" e "pode fazer tudo que achar de melhoria, está autorizado".
     fragmentos"; textos em português na versão em inglês.
 - **Correção (versão 2026-12-23g):** quem entrava na conta num celular novo, com
   progresso alto, abria a tela Melhorias quebrada (a lista de botões guardada
-  não conhecia a linha da Maestria). A 23f ficou menos de uma hora no ar.
+  não conhecia a linha da Maestria). A 23f ficou no ar da 1h06 às 5h52 de 23/12 (horário de Brasília).
 - **Complemento (versão 2026-12-23h):**
   - **Passe, temporada 3: A Biblioteca do Fim.** Começa sozinha em 16/1/2027,
     quando acaba a temporada 2. *Por quê:* sem ela o Passe ficaria só com
