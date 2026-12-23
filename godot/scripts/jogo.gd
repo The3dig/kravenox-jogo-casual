@@ -108,9 +108,11 @@ const CONQUISTAS := [
 	{"id": "est30", "nome": "Junte 30 estrelas", "tipo": "estrelas", "meta": 30, "premio": 20, "ic": "estrelaOuro"},
 	{"id": "est100", "nome": "Junte 100 estrelas", "tipo": "estrelas", "meta": 100, "premio": 50, "ic": "estrelaOuro"},
 	{"id": "est228", "nome": "Junte 228 estrelas", "tipo": "estrelas", "meta": 228, "premio": 150, "ic": "estrelaOuro"},
+	{"id": "mae10", "nome": "Chegue à Maestria 10", "tipo": "maestria", "meta": 10, "premio": 60, "ic": "coroa"},
+	{"id": "mae50", "nome": "Chegue à Maestria 50", "tipo": "maestria", "meta": 50, "premio": 200, "ic": "coroa"},
 	{"id": "m500", "nome": "Espante 500 monstros", "tipo": "mortes", "meta": 500, "premio": 10, "ic": "caveira"},
-	{"id": "m5000", "nome": "Espante 5000 monstros", "tipo": "mortes", "meta": 5000, "premio": 40, "ic": "caveira"},
-	{"id": "m25000", "nome": "Espante 25000 monstros", "tipo": "mortes", "meta": 25000, "premio": 100, "ic": "caveira"},
+	{"id": "m5000", "nome": "Espante 5.000 monstros", "tipo": "mortes", "meta": 5000, "premio": 40, "ic": "caveira"},
+	{"id": "m25000", "nome": "Espante 25.000 monstros", "tipo": "mortes", "meta": 25000, "premio": 100, "ic": "caveira"},
 	{"id": "chefes", "nome": "Derrote 10 chefes", "tipo": "chefes", "meta": 10, "premio": 15, "ic": "colosso"},
 	{"id": "chefes60", "nome": "Derrote 60 chefes", "tipo": "chefes", "meta": 60, "premio": 35, "ic": "colosso"},
 	{"id": "chefes250", "nome": "Derrote 250 chefes", "tipo": "chefes", "meta": 250, "premio": 80, "ic": "colosso"},
@@ -201,24 +203,24 @@ const ECOS := [
 const CONSTRUCOES := [
 	{"id": "fogueira", "nome": "Fogueira", "desc": "+5 de cura entre as ondas", "max": 3, "custo": 15},
 	{"id": "poco", "nome": "Poço da Essência", "desc": "+1 de essência no fim de cada onda", "max": 3, "custo": 15},
-	{"id": "forja", "nome": "Forja", "desc": "começa o capítulo com um poder de nível 2 (3, 4)", "max": 3, "custo": 25},
+	{"id": "forja", "nome": "Forja", "desc": "um poder pronto: nível 2, 3 ou 4", "max": 3, "custo": 25},
 	{"id": "vigia", "nome": "Torre de Vigia", "desc": "+25% de vida da torre na fase bônus", "max": 3, "custo": 12},
 	{"id": "altar", "nome": "Altar dos Ecos", "desc": "os Ecos ficam 25% mais fortes", "max": 3, "custo": 20},
 	{"id": "biblioteca", "nome": "Biblioteca", "desc": "+1 fragmento por capítulo vencido", "max": 3, "custo": 20},
 ]
 # Cada novidade aparece num capítulo diferente (as primeiras semanas sempre têm algo novo).
 const NOVIDADES := [
-	{"id": "bencaos", "desde": 2, "titulo": "BÊNÇÃOS", "texto": "Depois de algumas ondas, escolha 1 de 3 bênçãos. Elas valem até o fim do capítulo."},
-	{"id": "sinergias", "desde": 3, "titulo": "COMBINAÇÕES", "texto": "Poderes vizinhos que combinam ganham efeito extra. Veja as descobertas no Grimório (toque no rosto do Kravenox)."},
-	{"id": "encruzilhada", "desde": 3, "titulo": "ENCRUZILHADA", "texto": "No meio do capítulo, escolha o caminho: um trecho do livro, uma onda de elite ou a fogueira."},
-	{"id": "acampamento", "desde": 4, "titulo": "ACAMPAMENTO", "texto": "Construa a fogueira, o poço, a forja e mais. Aba Acampamento, embaixo."},
-	{"id": "furia", "desde": 4, "titulo": "FÚRIA DO KRAVENOX", "texto": "Espantar monstros enche a Fúria. Cheia, toque no botão para um golpe que atinge todos."},
-	{"id": "elites", "desde": 5, "titulo": "ELITES", "texto": "Alguns monstros vêm de elite: blindados, velozes, vampiros ou divisores. Valem o dobro."},
-	{"id": "terreno", "desde": 5, "titulo": "TERRENO", "texto": "Fendas dão +50% de dano, altares curam, pedras malditas não aceitam poder mas dão essência."},
-	{"id": "abismo", "desde": 5, "titulo": "ABISMO SEM FIM", "texto": "Ondas sem fim, cada vez mais fortes. Bata o seu recorde."},
-	{"id": "desafio", "desde": 6, "titulo": "DESAFIO DO DIA", "texto": "Um capítulo com regra especial, diferente a cada dia. Prêmio grande uma vez por dia."},
-	{"id": "modos", "desde": 5, "titulo": "MODOS", "texto": "Nova aba Modos, embaixo: a Horda já está aberta. Colosso abre no capítulo 10, Refúgio no 15 e Caçada no 20."},
-	{"id": "pactos", "desde": 9, "titulo": "PACTOS DO ABISMO", "texto": "Ligue maldições para deixar o jogo mais difícil e ganhar mais fragmentos."},
+	{"id": "bencaos", "ic": "estrelaOuro", "desde": 2, "titulo": "BÊNÇÃOS", "texto": "Depois de algumas ondas, escolha 1 de 3 bênçãos. Elas valem até o fim do capítulo."},
+	{"id": "sinergias", "ic": "grimorio", "desde": 3, "titulo": "COMBINAÇÕES", "texto": "Poderes vizinhos que combinam ganham efeito extra. Veja as descobertas no Grimório (toque no rosto do Kravenox)."},
+	{"id": "encruzilhada", "ic": "mundos", "desde": 3, "titulo": "ENCRUZILHADA", "texto": "No meio do capítulo, escolha o caminho: um trecho do livro, uma onda de elite ou a fogueira."},
+	{"id": "acampamento", "ic": "acampamento", "desde": 4, "titulo": "ACAMPAMENTO", "texto": "Construa a fogueira, o poço, a forja e mais. Aba Acampamento, embaixo."},
+	{"id": "furia", "ic": "fogueira", "desde": 4, "titulo": "FÚRIA DO KRAVENOX", "texto": "Espantar monstros enche a Fúria. Cheia, toque no botão para um golpe que atinge todos."},
+	{"id": "elites", "ic": "caveira", "desde": 5, "titulo": "ELITES", "texto": "Alguns monstros vêm de elite: blindados, velozes, vampiros ou divisores. Valem o dobro."},
+	{"id": "terreno", "ic": "raio", "desde": 5, "titulo": "TERRENO", "texto": "Fendas dão +50% de dano, altares curam, pedras malditas não aceitam poder mas dão essência."},
+	{"id": "abismo", "ic": "abismo", "desde": 5, "titulo": "ABISMO SEM FIM", "texto": "Ondas sem fim, cada vez mais fortes. Bata o seu recorde."},
+	{"id": "desafio", "ic": "desafio", "desde": 6, "titulo": "DESAFIO DO DIA", "texto": "Um capítulo com regra especial, diferente a cada dia. Prêmio grande uma vez por dia."},
+	{"id": "modos", "ic": "modos", "desde": 5, "titulo": "MODOS", "texto": "Nova aba Modos, embaixo: a Horda já está aberta. Colosso abre no capítulo 10, Refúgio no 15 e Caçada no 20."},
+	{"id": "pactos", "ic": "pactos", "desde": 9, "titulo": "PACTOS DO ABISMO", "texto": "Ligue maldições para deixar o jogo mais difícil e ganhar mais fragmentos."},
 ]
 const DESC_MONSTROS := {
 	"larva": "Larvas grandes, cinza-arroxeadas, de olhos roxos e boca cheia de dentes. Racham o chão com veios de energia roxa por onde passam.",
@@ -697,7 +699,7 @@ func tamanho_save(d: Dictionary) -> int:
 # tipo errado sai, e o resto do progresso continua valendo.
 const TIPOS_SAVE := {"feitos": {}, "feitos_p": {}, "melhorias": {}, "vistos": {}, "bonus": {}, "baus": {}, "compras": {}, "total": {}, "conquistas": {},
 	"grimorio": {}, "obras": {}, "pactos": {}, "modos": {}, "abates": {}, "estrelas": {}, "estrelas_p": {}, "novidades": {}, "partida": {}, "missoes": {}, "passe": {},
-	"evento": {}, "festa": {}, "modo_nv": {}, "perfil_env": {}, "poder_env": {}, "pacto_rec": {}, "pendentes_online": []}
+	"evento": {}, "festa": {}, "modo_nv": {}, "perfil_env": {}, "poder_env": {}, "pacto_rec": {}, "paginas": {}, "pendentes_online": []}
 
 
 func consertar_save(d: Dictionary) -> void:
@@ -725,6 +727,8 @@ func consertar_save(d: Dictionary) -> void:
 		for k in d["melhorias"].keys():
 			if not (d["melhorias"][k] is float or d["melhorias"][k] is int):
 				d["melhorias"].erase(k)
+		if d["melhorias"].has("maestria"):
+			d["melhorias"]["maestria"] = clampi(int(d["melhorias"]["maestria"]), 0, 9999)
 		for m in MELHORIAS:
 			if d["melhorias"].has(m["id"]):
 				var v = d["melhorias"][m["id"]]
@@ -859,6 +863,9 @@ func estrelas_do_capitulo(c: int, centro: Vector2, tam: float) -> void:
 		icone_ui("estrelaOuro", p, tam * (1.12 if k == 1 else 1.0), Color.WHITE if tem_e else Color(0.16, 0.13, 0.2, 0.85))
 
 
+const FIM_DOS_LIVROS := [35, 76]   # o último capítulo de cada livro
+
+
 func fim_capitulo(venceu: bool) -> void:
 	estrelas_novas = 0
 	if tipo_partida == "abismo":
@@ -868,7 +875,12 @@ func fim_capitulo(venceu: bool) -> void:
 		fim_desafio(venceu)
 		return
 	var dobro := 2 if pesadelo_ativo() else 1
-	nova_cronica = venceu and not feito(capitulo) and trechos.has(str(capitulo))
+	var primeira := venceu and modo == "normal" and not feito(capitulo)
+	# quem acabou de ler o trecho na página do mundo não precisa do convite para a crônica
+	nova_cronica = venceu and not feito(capitulo) and trechos.has(str(capitulo)) and (capitulo - 1) % CAPS_POR_MUNDO != 0 and not capitulo in FIM_DOS_LIVROS
+	if primeira and capitulo in FIM_DOS_LIVROS:
+		var k_livro := FIM_DOS_LIVROS.find(capitulo)
+		abrir_pagina(tx("Fim do"), tx(["Livro I", "Livro II"][k_livro]), "fim%d" % k_livro)
 	if venceu:
 		contar_missao("caps")
 		contar_total("vitorias")
@@ -912,12 +924,53 @@ func comprar_melhoria(i: int) -> bool:
 		return false
 	prog["fragmentos"] = int(prog["fragmentos"]) - c
 	prog["melhorias"][m["id"]] = lv + 1
+	cache_menu = {}   # a linha da Maestria pode ter aparecido
+	salvar()
+	som("nivel")
+	return true
+
+
+# ------------------------------------------------------------ Maestria (23/12)
+# Com todas as melhorias no máximo, os fragmentos não serviam para mais nada. A
+# Maestria não tem fim: +1% de vida e de dano por nível, cada um mais caro que o
+# outro. Fragmento só se ganha jogando, então não é "pagar para vencer".
+const MAESTRIA_DESDE := 45   # nível do Kravenox em que a linha aparece, ainda trancada
+
+
+func maestria() -> int:
+	return nivel_melhoria("maestria")
+
+
+func maestria_aberta() -> bool:
+	return maestria() > 0 or MELHORIAS.all(func(m): return nivel_melhoria(m["id"]) >= int(m["max"]))
+
+
+func maestria_visivel() -> bool:
+	return maestria() > 0 or nivel_kravenox() >= MAESTRIA_DESDE
+
+
+func custo_maestria() -> int:
+	return 60 + 12 * maestria()
+
+
+func bonus_maestria() -> float:
+	return 1.0 + 0.01 * maestria()
+
+
+func comprar_maestria() -> bool:
+	var c := custo_maestria()
+	if not maestria_aberta() or int(prog["fragmentos"]) < c:
+		return false
+	prog["fragmentos"] = int(prog["fragmentos"]) - c
+	prog["melhorias"]["maestria"] = maestria() + 1
 	salvar()
 	som("nivel")
 	return true
 
 
 func pode_melhorar() -> bool:
+	if maestria_aberta() and int(prog["fragmentos"]) >= custo_maestria():
+		return true
 	for m in MELHORIAS:
 		if nivel_melhoria(m["id"]) < int(m["max"]) and int(prog["fragmentos"]) >= custo_melhoria(m):
 			return true
@@ -930,6 +983,81 @@ func comecar_capitulo(c: int) -> void:
 	tela = "jogo"
 	novo_jogo()
 	retomar_partida()
+	pagina = {}
+	if onda == 0 and (capitulo - 1) % CAPS_POR_MUNDO == 0 and modo == "normal" and not feito(capitulo):
+		abrir_pagina(tx("Mundo %d") % mundo_de(capitulo), MUNDO_NOMES[mundo_de(capitulo) - 1], "m%d" % mundo_de(capitulo))
+
+
+# ------------------------------------------------------------ a página do livro (23/12)
+# Na primeira vez em cada mundo, e no fim de cada livro, uma página conta a
+# história: a pintura do mundo e o trecho do capítulo, escrito aos poucos. Um
+# toque mostra o texto todo; outro fecha.
+var pagina := {}
+
+
+func abrir_pagina(acima: String, titulo: String, chave: String) -> void:
+	var vistas: Dictionary = prog.get("paginas", {})
+	if robo or vistas.has(chave) or trecho(capitulo) == "":
+		return
+	vistas[chave] = true
+	prog["paginas"] = vistas
+	salvar()
+	pagina = {"t": 0.0, "acima": acima, "titulo": titulo, "txt": trecho(capitulo), "desperta": chave == "m1"}
+
+
+func virar_pagina() -> void:
+	var n: int = str(pagina["txt"]).length()
+	if float(pagina["t"]) * LETRAS_POR_S < n:
+		pagina["t"] = float(n) / LETRAS_POR_S
+		return
+	if float(pagina["t"]) < 0.4:
+		return   # um toque que sobrou da tela anterior não fecha a página
+	pagina = {}
+	som("gema")
+	if estado == "loja":
+		aviso("Capítulo %d · %s" % [capitulo, CAPITULOS[capitulo - 1]], 3.0)
+
+
+const LETRAS_POR_S := 46.0
+
+
+func desenhar_pagina() -> void:
+	if pagina.is_empty():
+		return
+	var t: float = pagina["t"]
+	# a pintura se aproxima devagar
+	var z := 1.0 + minf(t, 20.0) * 0.006
+	cobrir(textura_fundo(), Rect2(TELA.get_center() - TELA.size * z / 2, TELA.size * z))
+	sombra_do_topo(220)
+	var y := ALT * 0.585
+	if pagina.get("desperta", false):
+		# o começo de tudo: o Kravenox sai da sombra enquanto o texto conta
+		var ac := clampf((t - 1.0) / 4.5, 0, 1)
+		var pe := Vector2(LARG / 2, y - 84)
+		brilho_suave(pe + Vector2(0, -120), 200, VERMELHO, (0.5 + 0.9 * ac) * (1.0 + 0.12 * sin(tempo * 2.2)))
+		pedestal(pe + Vector2(0, 12), 220)
+		desenhar_arte("kravenox", pe + Vector2(0, -10), minf(230, ALT * 0.25), false, Color(0.03, 0.02, 0.04).lerp(Color.WHITE, ac * ac))
+		brasas(pe)
+	degrade(Rect2(TELA.position.x, y - ALT * 0.20, TELA.size.x, ALT * 0.28), Color(0.03, 0.02, 0.05, 0.0), Color(0.03, 0.02, 0.05, 0.92))
+	draw_rect(Rect2(TELA.position.x, y + ALT * 0.08, TELA.size.x, TELA.end.y - y - ALT * 0.08), Color(0.03, 0.02, 0.05, 0.92))
+	escrever(str(pagina["acima"]).to_upper(), Vector2(LARG / 2, y - 34), 16, Color8(222, 178, 110), true, fonte_titulo)
+	letreiro(str(pagina["titulo"]).to_upper(), Vector2(LARG / 2, y), 28, LARG - 40)
+	draw_texture_rect(ui("divisa"), Rect2(LARG / 2 - 170, y + 22, 340, 16), false)
+	# o texto quebra uma vez só, inteiro, e aparece letra por letra
+	var txt := str(pagina["txt"])
+	var resta := int(t * LETRAS_POR_S)
+	var tam := 19
+	var linhas := linhas_do_texto(txt, LARG - 64, tam)
+	for k in linhas.size():
+		if resta <= 0:
+			break
+		var l: String = linhas[k]
+		var x := LARG / 2 - fonte.get_string_size(l, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x / 2
+		escrever_esq(l.substr(0, resta), Vector2(x, y + 72 + k * tam * 1.45), tam, Color8(244, 236, 222))
+		resta -= l.length() + 1
+	if resta > 0 and t > 0.4:
+		escrever("toque para continuar", Vector2(LARG / 2, ALT - 40), 15, Color(0.86, 0.80, 0.70, 0.55 + 0.4 * sin(tempo * 4)), false)
+	draw_rect(TELA, Color(0, 0, 0, clampf(1.0 - t * 1.6, 0, 1)))
 
 
 # ------------------------------------------------------------ continuar de onde parou
@@ -1040,8 +1168,11 @@ func voltar_do_aparelho() -> void:
 	voltou_em = ms
 	voltou_quadro = quadro
 	if tem_formulario():
+		formulario_respondido.emit({"acao": "cancelar", "valores": []})   # voltar fecha a janela de texto
 		return
-	if not popup.is_empty():
+	if tela == "jogo" and not pagina.is_empty():
+		virar_pagina()
+	elif not popup.is_empty():
 		fechar_popup()
 	elif tela == "modos" and modo_aberto != "":
 		modo_aberto = ""
@@ -1166,21 +1297,13 @@ func ir_para(t: String) -> void:
 			js_musica.guardar(",".join([MUSICA_MUNDO[clampi(wm, 0, MUSICA_MUNDO.size() - 1)], "batalha", "chefe", "espinhos", "vitoria", "gameover",
 				MUSICA_MUNDO[clampi(wm + 1, 0, MUSICA_MUNDO.size() - 1)]]))
 		checar_novidades()
-		if not conta_pedida and not (conta() == "" and prog["feitos"].is_empty()):
-			# 22/12: na primeiríssima vez o jogador vai direto jogar (na abertura há o
-			# botão "Já tenho conta"); o pedido aparece depois do primeiro capítulo.
-			# 16/11: login na entrada, como no MMO. Quem já entrou neste
-			# celular não vê nada (a conta fica salva); sem conta, pode jogar
-			# assim mesmo (o jogo funciona offline) e o pedido volta na próxima vez.
-			conta_pedida = true
-			if not robo and online_disponivel() and DisplayServer.get_name() != "headless":
-				if conta() == "" or str(prog.get("token", "")) == "":
-					abrir_conta(true)   # sem conta, ou conta antiga sem o progresso na nuvem: entra de novo
-				else:
-					baixar_save(false)  # se este celular perdeu o progresso, volta o da conta
+		talvez_pedir_conta()
 		if not ultrapassagem_vista:
 			ultrapassagem_vista = true
 			verificar_ultrapassagem()
+	if t == "conquistas":
+		lento.erase("conquistas")
+		ordenar_conquistas()
 	if t == "mundos":
 		# vindo de um capítulo, mostra o mundo dele; vindo do início, o próximo capítulo
 		var c := capitulo if destaque_cap > 0 else liberado_modo()
@@ -1343,8 +1466,6 @@ func novo_jogo() -> void:
 		aviso(tx("Abismo sem Fim · recorde: %s de dano") % num_grande(int(prog.get("abismo_dano", 0))), 3.0)
 	elif tipo_partida == "desafio":
 		aviso("Desafio do Dia: %s" % regra_desafio()["nome"], 3.5)
-	elif capitulo == 1:
-		aviso("Arraste um poder da loja até um quadro", 6.0)
 	else:
 		aviso("Capítulo %d · %s" % [capitulo, CAPITULOS[capitulo - 1]], 3.0)
 	sortear_loja()
@@ -1972,6 +2093,8 @@ func _process(delta: float) -> void:
 	else:
 		tremor = 0.0
 		tempo += delta
+	if not pagina.is_empty():
+		pagina["t"] = float(pagina["t"]) + delta
 	position = pos_tela + (Vector2(randf_range(-1, 1), randf_range(-1, 1)) * tremor * 7.0 if tremor > 0 else Vector2.ZERO)
 	atualizar_enfeites(delta)
 	# 22/12: nos menus parados, 30 quadros por segundo (gasta metade da bateria)
@@ -2078,6 +2201,8 @@ func fechar_popup() -> void:
 	popup = {}
 	if n > 0 and tela != "jogo" and tela != "especial":
 		voar_fragmentos(Vector2(LARG / 2 - 30, ALT / 2 - 20), n)
+	elif tela == "inicio":
+		talvez_pedir_conta()
 
 
 func voar_fragmentos(de: Vector2, n: int) -> void:
@@ -2468,6 +2593,10 @@ func _unhandled_input(ev: InputEvent) -> void:
 	if tela == "especial":
 		entrada_esp(ev)
 		return
+	if tela == "jogo" and not pagina.is_empty():
+		if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT and ev.pressed:
+			virar_pagina()
+		return
 	if ev is InputEventMouseButton:
 		var p: Vector2 = make_input_local(ev).position
 		if ev.pressed and ev.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
@@ -2540,7 +2669,7 @@ func rol_max() -> float:
 		"loja":
 			return rol_loja_max()
 		"conquistas":
-			return maxf(0.0, TOPO_MUNDOS + 8 + CONQUISTAS.size() * CONQ_ALTO + 8 - (ALT - 86))
+			return maxf(0.0, TOPO_MUNDOS + 8 + conq_desce() + CONQUISTAS.size() * CONQ_ALTO + 8 - (ALT - 86))
 		"grimorio":
 			return maxf(0.0, TOPO_MUNDOS + 72 + (SINERGIAS.size() + LENDARIAS.size()) * 58 + 8 - (ALT - 86))
 		"modos":
@@ -2582,9 +2711,16 @@ func clique(p: Vector2) -> void:
 
 func clique_jogo(p: Vector2) -> void:
 	var b := botoes()
+	if skin_ganha_t > 0.3 and estado != "onda" and (estado == "loja" or t_fim > 1.4):
+		skin_ganha_t = 0.3   # tocar fecha a janela da skin nova
+		return
 	if estado == "derrota" or estado == "vitoria":
 		if estado == "vitoria" and pode_arriscar() and b["arriscar"].has_point(p):
 			arriscar()
+		elif estado == "vitoria" and nova_cronica and tipo_partida == "capitulo" and ret_cronica_nova().has_point(p):
+			guardar_pote()
+			cron_cap = capitulo
+			ir_para("cronicas")
 		elif b["denovo"].has_point(p):
 			guardar_pote()
 			if tipo_partida == "abismo":
@@ -2597,6 +2733,9 @@ func clique_jogo(p: Vector2) -> void:
 				comecar_capitulo(capitulo + (1 if estado == "vitoria" else 0))
 		elif b["mundos"].has_point(p):
 			guardar_pote()
+			if sugere_melhorar():
+				ir_para("melhorias")
+				return
 			if tipo_partida != "capitulo":
 				ir_para("modos")
 				return
@@ -3176,14 +3315,18 @@ func desenhar_jogo() -> void:
 	desenhar_topo()   # por cima dos monstros que entram pelo alto
 	desenhar_loja()
 	desenhar_tutorial()
-	desenhar_skin_ganha()
+	if not (estado in ["vitoria", "derrota"]):
+		desenhar_skin_ganha()
 	desenhar_arrasto()
 	desenhar_aviso()
 	desenhar_faixa_furia()
 	if not escolha.is_empty() and estado == "loja":
 		desenhar_escolha()
-	if estado == "derrota" or estado == "vitoria":
+	if (estado == "derrota" or estado == "vitoria") and pagina.is_empty():
 		desenhar_fim()
+		if t_fim > 1.4:
+			desenhar_skin_ganha()   # skin que saiu no último baú: aparece depois das estrelas
+	desenhar_pagina()
 	desenhar_pausa()
 	desenhar_cortinas()
 	transicao()
@@ -3267,13 +3410,16 @@ func desenhar_fim() -> void:
 	elif bonus_res == "risco_caiu":
 		nota = "Ficou com metade do pote"
 		cor_n = CINZA
+	elif not venceu and sugere_melhorar():
+		nota = tx("Você tem %d fragmentos. Fique mais forte antes de tentar de novo!") % int(prog["fragmentos"])
+		cor_n = Color8(255, 214, 130)
 	elif not venceu:
 		nota = DICAS_DERROTA[(capitulo + onda) % DICAS_DERROTA.size()]
 		cor_n = Color8(205, 196, 216)
 	if nota != "":
 		texto_quebrado(nota, Vector2(48, y + 42), LARG - 96, 14, cor_n, 2, true)
 	if nova_cronica and venceu and tipo_partida == "capitulo":
-		escrever_caber("Nova crônica liberada (tela do Kravenox)", Vector2(LARG / 2, ALT - 30), 14, Color8(200, 180, 255), LARG - 40, false)
+		botao_ic(ret_cronica_nova(), "Ler a crônica nova", ROXO, "cronicas")
 	var t_botao := "Início" if final else ("Próximo capítulo" if venceu else "Tentar de novo")
 	if tipo_partida == "abismo":
 		t_botao = "Tentar de novo"
@@ -3282,9 +3428,22 @@ func desenhar_fim() -> void:
 	elif bonus_res == "risco":
 		t_botao = "Guardar e seguir"
 	botao(botoes()["denovo"], t_botao, VERMELHO, true, true)
-	botao(botoes()["mundos"], "Mundos" if tipo_partida == "capitulo" else "Modos", AZUL, true, false)
+	if sugere_melhorar():
+		botao_ic(botoes()["mundos"], "Melhorias", OURO, "melhorias", true)
+		selo(botoes()["mundos"].position + Vector2(botoes()["mundos"].size.x - 6, 5), 22)
+	else:
+		botao(botoes()["mundos"], "Mundos" if tipo_partida == "capitulo" else "Modos", AZUL, true, false)
 	if venceu and pode_arriscar():
 		botao(botoes()["arriscar"], "Arriscar mais uma onda", OURO, true, false)
+
+
+func ret_cronica_nova() -> Rect2:
+	return Rect2(LARG / 2 - 110, ALT / 2 + (282 if pode_arriscar() else 222), 220, 42)
+
+
+# Caiu num capítulo e tem fragmentos para gastar: o botão azul vira "Melhorias".
+func sugere_melhorar() -> bool:
+	return estado == "derrota" and tipo_partida == "capitulo" and pode_melhorar()
 
 
 var t_fim := 0.0
@@ -3299,7 +3458,7 @@ const DICAS_DERROTA := [
 
 
 func desenhar_escolha() -> void:
-	draw_rect(TELA, Color(0.02, 0.01, 0.04, 0.80))
+	draw_rect(TELA, Color(0.02, 0.01, 0.04, 0.88))
 	var b := botoes()
 	var ops: Array = escolha["opcoes"]
 	var y: float = b["esc0"].position.y - 140
@@ -3308,7 +3467,7 @@ func desenhar_escolha() -> void:
 	letreiro(str(escolha["titulo"]), Vector2(LARG / 2, y - 1), 23, 340)
 	if txt != "":
 		var ht := altura_texto(txt, LARG - 72, 16)
-		texto_quebrado(txt, Vector2(36, y + 36 + maxf(0, (84 - ht) / 2)), LARG - 72, 16 if ht < 100 else 14, Color8(238, 230, 214), 6, true)
+		texto_quebrado(txt, Vector2(36, y + 36 + clampf((84 - ht) / 2, 0, 16 if ht < 30 else 84)), LARG - 72, 16 if ht < 100 else 14, Color8(238, 230, 214), 6, true)
 	for i in ops.size():
 		var op: Dictionary = ops[i]
 		var r: Rect2 = b["esc%d" % i]
@@ -3325,8 +3484,10 @@ func desenhar_escolha() -> void:
 			icone(str(op["icone"]), c, 0.72)
 		else:
 			icone_escolha(str(op["id"]), c)
-		escrever_esq(encurtar(op["nome"], fonte_titulo, 18, r.size.x - 116), r.position + Vector2(102, 36), 18, Color8(255, 170, 160) if sombria else Color8(255, 220, 140), fonte_titulo)
-		texto_quebrado(str(op["desc"]), r.position + Vector2(102, 48), r.size.x - 118, 15, BRANCO, 3)
+		var h_op := 26.0 + altura_texto(str(op["desc"]), r.size.x - 118, 15)
+		var y_op := r.position.y + (r.size.y - h_op) / 2
+		escrever_esq(encurtar(op["nome"], fonte_titulo, 18, r.size.x - 116), Vector2(r.position.x + 102, y_op + 16), 18, Color8(255, 170, 160) if sombria else Color8(255, 220, 140), fonte_titulo)
+		texto_quebrado(str(op["desc"]), Vector2(r.position.x + 102, y_op + 27), r.size.x - 118, 15, BRANCO, 3)
 		if sombria:
 			escrever("SOMBRIA", Vector2(r.end.x - 54, r.position.y + 16), 11, Color8(255, 110, 110), true, fonte_titulo)
 
@@ -3909,7 +4070,7 @@ func desenhar_loja() -> void:
 		if ativa and monstros.is_empty():
 			brilho_suave(ro.get_center(), 120, VERMELHO, 0.35 + 0.2 * sin(tempo * 3))
 		botao_ic(ro, t_onda, VERMELHO, "torre" if bonus_pendente else "batalha", true, ativa)
-	var dica := "Arraste o item até um quadro"
+	var dica := "Arraste o item até um quadro" if passo_tutorial() < 0 else ""   # no tutorial, a faixa dourada já diz
 	if estado == "onda":
 		dica = "Monstros: %d  ·  na fila: %d" % [monstros.size(), fila.size()]
 	elif vender:
@@ -3994,7 +4155,6 @@ func feito_da_missao(ms: Dictionary) -> int:
 var tex_mundo := {}
 var cap_sel := 0          # capítulo escolhido na tela inicial (0 = o próximo)
 var popup := {}           # {"titulo", "texto", "valor", "acao"}
-var apagar_confirma := 0.0
 
 
 func arte_mundo(w: int) -> Texture2D:
@@ -4052,7 +4212,7 @@ func valor_presente() -> int:
 func valor_fora() -> int:
 	# enquanto você está fora, o Kravenox junta fragmentos (até 12 horas)
 	var ultimo := float(prog.get("coleta_fora", 0.0))
-	if ultimo <= 0:
+	if ultimo <= 0 or ultimo > agora() + 120.0:   # nunca coletou, ou o relógio do aparelho esteve adiantado
 		prog["coleta_fora"] = agora()
 		return 0
 	var horas := clampf((agora() - ultimo) / 3600.0, 0.0, 24.0 if tem("fora24") else 12.0)
@@ -4084,6 +4244,7 @@ func poder() -> int:
 	var p := 100
 	for m in MELHORIAS:
 		p += nivel_melhoria(m["id"]) * 35
+	p += maestria() * 15
 	p += prog["feitos"].size() * 12 + prog.get("feitos_p", {}).size() * 20
 	return p
 
@@ -4131,10 +4292,10 @@ func botoes_menu() -> Dictionary:
 	# 16/11: coluna da direita mais junta, para não encostar na seta dos capítulos
 	# 22/12: nos celulares compridos as colunas abrem um pouco
 	var vao := 78.0 + minf(16.0, sobra * 0.07)
-	b["evento"] = Rect2(LARG - 86, 142, 74, 74)
-	b["presente"] = Rect2(LARG - 86, 142 + vao, 74, 74)
-	b["missoes"] = Rect2(LARG - 86, 142 + vao * 2, 74, 74)
-	b["baus"] = Rect2(LARG - 86, 142 + vao * 3 if sobra > 40 else 372.0, 74, 74)
+	b["presente"] = Rect2(LARG - 86, 142, 74, 74)
+	b["missoes"] = Rect2(LARG - 86, 142 + vao, 74, 74)
+	b["baus"] = Rect2(LARG - 86, 142 + vao * 2, 74, 74)
+	b["evento"] = Rect2(LARG - 86, 142 + vao * 3 if sobra > 40 else 372.0, 74, 74)
 	b["kx_colecao"] = Rect2(12, 128 + 80 * 3 if sobra > 50 else 366.0, 74, 74)
 	b["fora"] = Rect2(12, ALT - 292, 80, 74)
 	b["loja"] = Rect2(224, 19, 92, 38)
@@ -4150,17 +4311,18 @@ func botoes_menu() -> Dictionary:
 	for i in CONSTRUCOES.size():
 		b["obra%d" % i] = Rect2(346, TOPO_MUNDOS + 24 + i * vao_da_lista(7, 85.0), 112, 44)
 	for i in PACTOS.size():
-		b["pacto%d" % i] = Rect2(LARG - 132, 176 + i * 66 + 12, 112, 40)
+		b["pacto%d" % i] = Rect2(LARG - 142, 176 + i * 66 + 11, 112, 40)
 	for i in ECOS.size():
-		b["eco%d" % i] = Rect2(LARG - 132, 150 + i * 120 + 40, 112, 44)
+		b["eco%d" % i] = Rect2(LARG - 146, 150 + i * 120 + 33, 112, 44)
 	b["cr_ant"] = Rect2(16, ALT - 160, 64, 56)
 	b["cr_prox"] = Rect2(LARG - 80, ALT - 160, 64, 56)
 	b["vibracao"] = Rect2(326, 222, 132, 40)
 	var nomes := ["melhorias", "acampamento", "inicio", "modos", "mundos", "ajustes_aba"]
 	for i in 6:
 		b["aba_" + nomes[i]] = Rect2(i * 80, ALT - 82, 80, 82)
-	for i in MELHORIAS.size():
-		b["melhoria%d" % i] = Rect2(346, TOPO_MUNDOS + 24 + i * vao_da_lista(7, 85.0), 112, 44)
+	var n_mel := MELHORIAS.size() + (1 if maestria_visivel() else 0)
+	for i in n_mel:   # a última, quando aparece, é a Maestria
+		b["melhoria%d" % i] = Rect2(346, TOPO_MUNDOS + 24 + i * vao_da_lista(n_mel, 85.0 if n_mel == 7 else 77.0), 112, 44)
 	for i in 4:
 		b["missao%d" % i] = Rect2(346, 142 + i * 106 + 24, 112, 46)
 	b["musica"] = Rect2(186, 132, 214, 30)
@@ -4238,6 +4400,8 @@ func clique_menu(p: Vector2) -> void:
 			if t_tela >= DURA_ABERTURA:
 				som("gema")
 				ir_para("inicio")
+				if estreia() and conta() == "":
+					comecar_capitulo(1)   # 23/12: quem é novo cai direto na história e na primeira luta
 			return
 		"duelo":
 			if b["voltar"].has_point(p):
@@ -4282,6 +4446,9 @@ func clique_menu(p: Vector2) -> void:
 				return
 			if estreia() and not (b["jogar"].has_point(p) or b["ajustes"].has_point(p) or b["avatar"].has_point(p) or b["pesadelo"].has_point(p)):
 				return
+			for id_b in DEPOIS_DE:
+				if not aparece(id_b) and b[id_b].has_point(p):
+					return   # botão que ainda não apareceu
 			if b["loja"].has_point(p):
 				ir_para("loja")
 			elif b["jogos"].has_point(p):
@@ -4382,6 +4549,10 @@ func clique_menu(p: Vector2) -> void:
 						som("dano")
 					return
 		"melhorias":
+			if maestria_visivel() and b["melhoria%d" % MELHORIAS.size()].has_point(p):
+				if not comprar_maestria():
+					som("dano")
+				return
 			for i in MELHORIAS.size():
 				if b["melhoria%d" % i].has_point(p):
 					if not comprar_melhoria(i):
@@ -4413,13 +4584,19 @@ func clique_menu(p: Vector2) -> void:
 		"conquistas":
 			if p.y < TOPO_MUNDOS:
 				return
+			if conq_desce() > 0.0 and ret_pegar_tudo().has_point(p):
+				pegar_conquistas()
+				return
+			if ordem_conq.size() != CONQUISTAS.size():
+				ordenar_conquistas()
 			for i in CONQUISTAS.size():
 				if ret_conquista(i).has_point(p):
-					var c: Dictionary = CONQUISTAS[i]
+					var c: Dictionary = CONQUISTAS[ordem_conq[i]]
 					var pegas: Dictionary = prog.get("conquistas", {})
 					if progresso_conquista(c) >= int(c["meta"]) and not pegas.has(c["id"]):
 						pegas[c["id"]] = true
 						prog["conquistas"] = pegas
+						lento.erase("conquistas")
 						ganhar(int(c["premio"]), "CONQUISTA!")
 					return
 		"missoes":
@@ -4519,9 +4696,9 @@ func clique_menu(p: Vector2) -> void:
 				if p.y > TOPO_MUNDOS and ret_bicho(i).has_point(p) and prog["vistos"].has(tipo):
 					var n := int(prog.get("abates", {}).get(tipo, 0))
 					var nv := nivel_caca(tipo)
-					var prox: int = [10, 50, 100, 100][nv]
-					popup = {"titulo": MONSTROS[tipo]["nome"].to_upper(), "texto": "%s Caça nível %d (+%d%% de dano contra ele) · %d espantados%s" % [
-						DESC_MONSTROS[tipo], nv, 2 * nv, n, "" if nv >= 3 else " · próximo nível: %d" % prox]}
+					popup = {"titulo": MONSTROS[tipo]["nome"].to_upper(), "texto": DESC_MONSTROS[tipo], "bicho": tipo, "abates": n, "caca": nv,
+						"meta": [10, 50, 100, 100][nv]}
+					som("gema")
 					return
 		"ajustes":
 			if b["codigo"].has_point(p):
@@ -4562,21 +4739,27 @@ func clique_menu(p: Vector2) -> void:
 				som("gema")
 				guardar_volumes()
 			elif b["apagar"].has_point(p):
-				if apagar_confirma > 0:
-					var manter := {"conta": prog.get("conta", ""), "token": prog.get("token", ""), "id_jogador": prog.get("id_jogador", ""), "admin": prog.get("admin", false)}
-					apagar_saves()
-					carregar_progresso()
-					for k in manter:
-						if str(manter[k]) != "":
-							prog[k] = manter[k]
-					salvar()
-					subir_save(true, true)   # de propósito: a conta também recomeça
-					apagar_confirma = 0.0
-					cap_sel = 0
-					modo = "normal"
-					popup = {"titulo": "PROGRESSO APAGADO", "texto": "O jogo começa do capítulo 1"}
-				else:
-					apagar_confirma = 3.0
+				apagar_progresso()
+
+
+func apagar_progresso() -> void:
+	var aviso_ap := "Capítulos, melhorias, fragmentos e skins voltam ao zero. Não dá para desfazer."
+	if conta() != "":
+		aviso_ap = "Capítulos, melhorias, fragmentos e skins voltam ao zero, também na sua conta. Não dá para desfazer."
+	if not await confirmar("Apagar progresso", aviso_ap, "Apagar"):
+		return
+	var manter := {"conta": prog.get("conta", ""), "token": prog.get("token", ""), "id_jogador": prog.get("id_jogador", ""), "admin": prog.get("admin", false)}
+	apagar_saves()
+	carregar_progresso()
+	for k in manter:
+		if str(manter[k]) != "":
+			prog[k] = manter[k]
+	salvar()
+	subir_save(true, true)   # de propósito: a conta também recomeça
+	cap_sel = 0
+	modo = "normal"
+	cache_menu = {}
+	popup = {"titulo": "PROGRESSO APAGADO", "texto": "O jogo começa do capítulo 1"}
 
 
 # ------------------------------------------------------------ desenho da tela inicial
@@ -4683,7 +4866,11 @@ func desenhar_popup() -> void:
 	var lista: Array = popup.get("lista", [])
 	var alt := 236.0 if premio else clampf(linhas + 142, 200, 430)
 	if not lista.is_empty():
-		alt = 118.0 + lista.size() * 52
+		alt = 112.0
+		for l in lista:
+			alt += alto_da_linha(l, LARG - 72)
+	if popup.has("bicho"):
+		alt = linhas + 366.0
 	var r := Rect2(36, ALT / 2 - alt / 2, LARG - 72, alt)
 	if premio:
 		# raios de luz girando atrás do prêmio
@@ -4707,12 +4894,27 @@ func desenhar_popup() -> void:
 		if popup.has("extra"):
 			escrever_caber(popup["extra"], Vector2(LARG / 2, cy + 68), 15, Color8(200, 180, 255), r.size.x - 40, false)
 	elif not lista.is_empty():
+		var py := r.position.y + 40
 		for k in lista.size():
 			var ap := clampf((t - 0.12 - k * 0.07) * 6, 0, 1)
-			var py := r.position.y + 44 + k * 52
-			icone_ui(lista[k][0], Vector2(r.position.x + 48 - (1 - ap) * 20, py + 22), 36, Color(1, 1, 1, ap))
+			var hl := alto_da_linha(lista[k], r.size.x)
+			icone_ui(lista[k][0], Vector2(r.position.x + 48 - (1 - ap) * 20, py + hl / 2 - 3), 38, Color(1, 1, 1, ap))
+			var tem_t: bool = lista[k].size() > 2
 			var alt_t := altura_texto(lista[k][1], r.size.x - 104, 15)
-			texto_quebrado(lista[k][1], Vector2(r.position.x + 80, py + 20 - alt_t / 2), r.size.x - 104, 15, Color(0.94, 0.91, 0.88, ap), 2)
+			var yt := py + (hl - 6 - alt_t - (22 if tem_t else 0)) / 2
+			if tem_t:
+				escrever_esq(lista[k][2], Vector2(r.position.x + 80, yt + 15), 14, Color(0.98, 0.84, 0.55, ap), fonte_titulo)
+				yt += 22
+			texto_quebrado(lista[k][1], Vector2(r.position.x + 80, yt), r.size.x - 104, 15, Color(0.94, 0.91, 0.88, ap), 4)
+			py += hl
+	elif popup.has("bicho"):
+		retrato_monstro(popup["bicho"], Vector2(LARG / 2, r.position.y + 196 - absf(sin(tempo * 1.6)) * 3), 150)
+		texto_quebrado(popup["texto"], Vector2(r.position.x + 26, r.position.y + 212), r.size.x - 52, 16, Color8(238, 230, 220), 14, true)
+		var nv_c := int(popup["caca"])
+		var yb := r.position.y + 226 + linhas
+		escrever(tx("Caça nível %d") % nv_c + (" · " + tx("+%d%% de dano contra ele") % (2 * nv_c) if nv_c > 0 else ""), Vector2(LARG / 2, yb + 6), 15, OURO, false)
+		barra_cheia(Rect2(LARG / 2 - 130, yb + 20, 260, 24), 1.0 if nv_c >= 3 else float(popup["abates"]) / int(popup["meta"]), Color8(190, 130, 255), Color8(84, 36, 150))
+		escrever(tx("%s espantados") % num_grande(popup["abates"]) if nv_c >= 3 else "%s / %s" % [num_grande(popup["abates"]), num_grande(popup["meta"])], Vector2(LARG / 2, yb + 31), 14, BRANCO, true)
 	else:
 		texto_quebrado(popup["texto"], Vector2(r.position.x + 26, r.position.y + 46), r.size.x - 52, 16, Color8(238, 230, 220), 14, true)
 	var bo := Rect2(LARG / 2 - 76, r.end.y - 60, 152, 42)
@@ -4720,6 +4922,27 @@ func desenhar_popup() -> void:
 	escrever("Pegar!" if premio else "Certo", bo.get_center(), 18, BRANCO, true)
 	base_tr = Transform2D.IDENTITY
 	soltar_giro()
+
+
+# Altura de uma linha das janelas com lista: [ícone, texto, título (se houver)].
+func alto_da_linha(l: Array, larg: float) -> float:
+	return maxf(52.0, altura_texto(str(l[1]), larg - 104, 15) + (22.0 if l.size() > 2 else 0.0) + 16.0)
+
+
+# As linhas de um texto já traduzido, quebrado na largura dada.
+func linhas_do_texto(t: String, largura: float, tam: int) -> Array:
+	var linhas := []
+	var atual := ""
+	for w in t.split(" "):
+		var tenta := (atual + " " + w).strip_edges()
+		if atual != "" and fonte.get_string_size(tenta, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x > largura:
+			linhas.append(atual)
+			atual = w
+		else:
+			atual = tenta
+	if atual != "":
+		linhas.append(atual)
+	return linhas
 
 
 # Altura que um texto ocupa, quebrado na largura dada.
@@ -4740,6 +4963,15 @@ func altura_texto(t: String, largura: float, tam: int) -> float:
 # depois do primeiro capítulo vencido.
 func estreia() -> bool:
 	return prog["feitos"].is_empty()
+
+
+# 23/12: os botões da tela inicial aparecem aos poucos, conforme os capítulos vencidos
+# (antes, 9 de uma vez depois do primeiro). Quem já passou do 3 vê todos.
+const DEPOIS_DE := {"loja": 1, "presente": 1, "missoes": 1, "baus": 2, "fora": 2, "online": 2, "evento": 3, "passe": 3, "jogos": 3}
+
+
+func aparece(id: String) -> bool:
+	return prog["feitos"].size() + prog.get("feitos_p", {}).size() >= int(DEPOIS_DE.get(id, 0))
 
 
 func desenhar_inicio() -> void:
@@ -4776,13 +5008,15 @@ func desenhar_inicio() -> void:
 	escrever_caber(str(poder()), Vector2(186, 38), 18, OURO, 52)
 	pilula_fragmentos(LARG - 12, 19)
 	botao_icone(b["ajustes"], "engrenagem", "")
-	if not estreia():
+	if aparece("loja"):
 		botao_ic(b["loja"], "Loja", OURO, "loja", true)
 		if bau_loja_pronto():
 			selo(b["loja"].position + Vector2(b["loja"].size.x - 4, 3), 20)
+	if aparece("jogos"):
 		botao_ic(b["jogos"], "Mais jogos", ROXO, "modos")
-		if online_disponivel():
-			botao_ic(b["online"], "Online", VERDE, "internet")
+	if online_disponivel() and aparece("online"):
+		botao_ic(b["online"], "Online", VERDE, "internet")
+	if aparece("passe"):
 		botao_ic(b["passe"], "Passe", OURO, "passe", true)
 		if passe_tem_premio():
 			selo(b["passe"].position + Vector2(b["passe"].size.x - 4, 3), 20)
@@ -4790,9 +5024,10 @@ func desenhar_inicio() -> void:
 	var mp := pesadelo_liberado()
 	placa9("barra", b["normal"].merge(b["pesadelo"]).grow(6), 12)
 	botao(b["normal"], "Normal", AZUL, true, modo == "normal")
-	botao(b["pesadelo"], "Pesadelo", VERMELHO, mp, modo == "pesadelo")
+	botao(b["pesadelo"], "Pesadelo" if mp else "", VERMELHO, mp, modo == "pesadelo")
 	if not mp:
-		icone_ui("cadeado", Vector2(b["pesadelo"].end.x - 18, b["pesadelo"].get_center().y), 20)
+		escrever_caber("Pesadelo", b["pesadelo"].get_center() + Vector2(-10, 0), 18, Color8(150, 142, 162), b["pesadelo"].size.x - 44)
+		icone_ui("cadeado", Vector2(b["pesadelo"].end.x - 19, b["pesadelo"].get_center().y), 20)
 	# capítulo escolhido, com setas
 	var yt: float = b["normal"].end.y + 40
 	letreiro("CAPÍTULO %d" % c, Vector2(LARG / 2, yt), 36, 250)
@@ -4807,18 +5042,21 @@ func desenhar_inicio() -> void:
 		var pul := sin(tempo * 3) * 2.0 * s if lado[2] else 0.0
 		icone_ui("seta", r.get_center() + Vector2(pul, 0), 46, Color.WHITE if lado[2] else Color(0.35, 0.32, 0.4, 0.7), 0.0 if s > 0 else PI)
 	# botões laterais
-	if not estreia():
+	if aparece("presente"):
 		botao_icone(b["presente"], "presente", "Presente", presente_disponivel())
 		botao_icone(b["missoes"], "missoes", "Missões", de_vez_em_quando("missoes", missoes_prontas) > 0)
+	if aparece("baus"):
 		botao_icone(b["baus"], "baus", "Baús", de_vez_em_quando("baus", func(): return baus_prontos().size() + baus_estrela()) > 0)
+	if aparece("evento"):
 		botao_icone(b["evento"], "evento", "Evento", evento_cumprido_sem_ver())
+	if aparece("fora"):
 		var vf := valor_fora()
 		botao_icone(b["fora"], "fora", "Vigília +%d" % vf if vf > 0 else "Vigília", vf >= 1)
 	if liberou("desafio"):
 		botao_icone(b["desafio"], "desafio", "Desafio", not desafio_feito_hoje() and str(prog.get("desafio_tentado", "")) != hoje())
 	if liberou("abismo"):
 		var ptb := partida_guardada()
-		var rot := "Rec. " + num_curto(int(prog.get("abismo_dano", 0)))
+		var rot := "Abismo"
 		if not ptb.is_empty() and str(ptb.get("tipo", "")) == "abismo":
 			rot = "Onda %d" % (int(ptb["onda"]) + 1)
 		botao_icone(b["abismo"], "abismo", rot)
@@ -4841,8 +5079,16 @@ func desenhar_inicio() -> void:
 		escrever_caber("Monstros bem mais fortes · fragmentos em dobro · chance de skin 2x mais rápida", Vector2(LARG / 2, yn), 13, Color8(255, 160, 150), LARG - 20)
 		yn += 18
 	if pontos_pacto() > 0:
-		escrever_caber("Pactos: %d pontos · fragmentos ×%s" % [pontos_pacto(), String.num(mult_pacto(), 2).replace(".", ",")], Vector2(LARG / 2, yn), 13, Color8(224, 170, 255), LARG - 20)
+		escrever_caber("Pactos: %d pontos · fragmentos ×%s" % [pontos_pacto(), num_dec(mult_pacto(), 2)], Vector2(LARG / 2, yn), 13, Color8(224, 170, 255), LARG - 20)
+	if modo == "normal" and prog["feitos"].size() >= TOTAL_CAPITULOS and pontos_pacto() == 0:
+		escrever_caber("Você venceu os 76 capítulos. O Pesadelo espera!", Vector2(LARG / 2, yn), 14, Color8(255, 190, 140), LARG - 20)
 	desenhar_abas()
+	if not estreia() and nivel_kravenox() == 1 and pode_melhorar() and popup.is_empty():
+		var am: Rect2 = b["aba_melhorias"]
+		var rd := Rect2(8, am.position.y - 46, 316, 40)
+		placa9("cartao_ouro", rd, 14)
+		escrever_caber("Gaste os fragmentos aqui e fique mais forte!", rd.get_center() + Vector2(0, -1), 14, BRANCO, rd.size.x - 24, true)
+		mao(am.get_center() + Vector2(2, 2 + 4 * sin(tempo * 5)), fmod(tempo, 1.4) / 1.4)
 	desenhar_popup()
 
 
@@ -4938,7 +5184,7 @@ func desenhar_mundos() -> void:
 				medalha(p, 46, "medalha_trancado")
 				icone_ui("cadeado", p, 22, Color(0.7, 0.68, 0.75))
 		if atual:
-			escrever(encurtar("Próximo: %d · %s" % [lib, CAPITULOS[lib - 1]], fonte, 14, r.size.x - 30), Vector2(LARG / 2, r.end.y - 14), 14, BRANCO, false)
+			escrever(encurtar("Próximo: %d · %s" % [lib, CAPITULOS[lib - 1]], fonte, 14, r.size.x - 30), Vector2(LARG / 2, ri.end.y - 13), 15, Color8(255, 226, 160), true)
 	seta_de_mais()
 	var te := total_estrelas()
 	cabecalho("MUNDOS · PESADELO" if modo == "pesadelo" else "MUNDOS", tx("%d estrelas · próximo Baú das Estrelas em %d") % [te, ESTRELAS_POR_BAU - te % ESTRELAS_POR_BAU])
@@ -4999,8 +5245,6 @@ func desenhar_ajustes() -> void:
 	desenhar_fundo(0.66)
 	cabecalho("AJUSTES")
 	var b := botoes_menu()
-	apagar_confirma = maxf(0.0, apagar_confirma - 0.016)
-	colar_confirma = maxf(0.0, colar_confirma - 0.016)
 	placa9("cartao", Rect2(10, 118, LARG - 20, 204), 17)
 	controle_volume("Música", b["musica"], vol_musica, "som" if vol_musica > 0 and not mudo else "mudo")
 	controle_volume("Efeitos", b["efeitos"], vol_efeitos, "som" if vol_efeitos > 0 and not mudo else "mudo")
@@ -5012,12 +5256,12 @@ func desenhar_ajustes() -> void:
 	botao_ic(b["conta_aj"], conta() if conta() != "" else "Criar conta ou entrar", VERDE, "internet", conta() == "")
 	botao_ic(b["codigo"], "Código de presente", OURO, "presente")
 	botao_ic(b["copiar_prog"], "Copiar progresso", AZUL, "cronicas")
-	botao_ic(b["colar_prog"], "Toque para trocar" if colar_confirma > 0 else "Colar progresso", VERMELHO if colar_confirma > 0 else AZUL, "missoes", colar_confirma > 0)
+	botao_ic(b["colar_prog"], "Colar progresso", AZUL, "missoes")
 	titulo_secao("Sobre o jogo", b["ajuda"].position.y - 18)
 	botao_ic(b["ajuda"], "Como jogar", ROXO, "livro")
 	botao_ic(b["creditos"], "Créditos", ROXO, "estrelaOuro")
 	botao_ic(b["privacidade"], "Privacidade", CINZA, "cadeado")
-	botao_ic(b["apagar"], "Tocar de novo apaga!" if apagar_confirma > 0 else "Apagar progresso", VERMELHO, "caveira", apagar_confirma > 0)
+	botao_ic(b["apagar"], "Apagar progresso", VERMELHO, "caveira")
 	var selos := []
 	if prog.get("compras", {}).has("apoiador"):
 		selos.append(tx("Apoiador: obrigado!"))
@@ -5170,7 +5414,7 @@ func desenhar_melhorias() -> void:
 	for i in MELHORIAS.size():
 		var m: Dictionary = MELHORIAS[i]
 		var bb: Rect2 = b["melhoria%d" % i]
-		var r := Rect2(12, bb.position.y - 18, LARG - 24, 80)
+		var r := Rect2(12, bb.position.y - 18, LARG - 24, 80 if not maestria_visivel() else 73)
 		var lv := nivel_melhoria(m["id"])
 		var mx := int(m["max"])
 		linha_de_lista(r, ICONE_MELHORIA.get(m["id"], "estrela"), m["nome"], m["desc"], lv, mx, VERMELHO)
@@ -5178,6 +5422,23 @@ func desenhar_melhorias() -> void:
 			botao(bb, "MÁXIMO", CINZA, false)
 		else:
 			botao_preco(bb, custo_melhoria(m))
+	if maestria_visivel():
+		var bm: Rect2 = b["melhoria%d" % MELHORIAS.size()]
+		var rm := Rect2(12, bm.position.y - 18, LARG - 24, 73)
+		var ab := maestria_aberta()
+		placa9("cartao_roxo", rm, 17, Color.WHITE if ab else Color(0.6, 0.58, 0.66))
+		var cm := rm.position + Vector2(39, rm.size.y / 2)
+		draw_texture_rect(ui("botao_redondo"), Rect2(cm - Vector2(31, 31), Vector2(62, 62)), false)
+		if ab:
+			brilho_suave(cm, 34, OURO, 0.8 + 0.2 * sin(tempo * 3))
+		icone_ui("coroa" if ab else "cadeado", cm, 37 if ab else 30)
+		escrever_esq("Maestria do Cisma", rm.position + Vector2(78, 26), 15, Color8(250, 214, 140) if ab else CINZA, fonte_titulo)
+		if ab:
+			escrever_esq("+1% de vida e de dano, sem fim", rm.position + Vector2(78, 44), 14, Color8(206, 198, 216))
+			escrever_esq(tx("Nível %d") % maestria() + "  ·  +%d%%" % maestria(), rm.position + Vector2(78, 61), 13, Color8(214, 180, 255))
+			botao_preco(bm, custo_maestria())
+		else:
+			texto_quebrado("Abre com todas as melhorias no máximo.", rm.position + Vector2(78, 32), 250, 14, CINZA, 2)
 	desenhar_abas()
 	desenhar_popup()
 
@@ -5220,6 +5481,20 @@ func botao_preco(r: Rect2, custo: int, sempre := false) -> void:
 	escrever_esq(t, Vector2(x + 26, r.get_center().y + 7) + d, 20, BRANCO if pode else Color8(170, 150, 160))
 
 
+# O monstro com luz atrás: muitos são escuros e sumiam no fundo escuro.
+func retrato_monstro(tipo: String, base: Vector2, alto: float, visto := true) -> void:
+	var info: Dictionary = MONSTROS[tipo]
+	var luz := Color8(120, 170, 255) if tipo == "thornox" else Color8(176, 120, 255)
+	brilho_suave(base + Vector2(0, -alto * 0.48), alto * 0.95, luz, 1.1 if visto else 0.2)
+	sombra_chao(base, alto * 0.44)
+	if not visto:
+		desenhar_arte(info["img"], base, alto, false, Color(0, 0, 0, 0.92))
+		return
+	contorno(info["img"], base, alto, false, Color(luz.lightened(0.35), 0.5))
+	var tinta: Color = info.get("tinta", Color.WHITE)
+	desenhar_arte(info["img"], base, alto, false, Color(tinta.r * 1.25, tinta.g * 1.25, tinta.b * 1.25))
+
+
 func desenhar_bestiario() -> void:
 	desenhar_fundo(0.62)
 	for i in ORDEM_BESTIARIO.size():
@@ -5231,16 +5506,13 @@ func desenhar_bestiario() -> void:
 		var visto: bool = prog["vistos"].has(tipo)
 		var chefe: bool = info.get("chefe", false)
 		caixa(r, Color(0.06, 0.05, 0.08, 0.93), 10, 1, Color(ROXO if chefe else PEDRA_BORDA, 0.8), true, 6)
-		var base := r.position + Vector2(r.size.x / 2, 100)
-		brilho_suave(base + Vector2(0, -40), 60, AZUL if tipo == "thornox" else ROXO, 0.5 if visto else 0.15)
-		sombra_chao(base, 36)
-		var mod: Color = info.get("tinta", Color.WHITE) if visto else Color(0, 0, 0, 0.92)
-		desenhar_arte(info["img"], base, 82, false, mod)
-		escrever(info["nome"] if visto else "???", r.position + Vector2(r.size.x / 2, 118), 16, BRANCO if visto else CINZA, false)
+		var base := r.position + Vector2(r.size.x / 2, 97)
+		retrato_monstro(tipo, base, 80, visto)
+		escrever_caber(info["nome"] if visto else "???", r.position + Vector2(r.size.x / 2, 112), 16, BRANCO if visto else CINZA, r.size.x - 24, false)
 		var nota := "Chefe" if chefe else "Desde o capítulo %d" % MONSTRO_DESDE[tipo]
-		if visto:
+		if visto and nivel_caca(tipo) > 0:
 			nota += " · caça nv %d" % nivel_caca(tipo)
-		escrever(nota, r.position + Vector2(r.size.x / 2, 136), 13, Color8(200, 160, 255) if chefe else CINZA, false)
+		escrever_caber(nota, r.position + Vector2(r.size.x / 2, 128), 12, Color8(200, 160, 255) if chefe else CINZA, r.size.x - 24, false)
 	seta_de_mais()
 	cabecalho("BESTIÁRIO", "Toque num monstro para ver a ficha e o nível de caça.")
 	desenhar_abas()
@@ -5384,7 +5656,7 @@ func nivel_kravenox() -> int:
 	var n := 1
 	for m in MELHORIAS:
 		n += nivel_melhoria(m["id"])
-	return n
+	return n + maestria()
 
 
 func forma_atual() -> int:
@@ -5411,6 +5683,8 @@ func progresso_conquista(c: Dictionary) -> int:
 			return prog.get("feitos_p", {}).size()
 		"nivel":
 			return nivel_kravenox()
+		"maestria":
+			return maestria()
 		"estrelas":
 			return total_estrelas()
 		"abismo":
@@ -5505,8 +5779,8 @@ func desenhar_kravenox_tela() -> void:
 	else:
 		escrever("Forma final alcançada", Vector2(LARG / 2, yb + 38), 14, OURO)
 	# atributos
-	var atr := [["vida", "%d" % int(150 + 20 * nivel_melhoria("vida")), Color8(230, 60, 70)],
-		["forca", "+%d%%" % (10 * nivel_melhoria("forca")), Color8(240, 160, 60)],
+	var atr := [["vida", "%d" % int((150 + 20 * nivel_melhoria("vida")) * bonus_maestria()), Color8(230, 60, 70)],
+		["forca", "+%d%%" % int(round(((1.0 + 0.1 * nivel_melhoria("forca")) * bonus_maestria() - 1.0) * 100)), Color8(240, 160, 60)],
 		["defesa", "-%d%%" % (3 * nivel_melhoria("defesa")), Color8(110, 170, 255)],
 		["critico", "%d%%" % (3 * nivel_melhoria("critico")), Color8(200, 120, 255)]]
 	# as quatro cartas de evolução
@@ -5548,34 +5822,74 @@ func desenhar_formas() -> void:
 		var tem := nv >= int(FORMAS_KX[i][0])
 		var cor: Color = CORES_FORMA[i]
 		caixa(r, Color(0.06, 0.05, 0.08, 0.93), 10, 2 if i == f else 1, OURO if i == f else Color(PEDRA_BORDA, 0.8), true, 4)
-		var c := r.position + Vector2(32, 28)
-		brilho_suave(c, 30, cor, 1.0 if tem else 0.2)
-		draw_circle(c, 13, cor if tem else PEDRA_ESC)
-		draw_arc(c, 13, 0, TAU, 20, Color(OURO, 0.8 if tem else 0.3), 1.5, true)
-		escrever_esq(FORMAS_KX[i][1], r.position + Vector2(60, 25), 16, BRANCO if tem else CINZA, fonte_titulo)
-		escrever_esq("Nível %d" % int(FORMAS_KX[i][0]), r.position + Vector2(60, 45), 13, CINZA)
+		var c := r.position + Vector2(36, 28)
+		brilho_suave(c, 38, cor, 2.2 if tem else 0.15)
+		if tem:
+			contorno("kravenox", c + Vector2(0, 21), 42, false, Color(cor.lightened(0.15), 0.8))
+		draw_texture_rect(tex["kravenox"], Rect2(c - Vector2(20, 21), Vector2(40, 42)), false, Color.WHITE if tem else Color(0.05, 0.03, 0.08, 0.92))
+		escrever_esq(FORMAS_KX[i][1], r.position + Vector2(68, 25), 16, BRANCO if tem else CINZA, fonte_titulo)
+		escrever_esq("Nível %d" % int(FORMAS_KX[i][0]), r.position + Vector2(68, 45), 13, CINZA)
 		if i == f:
-			escrever("ATUAL", Vector2(r.end.x - 44, r.get_center().y), 13, OURO, false, fonte_titulo)
+			escrever_caber("ATUAL", Vector2(r.end.x - 48, r.get_center().y), 13, OURO, 64, false, fonte_titulo)
 		elif not tem:
 			icone_ui("cadeado", Vector2(r.end.x - 40, r.get_center().y), 26, Color(0.75, 0.73, 0.8))
 	desenhar_abas()
 
 
 const CONQ_ALTO := 62.0
+var ordem_conq := []   # 23/12: ao abrir a tela, os prêmios prontos vêm primeiro e os já pegos por último
+
+
+func ordenar_conquistas() -> void:
+	var pegas: Dictionary = prog.get("conquistas", {})
+	var l := []
+	for i in CONQUISTAS.size():
+		var c: Dictionary = CONQUISTAS[i]
+		l.append(i + (2000 if pegas.has(c["id"]) else (0 if progresso_conquista(c) >= int(c["meta"]) else 1000)))
+	l.sort()
+	ordem_conq = l.map(func(x): return x % 1000)
+
+
+# Com dois prêmios prontos ou mais, a lista começa com um botão que pega todos.
+func conq_desce() -> float:
+	return 58.0 if conquistas_prontas() >= 2 else 0.0
+
+
+func ret_pegar_tudo() -> Rect2:
+	return Rect2(70, TOPO_MUNDOS + 10 - rol_de("conquistas"), LARG - 140, 44)
 
 
 func ret_conquista(i: int) -> Rect2:
-	return Rect2(12, TOPO_MUNDOS + 6 + i * CONQ_ALTO - rol_de("conquistas"), LARG - 24, CONQ_ALTO - 5)
+	return Rect2(12, TOPO_MUNDOS + 6 + conq_desce() + i * CONQ_ALTO - rol_de("conquistas"), LARG - 24, CONQ_ALTO - 5)
+
+
+func pegar_conquistas() -> void:
+	var pegas: Dictionary = prog.get("conquistas", {})
+	var soma := 0
+	var n := 0
+	for c in CONQUISTAS:
+		if progresso_conquista(c) >= int(c["meta"]) and not pegas.has(c["id"]):
+			pegas[c["id"]] = true
+			soma += int(c["premio"])
+			n += 1
+	if n == 0:
+		return
+	prog["conquistas"] = pegas
+	lento.erase("conquistas")
+	rol["conquistas"] = 0.0
+	ganhar(soma, "CONQUISTA!" if n == 1 else "%d CONQUISTAS!" % n)
 
 
 func desenhar_conquistas() -> void:
 	desenhar_fundo(0.65)
 	var pegas: Dictionary = prog.get("conquistas", {})
-	var prontas := 0
+	var prontas := pegas.size() + conquistas_prontas()
+	if ordem_conq.size() != CONQUISTAS.size():
+		ordenar_conquistas()
+	if conq_desce() > 0.0 and ret_pegar_tudo().end.y > TOPO_MUNDOS:
+		botao_ic(ret_pegar_tudo(), tx("Pegar os %d prêmios") % conquistas_prontas(), OURO, "presente", true)
 	for i in CONQUISTAS.size():
-		var c: Dictionary = CONQUISTAS[i]
-		if pegas.has(c["id"]):
-			prontas += 1
+		var c: Dictionary = CONQUISTAS[ordem_conq[i]]
 		var r := ret_conquista(i)
 		if r.end.y < TOPO_MUNDOS - 10 or r.position.y > ALT - 80:
 			continue
@@ -5663,7 +5977,7 @@ func chance_critico() -> float:
 
 
 func mult_dano() -> float:
-	var m := (1.0 + 0.1 * nivel_melhoria("forca")) * (1.0 + 0.12 * nb("furia")) * pow(1.5, nb("pacto_sangue"))
+	var m := (1.0 + 0.1 * nivel_melhoria("forca")) * bonus_maestria() * (1.0 + 0.12 * nb("furia")) * pow(1.5, nb("pacto_sangue"))
 	if desafio_regra_ativa("vidro"):
 		m *= 1.4
 	return m * (1.0 + 0.02 * mini(combo, 10))
@@ -5683,7 +5997,7 @@ func mult_dano_recebido() -> float:
 
 
 func calc_hp_max() -> float:
-	var v := 150.0 + 20 * nivel_melhoria("vida") + 30 * nb("couro")
+	var v := (150.0 + 20 * nivel_melhoria("vida")) * bonus_maestria() + 30 * nb("couro")
 	v *= pow(0.7, nb("pacto_sangue"))
 	if pacto("fragil"):
 		v *= 0.7
@@ -5904,7 +6218,7 @@ func soltar_furia() -> void:
 	furia = 0.0
 	contar_total("furias")
 	var f := forma_atual()
-	var dano := (30.0 + 22.0 * f) * (1.0 + 0.1 * nivel_melhoria("forca")) * (1.0 + 0.08 * capitulo)
+	var dano := (30.0 + 22.0 * f) * (1.0 + 0.1 * nivel_melhoria("forca")) * bonus_maestria() * (1.0 + 0.08 * capitulo)
 	for m in monstros.duplicate():
 		ferir(m, dano * (0.5 if m["chefe"] else 1.0))
 	hp = minf(hp_max, hp + hp_max * 0.1)
@@ -5971,6 +6285,9 @@ func eco_atual() -> Dictionary:
 	return {}
 
 
+var eco_sobra := 0.0
+
+
 func pos_eco() -> Vector2:
 	return k_vis + Vector2(cos(tempo * 2.2) * 40, sin(tempo * 2.2) * 14 - 44)
 
@@ -5990,7 +6307,7 @@ func atualizar_eco(dt: float) -> void:
 			var alvo = mais_perto(pe)
 			if alvo != null and alvo["pos"].distance_to(pe) < 280:
 				efeitos.append({"t": "raio", "a": pe, "b": alvo["pos"], "vida": 0.2})
-				ferir(alvo, (10.0 + 1.5 * capitulo) * f * (1.0 + 0.1 * nivel_melhoria("forca")))
+				ferir(alvo, (10.0 + 1.5 * capitulo) * f * (1.0 + 0.1 * nivel_melhoria("forca")) * bonus_maestria())
 		"verde":
 			eco_t = 4.0
 			if hp < hp_max:
@@ -5999,7 +6316,9 @@ func atualizar_eco(dt: float) -> void:
 				texto_voa(pe, "+%d" % int(c), VERDE, 15)
 		"dourado":
 			eco_t = 4.0
-			var g := int(round(f))
+			eco_sobra += f
+			var g := int(eco_sobra)
+			eco_sobra -= g
 			essencia += g
 			texto_voa(pe, "+%d" % g, OURO, 15)
 		"azul":
@@ -6009,7 +6328,7 @@ func atualizar_eco(dt: float) -> void:
 
 # ------------------------------------------------------------ arriscar depois do bônus
 func pode_arriscar() -> bool:
-	return tipo_partida == "capitulo" and bonus_res in ["ok", "risco"]
+	return tipo_partida == "capitulo" and bonus_res in ["ok", "risco"] and (bonus_res == "risco" or prog["feitos"].size() >= 3 or modo == "pesadelo")
 
 
 func arriscar() -> void:
@@ -6155,11 +6474,6 @@ func checar_novidades() -> void:
 			popup = {"titulo": "O QUE HÁ DE NOVO", "texto": "", "lista": NOTAS}
 			som("nivel")
 			return
-	if festa() and not robo and str(prog.get("festa_vista", "")) != festa_ano() and not prog["feitos"].is_empty() and popup.is_empty():
-		prog["festa_vista"] = festa_ano()
-		salvar()
-		popup = {"titulo": "FESTA DE FIM DE ANO", "texto": "Até 6 de janeiro, o Presente do dia vem em dobro! Abra o presente em 3 dias diferentes e ganhe a skin Kravenox Natalino."}
-		return
 	if robo or not popup.is_empty():
 		return
 	if prog.get("beta", "") == "escolher":
@@ -6170,15 +6484,24 @@ func checar_novidades() -> void:
 		ganhar(20 + 5 * mundo_de(int(prog["liberado"])), "BEM-VINDO DE VOLTA")
 		popup["extra"] = "Fúria pela metade nas próximas 3 partidas"
 		return
+	# 23/12: tudo que abriu aparece numa janela só (antes era um aviso por visita, e
+	# eles chegavam depois de o jogador já ter usado a novidade)
 	var vistas: Dictionary = prog.get("novidades", {})
+	var novas := []
 	for n in NOVIDADES:
-		if int(prog["liberado"]) >= int(n["desde"]) and not vistas.has(n["id"]):
+		if int(prog["liberado"]) >= int(n["desde"]) and not vistas.has(n["id"]) and novas.size() < 4:
 			vistas[n["id"]] = true
-			prog["novidades"] = vistas
-			salvar()
-			popup = {"titulo": tx("NOVO: ") + tx(n["titulo"]), "texto": n["texto"]}
-			som("nivel")
-			return
+			novas.append([str(n["ic"]), str(n["texto"]), str(n["titulo"])])
+	if not novas.is_empty():
+		prog["novidades"] = vistas
+		salvar()
+		popup = {"titulo": "NOVO NO JOGO", "texto": "", "lista": novas}
+		som("nivel")
+		return
+	if festa() and str(prog.get("festa_vista", "")) != festa_ano() and not prog["feitos"].is_empty():
+		prog["festa_vista"] = festa_ano()
+		salvar()
+		popup = {"titulo": "FESTA DE FIM DE ANO", "texto": "Até 6 de janeiro, o Presente do dia vem em dobro! Abra o presente em 3 dias diferentes e ganhe a skin Kravenox Natalino."}
 
 
 func custo_obra(o: Dictionary) -> int:
@@ -6230,7 +6553,7 @@ func desenhar_pactos() -> void:
 	desenhar_fundo(0.7)
 	draw_rect(TELA, Color(0.25, 0.0, 0.03, 0.18))
 	cabecalho("PACTOS DO ABISMO", "Mais difícil, mais fragmentos. Valem nos capítulos e no Abismo.")
-	escrever("%d pontos · fragmentos ×%s" % [pontos_pacto(), String.num(mult_pacto(), 2).replace(".", ",")], Vector2(LARG / 2, 160), 18, Color8(255, 150, 160), true)
+	escrever("%d pontos · fragmentos ×%s" % [pontos_pacto(), num_dec(mult_pacto(), 2)], Vector2(LARG / 2, 160), 18, Color8(255, 150, 160), true)
 	var b := botoes_menu()
 	for i in PACTOS.size():
 		var pc: Dictionary = PACTOS[i]
@@ -6337,6 +6660,20 @@ func desenhar_cronicas() -> void:
 	desenhar_abas()
 
 
+const ICONE_ECO := {"rubro": "espada", "verde": "coracao", "dourado": "essencia", "azul": "escudinho"}
+
+
+# Uma luz viva: miolo branco, halo da cor e três fagulhas girando em volta.
+func luz_do_eco(c: Vector2, cor: Color, f := 1.0, fase := 0.0) -> void:
+	brilho_suave(c, 24 * f, cor, 1.7)
+	brilho_suave(c, 14 * f, cor.lightened(0.45), 2.4)
+	for k in 3:
+		var a := tempo * 2.6 + fase + k * TAU / 3
+		var p := c + Vector2(cos(a) * 13, sin(a) * 8) * f
+		brilho_suave(p, 4.5 * f, cor.lightened(0.3), 2.2)
+	draw_circle(c, 4.2 * f, Color(1, 1, 1, 0.95))
+
+
 func desenhar_ecos() -> void:
 	desenhar_fundo(0.68)
 	cabecalho("ECOS", "Luzes da Essência que seguem o Kravenox. Um por vez.")
@@ -6347,13 +6684,15 @@ func desenhar_ecos() -> void:
 		var tem := eco_liberado(e)
 		var r := Rect2(16, 150 + i * 120, LARG - 32, 110)
 		caixa(r, Color(0.06, 0.05, 0.08, 0.93), 10, 2 if atual == e["id"] else 1, OURO if atual == e["id"] else Color(PEDRA_BORDA, 0.9), true, 6)
-		var c := r.position + Vector2(50, 55)
-		var cor: Color = e["cor"] if tem else PEDRA_CLARA
-		brilho_suave(c, 44, cor, 1.0 if tem else 0.2)
-		draw_circle(c + Vector2(cos(tempo * 2 + i) * 6, sin(tempo * 2 + i) * 3), 11, cor)
-		draw_circle(c + Vector2(cos(tempo * 2 + i) * 6, sin(tempo * 2 + i) * 3), 5, Color(1, 1, 1, 0.9 if tem else 0.2))
-		escrever_esq(e["nome"] if tem else "???", r.position + Vector2(96, 40), 17, OURO if tem else CINZA, fonte_titulo)
-		escrever_esq(e["desc"] if tem else "Abra o baú do Mundo %d" % int(e["bau"]), r.position + Vector2(96, 66), 14, CINZA)
+		var c := r.position + Vector2(56, 55)
+		draw_texture_rect(ui("botao_redondo"), Rect2(c - Vector2(42, 42), Vector2(84, 84)), false)
+		if tem:
+			luz_do_eco(c + Vector2(cos(tempo * 2 + i) * 5, sin(tempo * 2 + i) * 3 - 2), e["cor"], 1.5, i)
+			icone_ui(ICONE_ECO[e["id"]], c + Vector2(26, 24), 26)
+		else:
+			icone_ui("cadeado", c, 34, Color(0.6, 0.57, 0.66))
+		escrever_esq(e["nome"], r.position + Vector2(110, 40), 17, OURO if tem else CINZA, fonte_titulo)
+		texto_quebrado(e["desc"] if tem else "Abra o baú do Mundo %d" % int(e["bau"]), r.position + Vector2(110, 50), 206 if tem else 300, 14, Color8(206, 198, 216), 2)
 		if tem:
 			botao(b["eco%d" % i], "Em uso" if atual == e["id"] else "Usar", OURO, true, atual == e["id"])
 	if nivel_obra("altar") > 0:
@@ -8428,11 +8767,11 @@ func desenhar_loja_apoiador() -> void:
 		var c := r.position + Vector2(38, r.size.y / 2)
 		match it["tipo"]:
 			"aura", "pacote":
-				brilho_suave(c, 40, it["cor"], 1.2 + 0.2 * sin(tempo * 3))
-				desenhar_arte("kravenox-passo-0", c + Vector2(0, 22), 44, false)
+				brilho_suave(c, 42, it["cor"], 1.8 + 0.3 * sin(tempo * 3))
+				desenhar_arte_skin("", c + Vector2(0, 27), 54, true)
 			"skin":
-				brilho_suave(c, 34, it["cor"], 0.6)
-				draw_texture_rect(textura_skin(it["skin"], "kravenox-passo-0"), Rect2(c - Vector2(26, 24), Vector2(52, 48)), false)
+				brilho_suave(c, 36, it["cor"], 0.8)
+				desenhar_arte_skin(it["skin"], c + Vector2(0, 28), 56, true)
 			"moldura":
 				draw_texture_rect(textura_laje(false), Rect2(c - Vector2(22, 22), Vector2(44, 44)), false)
 				caixa(Rect2(c - Vector2(21, 21), Vector2(42, 42)), Color(0, 0, 0, 0), 5, 3, it["cor"], false)
@@ -8473,8 +8812,6 @@ func desenhar_loja_apoiador() -> void:
 # comprimido em base64). Num celular: Ajustes → Copiar progresso. No outro:
 # Ajustes → Colar progresso. O código troca o progresso do celular que recebe.
 const PREFIXO_COD := "KRX1-"
-var colar_confirma := 0.0
-var progresso_recebido := {}
 
 
 func codigo_progresso() -> String:
@@ -8506,35 +8843,15 @@ func ler_codigo(c: String) -> Dictionary:
 func copiar_progresso() -> void:
 	salvar()
 	var c := codigo_progresso()
-	if OS.has_feature("web"):
-		JavaScriptBridge.eval("try{navigator.clipboard.writeText(%s)}catch(e){}" % JSON.stringify(c))
-		JavaScriptBridge.eval("window.prompt(%s, %s)" % [JSON.stringify(tx("Copie este código (toque nele, Selecionar Tudo, Copiar) e mande para o outro celular. Lá: Ajustes → Colar progresso.")), JSON.stringify(c)])
-		popup = {"titulo": "CÓDIGO DO PROGRESSO", "texto": "Mande o código para o outro celular (WhatsApp, Notas, e-mail). Lá, em Ajustes, toque em Colar progresso."}
-	else:
+	if not OS.has_feature("web"):
 		DisplayServer.clipboard_set(c)
-		await perguntar("O código já foi copiado. Mande para o outro celular (WhatsApp, Notas, e-mail); lá, em Ajustes, toque em Colar progresso.", c)
+	await formulario("Código do progresso", "", [{"rotulo": "", "longo": true, "inicial": c}],
+		[{"id": "fechar", "texto": "Fechar"}, {"id": "copiar", "texto": "Copiar", "cheio": true, "copiar": true, "copiado": "Copiado!"}],
+		["Copie o código e mande para o outro celular (WhatsApp, Notas, e-mail).", "Lá, em Ajustes, toque em Colar progresso."])
 
 
 func colar_progresso() -> void:
-	if colar_confirma > 0 and not progresso_recebido.is_empty():
-		# segundo toque: troca o progresso deste celular
-		var manter := {"conta": prog.get("conta", ""), "token": prog.get("token", ""), "id_jogador": prog.get("id_jogador", ""), "admin": prog.get("admin", false)}
-		apagar_saves()   # o código colado troca o progresso deste celular
-		var novo: Dictionary = progresso_recebido.duplicate(true)
-		for k in manter:
-			if str(manter[k]) != "":
-				novo[k] = manter[k]
-		gravar_save(JSON.stringify(novo))
-		carregar_progresso()
-		subir_save(true, true)
-		cap_sel = 0
-		colar_confirma = 0.0
-		progresso_recebido = {}
-		som("nivel")
-		popup = {"titulo": "PROGRESSO CARREGADO", "texto": "Pronto! Este celular agora está no capítulo %d, com %d fragmentos." % [int(prog["liberado"]), int(prog["fragmentos"])]}
-		return
-	var c := ""
-	c = await perguntar("Cole aqui o código do outro celular:")
+	var c := await perguntar("Cole aqui o código do outro celular:")
 	if c.strip_edges() == "":
 		return
 	var curto := c.strip_edges().to_upper().replace(" ", "").replace("-", "")
@@ -8545,9 +8862,21 @@ func colar_progresso() -> void:
 	if d.is_empty():
 		popup = {"titulo": "CÓDIGO INVÁLIDO", "texto": "Esse código não funcionou. Copie de novo o código inteiro (começa com KRX1-)."}
 		return
-	progresso_recebido = d
-	colar_confirma = 10.0
-	popup = {"titulo": "CONFIRMAR", "texto": "O código é de um jogo no capítulo %d, com %d fragmentos. Ele vai TROCAR o progresso deste celular. Para confirmar, toque de novo em \"Colar progresso\"." % [int(d["liberado"]), int(d.get("fragmentos", 0))]}
+	if not await confirmar("Trocar o progresso?", "O código é de um jogo no capítulo %d, com %d fragmentos. Ele vai trocar o progresso deste celular." % [int(d["liberado"]), int(d.get("fragmentos", 0))], "Trocar tudo"):
+		return
+	var manter := {"conta": prog.get("conta", ""), "token": prog.get("token", ""), "id_jogador": prog.get("id_jogador", ""), "admin": prog.get("admin", false)}
+	apagar_saves()   # o código colado troca o progresso deste celular
+	var novo: Dictionary = d.duplicate(true)
+	for k in manter:
+		if str(manter[k]) != "":
+			novo[k] = manter[k]
+	gravar_save(JSON.stringify(novo))
+	carregar_progresso()
+	subir_save(true, true)
+	cap_sel = 0
+	cache_menu = {}
+	som("nivel")
+	popup = {"titulo": "PROGRESSO CARREGADO", "texto": "Pronto! Este celular agora está no capítulo %d, com %d fragmentos." % [int(prog["liberado"]), int(prog["fragmentos"])]}
 
 
 # ============================================================ tutorial curto (9/11)
@@ -8568,14 +8897,11 @@ func passo_tutorial() -> int:
 
 
 func mao(p: Vector2, toque: float) -> void:
-	# mãozinha branca apontando, com um anel quando "toca"
+	# a mão aponta para p (a ponta do dedo); quando "toca", encolhe um pouco e solta um anel
 	if toque > 0:
-		draw_arc(p, 14 + 18 * toque, 0, TAU, 28, Color(1, 1, 1, 0.8 * (1.0 - toque)), 3, true)
-	var b := p + Vector2(10, 16)
-	draw_rect(Rect2(p + Vector2(-4, 0), Vector2(9, 22)), Color(1, 0.95, 0.9))
-	draw_circle(p + Vector2(0.5, 0), 4.5, Color(1, 0.95, 0.9))
-	draw_circle(b, 13, Color(1, 0.95, 0.9))
-	draw_arc(b, 13, 0, TAU, 24, Color(0, 0, 0, 0.6), 1.5, true)
+		draw_arc(p, 10 + 24 * toque, 0, TAU, 32, Color(1, 0.94, 0.8, 0.9 * (1.0 - toque)), 3.5, true)
+	var lado := 50.0 * (1.0 - 0.12 * clampf(1.0 - absf(toque - 0.15) / 0.15, 0, 1))
+	icone_ui("mao", p + Vector2(0.156, 0.437) * lado, lado)
 
 
 func desenhar_tutorial() -> void:
@@ -8620,9 +8946,10 @@ func desenhar_tutorial() -> void:
 
 
 func desenhar_dica_tutorial(texto: String) -> void:
-	var r := Rect2(24, LOJA_Y - 60, LARG - 48, 44)
+	var alt_d := altura_texto(texto, LARG - 80, 15)
+	var r := Rect2(20, LOJA_Y - 34 - alt_d - 12, LARG - 40, alt_d + 18)
 	caixa(r, Color(0.08, 0.06, 0.12, 0.92), 10, 2, OURO, true, 4)
-	texto_quebrado(texto, r.position + Vector2(12, 4 if fonte.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x > r.size.x - 24 else 12), r.size.x - 24, 14, BRANCO, 2, true)
+	texto_quebrado(texto, r.position + Vector2(20, 8), r.size.x - 40, 15, BRANCO, 3, true)
 
 
 # ============================================================ idiomas (10/11)
@@ -8691,12 +9018,40 @@ func molde_fixo(k: String) -> int:
 	return k.replace("%d", "").replace("%s", "").replace("%02d", "").length()
 
 
+# 23/12: "+1 fragmentos" vira "+1 fragmento", nas duas línguas.
+const SINGULAR := {"fragmentos": "fragmento", "estrelas": "estrela", "dias": "dia", "golpes": "golpe", "membros": "membro", "jogadores": "jogador",
+	"pontos": "ponto", "ondas": "onda", "salas": "sala", "monstros": "monstro", "espantados": "espantado", "pts": "pt", "PTS": "PT", "vitórias": "vitória",
+	"shards": "shard", "stars": "star", "days": "day", "hits": "hit", "members": "member", "players": "player", "points": "point", "waves": "wave",
+	"rooms": "room", "monsters": "monster", "wins": "win"}
+var re_singular: RegEx = null
+var cache_sing := {}
+
+
+func singular(s: String) -> String:
+	if cache_sing.has(s):
+		return cache_sing[s]
+	if re_singular == null:
+		re_singular = RegEx.new()
+		re_singular.compile("(?<![0-9.,/])1 (" + "|".join(PackedStringArray(SINGULAR.keys())) + ")(?![A-Za-zÀ-ú])")
+	var r := s
+	for m in re_singular.search_all(s):
+		r = r.replace(m.get_string(0), "1 " + SINGULAR[m.get_string(1)]) if r.count("1 " + m.get_string(1)) == 1 else r
+	if cache_sing.size() > 600:
+		cache_sing.clear()
+	cache_sing[s] = r
+	return r
+
+
 func tx(s: String) -> String:
-	if idioma == "pt" or s == "":
+	if s == "":
 		return s
+	if idioma == "pt":
+		return singular(s) if "1 " in s else s
 	if cache_tx.has(s):
 		return cache_tx[s]
 	var r := traduzir(s)
+	if "1 " in r:
+		r = singular(r)
 	if cache_tx.size() > 4000:
 		cache_tx.clear()
 	cache_tx[s] = r
@@ -9335,7 +9690,6 @@ const CATS_RANKING := [["poder", "Poder", "poder"], ["abismo", "Abismo", "dano"]
 var rank := {"cat": "poder", "dados": {}, "carregando": false, "erro": ""}
 var ordem_dados := {}
 var ordem_estado := {"carregando": false, "erro": ""}
-var sair_ordem_confirma := 0.0
 
 
 func online_disponivel() -> bool:
@@ -9421,12 +9775,15 @@ func golpes_colosso(dano: float) -> int:
 func carregar_ranking() -> void:
 	rank["carregando"] = true
 	rank["erro"] = ""
+	var cat: String = rank["cat"]   # se a pessoa trocar de aba enquanto espera, esta resposta é jogada fora
 	reenviar_pendentes()
 	if rank["cat"] == "poder" and online_disponivel():
 		# manda o poder de agora antes de buscar, para a pessoa já aparecer
 		await chamar_api("POST", "/recorde", {"id": id_jogador(), "nome": nome_online(), "cat": "poder", "valor": poder(), "skin": skin_atual()})
 		prog["poder_env"] = {"v": poder(), "t": agora()}
-	var r := await chamar_api("GET", "/ranking?cat=%s&id=%s" % [rank["cat"], id_jogador()])
+	var r := await chamar_api("GET", "/ranking?cat=%s&id=%s" % [cat, id_jogador()])
+	if rank["cat"] != cat:
+		return
 	rank["carregando"] = false
 	if r.has("erro"):
 		rank["erro"] = "Sem internet: o ranking precisa de internet." if r["erro"] == "sem internet" else str(r["erro"])
@@ -9510,7 +9867,6 @@ func sair_da_ordem() -> void:
 	prog.erase("ordem")
 	salvar()
 	ordem_dados = {}
-	sair_ordem_confirma = 0.0
 	if cod != "":
 		chamar_api("POST", "/ordem/%s/sair" % cod, {"id": id_jogador()})
 
@@ -9544,30 +9900,39 @@ func desenhar_online() -> void:
 		caixa(r, Color(0.06, 0.05, 0.08, 0.93), 12, 1, Color(OURO, 0.7), true, 6)
 		draw_texture_rect(ui("botao_redondo"), Rect2(r.position + Vector2(12, 22), Vector2(72, 72)), false)
 		icone_modo(itens[i][0], r.position + Vector2(48, 58), true)
-		escrever_esq(itens[i][1], r.position + Vector2(92, 34), 18, OURO, fonte_titulo)
-		texto_quebrado(itens[i][2], r.position + Vector2(92, 42), r.size.x - 108, 13, Color8(220, 210, 230), 3)
+		escrever_esq(itens[i][1], r.position + Vector2(92, 36), 18, OURO, fonte_titulo)
+		texto_quebrado(itens[i][2], r.position + Vector2(92, 46), r.size.x - 142, 13, Color8(220, 210, 230), 4)
+		icone_ui("seta", Vector2(r.end.x - 26 + sin(tempo * 3 + i) * 1.5, r.get_center().y), 26, Color(1, 1, 1, 0.9))
 	if conta() != "":
-		botao(Rect2(LARG / 2 - 90, 652, 180, 34), "Confirmar exclusão?" if tempo < excluir_ate else "Excluir conta", VERMELHO, true, tempo < excluir_ate)
-		botao(Rect2(24, 596, LARG / 2 - 30, 40), "Enviar sugestão", AZUL, true, false)
+		botao_ic(ret_sugestao(), "Enviar sugestão", AZUL, "missoes", true)
 		if bool(prog.get("admin", false)):
-			botao(Rect2(LARG / 2 + 6, 596, LARG / 2 - 30, 40), "Ver sugestões", OURO, true, false)
+			botao(ret_ver_sugestoes(), "Ver sugestões", OURO, true, false)
+		botao(ret_excluir(), "Excluir conta", CINZA, true, false)
 	desenhar_abas()
 	desenhar_popup()
 
 
+func ret_sugestao() -> Rect2:
+	return Rect2(24, ALT - 224, LARG / 2 - 30, 42) if bool(prog.get("admin", false)) else Rect2(LARG / 2 - 120, ALT - 224, 240, 42)
+
+
+func ret_ver_sugestoes() -> Rect2:
+	return Rect2(LARG / 2 + 6, ALT - 224, LARG / 2 - 30, 42)
+
+
+func ret_excluir() -> Rect2:
+	return Rect2(LARG / 2 - 90, ALT - 166, 180, 34)
+
+
 func clique_online(p: Vector2) -> void:
-	if conta() != "" and Rect2(LARG / 2 - 90, 652, 180, 34).has_point(p):
-		if tempo < excluir_ate:
-			excluir_ate = -1.0
+	if conta() != "" and ret_excluir().has_point(p):
+		if await confirmar("Excluir conta", "Isso apaga do servidor a sua conta, o perfil, o progresso guardado nela e o seu lugar no ranking. O progresso deste celular continua.", "Excluir"):
 			excluir_conta()
-		else:
-			excluir_ate = tempo + 4.0
-			popup = {"titulo": "EXCLUIR CONTA", "texto": "Isso apaga do servidor a sua conta, o perfil, o progresso guardado na conta e o seu lugar no ranking. O progresso deste celular continua. Para confirmar, toque de novo em Excluir conta em até 4 segundos."}
 		return
-	if conta() != "" and Rect2(24, 596, LARG / 2 - 30, 40).has_point(p):
+	if conta() != "" and ret_sugestao().has_point(p):
 		enviar_sugestao()
 		return
-	if conta() != "" and bool(prog.get("admin", false)) and Rect2(LARG / 2 + 6, 596, LARG / 2 - 30, 40).has_point(p):
+	if conta() != "" and bool(prog.get("admin", false)) and ret_ver_sugestoes().has_point(p):
 		ir_para("sugestoes")
 		carregar_sugestoes()
 		return
@@ -9589,6 +9954,11 @@ func clique_online(p: Vector2) -> void:
 			return
 
 
+# Quantos nomes cabem entre as abas e o rodapé (o servidor manda até 20).
+func linhas_ranking(top: Array) -> int:
+	return mini(top.size(), int((ALT - 218 - 192) / 36))
+
+
 func desenhar_ranking() -> void:
 	desenhar_fundo(0.7)
 	cabecalho("RANKING SEMANAL", "Toda segunda-feira recomeça. O 1º lugar vira Soberano da Semana.")
@@ -9606,13 +9976,13 @@ func desenhar_ranking() -> void:
 		var top: Array = d.get("top", [])
 		if top.is_empty():
 			escrever("Ninguém jogou esta semana ainda. Seja o primeiro!", Vector2(LARG / 2, 260), 15, BRANCO, true)
-		for k in mini(top.size(), 12):
+		for k in linhas_ranking(top):
 			var l: Dictionary = top[k]
 			var y := 192 + k * 36
 			var eu: bool = l.get("eu", false)
 			caixa(Rect2(16, y, LARG - 32, 32), Color8(50, 36, 20) if eu else Color(0.06, 0.05, 0.08, 0.9), 6, 1, OURO if eu else Color(PEDRA_BORDA, 0.8))
 			var cor_pos: Color = [OURO, Color8(200, 200, 215), Color8(205, 130, 70)][int(l["pos"]) - 1] if int(l["pos"]) <= 3 else CINZA
-			escrever_esq("%dº" % int(l["pos"]), Vector2(28, y + 22), 16, cor_pos, fonte_titulo)
+			escrever_esq(lugar(int(l["pos"])), Vector2(28, y + 22), 16, cor_pos, fonte_titulo)
 			var sk_l := str(l.get("skin", ""))
 			var tk_l: Texture2D = textura_skin(sk_l, "kravenox") if sk_l != "" and item_loja("skin_" + sk_l).size() > 0 else tex["kravenox"]
 			draw_texture_rect(tk_l, Rect2(70, y + 2, 28, 28), false)
@@ -9624,19 +9994,19 @@ func desenhar_ranking() -> void:
 		if conta() == "":
 			pass
 		else:
-			escrever(tx("Sua posição: %dº") % minha if minha > 0 else tx("Você ainda não jogou esta categoria nesta semana"), Vector2(LARG / 2, 640), 15, OURO if minha > 0 else CINZA, true)
+			escrever(tx("Sua posição: %dº") % minha if minha > 0 else tx("Você ainda não jogou esta categoria nesta semana"), Vector2(LARG / 2, ALT - 178), 15, OURO if minha > 0 else CINZA, true)
 		var camp: Array = d.get("campeoes", [])
 		if not camp.is_empty():
 			var nomes := []
 			for c in camp:
-				nomes.append("%dº %s" % [int(c["pos"]), c["nome"]])
-			escrever(tx("Semana passada: ") + "  ".join(nomes), Vector2(LARG / 2, 668), 13, Color8(200, 170, 255), false)
+				nomes.append("%s %s" % [lugar(int(c["pos"])), c["nome"]])
+			escrever(tx("Semana passada: ") + "  ".join(nomes), Vector2(LARG / 2, ALT - 154), 13, Color8(200, 170, 255), false)
 	if conta() == "" and not rank["carregando"]:
-		escrever("Crie uma conta para aparecer no ranking", Vector2(LARG / 2, 612), 15, BRANCO, true)
-		botao(Rect2(LARG / 2 - 120, 630, 240, 44), "Criar conta ou entrar", OURO, true, true)
-	botao(Rect2(LARG / 2 - 70, 688, 140, 40), "Atualizar", AZUL, true, false)
+		escrever("Crie uma conta para aparecer no ranking", Vector2(LARG / 2, ALT - 206), 15, BRANCO, true)
+		botao(Rect2(LARG / 2 - 120, ALT - 190, 240, 44), "Criar conta ou entrar", OURO, true, true)
+	botao(Rect2(LARG / 2 - 70, ALT - 134, 140, 40), "Atualizar", AZUL, true, false)
 	if conta() != "" and not rank["dados"].is_empty() and perfil_aberto.is_empty():
-		escrever("Toque num nome para ver o perfil", Vector2(LARG / 2, 612), 13, Color8(200, 170, 255), false)
+		escrever("Toque num nome para ver o perfil", Vector2(LARG / 2, ALT - 202), 13, Color8(200, 170, 255), false)
 	desenhar_perfil()
 	desenhar_abas()
 
@@ -9646,7 +10016,7 @@ func clique_ranking(p: Vector2) -> void:
 		perfil_aberto = {}
 		return
 	var top_r: Array = rank["dados"].get("top", []) if rank["dados"] is Dictionary else []
-	for k in mini(top_r.size(), 12):
+	for k in linhas_ranking(top_r):
 		if Rect2(16, 192 + k * 36, LARG - 32, 32).has_point(p):
 			som("gema")
 			abrir_perfil(str(top_r[k]["nome"]))
@@ -9657,17 +10027,16 @@ func clique_ranking(p: Vector2) -> void:
 			rank["dados"] = {}
 			carregar_ranking()
 			return
-	if conta() == "" and Rect2(LARG / 2 - 120, 630, 240, 44).has_point(p):
+	if conta() == "" and Rect2(LARG / 2 - 120, ALT - 190, 240, 44).has_point(p):
 		abrir_conta()
 		return
-	if Rect2(LARG / 2 - 70, 688, 140, 40).has_point(p):
+	if Rect2(LARG / 2 - 70, ALT - 134, 140, 40).has_point(p):
 		carregar_ranking()
 
 
 func desenhar_ordem() -> void:
 	desenhar_fundo(0.68)
 	cabecalho("ORDEM", "O seu clã: juntem golpes contra o Gigante da semana.")
-	sair_ordem_confirma = maxf(0.0, sair_ordem_confirma - 0.016)
 	var d := ordem_dados
 	if str(prog.get("ordem", "")) == "":
 		cena_da_ordem(478.0)
@@ -9692,19 +10061,20 @@ func desenhar_ordem() -> void:
 		degrade(Rect2(barra.position + Vector2(2, 2), Vector2((barra.size.x - 4) * clampf(1.0 - feito / vida, 0, 1), 14)), Color8(170, 90, 255), Color8(80, 30, 140))
 		escrever(tx("Gigante da semana: %d / %d golpes") % [int(feito), int(vida)] if not d["derrubado"] else tx("GIGANTE DERRUBADO!"), Vector2(LARG / 2, 346), 15, OURO if d["derrubado"] else BRANCO, true)
 		var membros: Array = d["membros"]
-		for k in mini(membros.size(), 8):
+		var cabem := int((ALT - 214 - 366) / 30)
+		for k in mini(membros.size(), cabem):
 			var m: Dictionary = membros[k]
 			var y := 366 + k * 30
 			escrever_esq(("➤ " if m.get("eu", false) else "") + str(m["nome"]), Vector2(48, y + 20), 15, OURO if m.get("eu", false) else BRANCO)
 			var g := tx("%d golpes") % int(m["golpes"])
 			escrever_esq(g, Vector2(LARG - 48 - fonte.get_string_size(g, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x, y + 20), 14, CINZA)
-		if membros.size() > 8:
-			escrever(tx("+ %d membros") % (membros.size() - 8), Vector2(LARG / 2, 612), 13, CINZA, false)
+		if membros.size() > cabem:
+			escrever(tx("+ %d membros") % (membros.size() - cabem), Vector2(LARG / 2, ALT - 208), 13, CINZA, false)
 		if d["derrubado"] and prog.get("ordem_premio", "") != str(d["semana"]):
-			botao(Rect2(90, 622, 300, 50), "Pegar a recompensa!", OURO, true, true)
+			botao(Rect2(90, ALT - 198, 300, 50), "Pegar a recompensa!", OURO, true, true)
 		else:
-			botao(Rect2(90, 622, 300, 50), "Lutar no Colosso", VERMELHO, true, true)
-		botao(Rect2(LARG / 2 - 90, 684, 180, 36), "Toque de novo para sair" if sair_ordem_confirma > 0 else "Sair da Ordem", CINZA, true, sair_ordem_confirma > 0)
+			botao(Rect2(90, ALT - 198, 300, 50), "Lutar no Colosso", VERMELHO, true, true)
+		botao(Rect2(LARG / 2 - 90, ALT - 136, 180, 36), "Sair da Ordem", CINZA, true, false)
 	desenhar_abas()
 	desenhar_popup()
 
@@ -9720,18 +10090,16 @@ func clique_ordem(p: Vector2) -> void:
 		if Rect2(LARG / 2 - 70, 380, 140, 40).has_point(p):
 			carregar_ordem()
 		return
-	if Rect2(90, 622, 300, 50).has_point(p):
+	if Rect2(90, ALT - 198, 300, 50).has_point(p):
 		if ordem_dados["derrubado"] and prog.get("ordem_premio", "") != str(ordem_dados["semana"]):
 			pegar_premio_ordem()
 		elif int(prog["liberado"]) >= 10:
 			comecar_modo("colosso")
 		else:
 			popup = {"titulo": "ORDEM", "texto": "O Colosso abre no capítulo 10. Até lá, ajude a Ordem avançando nos capítulos."}
-	elif Rect2(LARG / 2 - 90, 684, 180, 36).has_point(p):
-		if sair_ordem_confirma > 0:
+	elif Rect2(LARG / 2 - 90, ALT - 136, 180, 36).has_point(p):
+		if await confirmar("Sair da Ordem", "Para voltar, você vai precisar do código de convite: %s." % str(prog.get("ordem", "")), "Sair"):
 			sair_da_ordem()
-		else:
-			sair_ordem_confirma = 3.0
 
 
 
@@ -9831,6 +10199,16 @@ func num_grande(v) -> String:
 	return t + r
 
 
+# Lugar no ranking: "2º" em português, "#2" em inglês.
+func lugar(n: int) -> String:
+	return "#%d" % n if idioma == "en" else "%dº" % n
+
+
+# Número com uma ou duas casas, com a vírgula ou o ponto da língua.
+func num_dec(v: float, casas := 1) -> String:
+	return String.num(v, casas).replace(".", "." if idioma == "en" else ",")
+
+
 func num_curto(v: int) -> String:
 	var dec := "." if idioma == "en" else ","
 	if v >= 1000000000:
@@ -9859,7 +10237,7 @@ func checar_poder() -> void:
 		return
 	var pe: Dictionary = prog.get("poder_env", {})
 	var v := poder()
-	var faz := agora() - float(pe.get("t", 0.0))
+	var faz := absf(agora() - float(pe.get("t", 0.0)))
 	if faz < 120.0:
 		return   # no máximo um envio a cada 2 minutos
 	if int(pe.get("v", -1)) == v and faz < 6 * 3600:
@@ -9880,7 +10258,6 @@ func aba_ranking(i: int) -> Rect2:
 # "Jogador") e para juntar o mesmo jogador em dois celulares. A senha vai só
 # para o servidor, que guarda um hash; no aparelho fica só o nome da conta.
 # O jogo continua todo offline: a conta só serve para a parte online.
-var cb_conta = null
 
 
 func conta() -> String:
@@ -9890,31 +10267,44 @@ func conta() -> String:
 var conta_pedida := false
 
 
-func abrir_conta(entrada := false) -> void:
-	if not OS.has_feature("web"):
-		# 23/11: no app (Android/iPhone) a tela de conta é do próprio jogo
-		var r := await formulario("Conta Kravenox",
-			tx("Primeira vez? Escolha um usuário e uma senha e toque em Criar conta. No outro celular, use os mesmos e toque em Entrar.")
-				+ (" " + tx("A conta põe seu nome no ranking e junta os seus celulares. Sem ela o jogo funciona igual, só fica fora do online.") if entrada else ""),
-			[{"rotulo": "Usuário", "senha": false}, {"rotulo": "Senha", "senha": true}],
-			[{"id": "entrar", "texto": "Entrar"}, {"id": "criar", "texto": "Criar conta", "cheio": true}, {"id": "cancelar", "texto": "Jogar sem conta" if entrada else "Cancelar"}])
-		if str(r["acao"]) in ["criar", "entrar"]:
-			enviar_conta(str(r["acao"]), str(r["valores"][0]).strip_edges(), str(r["valores"][1]))
+func numero_do_save(k: String) -> float:
+	var v = prog.get(k, 0)
+	return float(v) if v is float or v is int else 0.0
+
+
+# 22/12: na primeiríssima vez o jogador vai direto jogar (na abertura há o botão
+# "Já tenho conta"); o pedido aparece depois do primeiro capítulo. 23/12: espera as
+# outras janelas fecharem e não insiste a cada abertura: volta depois de 3 dias ou
+# de 4 capítulos novos. Quem já entrou neste celular não vê nada.
+func talvez_pedir_conta() -> void:
+	if conta_pedida or tela != "inicio" or not popup.is_empty() or skin_ganha_t > 0.0 or (conta() == "" and prog["feitos"].is_empty()):
 		return
-	if cb_conta == null:
-		cb_conta = JavaScriptBridge.create_callback(_resposta_conta)
-	var textos := {"titulo": tx("Conta Kravenox"), "usuario": tx("Usuário"), "senha": tx("Senha"),
-		"entrar": tx("Entrar"), "criar": tx("Criar conta"), "cancelar": tx("Jogar sem conta") if entrada else tx("Cancelar"),
-		"nota": tx("Primeira vez? Escolha um usuário e uma senha e toque em Criar conta. No outro celular, use os mesmos e toque em Entrar.")
-			+ (" " + tx("A conta põe seu nome no ranking e junta os seus celulares. Sem ela o jogo funciona igual, só fica fora do online.") if entrada else "")}
-	JavaScriptBridge.eval(JS_CONTA)
-	JavaScriptBridge.get_interface("window").kxConta(JSON.stringify(textos), cb_conta)
+	conta_pedida = true
+	if robo or not online_disponivel() or DisplayServer.get_name() == "headless":
+		return
+	if conta() != "" and str(prog.get("token", "")) != "":
+		baixar_save(false)   # se este celular perdeu o progresso, volta o da conta
+	elif conta() != "":
+		abrir_conta(true)    # conta antiga, de antes do progresso na nuvem: entra de novo
+	elif agora() - numero_do_save("conta_em") > 3 * 86400 or prog["feitos"].size() >= int(numero_do_save("conta_cap")) + 4:
+		prog["conta_em"] = agora()
+		prog["conta_cap"] = prog["feitos"].size()
+		salvar()
+		abrir_conta(true)
 
 
-func _resposta_conta(args: Array) -> void:
-	var d = JSON.parse_string(str(args[0]))
-	if d is Dictionary and str(d.get("acao", "")) in ["criar", "entrar"]:
-		enviar_conta(str(d["acao"]), str(d.get("u", "")).strip_edges(), str(d.get("s", "")))
+func abrir_conta(entrada := false) -> void:
+	var nota := "Primeira vez? Escolha um usuário e uma senha e toque em Criar conta. No outro celular, use os mesmos e toque em Entrar."
+	var itens := []
+	if entrada:
+		nota = "Já tem conta? Use o mesmo usuário e a mesma senha e toque em Entrar."
+		itens = ["Trocou de celular? O progresso volta inteiro.", "O seu nome aparece no ranking da semana.", "É grátis: só um usuário e uma senha."]
+	var r := await formulario("Guarde o seu progresso" if entrada else "Conta Kravenox", nota,
+		[{"rotulo": "Usuário", "senha": false, "auto": "username", "max": 16}, {"rotulo": "Senha", "senha": true, "auto": "current-password", "max": 64}],
+		[{"id": "entrar", "texto": "Entrar"}, {"id": "criar", "texto": "Criar conta", "cheio": true},
+			{"id": "cancelar", "texto": "Agora não" if entrada else "Cancelar", "linha": true}], itens)
+	if str(r["acao"]) in ["criar", "entrar"] and r["valores"].size() >= 2:
+		enviar_conta(str(r["acao"]), str(r["valores"][0]).strip_edges(), str(r["valores"][1]))
 
 
 func enviar_conta(acao: String, usuario: String, senha: String) -> void:
@@ -9942,34 +10332,83 @@ func enviar_conta(acao: String, usuario: String, senha: String) -> void:
 		carregar_ranking()
 
 
-const JS_CONTA := """
-window.kxConta = window.kxConta || function (textos, cb) {
-  var t = JSON.parse(textos);
-  var velho = document.getElementById('kx-conta'); if (velho) velho.remove();
-  var f = document.createElement('div'); f.id = 'kx-conta';
-  f.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;z-index:9999;font-family:system-ui,sans-serif';
-  var campo = 'width:100%;box-sizing:border-box;margin:6px 0 12px;padding:12px;font-size:17px;border-radius:8px;border:1px solid #8a6d3b;background:#120e18;color:#fff';
-  var bt = 'flex:1;padding:12px 6px;font-size:16px;border-radius:8px;border:1px solid #d4a94f;margin:0 4px;';
-  f.innerHTML = '<div style="background:#1a1424;border:2px solid #d4a94f;border-radius:14px;padding:20px;width:min(340px,86vw);color:#eee">'
-    + '<div style="color:#e8c26a;font-size:20px;font-weight:bold;text-align:center;margin-bottom:12px"></div>'
-    + '<label style="font-size:14px"></label><input id="kx-u" autocomplete="username" autocapitalize="none" maxlength="16" style="' + campo + '">'
-    + '<label style="font-size:14px"></label><input id="kx-s" type="password" autocomplete="current-password" maxlength="64" style="' + campo + '">'
-    + '<div style="display:flex;margin:4px -4px 10px"><button data-a="entrar" style="' + bt + 'background:#2a2134;color:#e8c26a"></button>'
-    + '<button data-a="criar" style="' + bt + 'background:#d4a94f;color:#1a1424;font-weight:bold"></button></div>'
-    + '<div style="font-size:13px;color:#b8acc8;margin-bottom:10px"></div>'
-    + '<button data-a="cancelar" style="width:100%;padding:10px;font-size:15px;border-radius:8px;border:1px solid #555;background:none;color:#aaa"></button></div>';
-  var c = f.firstChild;
-  c.children[0].textContent = t.titulo; c.children[1].textContent = t.usuario; c.children[3].textContent = t.senha;
-  c.children[5].children[0].textContent = t.entrar; c.children[5].children[1].textContent = t.criar;
-  c.children[6].textContent = t.nota; c.children[7].textContent = t.cancelar;
-  f.querySelectorAll('button').forEach(function (b) {
-    b.onclick = function () {
-      var r = JSON.stringify({acao: b.dataset.a, u: document.getElementById('kx-u').value, s: document.getElementById('kx-s').value});
-      f.remove(); cb(r);
+# A janela de texto do site (conta, códigos, sugestão), com a cara das janelas do jogo.
+# 23/12: vale para tudo; antes os códigos usavam a caixa cinza do navegador, que
+# o navegador de dentro do WhatsApp e do Instagram às vezes nem abre.
+const JS_JANELA := """
+window.kxJanela = function (dados, cb) {
+  var d = JSON.parse(dados);
+  var velho = document.getElementById('kx-janela'); if (velho) velho.remove();
+  function el(tag, css, texto, pai) {
+    var e = document.createElement(tag); e.style.cssText = css;
+    if (texto) e.textContent = texto;
+    if (pai) pai.appendChild(e);
+    return e;
+  }
+  var corte = 'clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 14px,100% calc(100% - 14px),calc(100% - 14px) 100%,14px 100%,0 calc(100% - 14px),0 14px);';
+  var f = el('div', 'position:fixed;inset:0;background:rgba(6,3,12,.8);display:flex;align-items:center;justify-content:center;z-index:9999;padding:12px;box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;-webkit-user-select:none;user-select:none');
+  f.id = 'kx-janela';
+  var fora = el('div', corte + 'background:linear-gradient(#f3d28c,#8a5a22 50%,#dba756);padding:2px;width:min(390px,94vw);max-height:96%;display:flex;box-sizing:border-box', '', f);
+  var c = el('div', corte + 'background:radial-gradient(130% 80% at 50% 0,#35254f,#171021 72%);padding:20px 20px 14px;width:100%;box-sizing:border-box;color:#eee6f2;overflow:auto', '', fora);
+  if (d.titulo) el('div', 'font-family:Georgia,Times,serif;font-weight:bold;font-size:22px;letter-spacing:.02em;text-align:center;margin:0 0 14px;color:#ffe0a0;text-shadow:0 2px 0 #4a2a0c', d.titulo, c);
+  (d.itens || []).forEach(function (t) {
+    var l = el('div', 'display:flex;gap:10px;align-items:flex-start;margin:0 0 9px;font-size:15px;line-height:1.35', '', c);
+    el('span', 'flex:none;width:20px;height:20px;border-radius:50%;background:#2f8a50;color:#fff;font-size:13px;line-height:20px;text-align:center', '\u2713', l);
+    el('span', '', t, l);
+  });
+  if (d.texto) el('div', 'font-size:16px;line-height:1.4;margin:0 0 12px', d.texto, c);
+  var entradas = [];
+  function responder(acao) {
+    var v = entradas.map(function (i) { return i.value; });
+    f.remove();
+    cb(JSON.stringify({acao: acao, valores: v}));
+  }
+  var principal = (d.botoes.filter(function (b) { return b.cheio; })[0] || d.botoes[0]).id;
+  (d.campos || []).forEach(function (cp) {
+    if (cp.rotulo) el('div', 'font-size:14px;color:#d9c7a0;margin:4px 0 4px', cp.rotulo, c);
+    var i = el(cp.longo ? 'textarea' : 'input', 'width:100%;box-sizing:border-box;margin:0 0 10px;padding:12px;font-size:17px;border-radius:8px;border:1px solid #8a6d3b;background:#100b18;color:#fff;outline:none;resize:none;-webkit-user-select:text;user-select:text;font-family:inherit', '', c);
+    if (cp.longo) { i.rows = 5; i.readOnly = true; i.style.fontSize = '13px'; i.style.wordBreak = 'break-all'; }
+    else {
+      i.type = cp.senha ? 'password' : 'text';
+      i.autocapitalize = cp.auto ? 'none' : 'sentences'; i.setAttribute('autocorrect', 'off'); i.spellcheck = false;
+      i.autocomplete = cp.auto || 'off';
+      if (cp.max) i.maxLength = cp.max;
+    }
+    i.value = cp.inicial || '';
+    i.onfocus = function () { i.style.borderColor = '#ffe0a0'; };
+    i.onblur = function () { i.style.borderColor = '#8a6d3b'; };
+    i.onkeydown = function (ev) {
+      ev.stopPropagation();
+      if (ev.key !== 'Enter' || cp.longo) return;
+      var k = entradas.indexOf(i);
+      if (k < entradas.length - 1) entradas[k + 1].focus(); else if (entradas.length === 1) responder(principal); else i.blur();
+    };
+    entradas.push(i);
+  });
+  if (d.nota) el('div', 'font-size:13px;line-height:1.4;color:#b8acc8;margin:0 0 12px', d.nota, c);
+  var linha = el('div', 'display:flex;gap:10px;margin:2px 0 0', '', c);
+  d.botoes.forEach(function (b) {
+    var estilo = 'flex:1;min-height:48px;padding:10px 6px;font-size:17px;font-weight:bold;border-radius:9px;font-family:inherit;';
+    if (b.cheio) estilo += 'border:1px solid #ffe2a0;background:linear-gradient(#f2c56c,#a7681f);color:#2a1505';
+    else if (b.perigo) estilo += 'border:1px solid #ff9a90;background:linear-gradient(#cf3338,#74101a);color:#fff';
+    else if (b.linha) estilo = 'display:block;width:100%;min-height:42px;margin-top:6px;border:0;background:none;color:#b8acc8;font-size:16px;font-family:inherit';
+    else estilo += 'border:1px solid #8a6d3b;background:linear-gradient(#41315c,#231a33);color:#f3d596';
+    var bt = el('button', estilo, b.texto, b.linha ? c : linha);
+    bt.onclick = function () {
+      if (b.copiar) {
+        var i = entradas[0]; i.focus(); i.select();
+        try { i.setSelectionRange(0, i.value.length); } catch (x) {}
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (x) {}
+        if (navigator.clipboard) navigator.clipboard.writeText(i.value).catch(function () {});
+        bt.textContent = b.copiado;
+        return;
+      }
+      responder(b.id);
     };
   });
   document.body.appendChild(f);
-  setTimeout(function () { document.getElementById('kx-u').focus(); }, 50);
+  if (entradas.length && !d.campos[0].longo && !d.itens.length) setTimeout(function () { entradas[0].focus(); }, 60);
 };
 """
 
@@ -9994,7 +10433,7 @@ var dano_evento := 0.0
 
 
 func semana_idx() -> int:
-	return int(floor((agora() / 86400.0 + 3.0) / 7.0))   # muda na segunda-feira
+	return int(floor((dia_hoje() + 3.0) / 7.0))   # muda na segunda-feira
 
 
 func evento_atual() -> Dictionary:
@@ -10024,7 +10463,7 @@ func evento_cumprido_sem_ver() -> bool:
 
 
 func dias_evento() -> int:
-	return 7 - (int(floor(agora() / 86400.0 + 3.0)) % 7)
+	return 7 - ((dia_hoje() + 3) % 7)
 
 
 func desenhar_evento() -> void:
@@ -10040,7 +10479,7 @@ func desenhar_evento() -> void:
 	letreiro(tx(ev["nome"]).to_upper(), Vector2(LARG / 2, 150), 26, 420)
 	escrever_caber(tx(ev["desc"]) % num_grande(meta), Vector2(LARG / 2, 186), 18, BRANCO, 420)
 	var r := Rect2(40, 210, LARG - 80, 34)
-	barra_cheia(r, float(pr) / meta, Color(ev["cor"]).lightened(0.25), Color(ev["cor"]).darkened(0.45))
+	barra_cheia(r, float(pr) / meta, Color8(236, 176, 84), Color8(128, 74, 22))
 	escrever("%s / %s" % [num_grande(pr), num_grande(meta)], r.get_center() + Vector2(0, -1), 16, BRANCO, true)
 	var it := item_loja("skin_" + str(ev["skin"]))
 	var base := Vector2(LARG / 2, 478 + sobra * 0.4)
@@ -10147,14 +10586,13 @@ func desenhar_colecao() -> void:
 		caixa(r, Color8(40, 30, 20) if usando_esta else Color(0.06, 0.05, 0.08, 0.93), 10, 2 if usando_esta else 1, OURO if usando_esta else Color(cor, 0.5 if dona else 0.2), true, 4)
 		if dona:
 			brilho_suave(r.get_center() + Vector2(0, -10), 40, cor, 0.5)
-		desenhar_arte_skin(sk, r.position + Vector2(r.size.x / 2, 78), 68, dona)
+		desenhar_arte_skin(sk, r.position + Vector2(r.size.x / 2, 71), 60, dona)
 		var nome := "Kravenox" if sk == "" else tx(item_loja("skin_" + sk)["nome"]).replace("Kravenox ", "").trim_prefix("de ").trim_prefix("do ").trim_prefix("da ").replace(" Kravenox", "")
 		nome = nome.substr(0, 1).to_upper() + nome.substr(1)
-		escrever(encurtar(nome, fonte, 13, r.size.x - 8), r.position + Vector2(r.size.x / 2, 94), 13, BRANCO if dona else CINZA, false)
-		if usando_esta:
-			escrever("em uso", r.position + Vector2(r.size.x / 2, 16), 11, OURO, false)
-		elif not dona:
-			escrever(tx(preco_mostrado(str(item_loja("skin_" + sk)["preco"]))), r.position + Vector2(r.size.x / 2, 16), 11, CINZA, false)
+		var ln2 := "em uso" if usando_esta else ("" if dona else etiqueta_loja(item_loja("skin_" + sk)))
+		escrever(encurtar(nome, fonte, 13, r.size.x - 12), r.position + Vector2(r.size.x / 2, 80 if ln2 != "" else 87), 13, BRANCO if dona else CINZA, false)
+		if ln2 != "":
+			escrever_caber(ln2, r.position + Vector2(r.size.x / 2, 94), 11, OURO if usando_esta else CINZA, r.size.x - 14, false)
 	seta_de_mais()
 	cabecalho("SKINS", tx("%d de %d skins · toque para usar") % [donas, l.size()])
 	desenhar_abas()
@@ -10217,7 +10655,7 @@ func enviar_perfil() -> void:
 		return
 	var pf := meu_perfil()
 	var env: Dictionary = prog.get("perfil_env", {})
-	if env.get("p", {}) == pf and agora() - float(env.get("t", 0.0)) < 6 * 3600:
+	if env.get("p", {}) == pf and absf(agora() - float(env.get("t", 0.0))) < 6 * 3600:
 		return
 	prog["perfil_env"] = {"p": pf, "t": agora()}
 	var corpo := pf.duplicate()
@@ -10549,7 +10987,7 @@ var rol_passe := 0.0
 
 
 func dia_hoje() -> int:
-	return int(floor(agora() / 86400.0))
+	return int(floor((agora() + int(Time.get_time_zone_from_system().get("bias", 0)) * 60.0) / 86400.0))
 
 
 func temporada_idx() -> int:
@@ -10701,9 +11139,9 @@ func desenhar_premio_passe(r: Rect2, pr: Dictionary, trilha: String, n: int) -> 
 	var pode := passe_pode_pegar(trilha, n)
 	var travado := trilha == "pago" and not passe_pago()
 	var cor := OURO if trilha == "pago" else Color8(170, 200, 255)
-	caixa(r, Color8(44, 32, 18) if pode else Color(0.06, 0.05, 0.08, 0.93), 10, 2 if pode else 1, cor if pode else Color(cor, 0.35), true, 4)
 	if pr.is_empty():
-		return
+		return   # nível sem prêmio nesta trilha: nada de caixa vazia
+	caixa(r, Color8(44, 32, 18) if pode else Color(0.06, 0.05, 0.08, 0.93), 10, 2 if pode else 1, cor if pode else Color(cor, 0.35), true, 4)
 	var c := r.position + Vector2(36, r.size.y / 2)
 	if pr.has("frag"):
 		icone_ui("fragmento", c, 34, Color.WHITE if n <= nivel_passe() else Color(0.6, 0.55, 0.62))
@@ -10808,7 +11246,6 @@ func clique_passe(p: Vector2) -> void:
 # preços aparecem como "Em breve": a Apple recusa app que mostra preço de algo
 # que não dá para comprar. Quando ligar, troque para true.
 const COMPRAS_LIGADAS := false
-var excluir_ate := -1.0
 
 
 # O que aparece no botão de um item que a pessoa ainda não tem.
@@ -10855,18 +11292,30 @@ func excluir_conta() -> void:
 
 
 # ------------------------------------------------------------ caixas de texto (23/11)
-# No navegador usa a caixa do próprio navegador; no app (Android/iPhone) usa
-# uma caixa do jogo, com o teclado do celular (antes, no app, só dava para
-# colar da área de transferência).
+# Uma janela só para tudo que precisa do teclado. No site ela é da página (assim o
+# teclado do celular abre e a senha pode ser guardada); no app é desenhada pelo jogo.
 signal formulario_respondido(r: Dictionary)
+var janela_aberta := false
+var cb_janela = null
 
 
 func perguntar(texto: String, inicial := "") -> String:
-	if OS.has_feature("web"):
-		return str(JavaScriptBridge.eval("window.prompt(%s, %s) || ''" % [JSON.stringify(tx(texto)), JSON.stringify(inicial)]))
 	var r := await formulario("", texto, [{"rotulo": "", "senha": false, "inicial": inicial}],
 		[{"id": "cancelar", "texto": "Cancelar"}, {"id": "ok", "texto": "OK", "cheio": true}])
-	return str(r["valores"][0]) if r["acao"] == "ok" else ""
+	return str(r["valores"][0]) if r["acao"] == "ok" and not r["valores"].is_empty() else ""
+
+
+# Pergunta com dois botões; devolve true se a pessoa confirmar. (Antes era "toque de
+# novo para confirmar", e muita gente nem percebia.)
+func confirmar(titulo: String, texto: String, sim: String) -> bool:
+	var r := await formulario(titulo, texto, [], [{"id": "nao", "texto": "Cancelar"}, {"id": "sim", "texto": sim, "perigo": true}])
+	return str(r["acao"]) == "sim"
+
+
+func _resposta_janela(args: Array) -> void:
+	var d = JSON.parse_string(str(args[0]))
+	if d is Dictionary and d.get("valores", null) is Array:
+		formulario_respondido.emit({"acao": str(d.get("acao", "")), "valores": d["valores"]})
 
 
 func estilo_caixa(fundo: Color, borda: Color, raio := 10) -> StyleBoxFlat:
@@ -10882,12 +11331,98 @@ func estilo_caixa(fundo: Color, borda: Color, raio := 10) -> StyleBoxFlat:
 	return sb
 
 
-# Monta a caixa: título, texto, campos e botões. Devolve {acao, valores}.
 func tem_formulario() -> bool:
 	return get_children().any(func(n): return n is CanvasLayer and not n.is_queued_for_deletion())
 
 
-func formulario(titulo: String, nota: String, campos: Array, botoes: Array) -> Dictionary:
+# Uma moldura do kit desenhada dentro de um controle (as janelas de texto do app).
+func placa_no(no: Control, nome: String, m: float, r: Rect2, mod := Color.WHITE) -> void:
+	var t := ui(nome)
+	var e := 1.0 / 3.0
+	no.draw_set_transform(r.position, 0.0, Vector2(e, e))
+	RenderingServer.canvas_item_add_nine_patch(no.get_canvas_item(), Rect2(Vector2.ZERO, r.size / e), Rect2(Vector2.ZERO, t.get_size()), t.get_rid(),
+		Vector2(m, m) * 3.0, Vector2(m, m) * 3.0, RenderingServer.NINE_PATCH_STRETCH, RenderingServer.NINE_PATCH_STRETCH, true, mod)
+	no.draw_set_transform(Vector2.ZERO)
+
+
+func rotulo_janela(t: String, tam: int, cor: Color, larg := 0.0) -> Label:
+	var l := Label.new()
+	l.text = tx(t)
+	l.add_theme_font_size_override("font_size", tam)
+	l.add_theme_color_override("font_color", cor)
+	if larg > 0.0:
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size = Vector2(larg, 0)
+	return l
+
+
+func botao_janela(bt: Dictionary, ao_tocar: Callable) -> Button:
+	var b := Button.new()
+	var cheio := bool(bt.get("cheio", false))
+	var discreto := bool(bt.get("linha", false))
+	var perigo := bool(bt.get("perigo", false))
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size = Vector2(0, 40 if discreto else 52)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for e in ["normal", "hover", "pressed", "focus", "disabled", "hover_pressed"]:
+		b.add_theme_stylebox_override(e, StyleBoxEmpty.new())
+	b.set_meta("texto", tx(str(bt["texto"])))
+	b.draw.connect(func() -> void:
+		var ap := b.get_draw_mode() in [BaseButton.DRAW_PRESSED, BaseButton.DRAW_HOVER_PRESSED]
+		var rb := Rect2(Vector2.ZERO, b.size)
+		if not discreto:
+			placa_no(b, "botao_vermelho" if perigo else ("botao_ouro" if cheio else "botao_escuro"), 14, rb.grow(-1.5) if ap else rb, Color(0.8, 0.8, 0.8) if ap else Color.WHITE)
+		var t := str(b.get_meta("texto"))
+		var tam := 19 if not discreto else 17
+		while tam > 11 and fonte.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x > b.size.x - 16:
+			tam -= 1
+		var p := Vector2((b.size.x - fonte.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x) / 2, b.size.y / 2 + tam * 0.36)
+		if not discreto:
+			b.draw_string_outline(fonte, p, t, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, 6, TINTA)
+		b.draw_string(fonte, p, t, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, BRANCO if cheio or perigo else (Color8(200, 190, 215) if discreto else OURO)))
+	b.pressed.connect(func() -> void:
+		if bool(bt.get("copiar", false)):
+			b.set_meta("texto", tx(str(bt["copiado"])))
+			b.queue_redraw()
+		ao_tocar.call(str(bt["id"])))
+	return b
+
+
+# Monta a janela: título, vantagens, campos, nota e botões. Devolve {acao, valores}.
+func formulario(titulo: String, nota: String, campos: Array, botoes: Array, itens := []) -> Dictionary:
+	if janela_aberta:
+		return {"acao": "cancelar", "valores": []}
+	janela_aberta = true
+	var r: Dictionary
+	if OS.has_feature("web"):
+		if cb_janela == null:
+			cb_janela = JavaScriptBridge.create_callback(_resposta_janela)
+			JavaScriptBridge.eval(JS_JANELA, true)
+		var em_cima := titulo == "" or campos.is_empty()
+		var d := {"titulo": tx(titulo), "texto": tx(nota) if em_cima else "", "nota": "" if em_cima else tx(nota),
+			"itens": itens.map(func(t): return tx(t)), "campos": [], "botoes": []}
+		for cp in campos:
+			var c2: Dictionary = cp.duplicate()
+			c2["rotulo"] = tx(str(cp.get("rotulo", "")))
+			d["campos"].append(c2)
+		for bt in botoes:
+			var b2: Dictionary = bt.duplicate()
+			b2["texto"] = tx(str(bt["texto"]))
+			b2["copiado"] = tx(str(bt.get("copiado", "")))
+			d["botoes"].append(b2)
+		JavaScriptBridge.get_interface("window").kxJanela(JSON.stringify(d), cb_janela)
+		r = await formulario_respondido
+		janela_aberta = false
+		return r
+	var camada := montar_janela(titulo, nota, campos, botoes, itens)
+	r = await formulario_respondido
+	DisplayServer.virtual_keyboard_hide()
+	camada.queue_free()
+	janela_aberta = false
+	return r
+
+
+func montar_janela(titulo: String, nota: String, campos: Array, botoes: Array, itens: Array) -> CanvasLayer:
 	var camada := CanvasLayer.new()
 	camada.layer = 50
 	camada.name = "Formulario"
@@ -10897,95 +11432,104 @@ func formulario(titulo: String, nota: String, campos: Array, botoes: Array) -> D
 	var tema := Theme.new()
 	tema.default_font = fonte
 	tema.default_font_size = 18
-	var fundo := ColorRect.new()
-	fundo.color = Color(0, 0, 0, 0.72)
-	fundo.position = TELA.position
-	fundo.size = TELA.size
-	fundo.mouse_filter = Control.MOUSE_FILTER_STOP
-	camada.add_child(fundo)
+	var fundo_j := ColorRect.new()
+	fundo_j.color = Color(0.02, 0.01, 0.04, 0.78)
+	fundo_j.position = TELA.position
+	fundo_j.size = TELA.size
+	fundo_j.mouse_filter = Control.MOUSE_FILTER_STOP
+	camada.add_child(fundo_j)
+	var larg := LARG - 48.0
+	var dentro := larg - 48.0
 	var painel := PanelContainer.new()
 	painel.theme = tema
-	painel.add_theme_stylebox_override("panel", estilo_caixa(Color8(26, 20, 36), OURO, 14))
-	painel.position = Vector2(26, 150)
-	painel.custom_minimum_size = Vector2(LARG - 52, 0)
+	var margem := StyleBoxEmpty.new()
+	margem.content_margin_left = 24
+	margem.content_margin_right = 24
+	margem.content_margin_top = 40 if titulo != "" else 26
+	margem.content_margin_bottom = 18
+	painel.add_theme_stylebox_override("panel", margem)
+	painel.position = Vector2(24, 130)
+	painel.custom_minimum_size = Vector2(larg, 0)
+	painel.draw.connect(func() -> void:
+		placa_no(painel, "painel", 24, Rect2(Vector2.ZERO, painel.size))
+		if titulo != "":
+			var ft := Rect2(painel.size.x / 2 - 180, -22, 360, 48)
+			placa_no(painel, "fita", 18, ft)
+			var t := tx(titulo)
+			var tam := 21
+			while tam > 12 and fonte_titulo.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x > 300:
+				tam -= 1
+			var p := Vector2((painel.size.x - fonte_titulo.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x) / 2, 2 + tam * 0.36)
+			painel.draw_string_outline(fonte_titulo, p, t, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, 6, TINTA)
+			painel.draw_string(fonte_titulo, p, t, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, Color8(255, 226, 160)))
 	camada.add_child(painel)
+	if campos.is_empty():   # sem teclado, a janela fica no meio da tela
+		painel.resized.connect(func() -> void: painel.position.y = (ALT - painel.size.y) / 2)
 	var caixa_v := VBoxContainer.new()
-	caixa_v.add_theme_constant_override("separation", 10)
+	caixa_v.add_theme_constant_override("separation", 18 if campos.is_empty() else 9)
 	painel.add_child(caixa_v)
-	if titulo != "":
-		var lt := Label.new()
-		lt.text = tx(titulo)
-		lt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		lt.add_theme_font_override("font", fonte_titulo)
-		lt.add_theme_font_size_override("font_size", 24)
-		lt.add_theme_color_override("font_color", OURO)
-		caixa_v.add_child(lt)
-	var entradas := []
-	var nota_em_cima := titulo == "" and nota != ""
-	if nota_em_cima:
-		var lq := Label.new()
-		lq.text = tx(nota)
-		lq.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		lq.custom_minimum_size = Vector2(LARG - 80, 0)
-		lq.add_theme_font_size_override("font_size", 18)
-		lq.add_theme_color_override("font_color", BRANCO)
-		caixa_v.add_child(lq)
+	for t in itens:
+		var lh := HBoxContainer.new()
+		lh.add_theme_constant_override("separation", 10)
+		var ic := TextureRect.new()
+		ic.texture = ui("ic_certo")
+		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		ic.custom_minimum_size = Vector2(24, 24)
+		ic.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		lh.add_child(ic)
+		lh.add_child(rotulo_janela(t, 16, Color8(238, 230, 220), dentro - 34))
+		caixa_v.add_child(lh)
+	if (titulo == "" or campos.is_empty()) and nota != "":
+		caixa_v.add_child(rotulo_janela(nota, 18, BRANCO, dentro))
 		nota = ""
+	var entradas := []
 	for cp in campos:
 		if str(cp.get("rotulo", "")) != "":
-			var lr := Label.new()
-			lr.text = tx(str(cp["rotulo"]))
-			lr.add_theme_color_override("font_color", BRANCO)
-			caixa_v.add_child(lr)
+			caixa_v.add_child(rotulo_janela(str(cp["rotulo"]), 16, Color8(217, 199, 160)))
 		var le := LineEdit.new()
 		le.secret = bool(cp.get("senha", false))
 		le.text = str(cp.get("inicial", ""))
+		le.editable = not bool(cp.get("longo", false))
+		le.max_length = int(cp.get("max", 0))
 		le.custom_minimum_size = Vector2(0, 48)
 		le.add_theme_font_size_override("font_size", 20)
 		le.add_theme_stylebox_override("normal", estilo_caixa(Color8(14, 10, 20), Color8(140, 110, 60), 8))
-		le.add_theme_stylebox_override("focus", estilo_caixa(Color8(14, 10, 20), BRANCO, 8))
+		le.add_theme_stylebox_override("read_only", estilo_caixa(Color8(14, 10, 20), Color8(140, 110, 60), 8))
+		le.add_theme_stylebox_override("focus", estilo_caixa(Color(0, 0, 0, 0), Color8(255, 224, 160), 8))
 		le.add_theme_color_override("font_color", BRANCO)
+		le.add_theme_color_override("font_uneditable_color", CINZA)
 		caixa_v.add_child(le)
 		entradas.append(le)
 	if nota != "":
-		var ln := Label.new()
-		ln.text = tx(nota)
-		ln.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		ln.custom_minimum_size = Vector2(LARG - 80, 0)
-		ln.add_theme_font_size_override("font_size", 15)
-		ln.add_theme_color_override("font_color", Color8(200, 190, 215))
-		caixa_v.add_child(ln)
-	var linha := HBoxContainer.new()
-	linha.add_theme_constant_override("separation", 8)
-	caixa_v.add_child(linha)
+		caixa_v.add_child(rotulo_janela(nota, 15, Color8(200, 190, 215), dentro))
 	var resposta := func(acao: String) -> void:
-		var vals := []
-		for le in entradas:
-			vals.append(le.text)
-		formulario_respondido.emit({"acao": acao, "valores": vals})
+		if acao == "copiar":
+			DisplayServer.clipboard_set(entradas[0].text)
+			return
+		formulario_respondido.emit({"acao": acao, "valores": entradas.map(func(x): return x.text)})
+	var linha := HBoxContainer.new()
+	linha.add_theme_constant_override("separation", 10)
+	caixa_v.add_child(linha)
+	var principal := str(botoes[-1]["id"])
 	for bt in botoes:
-		var b := Button.new()
-		b.text = tx(str(bt["texto"]))
-		b.custom_minimum_size = Vector2(0, 50)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var cheio := bool(bt.get("cheio", false))
-		b.add_theme_stylebox_override("normal", estilo_caixa(OURO if cheio else Color8(40, 30, 54), OURO, 8))
-		b.add_theme_stylebox_override("hover", estilo_caixa(OURO.lightened(0.1) if cheio else Color8(54, 42, 70), OURO, 8))
-		b.add_theme_stylebox_override("pressed", estilo_caixa(OURO.darkened(0.2) if cheio else Color8(30, 22, 40), OURO, 8))
-		b.add_theme_color_override("font_color", Color8(26, 20, 36) if cheio else OURO)
-		b.add_theme_color_override("font_hover_color", Color8(26, 20, 36) if cheio else OURO)
-		b.add_theme_color_override("font_pressed_color", Color8(26, 20, 36) if cheio else OURO)
-		var id := str(bt["id"])
-		b.pressed.connect(func(): resposta.call(id))
-		linha.add_child(b)
-	if not entradas.is_empty():
-		var ultima: LineEdit = entradas[-1]
-		ultima.text_submitted.connect(func(_t): resposta.call(str(botoes[-1]["id"]) if botoes[-1]["id"] != "cancelar" else str(botoes[0]["id"])))
-		entradas[0].grab_focus.call_deferred()
-	var r: Dictionary = await formulario_respondido
-	DisplayServer.virtual_keyboard_hide()
-	camada.queue_free()
-	return r
+		(caixa_v if bool(bt.get("linha", false)) else linha).add_child(botao_janela(bt, resposta))
+		if bool(bt.get("cheio", false)):
+			principal = str(bt["id"])
+	if not entradas.is_empty() and entradas[0].editable:
+		for k in entradas.size():
+			var campo: LineEdit = entradas[k]
+			campo.text_submitted.connect(func(_t) -> void:
+				if k < entradas.size() - 1:
+					entradas[k + 1].grab_focus()
+				elif entradas.size() == 1:
+					resposta.call(principal)
+				else:
+					campo.release_focus()
+					DisplayServer.virtual_keyboard_hide())
+		if itens.is_empty():
+			entradas[0].grab_focus.call_deferred()   # com as vantagens na tela, o teclado espera o toque
+	return camada
 
 
 # ------------------------------------------------------------ fundos dos mundos (6/12)

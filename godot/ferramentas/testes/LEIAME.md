@@ -19,4 +19,7 @@ que rodaram: numa sessão nova, ajustar o caminho do Godot e das pastas.
 | `fotografar.sh` + `fotos.gd`, `luta.gd`, `grade.py` | fotos de todas as telas e de lutas, numa folha só |
 | `voltar.gd` | o botão voltar do Android vale uma vez por toque |
 | `desempenho.gd` | tempo gasto por quadro em cada tela |
+| `historia.gd`, `telas3.gd` | fotos do jogador novo (do 1º toque ao cap. 5) e de todas as telas no meio e no fim do jogo |
+| `novidades.gd` | confere a página do livro, a Maestria, os botões aos poucos, as conquistas e os avisos |
+| `janela_web.js` | as janelas de texto no navegador: conta, copiar e colar o progresso |
 | `sem_traducao.py` | textos que ainda não têm inglês |

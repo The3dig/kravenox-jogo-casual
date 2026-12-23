@@ -1,0 +1,111 @@
+# Confere as mudanças de 23/12 (página do livro, começo direto, Maestria, botões aos poucos, conquistas, avisos, singular).
+extends SceneTree
+var j
+var ok := 0
+var ruim := 0
+func ve(nome: String, c: bool, extra = "") -> void:
+	if c: ok += 1
+	else:
+		ruim += 1
+		print("FALHOU: ", nome, "  ", extra)
+func toque(p: Vector2) -> void:
+	j.t_tela = 9.0   # passa a trava de toque logo depois de trocar de tela
+	for ap in [true, false]:
+		var e := InputEventMouseButton.new(); e.button_index = MOUSE_BUTTON_LEFT; e.position = j.get_global_transform_with_canvas() * p; e.pressed = ap
+		j._unhandled_input(e)
+func zera() -> void:
+	j.prog = {"liberado": 1, "feitos": {}, "fragmentos": 0, "melhorias": {}, "vistos": {}, "bonus": {}, "notas_vistas": j.NOTAS_VERSAO, "festa_vista": j.festa_ano()}
+	j.popup = {}; j.pagina = {}; j.modo = "normal"; j.cap_sel = 0; j.cache_menu = {}; j.lento = {}; j.rol = {}; j.skin_ganha_t = 0.0; j.conta_pedida = true; j.ultrapassagem_vista = true; j.pausado = false; j.estado = "loja"
+func feitos(n: int) -> void:
+	for c in range(1, n + 1): j.prog["feitos"][str(c)] = true
+	j.prog["liberado"] = mini(76, n + 1)
+	var nv := {}
+	for x in j.NOVIDADES: nv[x["id"]] = true
+	j.prog["novidades"] = nv; j.lento = {}
+func _initialize() -> void:
+	j = (load("res://cenas/principal.tscn") as PackedScene).instantiate(); root.add_child(j)
+	await process_frame; await process_frame
+	j.idioma = "pt"; j.ligar_som(false)
+	# A. jogador novo: um toque na abertura leva à página e à luta
+	zera(); j.tela = "abertura"; j.t_tela = 9.0
+	toque(Vector2(240, 500)); await process_frame
+	ve("abertura vai para a luta", j.tela == "jogo" and j.capitulo == 1, j.tela)
+	ve("página do mundo 1 aberta", not j.pagina.is_empty() and j.pagina["titulo"] == "A Cratera do Cisma", j.pagina)
+	j.pagina["t"] = 1.0; toque(Vector2(240, 500)); ve("1º toque mostra o texto todo", not j.pagina.is_empty() and j.pagina["t"] > 4.0)
+	toque(Vector2(240, 500)); ve("2º toque fecha", j.pagina.is_empty())
+	ve("tutorial começa", j.passo_tutorial() == 0)
+	j.comecar_capitulo(1); ve("página não volta", j.pagina.is_empty())
+	# com conta e sem capítulo: vai ao início (o progresso pode vir da nuvem)
+	zera(); j.prog["conta"] = "x"; j.tela = "abertura"; j.t_tela = 9.0; toque(Vector2(240, 500)); ve("com conta abre o início", j.tela == "inicio", j.tela)
+	# B. botão voltar na página
+	zera(); j.comecar_capitulo(1); ve("página de novo", not j.pagina.is_empty())
+	for k in 2:
+		j.voltou_em = -9999; j.voltou_quadro = -99; j.voltar_do_aparelho()
+	ve("voltar fecha a página sem sair da luta", j.pagina.is_empty() and j.tela == "jogo" and not j.pausado)
+	# C. fim dos livros
+	for par in [[35, "Livro I"], [76, "Livro II"]]:
+		zera(); feitos(par[0] - 1); j.comecar_capitulo(par[0]); j.pagina = {}; j.onda = 4; j.estado = "vitoria"; j.fim_capitulo(true)
+		ve("fim do " + par[1], not j.pagina.is_empty() and j.pagina["titulo"] == par[1], j.pagina)
+		j.pagina["t"] = 60.0; toque(Vector2(240, 400)); ve("fecha e mostra o fim", j.pagina.is_empty() and j.estado == "vitoria")
+		j.fim_capitulo(true); ve("só na primeira vez", j.pagina.is_empty())
+	zera(); feitos(10); j.comecar_capitulo(3); j.estado = "vitoria"; j.fim_capitulo(true); ve("capítulo repetido sem página", j.pagina.is_empty())
+	# D. Maestria
+	zera(); feitos(76); j.ir_para("melhorias"); ve("Maestria escondida no começo", not j.maestria_visivel() and not j.botoes_menu().has("melhoria7"))
+	for m in j.MELHORIAS: j.prog["melhorias"][m["id"]] = int(m["max"])
+	j.cache_menu = {}; j.prog["fragmentos"] = 500; ve("Maestria aberta", j.maestria_aberta() and j.botoes_menu().has("melhoria7"))
+	var v0: float = j.calc_hp_max(); var d0: float = j.mult_dano(); var t0: int = j.tamanho_save(j.prog); var p0: int = j.poder()
+	toque(j.botoes_menu()["melhoria7"].get_center()); ve("comprou a 1ª", j.maestria() == 1 and int(j.prog["fragmentos"]) == 440, j.prog["fragmentos"])
+	toque(j.botoes_menu()["melhoria7"].get_center()); ve("2ª mais cara", j.maestria() == 2 and int(j.prog["fragmentos"]) == 368, j.prog["fragmentos"])
+	ve("mais vida e dano", j.calc_hp_max() > v0 and is_equal_approx(j.mult_dano(), d0 * 1.02), [v0, j.calc_hp_max()])
+	ve("save conta a Maestria", j.tamanho_save(j.prog) > t0 and j.poder() == p0 + 30)
+	j.prog["fragmentos"] = 10; toque(j.botoes_menu()["melhoria7"].get_center()); ve("sem fragmento não compra", j.maestria() == 2 and int(j.prog["fragmentos"]) == 10)
+	var texto := JSON.stringify(j.prog); j.gravar_save(texto); j.carregar_progresso(); j.idioma = "pt"; j.cache_tx = {}; ve("salva e volta", j.maestria() == 2, j.prog.get("melhorias"))
+	var ruimd := {"liberado": 5, "feitos": {}, "melhorias": {"maestria": "abc", "vida": 3}}; j.consertar_save(ruimd); ve("save estragado", not ruimd["melhorias"].has("maestria"))
+	ruimd = {"liberado": 5, "feitos": {}, "melhorias": {"maestria": -7}}; j.consertar_save(ruimd); ve("Maestria negativa vira 0", int(ruimd["melhorias"]["maestria"]) == 0)
+	# E. botões aos poucos
+	for n in 5:
+		zera(); feitos(n); j.tela = "inicio"
+		for id in j.DEPOIS_DE:
+			j.tela = "inicio"; j.popup = {}
+			if id == "online" and not j.online_disponivel(): continue
+			var antes := JSON.stringify(j.prog)
+			toque(j.botoes_menu()[id].get_center())
+			var mudou: bool = j.tela != "inicio" or not j.popup.is_empty()
+			ve("botão %s com %d capítulos" % [id, n], mudou == (n >= int(j.DEPOIS_DE[id])) or j.popup.get("titulo", "") == "PESADELO", [j.tela, j.popup.get("titulo", "")])
+			j.prog = JSON.parse_string(antes)
+	# F. conquistas
+	zera(); feitos(20); j.prog["total"] = {"mortes": 600}; j.ir_para("conquistas")
+	var prontas: int = j.conquistas_prontas(); ve("há prêmios prontos", prontas >= 3, prontas)
+	var primeira: Dictionary = j.CONQUISTAS[j.ordem_conq[0]]; ve("as prontas vêm antes", j.progresso_conquista(primeira) >= int(primeira["meta"]))
+	var f0: int = int(j.prog["fragmentos"]); var soma := 0
+	for c in j.CONQUISTAS:
+		if j.progresso_conquista(c) >= int(c["meta"]): soma += int(c["premio"])
+	toque(j.ret_pegar_tudo().get_center()); ve("pegou tudo", int(j.prog["fragmentos"]) == f0 + soma and j.conquistas_prontas() == 0, [f0, soma, j.prog["fragmentos"]])
+	j.popup = {}; j.pegar_conquistas(); ve("não paga duas vezes", int(j.prog["fragmentos"]) == f0 + soma and j.popup.is_empty())
+	zera(); feitos(4); j.ir_para("conquistas"); j.popup = {}
+	if j.conquistas_prontas() == 1:
+		toque(j.ret_conquista(0).get_center()); ve("pega uma só", j.prog["conquistas"].size() == 1 and not j.popup.is_empty())
+	# G. avisos juntos
+	zera(); feitos(6); j.prog["novidades"] = {}; var vistos := 0; var janelas := 0
+	for k in 8:
+		j.popup = {}; j.checar_novidades()
+		if j.popup.has("lista"): vistos += j.popup["lista"].size(); janelas += 1
+	var devidas: int = j.NOVIDADES.filter(func(x): return int(j.prog["liberado"]) >= int(x["desde"])).size()
+	ve("todas as novidades, em poucas janelas", vistos == devidas and janelas == int(ceil(devidas / 4.0)), [vistos, devidas, janelas])
+	# H. singular e plural
+	for par in [["+1 fragmentos", "+1 fragmento"], ["+11 fragmentos", "+11 fragmentos"], ["Baú da fase: +1 fragmentos", "Baú da fase: +1 fragmento"], ["1 estrelas · próximo Baú das Estrelas em 11", "1 estrela · próximo Baú das Estrelas em 11"],
+			["Termina em 21 dias", "Termina em 21 dias"], ["1.001 fragmentos", "1.001 fragmentos"], ["1 PTS", "1 PT"], ["Onda 1 · dano 1", "Onda 1 · dano 1"], ["Vença 1 capítulos", "Vença 1 capítulos"]]:
+		ve("singular " + par[0], j.tx(par[0]) == par[1], j.tx(par[0]))
+	j.idioma = "en"; j.cache_tx = {}
+	for par in [["+1 fragmentos", "+1 shard"], ["+2 fragmentos", "+2 shards"], ["Mundo 7", "World 7"]]:
+		ve("inglês " + par[0], j.tx(par[0]) == par[1], j.tx(par[0]))
+	ve("lugar em inglês", j.lugar(2) == "#2" and j.num_dec(1.25, 2) == "1.25"); j.idioma = "pt"; j.cache_tx = {}; ve("lugar em português", j.lugar(2) == "2º" and j.num_dec(1.25, 2) == "1,25")
+	# I. derrota leva às Melhorias quando dá para comprar
+	zera(); feitos(3); j.comecar_capitulo(3); j.estado = "derrota"; j.prog["fragmentos"] = 50; ve("sugere", j.sugere_melhorar()); toque(j.botoes()["mundos"].get_center()); ve("foi às Melhorias", j.tela == "melhorias", j.tela)
+	zera(); feitos(3); j.comecar_capitulo(3); j.estado = "derrota"; j.prog["fragmentos"] = 0; ve("não sugere", not j.sugere_melhorar()); toque(j.botoes()["mundos"].get_center()); ve("foi aos Mundos", j.tela == "mundos", j.tela)
+	# J. crônica nova abre pelo botão
+	zera(); feitos(5); j.comecar_capitulo(6); j.pagina = {}; j.estado = "vitoria"; j.bonus_res = ""; j.fim_capitulo(true); j.t_fim = 5.0; ve("convite da crônica", j.nova_cronica); toque(j.ret_cronica_nova().get_center()); ve("abre a crônica", j.tela == "cronicas" and j.cron_cap == 6, [j.tela, j.cron_cap])
+	# K. Vigília com relógio que esteve adiantado
+	zera(); j.prog["coleta_fora"] = j.agora() + 90000; ve("relógio adiantado", j.valor_fora() == 0 and float(j.prog["coleta_fora"]) <= j.agora() + 1); j.prog["coleta_fora"] = j.agora() - 7200; ve("depois volta a juntar", j.valor_fora() >= 2)
+	ve("dias do evento", j.dias_evento() >= 1 and j.dias_evento() <= 7 and j.dias_temporada() >= 1)
+	print("NOVIDADES: %d certos, %d errados" % [ok, ruim]); quit()

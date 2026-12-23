@@ -65,19 +65,19 @@ func montar_perfil() -> void:
 func toque(p: Vector2, solta := true) -> void:
 	var e := InputEventMouseButton.new()
 	e.button_index = MOUSE_BUTTON_LEFT
-	e.position = p
+	e.position = j.get_global_transform_with_canvas() * p   # no modo sem janela o jogo fica deslocado para o lado
 	e.pressed = true
 	j._unhandled_input(e)
 	if solta:
 		var e2 := InputEventMouseButton.new()
 		e2.button_index = MOUSE_BUTTON_LEFT
-		e2.position = p
+		e2.position = j.get_global_transform_with_canvas() * p
 		e2.pressed = false
 		j._unhandled_input(e2)
 
 func mover(p: Vector2) -> void:
 	var e := InputEventMouseMotion.new()
-	e.position = p
+	e.position = j.get_global_transform_with_canvas() * p   # no modo sem janela o jogo fica deslocado para o lado
 	e.button_mask = MOUSE_BUTTON_MASK_LEFT
 	j._unhandled_input(e)
 
@@ -137,7 +137,7 @@ func _process(_d: float) -> bool:
 		if arr["n"] <= 0:
 			var e2 := InputEventMouseButton.new()
 			e2.button_index = MOUSE_BUTTON_LEFT
-			e2.position = arr["p"]
+			e2.position = j.get_global_transform_with_canvas() * arr["p"]
 			e2.pressed = false
 			j._unhandled_input(e2)
 			arr = {}
@@ -177,6 +177,12 @@ func _process(_d: float) -> bool:
 		j.ir_para(ts[rng.randi() % ts.size()])
 	elif s < 0.955:
 		j.trocar_idioma()
+	elif s < 0.962 and not (j.tela in ["jogo", "especial"]):
+		var md := rng.randi() % 7
+		if md < 4: j.comecar_modo(["horda", "colosso", "refugio", "cacada"][md])
+		elif md == 4: j.comecar_abismo()
+		elif md == 5: j.comecar_desafio()
+		else: j.comecar_capitulo(1 + rng.randi() % 76)
 	# acelera o jogo: vários passos por quadro
 	if j.pausado:
 		pass
