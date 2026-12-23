@@ -12,7 +12,7 @@ PT=(-AppleLanguages "(pt-BR)" -AppleLocale pt_BR)
 (xcrun simctl launch --console-pty "$ID" $B "${PT[@]}" > fotos/abertura.txt 2>&1 &); sleep 3; foto 1-carregando; sleep 5; foto 2-carregando; sleep 40; foto 3-abertura
 xcrun simctl terminate "$ID" $B; sleep 2
 # de novo, já com tudo guardado
-(xcrun simctl launch --console-pty "$ID" $B "${PT[@]}" > fotos/abertura2.txt 2>&1 &); sleep 30; foto 4-reabriu
+(xcrun simctl launch --console-pty "$ID" $B "${PT[@]}" > fotos/abertura2.txt 2>&1 &); sleep 45; foto 4a-reabriu; sleep 45; foto 4b-reabriu   # o Mac do GitHub é lento: com 30 s ainda estava carregando
 # sai para a tela inicial do iPhone: mostra o ícone e o nome
 xcrun simctl terminate "$ID" $B; sleep 3; foto 5-tela-inicial
 echo "== registro"; tail -25 fotos/abertura.txt | cut -c1-220
