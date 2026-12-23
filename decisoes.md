@@ -869,3 +869,7 @@ algo vendável" e "pode fazer tudo que achar de melhoria, está autorizado".
     no meio do preto; achado no teste do iPhone simulado.
   - **Nome embaixo do ícone no iPhone:** só "Kravenox" (o nome inteiro
     aparecia cortado).
+- **Correção no app de Android (2026-12-23e):** um toque no botão voltar valia
+  por dois, e na luta ele saía da partida em vez de abrir a pausa. Achado no
+  teste do Android simulado. No site nada muda, por isso ele continua na 23d
+  (publicar de novo faria todo mundo baixar 12 MB à toa).

@@ -17,5 +17,6 @@ que rodaram: numa sessão nova, ajustar o caminho do Godot e das pastas.
 | `navegador.js` | abre o site como um iPhone, confere música e o modo sem internet |
 | `entalhe.js` | fotos com a área do relógio e do entalhe do iPhone |
 | `fotografar.sh` + `fotos.gd`, `luta.gd`, `grade.py` | fotos de todas as telas e de lutas, numa folha só |
+| `voltar.gd` | o botão voltar do Android vale uma vez por toque |
 | `desempenho.gd` | tempo gasto por quadro em cada tela |
 | `sem_traducao.py` | textos que ainda não têm inglês |

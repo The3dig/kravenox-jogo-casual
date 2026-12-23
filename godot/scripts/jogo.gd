@@ -20,7 +20,7 @@ var OX := 57.0
 var OY := 200.0
 var LOJA_Y := 600.0      # onde começa o painel da loja: ALT - 220
 const NIVEL_MAX := 5
-const VERSAO := "2026-12-23d"   # aparece em Ajustes: diz qual versão está no aparelho
+const VERSAO := "2026-12-23e"   # aparece em Ajustes: diz qual versão está no aparelho
 const FASES := 4             # ondas por capítulo; a 4ª tem chefe
 const DANO_MONSTROS := 1.12
 const ABISMO_VIDA := 2.05   # 14/11: o Abismo estava fácil (ficou fora do reforço dos capítulos)
@@ -1024,7 +1024,16 @@ func ret_pausa(n: int) -> Rect2:
 
 
 # Botão voltar do Android: fecha a janela, pausa a luta ou volta uma tela.
+# 23/12: o Godot avisa duas vezes o mesmo toque (pela tecla e pela Activity do
+# Android); sem esta trava, um toque abria a pausa e já saía da luta.
+var voltou_em := -9999
+
+
 func voltar_do_aparelho() -> void:
+	var ms := Time.get_ticks_msec()
+	if ms - voltou_em < 350:
+		return
+	voltou_em = ms
 	if tem_formulario():
 		return
 	if not popup.is_empty():
