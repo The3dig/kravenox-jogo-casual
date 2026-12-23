@@ -918,3 +918,6 @@ algo vendável" e "pode fazer tudo que achar de melhoria, está autorizado".
     a Vigília; o evento da semana virava às 21h de domingo (agora à
     meia-noite); o Altar dos Ecos não valia para o Eco Dourado; "+1
     fragmentos"; textos em português na versão em inglês.
+- **Correção (versão 2026-12-23g):** quem entrava na conta num celular novo, com
+  progresso alto, abria a tela Melhorias quebrada (a lista de botões guardada
+  não conhecia a linha da Maestria). A 23f ficou menos de uma hora no ar.

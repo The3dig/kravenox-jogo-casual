@@ -20,7 +20,7 @@ var OX := 57.0
 var OY := 200.0
 var LOJA_Y := 600.0      # onde começa o painel da loja: ALT - 220
 const NIVEL_MAX := 5
-const VERSAO := "2026-12-23f"   # aparece em Ajustes: diz qual versão está no aparelho
+const VERSAO := "2026-12-23g"   # aparece em Ajustes: diz qual versão está no aparelho
 const FASES := 4             # ondas por capítulo; a 4ª tem chefe
 const DANO_MONSTROS := 1.12
 const ABISMO_VIDA := 2.05   # 14/11: o Abismo estava fácil (ficou fora do reforço dos capítulos)
@@ -1127,7 +1127,7 @@ func desenhar_pagina() -> void:
 			break
 		var l: String = linhas[k]
 		var x := LARG / 2 - fonte.get_string_size(l, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x / 2
-		escrever_esq(l.substr(0, resta), Vector2(x, y + 72 + k * tam * 1.45), tam, Color8(244, 236, 222))
+		draw_string(fonte, Vector2(x, y + 72 + k * tam * 1.45), l.substr(0, resta), HORIZONTAL_ALIGNMENT_LEFT, -1, tam, Color8(244, 236, 222))
 		resta -= l.length() + 1
 	if resta > 0 and t > 0.4:
 		escrever("toque para continuar", Vector2(LARG / 2, ALT - 40), 15, Color(0.86, 0.80, 0.70, 0.55 + 0.4 * sin(tempo * 4)), false)
@@ -4368,7 +4368,8 @@ func capitulo_disponivel(c: int) -> bool:
 
 # ------------------------------------------------------------ botões dos menus
 func botoes_menu() -> Dictionary:
-	if not cache_menu.is_empty():
+	# (a linha da Maestria aparece ou some quando o progresso troca: conta, código, recuperação)
+	if not cache_menu.is_empty() and cache_menu.has("melhoria%d" % MELHORIAS.size()) == maestria_visivel():
 		return cache_menu
 	var b := {}
 	cache_menu = b

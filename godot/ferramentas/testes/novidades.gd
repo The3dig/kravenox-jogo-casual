@@ -125,4 +125,10 @@ func _initialize() -> void:
 	for k in 6:
 		j.popup = {}; j.checar_novidades(); viu = viu or j.popup.get("lista", []).any(func(l): return l.size() > 2 and l[2] == "PESADELO")
 	ve("veterano não recebe o aviso do Pesadelo", not viu)
+	# O. celular novo com progresso alto: a lista de botões já montada precisa ganhar a linha da Maestria
+	zera(); feitos(3); j.ir_para("melhorias"); j.botoes_menu()
+	for m in j.MELHORIAS: j.prog["melhorias"][m["id"]] = int(m["max"])
+	j.prog["melhorias"]["maestria"] = 4; ve("celular novo com progresso alto: botões certos", j.botoes_menu().has("melhoria7"))
+	for k in 3: await process_frame
+	j.prog["melhorias"] = {"vida": 1}; ve("e volta ao normal", not j.botoes_menu().has("melhoria7"))
 	print("NOVIDADES: %d certos, %d errados" % [ok, ruim]); quit()

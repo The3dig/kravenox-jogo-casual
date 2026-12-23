@@ -21,7 +21,7 @@ arrasta 190 885 300 390; arrasta 500 885 500 390; foto 4-arrastou
 toque 740 965 11; foto 5-onda
 adb shell input keyevent 4; sleep 2; foto 6-voltar-abre-a-pausa   # confere a trava do aviso dobrado
 adb shell input keyevent 3; sleep 3; abre; sleep 5; foto 7-saiu-e-voltou
-adb shell am force-stop $P; sleep 1; abre; sleep 12; toque 500 600 5; foto 8-fechou-e-abriu
+adb shell am force-stop $P; sleep 1; abre; sleep 20; toque 500 600 6; foto 8-fechou-e-abriu
 echo "== memória"; adb shell dumpsys meminfo $P | grep -E "TOTAL PSS|Graphics:|Native Heap:" | head -4
 echo "== registro"; adb logcat -d > fotos/tudo.txt; grep -iE "godot|AndroidRuntime|FATAL|SCRIPT ERROR|Force finishing" fotos/tudo.txt | grep -vE "GodotFragment|onGodot" | cut -c1-200 | tail -30
 exit 0
