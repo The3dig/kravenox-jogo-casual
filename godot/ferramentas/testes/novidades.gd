@@ -109,8 +109,8 @@ func _initialize() -> void:
 	zera(); j.prog["coleta_fora"] = j.agora() + 90000; ve("relógio adiantado", j.valor_fora() == 0 and float(j.prog["coleta_fora"]) <= j.agora() + 1); j.prog["coleta_fora"] = j.agora() - 7200; ve("depois volta a juntar", j.valor_fora() >= 2)
 	ve("dias do evento", j.dias_evento() >= 1 and j.dias_evento() <= 7 and j.dias_temporada() >= 1)
 	# L. notas por versão
-	zera(); feitos(5); j.prog["notas_vistas"] = "2026-12-23"; j.checar_novidades(); ve("notas por versão: só as novas", j.popup.get("lista", []).size() == j.NOTAS.filter(func(n): return n[0] > "2026-12-23").size(), j.popup.get("lista", []).size())
-	zera(); feitos(5); j.prog["notas_vistas"] = ""; j.checar_novidades(); ve("quem vem de longe vê todas", j.popup.get("lista", []).size() == j.NOTAS.size()); j.popup = {}; j.checar_novidades(); ve("não repete", j.popup.is_empty())
+	zera(); feitos(5); j.prog["notas_vistas"] = "2026-12-23i"; j.checar_novidades(); ve("notas por versão: só as novas", j.popup.get("lista", []).size() == mini(6, j.NOTAS.filter(func(n): return n[0] > "2026-12-23i").size()) and j.popup["lista"][0][1] == j.NOTAS[0][2], j.popup.get("lista", []).size())
+	zera(); feitos(5); j.prog["notas_vistas"] = ""; j.checar_novidades(); ve("quem vem de longe vê as seis mais novas, na ordem", j.popup.get("lista", []).map(func(x): return x[1]) == j.NOTAS.slice(0, 6).map(func(x): return x[2]), j.popup.get("lista", []).size()); j.popup = {}; j.checar_novidades(); ve("não repete", j.popup.is_empty())
 	zera(); j.prog.erase("notas_vistas"); j.checar_novidades(); ve("quem é novo não vê notas", j.popup.is_empty() and j.prog["notas_vistas"] == j.NOTAS_VERSAO)
 	# M. entrar pela abertura: a resposta aparece e o toque fecha
 	zera(); j.tela = "abertura"; j.t_tela = 9.0; j.popup = {"titulo": "CONTA", "texto": "Usuário ou senha errados."}; toque(Vector2(240, 500)); ve("aviso fecha na abertura", j.popup.is_empty() and j.tela == "abertura"); toque(Vector2(240, 500)); ve("e depois começa", j.tela == "jogo")

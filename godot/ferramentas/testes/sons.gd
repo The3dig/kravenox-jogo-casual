@@ -22,7 +22,9 @@ func _initialize() -> void:
 	j.prog["liberado"] = 20; j.prog["melhorias"] = {}; j.prog["tutorial"] = true
 	for c in range(1, 20): j.prog["feitos"][str(c)] = true
 	j.comecar_capitulo(8); j.pagina = {}; j.escolha = {}; j.essencia = 500
-	for i in j.ANEL.size(): j.terreno[i] = ""
+	for i in j.ANEL.size():
+		j.terreno[i] = ""
+		j.quadros[i] = null
 	# encaixar, fundir e mover
 	cala(); j.loja = ["garras", "garras", "cristal"]; j.selec = ["loja", 0]; j.clique_quadro(0); ve("encaixar toca só a pedra", tocados() == ["colocar"], tocados())
 	cala(); j.selec = ["loja", 1]; j.clique_quadro(0); ve("fundir toca só o fundir", tocados() == ["fusao"], tocados())

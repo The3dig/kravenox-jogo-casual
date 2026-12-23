@@ -37,6 +37,6 @@ for n in nomes:
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', t, '-c:a', 'libvorbis', '-q:a', '3', f'{OG}/{n}.ogg'], check=True)
     if laco:
         h = SR // 2; z = np.concatenate([y[-h:], y, y[:h]]); wavfile.write(t, SR, (np.clip(z, -1, 1) * 32767).astype(np.int16))
-    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', t, '-c:a', 'aac', '-b:a', '104k', '-movflags', '+faststart', f'{M4}/{n}.m4a'], check=True); os.remove(t)
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', t, '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart', f'{M4}/{n}.m4a'], check=True); os.remove(t)
     json.dump({'laco': laco, 'dur': L / SR}, open(f'{M4}/{n}.json', 'w'))
     print('%-14s %5.1fs %5.1f LUFS pico %.2f  %s -> %s  ogg %d KB m4a %d KB' % (n, L / SR, o.lufs(y), np.abs(y).max(), np.round(b0 - b0[1:4].mean()).astype(int), np.round(b1 - b1[1:4].mean()).astype(int), os.path.getsize(f'{OG}/{n}.ogg') // 1024, os.path.getsize(f'{M4}/{n}.m4a') // 1024), flush=True)
