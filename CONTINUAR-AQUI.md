@@ -87,6 +87,10 @@ Branch de trabalho desde 9/11: `claude/new-session-7fm2ni` (saiu da
   IndexedDB). **Continuar de onde parou:** entre as ondas e a cada compra o
   jogo grava a partida (`prog["partida"]`, com o modo); ao recarregar, a tela
   inicial mostra CONTINUAR (inclusive fase bônus).
+- **Abertura animada** (23/12): `desenhar_cine()` e `cine_*` em `jogo.gd`, imagens em
+  `godot/assets/cine` (`ferramentas/cinema.py`), trilha em `ferramentas/musica/abertura.py`.
+  Se mudar a cena, suba `CINE` para todos verem a nova uma vez. Para gravar em vídeo:
+  `ferramentas/loja/video.sh PASTA cine 19.6`.
 - **Música:** trilhas do RPG (`godot/musica/*.ogg`: reino, abismo, batalha,
   chefe, espinhos, vitoria, gameover), com fade. Efeitos do Cratera do Cisma
   (`godot/sons/`).
