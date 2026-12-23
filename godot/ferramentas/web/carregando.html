@@ -1,0 +1,46 @@
+<style>
+#status{visibility:visible!important;background:#07040d;overflow:hidden;transition:opacity .4s ease-out}
+#status .kx{position:absolute;display:block;max-width:none;user-select:none;-webkit-user-select:none;pointer-events:none}
+#kx-fundo{left:0;top:0;right:0;bottom:0;background:#07040d url(__FUNDO__) center/cover no-repeat}
+#kx-cheio{background:linear-gradient(rgba(255,255,255,.16) 34%,rgba(255,255,255,0) 34%),linear-gradient(#f0503c,#821018);border-right:1px solid rgba(255,255,255,.45);box-sizing:border-box}
+#status #status-progress{display:none!important}
+#status-notice{position:relative;z-index:5}
+</style>
+<div id="kx-fundo" class="kx"></div><img id="kx-figura" class="kx" src="__FIGURA__" alt=""><img id="kx-logo" class="kx" alt="Kravenox: Quadros do Cisma"><img id="kx-barra" class="kx" src="__BARRA__" alt=""><div id="kx-cheio" class="kx"></div>
+<script>
+// A tela de carregamento é a própria tela de título: as peças são fotos do jogo e ficam nas
+// mesmas contas de ajustar_tela() e desenhar_abertura() (jogo.gd). A barra enche aqui até uns
+// 85% e o jogo continua dali; ao desenhar o primeiro quadro ele chama kxPronto() e esta some.
+(function () {
+	var M = __MEDIDAS__, el = function (i) { return document.getElementById(i); }, st = el('status');
+	var ing = !/^pt/i.test(navigator.language || 'pt');
+	try { var g = JSON.parse(localStorage.getItem('kx_progresso') || '{}').idioma; if (g) ing = g === 'en'; } catch (e) {}
+	el('kx-logo').src = ing ? '__LOGO_EN__' : '__LOGO_PT__';
+	var f = 0, cem = 0, saiu = false, B = null;
+	function entalhe() {
+		var d = document.createElement('div'); d.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)';
+		document.body.appendChild(d); var s = getComputedStyle(d), r = [parseFloat(s.paddingTop) || 0, parseFloat(s.paddingBottom) || 0]; d.remove(); return r;
+	}
+	function arruma() {
+		var W = innerWidth, H = innerHeight, s = Math.min(W / 480, H / 820), vx = W / s, vy = H / s, m = entalhe(), k = vy / H, a = m[0] * k, livre = vy - a - m[1] * k * 0.6;
+		var e = Math.min(1, livre / 820), alt = Math.floor(Math.max(820, Math.min(1060, livre / e))), px = Math.round((vx - 480 * e) / 2), py = Math.round(a + Math.max(0, (livre - alt * e) / 2)), u = s * e;
+		var poe = function (x, i, r) { x.style.left = s * px + u * (i[0] + r[0]) + 'px'; x.style.top = s * py + u * (i[1] + r[1]) + 'px'; x.style.width = u * r[2] + 'px'; x.style.height = u * r[3] + 'px'; };
+		poe(el('kx-logo'), [240, 150 + (alt - 820) * 0.25], M[ing ? 'logo-en.webp' : 'logo-pt.webp']); poe(el('kx-figura'), [240, alt - 250], M['figura.webp']); poe(el('kx-barra'), [80, alt - 172], M['barra.webp']);
+		B = [s * px + u * 85.08, s * py + u * (alt - 172 + 4.08), u * 309.84, u * 15.24]; enche();
+	}
+	function enche() { var c = el('kx-cheio').style; c.left = B[0] + 'px'; c.top = B[1] + 'px'; c.width = B[2] * f + 'px'; c.height = B[3] + 'px'; }
+	function anda(t) {
+		if (saiu) return;
+		var p = el('status-progress'), v = p && p.max > 1 ? p.value / p.max : 0;
+		if (v >= 0.999 && !cem) cem = t;
+		var alvo = cem ? 0.72 + 0.14 * (1 - Math.exp(-(t - cem) / 1500)) : 0.72 * v;
+		if (alvo > f) { f += (alvo - f) * 0.18; enche(); }
+		requestAnimationFrame(anda);
+	}
+	var tira = st.remove.bind(st);
+	function some() { if (saiu) return; saiu = true; st.style.pointerEvents = 'none'; st.style.opacity = 0; setTimeout(tira, 450); }
+	st.remove = function () { setTimeout(some, 4000); };      // o motor abriu; quem manda sumir é o jogo (isto é só a reserva)
+	window.kxPronto = some; window.kxBarra = function () { return f; };
+	arruma(); addEventListener('resize', arruma); requestAnimationFrame(anda);
+})();
+</script>

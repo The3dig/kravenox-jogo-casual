@@ -27,6 +27,7 @@ que rodaram: numa sessão nova, ajustar o caminho do Godot e das pastas.
 | `desempenho.gd` | tempo gasto por quadro em cada tela |
 | `historia.gd`, `telas3.gd` | fotos do jogador novo (do 1º toque ao cap. 5) e de todas as telas no meio e no fim do jogo |
 | `regras.gd` | confere uma a uma as regras do cristal, da conta forte, da Raiva do Cisma e as artes dos monstros |
+| `carrega.js` | filma o carregamento virando a tela de título (com o recorte do iPhone) |
 | `cine.gd` | fotos da abertura animada nos segundos pedidos (`--tempos=0.8,3.2,...`) |
 | `cine_web.js` | a abertura no navegador como num iPhone: a imagem anda junto com a trilha? |
 | `sons.gd` | qual som cada ação toca, variações, espera entre iguais e volume que cansa |

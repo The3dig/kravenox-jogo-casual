@@ -40,7 +40,7 @@ conversa nova sem perder nada. Leia inteiro antes de mexer.
 ## O jogo hoje
 
 Tudo em `godot/scripts/jogo.gd` (um nó só, desenho em `_draw()`).
-Versão atual em Ajustes: **2026-12-23k** (site e apps) (códigos de beta tester por pessoa: godot/ferramentas/codigo_beta.py) (português e inglês: dicionário em godot/dados/en.json, função tx()) (Loja do Apoiador: 7 toques na versão em Ajustes liberam tudo para testar) (constante `VERSAO`).
+Versão atual em Ajustes: **2026-12-23l** (site e apps) (códigos de beta tester por pessoa: godot/ferramentas/codigo_beta.py) (português e inglês: dicionário em godot/dados/en.json, função tx()) (Loja do Apoiador: 7 toques na versão em Ajustes liberam tudo para testar) (constante `VERSAO`).
 Branch de trabalho desde 9/11: `claude/new-session-7fm2ni` (saiu da
 `claude/kravenox-ultima-fogueira`).
 
@@ -87,6 +87,10 @@ Branch de trabalho desde 9/11: `claude/new-session-7fm2ni` (saiu da
   IndexedDB). **Continuar de onde parou:** entre as ondas e a cada compra o
   jogo grava a partida (`prog["partida"]`, com o modo); ao recarregar, a tela
   inicial mostra CONTINUAR (inclusive fase bônus).
+- **Tela de carregamento do site** (23/12): `ferramentas/web/carregando.html`, com peças
+  fotografadas do próprio jogo (`pecas.gd` + `pecas.py`, em `web/tela/`). Se a tela de
+  título mudar, refazer as peças. Arquivo guardado no celular tem que ter a impressão
+  digital no nome (`versionar.py`): sem isso, quem já joga nunca recebe o novo.
 - **Abertura animada** (23/12): `desenhar_cine()` e `cine_*` em `jogo.gd`, imagens em
   `godot/assets/cine` (`ferramentas/cinema.py`), trilha em `ferramentas/musica/abertura.py`.
   Se mudar a cena, suba `CINE` para todos verem a nova uma vez. Para gravar em vídeo:

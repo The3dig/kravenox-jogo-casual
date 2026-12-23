@@ -20,7 +20,7 @@ var OX := 57.0
 var OY := 200.0
 var LOJA_Y := 600.0      # onde começa o painel da loja: ALT - 220
 const NIVEL_MAX := 5
-const VERSAO := "2026-12-23k"   # aparece em Ajustes: diz qual versão está no aparelho
+const VERSAO := "2026-12-23l"   # aparece em Ajustes: diz qual versão está no aparelho
 const FASES := 4             # ondas por capítulo; a 4ª tem chefe
 const DANO_MONSTROS := 1.12
 const ABISMO_VIDA := 2.05   # 14/11: o Abismo estava fácil (ficou fora do reforço dos capítulos)
@@ -468,6 +468,12 @@ func _ready() -> void:
 	salvar()   # 16/11: já grava nos três lugares ao abrir (se um se perdeu, os outros o refazem)
 	if falta_ver_cine() and not robo:
 		preparar_cine()
+	if js_musica != null:
+		var ja = JavaScriptBridge.eval("window.kxBarra?window.kxBarra():0")
+		if ja is float or ja is int:
+			barra_ini = clampf(float(ja), 0.0, 0.95)
+			if barra_ini > 0:
+				dura_abertura = 1.1
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--servidor-duelo="):
 			servidor_duelo = a.substr(17)
@@ -702,8 +708,11 @@ func adiantar_artes() -> void:
 		if (tela == "cine" or t_tela > 0.3) and Engine.get_process_frames() % 2 == 0:
 			cine_tex(cine_fila.pop_front())
 		return
-	if not fila_ui.is_empty() and (tela != "abertura" or t_tela > 0.3):
-		ui(fila_ui.pop_front())
+	if not fila_ui.is_empty() and (tela != "abertura" or t_tela > 0.1):
+		# quantas couberem em 5 milésimos de segundo (antes era uma por quadro)
+		var ini := Time.get_ticks_usec()
+		while not fila_ui.is_empty() and Time.get_ticks_usec() - ini < 5000:
+			ui(fila_ui.pop_front())
 		if fila_ui.is_empty():
 			fundo_do_mundo(mundo_de(cap_atual()))   # a pintura da tela inicial também já fica pronta
 		return
@@ -2330,7 +2339,11 @@ func _process(delta: float) -> void:
 				return
 			atualizar(1.0 / 60.0)
 		return
-	t_tela += delta
+	t_tela += minf(delta, 0.1) if tela == "abertura" else delta   # o 1º quadro demora: a barra não pula
+	if js_musica != null and quadros_vivos < 3:
+		quadros_vivos += 1
+		if quadros_vivos == 3:
+			JavaScriptBridge.eval("window.kxPronto&&window.kxPronto()")
 	adiantar_artes()
 	atualizar_duelo(delta)
 	if tela == "duelo":
@@ -4378,7 +4391,9 @@ func desenhar_loja() -> void:
 
 # ============================================================ telas de menu
 const MSG_ABERTURA := ["Despertando no Reino Quebrado...", "Ouvindo os ecos do Cisma...", "Juntando a Essência...", "Toque para começar"]
-const DURA_ABERTURA := 1.8
+var dura_abertura := 1.8   # no site a página já encheu quase toda a barra: aqui só termina (1,1 s)
+var barra_ini := 0.0       # quanto da barra a página de carregamento já tinha enchido
+var quadros_vivos := 0     # avisa a página depois do primeiro quadro desenhado
 const ORDEM_BESTIARIO := ["larva", "esfera", "verme", "sentinela", "raiz", "eco", "fragmento", "soldado", "servo", "larvamae", "semrosto", "coisa", "devorador", "reivazio", "thornox"]
 const CARD_MUNDO := 168.0
 const TOPO_MUNDOS := 118.0
@@ -4699,10 +4714,10 @@ func clique_menu(p: Vector2) -> void:
 		return
 	match tela:
 		"abertura":
-			if t_tela >= DURA_ABERTURA and novato() and Rect2(LARG / 2 - 110, ALT - 92, 220, 44).has_point(p):
+			if t_tela >= dura_abertura and novato() and Rect2(LARG / 2 - 110, ALT - 92, 220, 44).has_point(p):
 				abrir_conta()
 				return
-			if t_tela >= DURA_ABERTURA:
+			if t_tela >= dura_abertura:
 				som("gema")
 				if falta_ver_cine() or not novato() and Rect2(LARG / 2 - 110, ALT - 92, 220, 44).has_point(p):
 					comecar_cine()
@@ -6121,11 +6136,10 @@ func desenhar_abertura() -> void:
 	if festa():
 		gorro(base + Vector2(0, -26 - sin(tempo * 1.4) * 3), 270)
 		neve()
-	var fr := clampf(t_tela / DURA_ABERTURA, 0, 1)
-	var i := mini(int(fr * 3), 2) if fr < 1 else 3
+	var fr := clampf(t_tela / dura_abertura, 0, 1)
 	if fr < 1:
-		barra_cheia(Rect2(LARG / 2 - 160, ALT - 172, 320, 24), fr, Color8(240, 80, 60), Color8(130, 16, 24))
-		escrever(MSG_ABERTURA[i], Vector2(LARG / 2, ALT - 122), 18, Color(BRANCO, 0.9))
+		barra_cheia(Rect2(LARG / 2 - 160, ALT - 172, 320, 24), lerpf(barra_ini, 1.0, fr), Color8(240, 80, 60), Color8(130, 16, 24))
+		escrever(MSG_ABERTURA[2 if barra_ini > 0 else mini(int(fr * 3), 2)], Vector2(LARG / 2, ALT - 122), 18, Color(BRANCO, 0.9))
 	else:
 		var a := 0.55 + 0.45 * sin(tempo * 4)
 		escrever(MSG_ABERTURA[3], Vector2(LARG / 2, ALT - 150), 23, Color(Color8(255, 226, 170), a), true, fonte_titulo)
@@ -7222,8 +7236,9 @@ func ontem() -> String:
 # Ao chegar à tela inicial: presente de quem voltou depois de muito tempo e
 # o aviso de cada novidade liberada (uma por vez).
 # Uma vez por versão grande, quem já jogava vê a lista do que mudou.
-const NOTAS_VERSAO := "2026-12-23k"
+const NOTAS_VERSAO := "2026-12-23l"
 const NOTAS := [   # [versão em que entrou, ícone, texto], da mais nova para a mais velha
+	["2026-12-23l", "tempo2", "Abre mais rápido: tela de carregamento nova e 2,5 MB a menos para baixar"],
 	["2026-12-23k", "batalha", "Abertura animada: para ver de novo, toque em Ver abertura na primeira tela"],
 	["2026-12-23j", "som", "Som mais sombrio: músicas regravadas e efeitos novos na luta"],
 	["2026-12-23i", "caveira", "Todos os monstros e chefes refeitos, do jeito que o livro descreve"],

@@ -12,8 +12,10 @@ DESTINO="${1:-../../kravenox-jogar}/quadros"
 GODOT="${GODOT:-godot}"
 rm -rf build/web && mkdir -p build/web
 "$GODOT" --headless --export-release "Web" build/web/index.html
-# o Godot regrava a tela de carregamento com quase o dobro do peso: usa a original
+# o Godot regrava a imagem de carregamento com quase o dobro do peso: usa a original (só
+# páginas antigas ainda pedem este arquivo) e um ícone de 55 KB em vez de 370
 cp splash.png build/web/index.png
+cp ferramentas/web/icone-192.png build/web/index.icon.png
 # nomes com impressão digital + sw.js que guarda o jogo no celular
 python3 ferramentas/versionar.py build/web
 mkdir -p "$DESTINO"

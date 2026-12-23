@@ -1042,3 +1042,18 @@ a propaganda, né, ficou lindo".
   sem ataque. Agora são duas Garras e um Cristal (8 + 8 + 9, a essência inicial inteira),
   e a segunda loja sempre traz algo que dá para fundir. O resto do jogo continua sorteado.
 
+## 2026-12-23: carregamento novo e pacote mais leve (versão 2026-12-23l)
+
+O Rone gravou a tela do iPhone abrindo o jogo. A gravação mostrou duas falhas:
+
+- **A tela de carregamento era a de novembro.** Ela já tinha sido trocada três vezes, mas
+  o arquivo se chamava sempre `index.png`, e o guardador do jogo no celular só busca nome
+  novo. **Passou a ser:** todo arquivo guardado leva a impressão digital no nome.
+- **O logo e o Kravenox pulavam** quando o jogo entrava, e havia duas barras, uma depois da
+  outra. **Passou a ser:** a página de carregamento é montada com fotos da própria tela de
+  título, nas mesmas medidas, e a barra continua de onde parou.
+- **Pacote do site:** de 13,3 para 10,8 MB. Saíram ícones que só as lojas usam, e as peças
+  grandes da interface ganharam compressão leve (conferida lado a lado).
+- A mesma gravação confirmou a abertura animada num iPhone de verdade: imagem e som com
+  3 a 5 centésimos de segundo de diferença, sem engasgo.
+

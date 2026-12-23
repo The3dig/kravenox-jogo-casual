@@ -87,9 +87,22 @@ if caixa == "kravenox-quadros" and origem.exists():
 <meta name="twitter:card" content="summary_large_image"><meta name="description" content="{frase}"><meta name="google" content="notranslate"><meta name="theme-color" content="#0b0612">
 <link rel="manifest" href="index.manifest.json"><script>{(web / "instalar.js").read_text()}</script>""", 1)
     assert 'lang="pt-BR"' in html and "og:image" in html, "a página exportada mudou: conferir o <html> e o <head>"
+    # 23/12: tela de carregamento igual à de título (web/carregando.html, peças de web/pecas.py). Cada
+    # peça tem a impressão digital no nome: a antiga se chamava sempre index.png, e quem já tinha o
+    # jogo guardado continuava vendo a primeira, de novembro
+    tela, medidas = (web / "carregando.html").read_text(), json.loads((web / "tela" / "medidas.json").read_text())
+    for peca, marca in (("fundo.jpg", "__FUNDO__"), ("figura.webp", "__FIGURA__"), ("barra.webp", "__BARRA__"), ("logo-pt.webp", "__LOGO_PT__"), ("logo-en.webp", "__LOGO_EN__")):
+        dados = (web / "tela" / peca).read_bytes()
+        novo = f"kx-tela-{Path(peca).stem}-{hashlib.sha1(dados).hexdigest()[:8]}{Path(peca).suffix}"
+        (pasta / novo).write_bytes(dados)
+        renomear[peca] = novo
+        tela = tela.replace(marca, novo)
+    html, trocas = re.subn(r'<img id="status-splash"[^>]*>', lambda _: tela.replace("__MEDIDAS__", json.dumps(medidas, separators=(",", ":"))), html)
+    assert trocas == 1, "a página exportada mudou: conferir o status-splash"
 (pasta / "index.html").write_text(html)
 
-guardar = sorted(renomear.values()) + ["index.png", "index.icon.png", "index.apple-touch-icon.png"]
+# só o que tem impressão digital no nome: o resto o guardador nunca trocaria
+guardar = sorted(renomear.values())
 sw = (Path(__file__).parent / "sw-modelo.js").read_text()
 sw = (sw.replace("__VERSAO__", f"{h_motor}-{h_jogo}").replace("__ARQUIVOS__", json.dumps(guardar)).replace("__MUSICAS__", json.dumps([v[0] for v in musicas.values()]))
       .replace("__CAIXA__", caixa).replace("__VELHO__", velho_godot))

@@ -12,6 +12,11 @@ for f in glob.glob(P+'assets/ui/*.import'): n+=muda(f,{'mipmaps/generate':'true'
 for f in glob.glob(P+'assets/fundos/*.import'): n+=muda(f,{'compress/mode':'1','compress/lossy_quality':'0.82','mipmaps/generate':'false'})
 for f in glob.glob(P+'assets/skins/*/kravenox.png.import')+[P+'assets/arte/kravenox.png.import']: n+=muda(f,{'compress/mode':'1','compress/lossy_quality':'0.9'})
 for f in glob.glob(P+'assets/mundos/*.import')+glob.glob(P+'assets/jogos/*.import')+[P+'assets/arte/cratera.png.import']: n+=muda(f,{'compress/mode':'1','compress/lossy_quality':'0.88'})
+# 23/12: as peças grandes do kit em WebP com perdas bem leves (o pacote do site caiu mais de 1 MB)
+PESADAS='logo logo_en pedestal comecar laje laje_vazia assoalho aba_ativa abas portal portal_aberto piso gorro parede lateral tapete coluna porta porta_caida barra botao_ouro botao_vermelho botao_verde botao_azul botao_roxo botao_cinza botao_escuro cartao cartao_ouro cartao_roxo cartao_sangue painel fita borda_topo'.split()
+for x in PESADAS:
+    f=P+'assets/ui/%s.png.import'%x
+    if os.path.exists(f): n+=muda(f,{'compress/mode':'1','compress/lossy_quality':'0.93'})
 n+=muda(P+'assets/ui/arena.png.import',{'compress/mode':'1','compress/lossy_quality':'0.85'})
 # 23/12: criaturas esculpidas em 3D: WebP com perdas bem leves (a arte tem muito detalhe e ficaria pesada)
 for x in 'coisa devorador reivazio larvamae semrosto gigante punho larva sentinela esfera verme raiz eco fragmento soldado servo'.split():
