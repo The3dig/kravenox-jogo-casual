@@ -21,7 +21,7 @@ def bandas(x):
 
 
 for n in nomes:
-    _, x = wavfile.read(f'{W}/{n}.wav'); x = x.astype(np.float64) / 32768; laco = o.P[n].get('loop') is not False
+    _, x = wavfile.read(f'{W}/{n}.wav'); x = x.astype(np.float64) / 32768; laco = o.P.get(n, {'loop': False}).get('loop') is not False      # 'abertura' vem do abertura.py: não repete
     L = len(x); y = np.concatenate([x, x]) if laco else x
     b0 = bandas(x)
     for _ in range(3):

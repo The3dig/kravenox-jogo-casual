@@ -98,7 +98,8 @@ jobs:
           cd godot && mkdir -p build/android && godot --headless --install-android-build-template --export-release "Google Play" build/android/teste.aab 2>&1 | tail -40; ls -la build/android
       - name: Conferir o AAB
         run: |
-          curl -sSL -o bundletool.jar "$(curl -s https://api.github.com/repos/google/bundletool/releases/latest | grep -oE 'https://[^"]+all[^"]*\.jar' | head -1)"
+          # versão fixa: perguntar "qual é a última" ao GitHub falha quando a cota da máquina estoura (23/12/2026)
+          curl -fsSL --retry 5 --retry-delay 5 --retry-all-errors -o bundletool.jar https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar
           java -jar bundletool.jar validate --bundle=godot/build/android/teste.aab | head -30
           java -jar bundletool.jar dump manifest --bundle=godot/build/android/teste.aab | grep -E "targetSdk|minSdk|versionCode|package=|uses-permission|screenOrientation" | head -20
           java -jar bundletool.jar build-apks --bundle=godot/build/android/teste.aab --output=t.apks --ks="$RUNNER_TEMP/loja.keystore" --ks-pass=pass:descartavel --ks-key-alias=kravenox --key-pass=pass:descartavel

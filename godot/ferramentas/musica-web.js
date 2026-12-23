@@ -3,7 +3,7 @@
 // nunca soltava (de 20 a 40 MB por troca), e o Safari do iPhone reiniciava a página.
 // window.KX_MUSICAS = { nome: [arquivo, segundos do laço ou 0] } vem do versionar.py.
 window.kxMus = (function () {
-	var C = null, atual = null, nome = '', vol = 0.5, fila = [], ocupado = false;
+	var C = null, atual = null, nome = '', vol = 0.5, fila = [], ocupado = false, pronta = { n: '', b: null };
 	var RESERVA = ['abismo', 'batalha', 'reino'];
 	function ctx() {
 		if (C) return C;
@@ -32,13 +32,14 @@ window.kxMus = (function () {
 		g.cancelScheduledValues(a); g.setValueAtTime(g.value, a); g.linearRampToValueAtTime(0, a + t);
 		setTimeout(function () { try { x.s.stop(); } catch (e) {} x.s.disconnect(); x.g.disconnect(); try { x.s.buffer = null; } catch (e) {} }, t * 1000 + 100);
 	}
-	function comeca(n, buf, laco, dur) {
+	// de: em que segundo começa; sobe: em quanto tempo chega ao volume
+	function comeca(n, buf, laco, dur, de, sobe) {
 		var c = ctx(), s = c.createBufferSource(), g = c.createGain();
 		s.buffer = buf; g.gain.value = 0; s.connect(g); g.connect(c.destination);
 		if (laco && dur) { s.loop = true; s.loopStart = 0.5; s.loopEnd = 0.5 + dur; }
 		solta(atual, 0.6); atual = { s: s, g: g };
-		s.start(0, laco && dur ? 0.5 : 0);
-		g.gain.linearRampToValueAtTime(vol, c.currentTime + 0.9);
+		s.start(0, de !== undefined ? de : laco && dur ? 0.5 : 0);
+		g.gain.linearRampToValueAtTime(vol, c.currentTime + (sobe || 0.9));
 	}
 	function toca(n, laco, usa) {
 		var m = (window.KX_MUSICAS || {})[usa] || [];
@@ -62,6 +63,19 @@ window.kxMus = (function () {
 			if (vol <= 0) { solta(atual, 0.15); atual = null; nome = ''; return; }
 			if (atual) { var g = atual.g.gain, a = C.currentTime; g.cancelScheduledValues(a); g.setTargetAtTime(vol, a, 0.05); }
 		},
+		// abertura animada: a trilha é baixada e aberta antes, e começa no segundo exato da
+		// cena (somando o atraso do aparelho), para os golpes caírem nos cortes
+		preparar: function (n) {
+			n = String(n); if (pronta.n === n) return; pronta = { n: n, b: null };
+			busca(n).then(decodifica).then(function (b) { if (pronta.n === n) pronta.b = b; }).catch(function () { if (pronta.n === n) pronta = { n: '', b: null }; });
+		},
+		tocarDe: function (n, seg) {
+			n = String(n); if (pronta.n !== n || !pronta.b || vol <= 0) return false;
+			var b = pronta.b, c = ctx(), de = +seg + (c.outputLatency || c.baseLatency || 0); pronta = { n: '', b: null }; nome = n;
+			if (de < b.duration) comeca(n, b, false, 0, de, 0.15);
+			return true;
+		},
+		calar: function (t) { nome = ''; if (atual) { solta(atual, +t || 0.5); atual = null; } },
 		// baixa com calma as próximas músicas, para tocarem sem internet depois
 		guardar: function (lista) { String(lista).split(',').forEach(function (n) { if (n && fila.indexOf(n) < 0) fila.push(n); }); setTimeout(proxima, 4000); },
 		estado: function () { return { nome: nome, vol: vol, tocando: !!atual, contexto: C ? C.state : '' }; }

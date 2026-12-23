@@ -555,7 +555,7 @@ def extras(nome, tr, S, sec, voltas, Lb, bb, nb, ac, fundos, satb, trompas3, met
                 sec('pratos', envio=0.5, hp=200, lp=3200).nota(PRATO_REV, o + (i + 1) * bb - 1.35 / spb, 1.35 / spb, 60, 84 if metal else 66, 64, 100)
 
 
-ALVO = {'batalha': -14.5, 'chefe': -14.0, 'reiVazio': -15.0, 'guerraMundos': -15.0, 'espinhos': -16.5, 'guerra': -16.5, 'reino': -15.5, 'valdora': -16.0, 'vitoria': -13.5, 'gameover': -16.0, 'fortaleza': -17.0}
+ALVO = {'abertura': -14.5, 'batalha': -14.5, 'chefe': -14.0, 'reiVazio': -15.0, 'guerraMundos': -15.0, 'espinhos': -16.5, 'guerra': -16.5, 'reino': -15.5, 'valdora': -16.0, 'vitoria': -13.5, 'gameover': -16.0, 'fortaleza': -17.0}
 
 
 def zumbido(dur, total, tonica, seed):

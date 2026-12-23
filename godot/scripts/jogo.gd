@@ -418,7 +418,7 @@ const TRILHAS_EM_LACO := ["abismo", "batalha", "chefe", "espinhos", "reino"]
 const MUSICA_MUNDO := ["abismo", "floresta", "antigo", "valdora", "primeiro", "origem", "alem", "guerra", "reiVazio",
 	"guerraMundos", "primeiroMundo", "entre", "cidade", "biblioteca", "fortaleza", "estrelas", "semNome", "aster", "vale"]
 const EFEITOS := ["acerto", "corte", "raio", "esmagamento", "dano", "gema", "chefe", "nivel", "thornox", "toque", "estrela", "fusao", "estouro", "onda",
-	"colocar", "cura", "fonte", "escudo"]
+	"colocar", "cura", "fonte", "escudo", "batida"]
 # 23/12: os que mais se repetem na luta têm variações (corte1, corte2...), sorteadas sem repetir a última.
 const VARIACOES := {"corte": 3, "acerto": 3, "raio": 2}
 # Tempo mínimo (ms) entre dois iguais. O Rone achou chato o som que tocava a cada
@@ -466,6 +466,8 @@ func _ready() -> void:
 	carregar_idioma()
 	carregar_progresso()
 	salvar()   # 16/11: já grava nos três lugares ao abrir (se um se perdeu, os outros o refazem)
+	if falta_ver_cine() and not robo:
+		preparar_cine()
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--servidor-duelo="):
 			servidor_duelo = a.substr(17)
@@ -567,6 +569,9 @@ var tw_musica: Tween
 func tocar_musica(nome: String) -> void:
 	if nome == faixa or robo or not som_ligado:
 		return
+	if nome == "abertura":
+		tocar_trilha_da_cine()
+		return
 	faixa = nome
 	var laco: bool = nome in TRILHAS_EM_LACO or nome in MUSICA_MUNDO
 	if js_musica != null:
@@ -620,6 +625,8 @@ func som(nome: String, tom := 1.0) -> void:
 func musica_certa() -> String:
 	if tela == "abertura":
 		return "reino"
+	if tela == "cine":
+		return "abertura"
 	if tela == "especial":
 		if esp.get("fim", "") != "":
 			return "vitoria" if esp["fim"] == "venceu" else "gameover"
@@ -692,6 +699,10 @@ func adiantar_artes() -> void:
 		ui(fila_ui.pop_front())
 		if fila_ui.is_empty():
 			fundo_do_mundo(mundo_de(cap_atual()))   # a pintura da tela inicial também já fica pronta
+		return
+	if not cine_fila.is_empty():
+		if Engine.get_process_frames() % 4 == 0:
+			cine_tex(cine_fila.pop_front())
 		return
 	if fila_arte.is_empty() or Engine.get_process_frames() % 5 != 0:
 		return
@@ -1308,6 +1319,8 @@ func voltar_do_aparelho() -> void:
 			sair_da_luta()
 		else:
 			abrir_pausa()
+	elif tela == "cine":
+		acabar_cine()
 	elif tela == "abertura" or tela == "inicio":
 		if tempo < sair_ate:
 			salvar()
@@ -2315,6 +2328,10 @@ func _process(delta: float) -> void:
 		else:
 			atualizar_esp(minf(delta, 0.05))
 		tremor = maxf(0.0, tremor - delta * 2.5)
+	elif tela == "cine":
+		tempo += delta
+		tremor = maxf(0.0, tremor - delta * 2.5)
+		atualizar_cine(delta)
 	else:
 		tremor = 0.0
 		tempo += delta
@@ -2324,7 +2341,7 @@ func _process(delta: float) -> void:
 	atualizar_enfeites(delta)
 	# 22/12: nos menus parados, 30 quadros por segundo (gasta metade da bateria)
 	t_parado += delta
-	var vivo := tela in ["jogo", "especial", "abertura"] or t_parado < 2.5 or t_tela < 1.0 or not voos.is_empty()
+	var vivo := tela in ["jogo", "especial", "abertura", "cine"] or t_parado < 2.5 or t_tela < 1.0 or not voos.is_empty()
 	Engine.max_fps = 60 if vivo else 30
 	tocar_musica(musica_certa())
 	queue_redraw()
@@ -3487,6 +3504,8 @@ func _draw() -> void:
 	match tela:
 		"abertura":
 			desenhar_abertura()
+		"cine":
+			desenhar_cine()
 		"inicio":
 			desenhar_inicio()
 		"mundos":
@@ -4646,6 +4665,10 @@ func abas(p: Vector2, b: Dictionary) -> bool:
 
 
 func clique_menu(p: Vector2) -> void:
+	if tela == "cine":
+		if float(cine.get("t", 9.0)) > 0.4:   # um toque pula a abertura
+			acabar_cine()
+		return
 	var b := botoes_menu()
 	if not popup.is_empty():
 		fechar_popup()
@@ -4663,9 +4686,10 @@ func clique_menu(p: Vector2) -> void:
 				return
 			if t_tela >= DURA_ABERTURA:
 				som("gema")
-				ir_para("inicio")
-				if estreia() and conta() == "":
-					comecar_capitulo(1)   # 23/12: quem é novo cai direto na história e na primeira luta
+				if falta_ver_cine() or not novato() and Rect2(LARG / 2 - 110, ALT - 92, 220, 44).has_point(p):
+					comecar_cine()
+				else:
+					sair_da_abertura()
 			return
 		"duelo":
 			if b["voltar"].has_point(p):
@@ -5637,6 +5661,406 @@ func novato() -> bool:
 	return conta() == "" and prog["feitos"].is_empty() and online_disponivel()
 
 
+# ============================================================ abertura animada (23/12)
+# O Rone viu o vídeo de divulgação e quis aquilo como abertura do jogo. O vídeo pesaria
+# 12 MB; aqui as mesmas ideias são desenhadas na hora, com as artes que o jogo já tem e
+# umas poucas em alta (ferramentas/cinema.py). Toca uma vez, depois do primeiro toque
+# (no navegador o som só sai depois de um toque); um toque pula; dá para rever na abertura.
+# Os tempos são os da trilha (ferramentas/musica/abertura.py): mudou aqui, mude lá.
+const CINE := 1              # suba quando a abertura mudar: todos veem a nova uma vez
+const CINE_ROSTO := 3.125
+const CINE_CHEFES := 5.625
+const CINE_CORTE := 1.25     # cada chefe
+const CINE_QUADROS := 10.625
+const CINE_JUNTOS := 12.5
+const CINE_IRMAOS := 13.125
+const CINE_NOME := 15.625
+const CINE_FIM := 19.6
+# arte, nome, altura, onde ficam os pés (parte da altura da tela), cor da luz
+const CINE_CHEFE := [["coisa", "A Coisa que Dormia", 420.0, 0.690, Color(0.45, 0.35, 1.0)], ["devorador", "O Primeiro Devorador", 392.0, 0.660, Color(1.0, 0.27, 0.14)],
+	["reivazio", "O Rei do Vazio", 590.0, 0.745, Color(0.72, 0.50, 1.0)], ["gigante", "O Gigante do Vazio", 600.0, 0.840, Color(0.85, 0.35, 1.0)]]
+const CINE_ANEL := [["garras", -1, -1], ["raio", 0, -1], ["esmagamento", 1, -1], ["espinhos", 1, 0], ["rasgo", 1, 1], ["cristal", 0, 1], ["escudo", -1, 1], ["fonte", -1, 0]]
+# segundo, som, tom, tremor, vibração (ms)
+const CINE_SONS := [[0.55, "batida", 1.0, 0.0, 0], [1.45, "batida", 1.0, 0.0, 0], [2.15, "batida", 1.05, 0.0, 0], [2.70, "batida", 1.10, 0.0, 0],
+	[3.125, "esmagamento", 0.85, 1.0, 90], [3.75, "estouro", 0.9, 0.7, 60],
+	[5.625, "esmagamento", 1.0, 0.6, 40], [6.875, "corte", 0.8, 0.6, 40], [8.125, "raio", 0.8, 0.6, 40], [9.375, "esmagamento", 0.8, 0.9, 60],
+	[10.625, "colocar", 0.90, 0.2, 0], [10.833, "colocar", 0.93, 0.2, 0], [11.042, "colocar", 0.96, 0.2, 0], [11.25, "colocar", 0.99, 0.2, 0],
+	[11.458, "colocar", 1.02, 0.25, 0], [11.667, "colocar", 1.05, 0.25, 0], [11.875, "colocar", 1.08, 0.3, 0], [12.083, "colocar", 1.12, 0.3, 0],
+	[12.5, "fusao", 0.9, 1.0, 80], [15.625, "estouro", 0.8, 1.0, 120]]
+var cine := {}        # t = segundo da cena, i = próximo som, volta = para onde ir quando acaba
+var cine_artes := {}  # imagens da abertura: soltas da memória quando ela acaba
+var cine_fila := []
+
+
+func falta_ver_cine() -> bool:
+	return int(prog.get("cine", 0)) < CINE
+
+
+# As imagens e a trilha entram aos poucos na tela de título (ou nos segundos escuros do começo).
+func preparar_cine() -> void:
+	cine_fila = ["cine/olhos.png", "cine/figura.png"]
+	for c in CINE_CHEFE:
+		cine_fila.append("cine/fundo-%s.jpg" % c[0])
+		cine_fila.append("arte/%s.png" % c[0])
+	cine_fila.append("cine/thornox.png")
+	if js_musica != null:
+		js_musica.preparar("abertura")
+
+
+func cine_tex(nome: String) -> Texture2D:
+	if not cine_artes.has(nome):
+		cine_artes[nome] = load("res://assets/" + nome)
+	return cine_artes[nome]
+
+
+func comecar_cine(volta := "") -> void:
+	if cine_artes.is_empty():
+		preparar_cine()
+	cine = {"t": 0.0, "i": 0, "volta": volta, "letras": 0}
+	ir_para("cine")
+	if js_musica != null:
+		js_musica.calar(0.4)
+		faixa = ""
+
+
+func acabar_cine() -> void:
+	cine = {}
+	cine_fila = []
+	cine_artes = {}
+	if falta_ver_cine():
+		prog["cine"] = CINE
+		salvar()
+	sair_da_abertura()
+
+
+func sair_da_abertura() -> void:
+	ir_para("inicio")
+	if estreia() and conta() == "":
+		comecar_capitulo(1)   # 23/12: quem é novo cai direto na história e na primeira luta
+
+
+func atualizar_cine(delta: float) -> void:
+	cine["t"] = float(cine["t"]) + minf(delta, 0.1)
+	while int(cine["i"]) < CINE_SONS.size() and float(cine["t"]) >= float(CINE_SONS[int(cine["i"])][0]):
+		var s: Array = CINE_SONS[int(cine["i"])]
+		cine["i"] = int(cine["i"]) + 1
+		if float(cine["t"]) - float(s[0]) < 0.3:   # se o celular engasgou, não despeja os atrasados
+			cansaco.erase(s[1])
+			som(s[1], s[2])
+			if float(s[3]) > 0:
+				tremer(s[3], s[4])
+	if float(cine["t"]) >= CINE_FIM:
+		acabar_cine()
+
+
+# A trilha começa no mesmo segundo da cena, mesmo se demorar a baixar.
+func tocar_trilha_da_cine() -> void:
+	if cine.is_empty():
+		return
+	if js_musica != null:
+		if vol_musica > 0 and not mudo and bool(js_musica.tocarDe("abertura", float(cine["t"]))):
+			faixa = "abertura"
+		return
+	if OS.has_feature("web"):
+		return
+	faixa = "abertura"
+	if tw_musica and tw_musica.is_valid():
+		tw_musica.kill()
+	var tw := create_tween()
+	tw_musica = tw
+	if musica.playing:
+		tw.tween_property(musica, "volume_db", -40.0, 0.35)
+	tw.tween_callback(func():
+		if cine.is_empty():
+			return
+		var st: AudioStreamOggVorbis = load("res://musica/abertura.ogg")
+		st.loop = false
+		musica.stream = st
+		musica.volume_db = volume_db_musica()
+		musica.play(float(cine["t"]) + AudioServer.get_output_latency()))
+
+
+# Letra de cartaz: contorno escuro e ouro em camadas. O "pulo" é escala, para não criar um
+# tamanho novo de letra a cada quadro.
+func letra_cartaz(t: String, c: Vector2, tam: int, larg: float, a := 1.0, pulo := 1.0, giro := 0.0, claro := Color(1.0, 0.95, 0.82), escuro := Color(0.78, 0.36, 0.12)) -> void:
+	if a <= 0.0:
+		return
+	t = tx(t)
+	var w := fonte_titulo.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
+	var e := minf(1.0, larg / maxf(1.0, w)) * pulo
+	girar(c, giro, Vector2(e, e))
+	var p := Vector2(-w / 2, tam * 0.36)
+	draw_string_outline(fonte_titulo, p + Vector2(0, tam * 0.05), t, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, int(tam * 0.24), Color(0, 0, 0, 0.45 * a))
+	draw_string_outline(fonte_titulo, p, t, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, int(tam * 0.13), Color(TINTA, a))
+	for k in 5:
+		draw_string(fonte_titulo, p + Vector2(0, (4 - k) * tam * 0.011), t, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, Color(escuro.lerp(claro, k / 4.0), a))
+	soltar_giro()
+
+
+# O Kravenox em contraluz, com o meio dos olhos em "olho".
+func cine_figura(olho: Vector2, larg: float, mod := Color.WHITE) -> Rect2:
+	var t := cine_tex("cine/figura.png")
+	var s := Vector2(larg, larg * t.get_height() / t.get_width())
+	var r := Rect2(olho - Vector2(s.x * 0.4995, s.y * 0.314), s)
+	draw_texture_rect(t, r, false, mod)
+	return r
+
+
+func cine_olhos_em(r: Rect2, abre: float, forca: float) -> void:
+	var s := r.size
+	var c := r.position + Vector2(s.x * 0.5046, s.y * 0.3094)
+	for lado in [-0.1475, 0.1475]:
+		brilho_suave(c + Vector2(lado * s.x, 0), s.x * 0.20 * (0.5 + 0.5 * abre), Color(1.0, 0.10, 0.06), forca)
+	var t := Vector2(s.x * 0.4159, s.y * 0.098 * abre)
+	draw_texture_rect(cine_tex("cine/olhos.png"), Rect2(c - t / 2, t), false, Color(1, 1, 1, minf(1.0, abre * 3.0)))
+
+
+# valor que anda entre pontos [segundo, valor]
+func no_tempo(t: float, pts: Array) -> float:
+	for k in range(1, pts.size()):
+		if t < pts[k][0]:
+			return lerpf(pts[k - 1][1], pts[k][1], smoothstep(pts[k - 1][0], pts[k][0], t))
+	return pts[-1][1]
+
+
+func desenhar_cine() -> void:
+	if cine.is_empty():
+		draw_rect(TELA, Color.BLACK)
+		return
+	var t: float = cine["t"]
+	if t < CINE_ROSTO:
+		cine_escuro(t)
+	elif t < CINE_CHEFES:
+		cine_rosto(t - CINE_ROSTO)
+	elif t < CINE_QUADROS:
+		cine_chefe(mini(int((t - CINE_CHEFES) / CINE_CORTE), 3), fmod(t - CINE_CHEFES, CINE_CORTE))
+	elif t < CINE_IRMAOS:
+		cine_quadros(t - CINE_QUADROS)
+	elif t < CINE_NOME:
+		cine_irmaos(t - CINE_IRMAOS)
+	else:
+		cine_nome(t - CINE_NOME)
+	# clarão em cada corte
+	var perto := 9.0
+	for h in [CINE_ROSTO, CINE_ROSTO + 0.625, CINE_CHEFES, CINE_CHEFES + CINE_CORTE, CINE_CHEFES + CINE_CORTE * 2, CINE_CHEFES + CINE_CORTE * 3, CINE_JUNTOS, CINE_IRMAOS, CINE_NOME]:
+		if t >= h:
+			perto = t - h
+	if perto < 0.22:
+		draw_rect(TELA, Color(1.0, 0.95, 0.90, 0.85 * pow(1.0 - perto / 0.22, 2)))
+	# faixas de cinema: abrem no nome
+	var fx := ALT * 0.045 * no_tempo(t, [[0.0, 0.0], [0.5, 1.0], [CINE_NOME, 1.0], [CINE_NOME + 0.35, 0.0]])
+	if fx > 0:
+		draw_rect(Rect2(TELA.position, Vector2(TELA.size.x, fx - TELA.position.y)), Color.BLACK)
+		draw_rect(Rect2(TELA.position.x, ALT - fx, TELA.size.x, TELA.end.y - ALT + fx), Color.BLACK)
+	if t > 1.2:
+		escrever("toque para pular", Vector2(LARG / 2, ALT - maxf(16.0, ALT * 0.0225)), 13, Color(0.80, 0.76, 0.84, 0.42 * minf(1.0, (t - 1.2) * 2.0) * clampf((CINE_FIM - 0.6 - t) * 2.0, 0.0, 1.0)), false)
+
+
+# 1. No escuro, os olhos abrem no ritmo do coração.
+func cine_escuro(t: float) -> void:
+	# as letras grandes são preparadas aqui, escondidas atrás do preto, uma por quadro
+	var L := [["VOCÊ É", 46], ["O VILÃO.", 78], ["CHEFES SAÍDOS DO LIVRO", 25], ["CADA QUADRO", 38], ["É UM GOLPE", 60], ["THORNOX", 38], ["KRAVENOX", 48]]
+	for c in CINE_CHEFE:
+		L.append([tx(c[1]).to_upper(), 36])
+	if t > 0.7 and int(cine["letras"]) < L.size():
+		letra_cartaz(L[int(cine["letras"])][0], Vector2(LARG / 2, ALT / 2), L[int(cine["letras"])][1], 440)
+		cine["letras"] = int(cine["letras"]) + 1
+	draw_rect(TELA, Color.BLACK)
+	var pulso := 0.0
+	for b in CINE_SONS.slice(0, 4):
+		if t >= b[0]:
+			pulso = maxf(pulso, exp(-(t - b[0]) * 5.0))
+	var abre := no_tempo(t, [[0.0, 0.0], [0.55, 0.0], [0.80, 0.34], [1.40, 0.28], [1.47, 0.04], [1.70, 0.66], [2.10, 0.60], [2.16, 0.08], [2.42, 1.0], [9.0, 1.0]])
+	var v := 0.02 + 0.13 * pulso * minf(1.0, t / 1.4) + 0.05 * smoothstep(2.2, 3.0, t)
+	var r := cine_figura(Vector2(LARG / 2, ALT * 0.40), 560.0 + 14.0 * t, Color(v, v * 0.8, v * 0.9))
+	if abre > 0.01:
+		cine_olhos_em(r, abre, (0.5 + 1.3 * pulso) * abre)
+	var a := no_tempo(t, [[0.0, 0.0], [0.85, 0.0], [1.35, 1.0], [2.65, 1.0], [2.95, 0.0]])
+	escrever("Você não enfrenta o vilão.", Vector2(LARG / 2, ALT * 0.72 + 8.0 * (1.0 - a)), 27, Color(0.96, 0.93, 0.98, a))
+
+
+# 2. O rosto: "Você é o vilão."
+func cine_rosto(k: float) -> void:
+	var ce := Vector2(LARG / 2, ALT * 0.385)
+	cobrir(fundo, TELA.grow(20 + 8 * k), Color(0.34, 0.20, 0.32))
+	for g in [[430.0, 1.5], [300.0, 1.3], [210.0, 1.0]]:
+		brilho_suave(ce + Vector2(0, -20), g[0], Color(1.0, 0.16, 0.08), g[1] * (0.85 + 0.15 * sin(k * 9.0)))
+	draw_texture_rect(vinheta, TELA, false)
+	brasas(Vector2(LARG / 2, ALT * 0.86), 30)
+	var r := cine_figura(ce, 690.0 * (1.0 + 0.32 * exp(-k * 9.0)) * (1.0 + 0.035 * k))
+	cine_olhos_em(r, 1.0, 1.1 + 0.4 * sin(k * 9.0))
+	degrade(Rect2(TELA.position.x, ALT * 0.52, TELA.size.x, ALT * 0.22), Color(0.03, 0.01, 0.04, 0.0), Color(0.03, 0.01, 0.04, 0.96))
+	draw_rect(Rect2(TELA.position.x, ALT * 0.74, TELA.size.x, TELA.end.y - ALT * 0.74), Color(0.03, 0.01, 0.04, 0.96))
+	letra_cartaz("VOCÊ É", Vector2(LARG / 2, ALT * 0.725), 46, 400, minf(1.0, k * 8.0), 1.0 + 0.4 * exp(-k * 12.0), 0.0, Color(0.98, 0.96, 1.0), Color(0.62, 0.55, 0.70))
+	if k >= 0.625:
+		letra_cartaz("O VILÃO.", Vector2(LARG / 2, ALT * 0.725 + 70), 78, 440, 1.0, 1.0 + 0.9 * exp(-(k - 0.625) * 13.0))
+
+
+# 3. Os chefes do livro, um por golpe da trilha.
+func cine_chefe(i: int, k: float) -> void:
+	var c: Array = CINE_CHEFE[i]
+	var lado := 1.0 if i % 2 == 0 else -1.0
+	var anda := (k / CINE_CORTE - 0.5) * lado
+	cobrir(cine_tex("cine/fundo-%s.jpg" % c[0]), TELA.grow(26 + 14 * k), Color(0.80, 0.80, 0.84))
+	draw_rect(TELA, Color(0.02, 0.01, 0.04, 0.25))
+	var pe := Vector2(LARG / 2 - anda * 34.0, ALT * float(c[3]))
+	var alt := minf(float(c[2]), ALT * 0.62)
+	brilho_suave(pe - Vector2(0, alt * 0.52), 300, c[4], 1.5 + 1.6 * exp(-k * 7.0))
+	draw_texture_rect(vinheta, TELA, false)
+	var t := cine_tex("arte/%s.png" % c[0])
+	var z := (1.0 + 0.30 * exp(-k * 10.0)) * (1.0 + 0.05 * k)
+	var s := Vector2(alt * t.get_width() / t.get_height(), alt) * z
+	var luz := clampf((k - 0.05) / 0.16, 0.0, 1.0)      # chega como sombra contra o clarão e ganha luz
+	draw_texture_rect(t, Rect2(pe - Vector2(s.x / 2, alt * 0.5 + s.y * 0.5), s), false, Color(luz, luz, luz))
+	# riscos de velocidade nos primeiros instantes
+	if k < 0.5:
+		for q in 12:
+			var y := ALT * (0.08 + 0.62 * fmod(q * 0.618, 1.0))
+			var x := fmod(q * 173.0 + k * (1500.0 + 90.0 * q), LARG + 260.0) - 130.0
+			x = x if lado > 0 else LARG - x
+			draw_line(Vector2(x, y), Vector2(x + 110 * lado, y), Color(1, 1, 1, 0.22 * (1.0 - k / 0.5)), 2)
+	degrade(Rect2(TELA.position.x, ALT * 0.64, TELA.size.x, ALT * 0.18), Color(0.02, 0.01, 0.04, 0.0), Color(0.02, 0.01, 0.04, 0.96))
+	draw_rect(Rect2(TELA.position.x, ALT * 0.82, TELA.size.x, TELA.end.y - ALT * 0.82), Color(0.02, 0.01, 0.04, 0.96))
+	# a faixa com o nome entra pelo lado
+	var entra := exp(-k * 13.0) * (TELA.size.x + 80.0) * -lado
+	var y0 := ALT * 0.79
+	var e := Vector2(TELA.position.x - 40 + entra, y0 + 8 * lado)
+	var d := Vector2(TELA.end.x + 40 + entra, y0 - 8 * lado)
+	var h := Vector2(0, 74)
+	var esc: Color = c[4]
+	draw_polygon(PackedVector2Array([e, d, d + h, e + h]), PackedColorArray([Color(esc.darkened(0.80), 0.95), Color(esc.darkened(0.45), 0.95), Color(esc.darkened(0.60), 0.95), Color(esc.darkened(0.90), 0.95)]))
+	for b in [e, e + h]:
+		draw_line(b, b + (d - e), Color(0.08, 0.03, 0.02), 6, true)
+		draw_line(b, b + (d - e), OURO, 2.6, true)
+	letra_cartaz(tx(c[1]).to_upper(), Vector2(LARG / 2 + entra * 0.6 + anda * 14.0, y0 + 37), 36, 430, 1.0, 1.0, (d - e).angle())
+	var a := minf(1.0, (k + CINE_CORTE * i) * 4.0)
+	letra_cartaz("CHEFES SAÍDOS DO LIVRO", Vector2(LARG / 2, ALT * 0.098), 25, 440, a)
+
+
+# 4. "Cada quadro é um golpe": os quadros caem em volta do Kravenox e batem juntos.
+func cine_quadros(k: float) -> void:
+	var ce := Vector2(LARG / 2, ALT * 0.385)
+	var j := k - (CINE_JUNTOS - CINE_QUADROS)
+	cobrir(fundo, TELA.grow(24 - 6 * k), Color(0.46, 0.38, 0.58))
+	brilho_suave(ce, 330, ROXO, 0.9 + (2.2 * exp(-j * 3.0) if j >= 0 else 0.0))
+	draw_texture_rect(vinheta, TELA, false)
+	var passo := 140.0
+	var gol := (1.0 + 0.10 * exp(-j * 7.0)) if j >= 0 else 1.0
+	for n in CINE_ANEL.size():
+		var a := k - n * 0.20833
+		if a < 0:
+			break
+		var q: Array = CINE_ANEL[n]
+		var c := ce + Vector2(q[1], q[2]) * passo * gol
+		var cai := exp(-a * 17.0)
+		var z := (1.0 + 1.9 * cai) * gol
+		var cor: Color = ITENS[q[0]]["cor"]
+		# poeira e clarão ao bater no chão
+		if a < 0.45:
+			brilho_suave(c, 66 + 120 * a, cor, 2.2 * (1.0 - a / 0.45))
+			draw_arc(c, 50 + 130 * a, 0, TAU, 28, Color(1, 0.95, 0.85, 0.5 * (1.0 - a / 0.45)), 3.0 * (1.0 - a / 0.45) + 0.5, true)
+		if j >= 0:
+			brilho_suave(c, 92, cor, 2.4 * exp(-j * 2.6) + 0.5)
+		girar(c, 0.10 * cai * (1 if n % 2 == 0 else -1), Vector2(z, z))
+		draw_texture_rect(textura_laje(false), Rect2(-61, -61, 122, 122), false, Color(1, 1, 1, minf(1.0, a * 14.0)))
+		icone_ui(q[0], Vector2(0, -3), 80, Color(1, 1, 1, minf(1.0, a * 14.0)))
+		soltar_giro()
+	desenhar_arte("kravenox", ce + Vector2(0, 66 - 6 * absf(sin(k * PI / 0.20833 / 2.0)) * (1.0 if j < 0 else 0.0)), 138 * gol, false)
+	if j >= 0:
+		# todos ao mesmo tempo: onda e raios saindo dos quadros
+		for w in 3:
+			var ra := 90.0 + (j * (620.0 + 140.0 * w))
+			draw_arc(ce, ra, 0, TAU, 56, Color(Color(0.80, 0.60, 1.0).lerp(Color(1, 0.85, 0.6), w / 2.0), 0.75 * maxf(0.0, 1.0 - j / 0.6)), 10.0 - 2.5 * w, true)
+		for n in CINE_ANEL.size():
+			var q: Array = CINE_ANEL[n]
+			var dir := Vector2(q[1], q[2]).normalized()
+			var de := ce + Vector2(q[1], q[2]) * passo + dir * 52.0
+			var pts := raio_zigue(de, de + dir * (110.0 + 900.0 * j), 8, 16.0, int(j * 24.0) * 31 + n)
+			var cor: Color = ITENS[q[0]]["cor"]
+			draw_polyline(pts, Color(cor, 0.55 * maxf(0.0, 1.0 - j / 0.6)), 8, true)
+			draw_polyline(pts, Color(1, 1, 1, 0.9 * maxf(0.0, 1.0 - j / 0.6)), 2.6, true)
+	degrade(Rect2(TELA.position.x, ALT * 0.60, TELA.size.x, ALT * 0.12), Color(0.02, 0.01, 0.04, 0.0), Color(0.02, 0.01, 0.04, 0.85))
+	draw_rect(Rect2(TELA.position.x, ALT * 0.72, TELA.size.x, TELA.end.y - ALT * 0.72), Color(0.02, 0.01, 0.04, 0.85))
+	letra_cartaz("CADA QUADRO", Vector2(LARG / 2, ALT * 0.745), 38, 420, minf(1.0, k * 4.0), 1.0, 0.0, Color(0.98, 0.96, 1.0), Color(0.62, 0.55, 0.70))
+	if j >= 0:
+		letra_cartaz("É UM GOLPE", Vector2(LARG / 2, ALT * 0.745 + 58), 60, 440, 1.0, 1.0 + 0.8 * exp(-j * 13.0))
+
+
+# 5. Os irmãos: a luz do Thornox em cima, a sombra do Kravenox subindo.
+func cine_irmaos(k: float) -> void:
+	if k > 2.32:
+		draw_rect(TELA, Color.BLACK)      # o respiro da trilha antes do nome
+		return
+	var sobe := 0.15 * pow(k / 2.32, 1.6)
+	var x0 := TELA.position.x
+	var x1 := TELA.end.x
+	var yc := ALT * (0.53 - sobe)
+	var inc := 0.24                          # o corte é inclinado
+	var e := Vector2(x0, yc + (LARG / 2 - x0) * inc)
+	var d := Vector2(x1, yc + (LARG / 2 - x1) * inc)
+	# em cima, a luz
+	draw_polygon(PackedVector2Array([TELA.position, Vector2(x1, TELA.position.y), d, e]), PackedColorArray([Color(0.10, 0.30, 0.55), Color(0.16, 0.42, 0.68), Color(0.02, 0.06, 0.16), Color(0.02, 0.05, 0.14)]))
+	brilho_suave(Vector2(LARG * 0.60, ALT * 0.12), 360, Color(0.55, 0.85, 1.0), 1.9)
+	for n in 5:
+		var ar := 1.25 + n * 0.24 + 0.05 * sin(k * 1.3 + n)
+		var o := Vector2(LARG * 0.66, TELA.position.y - 30)
+		draw_colored_polygon(PackedVector2Array([o, o + Vector2(cos(ar), sin(ar)) * ALT, o + Vector2(cos(ar + 0.10), sin(ar + 0.10)) * ALT]), Color(0.70, 0.90, 1.0, 0.07))
+	var th := cine_tex("cine/thornox.png")
+	var lt := 432.0 * (1.0 + 0.03 * k)
+	draw_texture_rect(th, Rect2(LARG * 0.46 + 12 * k - lt / 2, ALT * 0.085, lt, lt * th.get_height() / th.get_width()), false)
+	# embaixo, a sombra: tudo o que passa do corte fica escondido
+	var baixo := PackedVector2Array([e, d, Vector2(x1, TELA.end.y), Vector2(x0, TELA.end.y)])
+	draw_polygon(baixo, PackedColorArray([Color(0.42, 0.04, 0.05), Color(0.50, 0.07, 0.05), Color(0.05, 0.0, 0.02), Color(0.03, 0.0, 0.02)]))
+	var f := cine_tex("cine/figura.png")
+	var lf := 640.0 * (1.0 + 0.05 * k)
+	var r := Rect2(Vector2(LARG * 0.54 - 14 * k, ALT * (0.80 - sobe)) - Vector2(lf * 0.4995, lf * f.get_height() / f.get_width() * 0.314), Vector2(lf, lf * f.get_height() / f.get_width()))
+	var uv := PackedVector2Array()
+	for p in baixo:
+		uv.append((p - r.position) / r.size)
+	draw_polygon(baixo, PackedColorArray([Color.WHITE, Color.WHITE, Color.WHITE, Color.WHITE]), uv, f)
+	cine_olhos_em(r, 1.0, 0.9 + 0.5 * sin(k * 10.0))
+	# a fenda entre os dois
+	var fenda := raio_zigue(e, d, 15, 5.0 + 5.0 * k, int(k * 18.0) * 7)
+	draw_polyline(fenda, Color(0.75, 0.55, 1.0, 0.35), 16, true)
+	draw_polyline(fenda, Color(1.0, 0.85, 0.70, 0.7), 6, true)
+	draw_polyline(fenda, Color(1, 1, 1, 0.95), 2.2, true)
+	var g := (d - e).angle()
+	var a := minf(1.0, k * 5.0)
+	letra_cartaz("THORNOX", Vector2(124 + 10 * k, e.y - (124 - x0) * inc - 42), 38, 230, a, 1.0, g, Color(0.94, 0.99, 1.0), Color(0.36, 0.66, 0.95))
+	letra_cartaz("KRAVENOX", Vector2(LARG * 0.56 - 12 * k, ALT * 0.895), 48, 330, a, 1.0, g, Color(1.0, 0.90, 0.84), Color(0.86, 0.20, 0.14))
+	if k > 2.16:
+		draw_rect(TELA, Color(0, 0, 0, (k - 2.16) / 0.16))
+
+
+# 6. O nome.
+func cine_nome(k: float) -> void:
+	cobrir(fundo, TELA.grow(30 - 5 * k), Color(0.52, 0.40, 0.60))
+	var pe := Vector2(LARG / 2, ALT * 0.955)
+	var al := minf(ALT * 0.60, 600.0) * (1.0 + 0.10 * exp(-k * 6.0) + 0.012 * k)
+	for g in [[360.0, 1.5], [230.0, 1.3]]:
+		brilho_suave(pe - Vector2(0, al * 0.60), g[0], Color(1.0, 0.16, 0.08), g[1])
+	# relâmpagos atrás, cada vez mais raros
+	for n in 3:
+		var q := fmod(k * 1.1 + n * 0.41, 1.0)
+		if q < 0.12 and k < 2.6:
+			var x := LARG * (0.12 + 0.76 * fmod(n * 0.618 + floorf(k * 1.1 + n * 0.41) * 0.37, 1.0))
+			var pts := raio_zigue(Vector2(x, TELA.position.y), Vector2(x + 40 - 40 * n, ALT * 0.62), 10, 18, int(k * 30.0) + n * 77)
+			draw_polyline(pts, Color(0.70, 0.45, 1.0, 0.5), 7, true)
+			draw_polyline(pts, Color(1, 1, 1, 0.9), 2, true)
+	draw_texture_rect(vinheta, TELA, false)
+	brasas(Vector2(LARG / 2, ALT * 0.92), 34)
+	var f := cine_tex("cine/figura.png")
+	var s := Vector2(al * f.get_width() / f.get_height(), al)
+	var r := Rect2(pe - Vector2(s.x / 2, s.y), s)
+	draw_texture_rect(f, r, false)
+	cine_olhos_em(r, 1.0, 0.9 + 0.4 * sin(k * 4.0))
+	degrade(Rect2(TELA.position.x, ALT * 0.84, TELA.size.x, TELA.end.y - ALT * 0.84), Color(0.03, 0.01, 0.04, 0.0), Color(0.03, 0.01, 0.04, 0.9))
+	logo(Vector2(LARG / 2, ALT * 0.195), 446.0 * (1.0 + 0.75 * exp(-k * 11.0) + 0.012 * k))
+	var some := clampf((k - (CINE_FIM - CINE_NOME - 0.6)) / 0.55, 0.0, 1.0)
+	if some > 0:
+		draw_rect(TELA, Color(0, 0, 0, some))
+
+
 func desenhar_abertura() -> void:
 	desenhar_fundo(0.42)
 	var base := Vector2(LARG / 2, ALT - 250)
@@ -5658,6 +6082,8 @@ func desenhar_abertura() -> void:
 		escrever(MSG_ABERTURA[3], Vector2(LARG / 2, ALT - 150), 23, Color(Color8(255, 226, 170), a), true, fonte_titulo)
 		if novato():
 			botao_ic(Rect2(LARG / 2 - 110, ALT - 92, 220, 44), "Já tenho conta", CINZA, "internet")
+		elif not falta_ver_cine():
+			botao_ic(Rect2(LARG / 2 - 110, ALT - 92, 220, 44), "Ver abertura", CINZA, "seta")
 	desenhar_popup()
 	desenhar_cortinas()
 	transicao()
