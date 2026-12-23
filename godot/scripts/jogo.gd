@@ -405,6 +405,7 @@ var risco_n := 0
 var risco_pote := 0
 var desafio := {}                # {"dia", "regra", "capitulo", "armas"}
 var trechos := {}
+var trechos_en := {}
 var cron_cap := 0
 var nova_cronica := false
 
@@ -445,6 +446,11 @@ func _ready() -> void:
 		var dt = JSON.parse_string(ft.get_as_text())
 		if dt is Dictionary:
 			trechos = dt
+	var fe := FileAccess.open("res://dados/trechos-en.json", FileAccess.READ)   # 23/12: tradução dos trechos
+	if fe:
+		var de = JSON.parse_string(fe.get_as_text())
+		if de is Dictionary:
+			trechos_en = de
 	carregar_idioma()
 	carregar_progresso()
 	salvar()   # 16/11: já grava nos três lugares ao abrir (se um se perdeu, os outros o refazem)
@@ -5818,6 +5824,8 @@ func abrir_bencaos() -> void:
 
 
 func trecho(c: int) -> String:
+	if idioma == "en" and trechos_en.has(str(c)):
+		return str(trechos_en[str(c)])
 	return str(trechos.get(str(c), ""))
 
 
@@ -6302,7 +6310,7 @@ func desenhar_cronicas() -> void:
 	var papel := Rect2(24, ri.end.y + 76, LARG - 48, 230)
 	caixa(papel, Color8(36, 30, 26), 10, 1, Color(OURO, 0.4), true, 6)
 	var alt_t := texto_quebrado("“" + t + "”", papel.position + Vector2(18, 14), papel.size.x - 36, 17, PAPEL_C, 9)
-	if idioma != "pt":
+	if idioma != "pt" and not trechos_en.has(str(c)):
 		escrever(tx("(texto em português, a língua do livro)"), papel.position + Vector2(papel.size.x / 2, alt_t + 28), 12, CINZA, false)
 	var k := lista.find(c)
 	var b := botoes_menu()
@@ -8606,7 +8614,7 @@ func desenhar_dica_tutorial(texto: String) -> void:
 # ============================================================ idiomas (10/11)
 # Todo texto passa por tx() na hora de desenhar. O dicionário (dados/en.json)
 # vai do português para o inglês; textos com números ("Fase %d de %d") viram
-# moldes. Os trechos do livro ficam em português (a língua do livro).
+# moldes. Os trechos do livro têm tradução em dados/trechos-en.json.
 var idioma := "pt"
 var EN := {}
 var en_maiusc := {}
