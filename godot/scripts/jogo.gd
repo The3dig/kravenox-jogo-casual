@@ -20,7 +20,7 @@ var OX := 57.0
 var OY := 200.0
 var LOJA_Y := 600.0      # onde começa o painel da loja: ALT - 220
 const NIVEL_MAX := 5
-const VERSAO := "2026-12-24b"   # aparece em Ajustes: diz qual versão está no aparelho
+const VERSAO := "2026-12-24c"   # aparece em Ajustes: diz qual versão está no aparelho
 const FASES := 4             # ondas por capítulo; a 4ª tem chefe
 const DANO_MONSTROS := 1.12
 const ABISMO_VIDA := 2.05   # 14/11: o Abismo estava fácil (ficou fora do reforço dos capítulos)
@@ -247,7 +247,7 @@ const DESC_MONSTROS := {
 	"coisa": "Dormia no fundo do reino até os sinos tocarem. Solta uma onda de energia: fique longe quando ela acende.",
 	"devorador": "A asa que cobre o céu. Mergulha em cima do Kravenox.",
 	"reivazio": "O dono do Trono do Vazio. Apaga quadros do caminho por alguns segundos.",
-	"caos": "Nasceu quando os mundos deixaram de ter Reis. Seis olhos, cada um mostrando um mundo. Troca os seus poderes de lugar; no fim da onda, tudo volta.",
+	"caos": "Nasceu quando os mundos deixaram de ter Reis. Corpo de raízes e ossos, e seis olhos, cada um mostrando um mundo. Troca os seus poderes de lugar; no fim da onda, tudo volta.",
 	"primeiro": "Quatro braços, seis asas, um rosto sem boca e um coração negro no peito. Fica mais forte com o tempo, e se recusa a morrer da primeira vez.",
 }
 
@@ -304,7 +304,7 @@ var MONSTROS := {
 	"devorador": {"nome": "O Primeiro Devorador", "hp": 1000.0, "vel": 22.0, "dano": 26.0, "premio": 60, "img": "devorador", "alt": 150.0, "anda": "flutua", "chefe": true},
 	"reivazio": {"nome": "O Rei do Vazio", "hp": 1400.0, "vel": 15.0, "dano": 30.0, "premio": 80, "img": "reivazio", "alt": 172.0, "anda": "flutua", "chefe": true},
 	# 24/12: os chefes do Livro II que faltavam (caps. 43 e 46)
-	"caos": {"nome": "Caos", "hp": 1300.0, "vel": 16.0, "dano": 28.0, "premio": 80, "img": "caos", "alt": 178.0, "anda": "flutua", "chefe": true},
+	"caos": {"nome": "Caos", "hp": 1300.0, "vel": 16.0, "dano": 28.0, "premio": 80, "img": "caos", "alt": 198.0, "anda": "flutua", "chefe": true},
 	"primeiro": {"nome": "O Primeiro Irmão", "hp": 1500.0, "vel": 17.0, "dano": 29.0, "premio": 90, "img": "primeiro", "alt": 176.0, "anda": "flutua", "chefe": true},
 }
 # 23/12: o Thornox é o irmão de luz e também evolui: quanto mais longe o mundo, mais luz ele

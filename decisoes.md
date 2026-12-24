@@ -1150,9 +1150,9 @@ era horrível, vou pedir pra aproveitar essa evolução no mmo".
   título e o cartão "Mapas da Família" em Modos).
 - **Por quê:** o Rone liberou a sequência inteira: "pode fazer, não precisa mais pedir autorização" e "pode
   fazer tudo".
-- **O livro decide quando cada uma chega:** a Erya depois do capítulo 50, que é o 15 do Livro II (O Mundo sem
-  Nome), e a Mãe depois do 55, que é o 20 (Quando a Fonte Morreu). Quem já tinha passado desses capítulos recebe
-  as duas ao abrir o jogo.
+- **Quando cada uma chega:** nos capítulos em que entram no grupo no RPG do livro. A Erya, depois do 50, que é o 15 do
+  Livro II (O Mundo sem Nome); a Mãe, depois do 55, que é o 20 (Quando a Fonte Morreu). No livro elas aparecem antes: a
+  Erya no 36 (II-1), e a Mãe é libertada no 47 (II-12). Quem já tinha passado do 50 recebe as duas ao abrir o jogo.
 - **O que fazem:** a Erya faz o próximo poder do caminho disparar duas vezes (Mil Possibilidades); a Mãe corta tudo
   em volta e devolve um pouco de vida (Voltem, os Dois). As dez formas seguem as mesmas conquistas dos outros três.
 - **Os mapas:** *As Mil Portas* (os monstros saem de quatro portas, mas cada bênção vale por duas) e *O Entre* (quem
@@ -1169,8 +1169,12 @@ era horrível, vou pedir pra aproveitar essa evolução no mmo".
   seis olhos, cada um mostrando um mundo; ele troca dois poderes de lugar, e no fim da onda tudo volta. **O Primeiro
   Irmão** no 46 (cap. 11, "A Prisão entre Mundos"): quatro braços, seis asas, rosto sem boca e coração negro; fica mais
   forte com o tempo e se levanta uma vez. Também são os chefes d'As Mil Portas e d'O Entre.
-- **Cuidado com a cara deles:** a primeira versão do Caos ficou com jeito de boneco e foi refeita antes de entrar.
-  O Rone não quer chefe "super infantil e mal feito".
+- **O Caos foi refeito no mesmo dia (24c).** Na 24b ele saiu com o corpo de placas coloridas, porque só o capítulo 8 tinha
+  sido lido. O fim do 7 diz como ele é: "um corpo de raízes e ossos, seis olhos no rosto e, no peito, uma marca que
+  nenhum deles conhecia". Quem manda é o livro: virou uma caveira de seis olhos, com raízes no lugar dos músculos,
+  costelas abertas e a marca acesa. A versão de placas está em `godot/ferramentas/esculpir/antes/caos-de-placas.*`.
+- **Conferidos com o texto do livro no mesmo dia:** A Coisa que Dormia (I-7), o Gigante do Vazio (I-17), o Devorador (I-29
+  e 30), o Rei do Vazio (I-34) e o Primeiro Irmão (II-11). Esses já estavam de acordo.
 - As outras aparições dos chefes antigos não mudaram.
 
 ## 2026-12-24: três músicas novas, e as 25 não foram tocadas

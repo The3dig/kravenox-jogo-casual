@@ -12,7 +12,7 @@ seguindo o que o livro diz de cada um.
 | `coisa.py` | A Coisa que Dormia: pedra, sombra e raízes; no lugar do rosto, uma abertura vertical; dedos de cristal |
 | `devorador.py` | O Primeiro Devorador: a asa que cobre o céu |
 | `reivazio.py` | O Rei do Vazio: a noite dentro do manto e o orbe que apaga os quadros |
-| `caos.py` | Caos (Livro II, cap. 8): máscara partida em três, seis olhos, cada um mostrando um mundo, corpo de retalhos e uma mão enorme |
+| `caos.py` | Caos (Livro II, fim do cap. 7): corpo de raízes e ossos, seis olhos, cada um com um mundo aceso no fundo, e a marca no peito |
 | `primeiro.py` | O Primeiro Irmão (Livro II, cap. 11): quatro braços, seis asas, rosto sem boca, coração negro e as correntes quebradas da prisão |
 | `larvamae.py` | Larva-Mãe, com a ninhada nas costas (`--filhote` = a Larva comum) |
 | `semrosto.py` | Sentinela sem Rosto (`--comum` = a Sentinela do Vazio) |
@@ -78,6 +78,9 @@ $PY evolucoes3d.py --forma=9 --saida=/tmp/k/9 --vistas=lado,costas --w=1280 --am
 
 ## Monstros leves para o MMO (24/12/2026)
 
-`PY=python ./leves.sh PASTA` faz os nove monstros comuns com 2.500 triângulos e texturas de 512, sem relevo
-(`criatura_glb.py --tri= --textura= --relevo=0`). `kit_criaturas.copia` vira cada um para +Z e
+`PY=python ./completas.sh PASTA` refaz as 18 criaturas completas (uns 10 mil triângulos), e `./leves.sh PASTA` faz os
+nove monstros comuns, o Caos e o Primeiro Irmão com 2.500 a 3.500 triângulos e texturas de 512, sem relevo
+(`criatura_glb.py --tri= --textura= --relevo=0`). Duas coisas aprendidas em 24/12: a sombra dos cantos se mede do lado
+certo de cada peça solta (malha de volume sai com as faces para dentro, e osso fino ficava preto), e peças repetidas,
+como penas e elos, dividem a mesma área da textura (`objeto['iguais']`, ver `gemeas`). `kit_criaturas.copia` vira cada um para +Z e
 `leves_escala.py COMPLETAS LEVES` deixa o corpo do mesmo tamanho. Ficam em `kit-kravenox/criaturas/leves`.

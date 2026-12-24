@@ -1,5 +1,6 @@
 # Monta kravenox-jogar/kit-kravenox/criaturas: copia os .glb feitos com --glb (ver criatura_glb.py) e
 # escreve o LEIA-ME.md com as medidas lidas de cada arquivo.   python3 kit_criaturas.py MODELOS SAIDA
+# Com nomes no fim (kit_criaturas.py MODELOS SAIDA caos primeiro) só copia esses e mostra as linhas da tabela.
 import json, os, struct, sys
 import numpy as np
 MOD, SAI = sys.argv[1:3]
@@ -20,6 +21,8 @@ L = [
     ('coisa', 'A Coisa que Dormia', 'chefe', 'marcha', 'Cap. 7: "O corpo era pedra, sombra e raízes. No lugar do rosto, apenas uma abertura vertical"'),
     ('devorador', 'O Primeiro Devorador', 'chefe', 'voa', 'Caps. 29 e 30; "a asa que cobre o céu" é o golpe dele no RPG'),
     ('reivazio', 'O Rei do Vazio', 'chefe', 'flutua', 'Cap. 34: "a primeira coisa que existiu antes da criação"'),
+    ('caos', 'Caos', 'chefe', 'flutua', 'Livro II, cap. 8: "Seus seis olhos se abriram, cada um mostrando um mundo diferente"; sem luz, sem sombra, sem vazio'),
+    ('primeiro', 'O Primeiro Irmão', 'chefe', 'voa', 'Livro II, cap. 11: "humanoide, mas gigantesco, com quatro braços, seis asas e um rosto sem boca. No centro do peito havia um coração negro"'),
     ('gigante', 'O Gigante do Vazio', 'chefe', 'fica no fundo do cenário', 'Cap. 17: "seu corpo era tão imenso que parecia parte do próprio céu"'),
     ('gigante-punho', 'Punho do Gigante', 'peça', 'cai do alto', 'O golpe do Gigante no modo Colosso'),
 ]
@@ -52,10 +55,11 @@ def copia(de, para, olha=0):
 
 if __name__ == '__main__':
     os.makedirs(SAI, exist_ok=True); T = []
-    for a, nome, papel, anda, de in L:
+    for a, nome, papel, anda, de in [x for x in L if len(sys.argv) < 4 or x[0] in sys.argv[3:]]:
         f = f'{SAI}/{a}.glb'; copia(f'{MOD}/{a}.glb', f, OLHA.get(a, 0)); tam, lo, tri, ext, kb, mat = mede(f); assert not ext and mat == 1 and abs(lo[1]) < .01, (a, ext, mat, lo)
         n = lambda x, c=2: f'{x:.{c}f}'.replace('.', ',')
         T.append(f'| `{a}.glb` | {nome} | {papel} | {n(tam[1])} | {n(tam[0])} x {n(tam[2])} | {tri:,} | {kb} KB | {anda} | {de} |'.replace(f'{tri:,}', f'{tri:,}'.replace(',', '.'))); print(T[-1][:110])
+    if len(sys.argv) > 3: print('\n'.join(T)); sys.exit()
     open(SAI + '/LEIA-ME.md', 'w').write('''# Chefes e monstros do Kravenox em 3D
 
 As criaturas do **Quadros do Cisma**, esculpidas em dezembro de 2026, em versão leve para o **Reino

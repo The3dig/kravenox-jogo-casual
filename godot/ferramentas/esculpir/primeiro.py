@@ -94,6 +94,9 @@ for vol, (z0, inc, r_) in enumerate(((1.035, .05, .285), (.955, -.09, .315))):  
 for i in range(6): co.append(elo(A(.105 + .004 * i, -.268 - .010 * i, .935 - .074 * i), A(.05, -.12, -1), A(math.cos(i * 1.57 + .4), math.sin(i * 1.57 + .4), 0), .044, .0125))
 m = Material('corrente'); n = m.barulho(26, 7, .65, .5); c = m.mistura(m.faixa(n, .3, .7), cor('#8a8296'), cor('#efe9f2')); objeto('correntes', junta(co), m.liga(m.no('BsdfPrincipled', {'Base Color': c, 'Metallic': .75, 'Roughness': m.faixa(n, .3, .7, .25, .5), 'Normal': m.relevo(n, .3, .006)}).outputs[0]))
 
+# no modelo 3D as penas, os espinhos e os elos dividem a mesma textura (ver gemeas, em criatura_glb.py)
+for nome, q, fx, ra in (('penas', 6, .24, .010), ('espinhos', 6, .10, .012), ('correntes', 6, .06, .008)): bpy.data.objects[nome].update({'iguais': q, 'faixa': fx, 'raio': ra}) if hasattr(bpy.data.objects[nome], 'update') else [bpy.data.objects[nome].__setitem__(k, v) for k, v in (('iguais', q), ('faixa', fx), ('raio', ra))]
+
 for l in (-1, 1): bola_de_luz((.077 * l, -.238, 2.271), (.040, .020, .0155), m_luz('#ff3a52', 6.0), (0, 19 * l, 0))
 luz('POINT', (0, -.16, 1.62), (0, 0, 0), 3.2, '#ff2a48', .05)
 estudio(alvo=(0, 0, 1.35), chave=720, borda=1500, enche=150, c_borda='#c08aff', c_borda2='#8a7aff')
