@@ -5,7 +5,8 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 P, O = sys.argv[1:3]; G = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../'); fc = lambda t: ImageFont.truetype(G + 'fontes/cinzel.ttf', t); fa = lambda t: ImageFont.truetype(G + 'fontes/alegreya-sans-bold.ttf', t)
 FILAS = [[('gigante', 'O Gigante do Vazio'), ('gigante-punho', 'O punho'), ('reivazio', 'O Rei do Vazio'), ('semrosto', 'Sentinela sem Rosto')],
-         [('devorador', 'O Primeiro Devorador'), ('coisa', 'A Coisa que Dormia'), ('larvamae', 'Larva-Mãe'), ('kravenox', 'Kravenox')],
+         [('primeiro', 'O Primeiro Irmão'), ('caos', 'Caos'), ('devorador', 'O Primeiro Devorador')],
+         [('coisa', 'A Coisa que Dormia'), ('larvamae', 'Larva-Mãe'), ('kravenox', 'Kravenox')],
          [('larva', 'Larva da Essência'), ('esfera', 'Sentinela Esférica'), ('verme', 'Verme de Dentes'), ('sentinela', 'Sentinela do Vazio'), ('raiz', 'Raiz Rastejante'), ('eco', 'Eco Faminto'), ('fragmento', 'Fragmento Errante'), ('soldado', 'Soldado de Pedra'), ('servo', 'Servo do Primeiro')]]
 W = 2400; MARGEM = 110; chao = json.load(open(P + '/chao.json')); im = {n: Image.open(f'{P}/{n}.png').convert('RGBA') for f in FILAS for n, _ in f}
 cx = {n: m.getbbox() for n, m in im.items()}; larg = lambda n: cx[n][2] - cx[n][0]; e = min(1.0, min((W - 2 * MARGEM - 40 * (len(f) - 1)) / sum(larg(n) for n, _ in f) for f in FILAS))

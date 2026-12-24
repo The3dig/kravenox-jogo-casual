@@ -15,15 +15,15 @@ L = [
     ('eco', 'Eco Faminto', 'monstro', 'flutua', 'Nome do RPG do livro (lá ele "sussurra seu nome")'),
     ('fragmento', 'Fragmento Errante', 'monstro', 'flutua girando', 'Nome do RPG do livro'),
     ('soldado', 'Soldado de Pedra', 'monstro', 'marcha', 'RPG do Livro 2: "quatro braços, quatro armas"'),
-    ('servo', 'Servo do Primeiro', 'monstro', 'voa', 'Cap. 21: "corpos alongados, asas de cristal, olhos vazios"; nome do RPG'),
+    ('servo', 'Servo do Primeiro', 'monstro', 'voa', 'Livro I, cap. 21: "corpos alongados, asas de cristal, olhos vazios"; nome do RPG'),
     ('larvamae', 'Larva-Mãe', 'chefe', 'rasteja', 'Criada para o jogo: a larva do universo, enorme, com a ninhada nas costas'),
     ('semrosto', 'Sentinela sem Rosto', 'chefe', 'marcha', 'Criada para o jogo, a partir da Sentinela do Vazio'),
-    ('coisa', 'A Coisa que Dormia', 'chefe', 'marcha', 'Cap. 7: "O corpo era pedra, sombra e raízes. No lugar do rosto, apenas uma abertura vertical"'),
-    ('devorador', 'O Primeiro Devorador', 'chefe', 'voa', 'Caps. 29 e 30; "a asa que cobre o céu" é o golpe dele no RPG'),
-    ('reivazio', 'O Rei do Vazio', 'chefe', 'flutua', 'Cap. 34: "a primeira coisa que existiu antes da criação"'),
-    ('caos', 'Caos', 'chefe', 'flutua', 'Livro II, cap. 8: "Seus seis olhos se abriram, cada um mostrando um mundo diferente"; sem luz, sem sombra, sem vazio'),
+    ('coisa', 'A Coisa que Dormia', 'chefe', 'marcha', 'Livro I, cap. 7: "Era enorme, feita de pedra, sombra e raízes, e não tinha rosto — apenas uma abertura vertical"'),
+    ('devorador', 'O Primeiro Devorador', 'chefe', 'voa', 'Livro I, cap. 30: "As asas cobriam o horizonte, o corpo parecia feito de matéria e sombra ao mesmo tempo, e os olhos eram mundos mortos"'),
+    ('reivazio', 'O Rei do Vazio', 'chefe', 'flutua', 'Livro I, cap. 34: "a primeira coisa que existiu antes da criação"; "dois olhos brancos, sem pupilas"'),
+    ('caos', 'Caos', 'chefe', 'flutua', 'Livro II, cap. 7: "um corpo de raízes e ossos, seis olhos no rosto e, no peito, uma marca que nenhum deles conhecia"; no cap. 8, cada olho mostra um mundo'),
     ('primeiro', 'O Primeiro Irmão', 'chefe', 'voa', 'Livro II, cap. 11: "humanoide, mas gigantesco, com quatro braços, seis asas e um rosto sem boca. No centro do peito havia um coração negro"'),
-    ('gigante', 'O Gigante do Vazio', 'chefe', 'fica no fundo do cenário', 'Cap. 17: "seu corpo era tão imenso que parecia parte do próprio céu"'),
+    ('gigante', 'O Gigante do Vazio', 'chefe', 'fica no fundo do cenário', 'Livro I, cap. 17: "seu corpo era tão imenso que parecia parte do próprio céu"'),
     ('gigante-punho', 'Punho do Gigante', 'peça', 'cai do alto', 'O golpe do Gigante no modo Colosso'),
 ]
 
@@ -62,6 +62,11 @@ if __name__ == '__main__':
     if len(sys.argv) > 3: print('\n'.join(T)); sys.exit()
     open(SAI + '/LEIA-ME.md', 'w').write('''# Chefes e monstros do Kravenox em 3D
 
+> **Versão leve** dos nove monstros comuns, do Caos e do Primeiro Irmão em `leves/` (de 1.600 a 3.900 triângulos).
+>
+> **Todos foram refeitos em 24/12/2026.** Nos primeiros arquivos, braços, mãos, cabeças e lâminas saíam quase pretos por um
+> erro meu ao assar a sombra dos cantos. Medidas, nomes, malhas e a frente são os mesmos: é só trocar os arquivos.
+
 As criaturas do **Quadros do Cisma**, esculpidas em dezembro de 2026, em versão leve para o **Reino
 Quebrado Online** e outros projetos do universo Kravenox. `criaturas.jpg` mostra todas na mesma escala.
 
@@ -77,8 +82,8 @@ A altura já está na proporção do Quadros do Cisma, com o Kravenox (`../evolu
 cenário e o punho, que é outra peça, cai do alto. Ponha a base dele atrás de um muro, de montanhas ou
 dentro da névoa. A bola acesa no peito é o núcleo, o ponto fraco.
 
-As frases entre aspas são do livro (pelo RPG, que o adapta) ou das fichas do universo. Onde está
-"criada para o jogo", não há nada no livro. **Thornox não está aqui**: dele só existem imagens da estátua.
+As frases entre aspas são do livro ou das fichas do universo. Onde está "criada para o jogo", não há nada no
+livro. O Thornox e a família ficam em `../herois`.
 
 ## O modelo
 
