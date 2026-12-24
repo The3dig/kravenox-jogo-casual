@@ -1,0 +1,592 @@
+# As cenas curtas antes de cada capítulo (24/12/2026). Quem manda é o livro: cada fala em português é tirada do capítulo.
+# Formato:   quem | fala em português || English line
+#   quem: n (narração), K, T, L, S, E, M (Mãe), P (Pai), A (Aster), O (Origem) ou @Nome (Name)
+#   [..] junta dois pedaços da mesma fala que no livro têm um gesto no meio ([,] faz o mesmo com vírgula)
+# Depois de mudar: python3 cenas.py   (confere com o livro e grava dados/cenas.json)
+
+# 1
+n | Do interior, uma silhueta espinhosa caiu de joelhos. || From within, a thorned silhouette fell to its knees.
+K | A Essência... ainda vive... || The Essence... still lives...
+K | Ainda está fraca. [..] É hora de terminar o que comecei. || It's still weak. It's time to finish what I started.
+n | Pequenas criaturas saíam das rachaduras do chão. || Small creatures crawled out of the cracks in the ground.
+
+# 2
+@Mulher das Raízes (Woman of the Roots) | Você demorou. || You took your time.
+K | Onde está Thornox? || Where is Thornox?
+@Mulher das Raízes (Woman of the Roots) | Ainda pergunta por ele? || You still ask about him?
+n | Do lado de fora, um grito cortou a noite. || Outside, a scream cut through the night.
+@Mulher das Raízes (Woman of the Roots) | Eles encontraram você. || They found you.
+K | Quem? || Who?
+@Mulher das Raízes (Woman of the Roots) | Aqueles que nunca esqueceram o Cisma. || Those who never forgot the Schism.
+
+# 3
+@Mulher das Raízes (Woman of the Roots) | Eles vieram por você. || They came for you.
+K | Quem são eles? || Who are they?
+@Mulher das Raízes (Woman of the Roots) | O que restou daqueles que juraram impedir que o Cisma acontecesse de novo. || What is left of those who swore to keep the Schism from happening again.
+@Mulher das Raízes (Woman of the Roots) | Mas não são mais homens. || But they are no longer men.
+K | Então venham. || Then come.
+
+# 4
+@Lira (Lira) | Não deveria ter vindo. || You shouldn't have come.
+K | O que você sabe sobre Thornox? || What do you know about Thornox?
+@Lira (Lira) | Que ele ainda procura você. No Templo da Primeira Raiz. || That he is still looking for you. In the Temple of the First Root.
+@Lira (Lira) | Eles chegaram. || They're here.
+K | Finalmente alguma coisa interessante. || Finally, something interesting.
+
+# 5
+K | Você está vivo. || You're alive.
+T | E você voltou. || And you came back.
+K | Depois de tudo, você ainda vai esconder a verdade de mim? || After everything, you're still going to hide the truth from me?
+T | A Fonte não é uma fonte de poder. É uma prisão. || The Source is not a source of power. It's a prison.
+T | Ele acordou. || It woke up.
+K | Quem? || Who did?
+@Uma Voz (A Voice) | Kravenox. || Kravenox.
+
+# 6
+@Arauto (Herald) | Finalmente estão juntos de novo. || Together again at last.
+K | Quem mandou você? || Who sent you?
+@Arauto (Herald) | Aquele que vocês libertaram. || The one you set free.
+T | À esquerda. || On the left.
+n | Kravenox entendeu na hora. Era como antigamente. || Kravenox understood at once. It was like the old days.
+
+# 7
+T | O que está abaixo de nós não é um monstro. É uma consequência. || What lies beneath us is not a monster. It's a consequence.
+T | Você não deveria ter despertado. || You should not have awakened.
+@A Coisa que Dormia (The Thing That Slept) | Eu nunca dormi. || I never slept.
+K | Quem é você? || Who are you?
+@A Coisa que Dormia (The Thing That Slept) | Sou aquilo que vocês deixaram para trás. || I am what you left behind.
+K | Então venha buscar. || Then come and get it.
+
+# 8
+K | Quantos sinos existem? || How many bells are there?
+T | Sete. || Seven.
+K | E quantos já tocaram? || And how many have rung?
+T | Seis. || Six.
+K | E o sétimo? || And the seventh?
+T | Só toca quando a Fonte começa a morrer. || It only rings when the Source begins to die.
+K | Então temos pouco tempo. || Then we don't have much time.
+
+# 9
+K | O que é esse lugar? || What is this place?
+T | A Cidade Submersa. || The Sunken City.
+@Guardião Branco (White Guardian) | O lugar onde o Reino guarda aquilo que não consegue destruir. || The place where the Kingdom keeps what it cannot destroy.
+@Uma Voz (A Voice) | Kravenox... Você prometeu que voltaria. || Kravenox... You promised you would come back.
+K | Ela está viva. || She's alive.
+T | Não vá. || Don't go.
+K | Pela primeira vez, você vai ter que confiar em mim. || For once, you'll have to trust me.
+
+# 10
+L | Você demorou. || You took your time.
+L | Não lembra de mim? || Don't you remember me?
+K | Eu deveria? || Should I?
+L | Sim. [..] Você prometeu. || Yes. You promised.
+K | Então qual é o seu verdadeiro nome? || Then what is your real name?
+L | Você lembrou agora há pouco. || You remembered it just now.
+K | Lyra. || Lyra.
+
+# 11
+L | É tarde demais para fugir. || It's too late to run.
+L | Ele acordou. || It woke up.
+K | A criatura? || The creature?
+L | Não. [..] A Fonte. || No. The Source.
+L | Você ainda corre rápido demais. || You still run too fast.
+K | E você ainda fala demais. || And you still talk too much.
+
+# 12
+n | Três caminhos surgiram diante deles: um dourado, um negro, um branco. || Three paths appeared before them: one golden, one black, one white.
+K | Eu passei séculos sendo usado. || I spent centuries being used.
+K | Não vou deixar ninguém escolher meu destino de novo. || I won't let anyone choose my fate again.
+T | Você não pode destruir a Fonte. || You can't destroy the Source.
+K | Talvez não. [..] Mas posso quebrar as regras dela. || Maybe not. But I can break its rules.
+
+# 13
+L | Não consigo segurar por muito tempo! || I can't hold it for long!
+T | Então aguente! || Then hang on!
+L | Essa é sua grande estratégia? || That's your great strategy?
+K | Parece a cara dele. || Sounds just like him.
+K | Ela tem medo das memórias. || She's afraid of the memories.
+L | Porque não consegue apagá-las. || Because she can't erase them.
+
+# 14
+K | Quanto tempo ficamos lá dentro? || How long were we in there?
+L | Para nós podem ter passado horas. Para eles, meses. || For us, maybe hours. For them, months.
+K | Eles chegaram. || They're here.
+T | Não. [..] Eles já estavam aqui. || No. They were already here.
+@Um Homem (A Man) | Por que estão indo para lá? || Why are you going there?
+K | Porque quem está atacando Valdora está procurando por nós. || Because whoever is attacking Valdora is looking for us.
+
+# 15
+T | Eles estão nos deixando passar. || They're letting us through.
+K | Eu sei. || I know.
+T | Isso é uma armadilha. || It's a trap.
+K | Também sei. || I know that too.
+L | Então por que continuamos? || Then why do we keep going?
+K | Porque quero saber qual é a armadilha. || Because I want to know what the trap is.
+
+# 16
+S | Agora você sabe. || Now you know.
+K | Sei que você mente. || I know that you lie.
+S | Seu irmão recebeu a luz. Sua irmã recebeu a memória. Você recebeu o núcleo. || Your brother received the light. Your sister received the memory. You received the core.
+K | Então esse era o plano. || So that was the plan.
+S | A guerra não é contra vocês. || The war is not against you.
+T | Então contra quem? || Then against whom?
+S | Contra aquilo que está vindo. || Against what is coming.
+
+# 17
+L | Isso não é um ser. || That is not a being.
+T | O que é, então? || What is it, then?
+L | Uma vontade. || A will.
+K | Você também está com medo. || You're afraid too.
+S | Eu nunca disse que não estava. || I never said I wasn't.
+T | TODOS PARA DENTRO! || EVERYONE INSIDE!
+
+# 18
+S | Eu fui criada para substituir vocês. || I was created to replace you.
+T | E por que não fez isso? || And why didn't you?
+S | Porque comecei a gostar de vocês. || Because I started to like you.
+S | Você ainda luta como naquela época. || You still fight like you did back then.
+T | E você ainda foge. || And you still run away.
+K | Não quero ser seu inimigo. || I don't want to be your enemy.
+
+# 19
+T | Não toque. || Don't touch it.
+K | Você sabia que ele estava aqui? || Did you know it was here?
+S | Sabia. || I did.
+T | E se for uma armadilha? || What if it's a trap?
+K | Então descobriremos juntos. || Then we'll find out together.
+@Kravenox do Futuro (Future Kravenox) | Não escolha pelo medo. [..] Escolha pelo que você quer construir. || Don't choose out of fear. Choose for what you want to build.
+
+# 20
+L | Quanto tempo temos? || How much time do we have?
+S | Menos de uma hora. || Less than an hour.
+@Garoto (Boy) | Você parece um monstro. || You look like a monster.
+K | Talvez eu pareça. [..] Mas monstros também podem salvar pessoas. || Maybe I do. But monsters can save people too.
+S | Vocês são completamente insanos. || You are all completely insane.
+T | Sim. || Yes.
+
+# 21
+L | Ela vai aguentar? || Will it hold?
+S | Não sei. || I don't know.
+K | Ótimo. || Great.
+T | Você está ficando parecido comigo. || You're starting to sound like me.
+K | Espero que não. || I hope not.
+S | Agora começa a parte difícil. || Now comes the hard part.
+K | Essa não era a parte difícil? || That wasn't the hard part?
+
+# 22
+@Kravenox do Futuro (Future Kravenox) | Você ainda luta com raiva. || You still fight with anger.
+K | E você luta sem nada. || And you fight with nothing.
+K | O que aconteceu com você? || What happened to you?
+@Kravenox do Futuro (Future Kravenox) | Eu venci. || I won.
+@Kravenox do Futuro (Future Kravenox) | Para conseguir tudo isso, eu me tornei pior que ele. || To achieve all of that, I became worse than him.
+
+# 23
+K | Tem alguém aqui. [..] Minha mãe. || Someone is here. My mother.
+S | Então ela finalmente acordou. || So she finally woke up.
+M | Meus filhos. || My children.
+K | Você está viva. || You're alive.
+M | Por enquanto. || For now.
+M | Não tenha medo de quem você é. Tenha medo apenas de esquecer por quem você luta. || Don't be afraid of who you are. Fear only forgetting whom you fight for.
+
+# 24
+T | Quanto tempo? || How long?
+S | Talvez vinte minutos. || Twenty minutes, maybe.
+L | Isso não parece seguro. || That doesn't look safe.
+T | Não é. || It isn't.
+S | Estamos sendo seguidos. || We're being followed.
+K | Eles não morrem! || They won't die!
+T | Então destruam a conexão! || Then destroy the connection!
+
+# 25
+@O Primeiro (The First) | Vocês não entendem o que estão fazendo. || You don't understand what you are doing.
+K | Talvez não. [..] Mas entendemos o que não queremos ser. || Maybe not. But we understand what we don't want to be.
+T | Você vai perder o núcleo! || You'll lose the core!
+K | Talvez. || Maybe.
+T | Então eu vou com você. || Then I'm going with you.
+L | Então somos quatro. || Then there are four of us.
+S | Sempre fomos. || There always were.
+
+# 26
+T | Lembro de você correndo atrás de mim quando éramos crianças. || I remember you running after me when we were kids.
+K | Eu sempre te alcançava. || I always caught up with you.
+T | Você tropeçava antes. || You always tripped first.
+K | Vamos descobrir o que existe além das montanhas. || Let's find out what lies beyond the mountains.
+T | Sabia que você diria isso. || I knew you'd say that.
+
+# 27
+T | Aqui termina o Reino. || This is where the Kingdom ends.
+K | E o que existe depois? || And what lies beyond?
+S | Ninguém sabe. || No one knows.
+@A Serpente (The Serpent) | Quem são vocês? || Who are you?
+K | Somos os Irmãos Espinhos. || We are the Thorn Brothers.
+@A Serpente (The Serpent) | Vocês eram os Irmãos Espinhos. || You were the Thorn Brothers.
+
+# 28
+S | Esta cidade está vazia há milhares de anos. || This city has been empty for thousands of years.
+T | Então como a comida está quente? || Then why is the food still warm?
+S | Porque a cidade não está vazia. || Because the city is not empty.
+@Arkan (Arkan) | A cidade está escolhendo quem pode atravessar. || The city is choosing who may cross.
+T | E se ela decidir que não podemos? || And if it decides we can't?
+@Arkan (Arkan) | Então ela mata vocês. || Then it kills you.
+K | Finalmente alguém falando claramente. || Finally, someone who speaks plainly.
+
+# 29
+K | O que existe ali? || What is over there?
+P | O mundo que deveria ter existido. || The world that should have existed.
+K | E o que acontece com o Reino? || And what happens to the Kingdom?
+P | Ele deixa de existir. || It ceases to exist.
+T | Ainda existem pessoas lá. || There are still people there.
+@O Devorador (The Devourer) | Encontramos vocês. || We found you.
+K | Então era isso. [..] A verdadeira guerra. || So this was it. The real war.
+
+# 30
+K | Então esse é o fim de um mundo. || So this is the end of a world.
+T | Não. [..] É o começo da nossa luta. || No. It's the beginning of our fight.
+@O Devorador (The Devourer) | Vocês não podem impedir o fim. || You cannot stop the end.
+K | Estou começando a gostar disso. || I'm starting to like this.
+T | Você é louco. || You're insane.
+K | Sempre fui. || Always have been.
+
+# 31
+K | Eles estão vindo. || They're coming.
+S | Portas. || Doors.
+S | Centenas. || Hundreds of them.
+K | Não ataquem os corpos! [..] Ataquem as sombras! || Don't attack the bodies! Attack the shadows!
+K | Eles não querem a cidade. [..] Querem os sobreviventes. || They don't want the city. They want the survivors.
+
+# 32
+@Carcereiro (Jailer) | Você não deveria possuir esse poder. || You should not have that power.
+K | Eu também achava. || I used to think so too.
+P | Se destruir o núcleo, as memórias serão perdidas. || If you destroy the core, the memories will be lost.
+K | Mãe? || Mother?
+M | Não carregue aquilo que não é seu. || Don't carry what is not yours.
+
+# 33
+K | Você está esperando que eu tenha medo. || You're expecting me to be afraid.
+@O Rei dos Espinhos (The King of Thorns) | Quero que você compreenda. || I want you to understand.
+@O Rei dos Espinhos (The King of Thorns) | Você ainda acredita que pode salvá-lo. || You still believe you can save him.
+T | Posso. || I can.
+@O Rei dos Espinhos (The King of Thorns) | Foi exatamente isso que eu disse. || That is exactly what I said.
+
+# 34
+P | A primeira coisa que existiu antes da criação. || The first thing that existed before creation.
+T | Então como podemos derrotá-lo? || Then how can we defeat him?
+P | Não podemos. || We can't.
+K | Ótimo. || Great.
+@O Rei do Vazio (The King of the Void) | Vocês fogem. || You flee.
+K | Estamos recuando. || We're falling back.
+
+# 35
+K | Onde estamos? || Where are we?
+T | No coração da Essência. || In the heart of the Essence.
+K | Então acabou? || So is it over?
+@O Rei do Vazio (The King of the Void) | Não. [..] Agora começou. || No. Now it has begun.
+S | Então temos um universo inteiro para explorar. || Then we have a whole universe to explore.
+K | E provavelmente destruir. || And probably destroy.
+
+# 36
+L | Está crescendo rápido demais. || It's growing too fast.
+K | O mundo está tentando se reconstruir. || The world is trying to rebuild itself.
+T | Está tentando se descobrir. || It's trying to discover itself.
+S | Aqui repousa aquilo que não deveria ter sido criado. || Here rests that which should not have been created.
+K | Parece promissor. || Sounds promising.
+T | Você precisa parar de dizer isso. || You need to stop saying that.
+
+# 37
+T | Você não é meu futuro. || You are not my future.
+@O Thornox Coroado (The Crowned Thornox) | Sou aquilo que acontece quando você não consegue salvá-lo. || I am what happens when you fail to save him.
+E | A coroa permite que ele escolha o que deve existir. || The crown lets him choose what may exist.
+T | Não tente vencê-lo sozinho. || Don't try to beat him alone.
+K | Não vou. || I won't.
+
+# 38
+@O Último Rei (The Last King) | Foi com ela que você matou o Primeiro Rei. || That is the blade you killed the First King with.
+K | Você fala demais. || You talk too much.
+@O Último Rei (The Last King) | Você é a única variável que nenhum Rei conseguiu controlar. || You are the only variable no King could ever control.
+K | Mais uma vez. || One more time.
+T | Com prazer. || With pleasure.
+
+# 39
+T | Eles estão chegando. || They're coming.
+K | Quantos? || How many?
+T | Não conseguimos contar. || We can't count them.
+K | Então não precisamos. [..] Só precisamos saber onde eles vão morrer. || Then we don't need to. We only need to know where they will die.
+@O Rei das Asas (The King of Wings) | Você ainda não entendeu o que está defendendo. || You still don't understand what you are defending.
+
+# 40
+T | Eu não tenho outro irmão. || I don't have another brother.
+@A Rainha da Memória (The Queen of Memory) | Teve. || You did.
+E | Eu não quero isso. || I don't want this.
+K | Você não escolheu nascer. [..] Nós também não. || You didn't choose to be born. Neither did we.
+K | Não deixe que nos separem! || Don't let them split us up!
+T | Entendi! || Got it!
+
+# 41
+T | Onde estamos? || Where are we?
+E | Em casa. || Home.
+K | Não gosto daqui. || I don't like it here.
+E | É porque vocês se lembram. || That's because you remember.
+@O Primeiro Rei (The First King) | Chegou a hora de terminar o que começamos. || It is time to finish what we started.
+
+# 42
+T | Então o que somos? || Then what are we?
+K | Irmãos. || Brothers.
+T | Apenas isso? || Just that?
+K | Somos escolhas diferentes da mesma Essência. || We are different choices of the same Essence.
+K | Esse é meu. || This one is mine.
+
+# 43
+@Caos (Chaos) | A Essência cria possibilidades. Eu sou o que acontece quando todas elas acontecem ao mesmo tempo. || The Essence creates possibilities. I am what happens when all of them happen at once.
+@Caos (Chaos) | Você ainda está tentando lutar contra uma coisa. || You are still trying to fight one thing.
+K | E o que você é? || And what are you?
+@Caos (Chaos) | Todas as coisas. || All things.
+T | Então vamos testar. || Then let's put that to the test.
+
+# 44
+K | Não consigo sentir a Essência. || I can't feel the Essence.
+E | Porque ela não existe aqui. || Because it doesn't exist here.
+@Habitante (Dweller) | Vocês não deveriam estar aqui. || You shouldn't be here.
+K | Habitante de onde? || A dweller of where?
+@Habitante (Dweller) | Da cidade. || Of the city.
+K | Onde? || Where?
+@Habitante (Dweller) | Vocês ainda não conseguem vê-la. || You can't see it yet.
+
+# 45
+T | Você não é nosso pai. || You are not our father.
+L | Eles não param! || They won't stop!
+K | Então parem de tentar matar! || Then stop trying to kill them!
+K | Eles não querem nos destruir. || They don't want to destroy us.
+T | Então o que querem? || Then what do they want?
+K | Voltar para casa. || To go home.
+
+# 46
+T | Você sempre fica acordado quando está com medo. || You always stay awake when you're afraid.
+K | Você está ficando irritante. || You're getting annoying.
+T | Aprendi com você. || I learned from you.
+@O Primeiro Irmão (The First Brother) | VOCÊ CARREGA AQUILO QUE ME PERTENCE. || YOU CARRY WHAT BELONGS TO ME.
+K | Venha buscar. || Come and get it.
+
+# 47
+T | Não vou deixar você sozinho. || I won't leave you alone.
+K | Você não vai. [..] Vai cuidar deles. || You're not. You'll look after them.
+T | Volte. || Come back.
+K | Pretendo. || I intend to.
+@O Primeiro Irmão (The First Brother) | Nunca tive permissão para crescer. || I was never allowed to grow up.
+K | E o que você se tornaria? || And what would you become?
+@O Primeiro Irmão (The First Brother) | Livre. || Free.
+
+# 48
+T | Quem é você? || Who are you?
+O | Você também demorou. || You took your time, too.
+T | Nós nunca estivemos aqui. || We have never been here.
+O | Estiveram. || You have.
+K | Todos têm um nome. || Everyone has a name.
+O | Então escolha um para mim. || Then choose one for me.
+
+# 49
+A | Não podemos vencer isso. || We can't beat this.
+K | Então não vamos vencer. [..] Vamos sobreviver. || Then we won't beat it. We'll survive it.
+T | Finalmente uma estratégia que combina com você. || Finally, a strategy that suits you.
+@O Primeiro dos Antigos (The First of the Ancients) | VOCÊS NÃO PODEM ME DERROTAR. || YOU CANNOT DEFEAT ME.
+K | Não precisamos. || We don't need to.
+@O Primeiro dos Antigos (The First of the Ancients) | ENTÃO O QUE FARÃO? || THEN WHAT WILL YOU DO?
+
+# 50
+@Uma Criança (A Child) | Você é o monstro? || Are you the monster?
+K | Depende de quem está contando a história. || Depends on who is telling the story.
+@Uma Criança (A Child) | Monstros não ficam cansados. || Monsters don't get tired.
+L | Eu não vou. || I'm not going.
+L | Quando vocês esquecerem o caminho de casa, eu vou estar no fim dele. || When you forget the way home, I'll be at the end of it.
+T | Você continua mentindo mal. || You're still a bad liar.
+L | E você continua chorando fácil. || And you still cry easily.
+
+# 51
+T | A estátua se mexeu. || The statue moved.
+E | Não é uma estátua. || It's not a statue.
+@A Velha (The Old Woman) | Você voltou. || You came back.
+K | Eu nunca estive aqui. || I have never been here.
+@A Velha (The Old Woman) | Este você, não. [..] Mas aquele que vive dentro de você esteve. || Not this you. But the one who lives inside you has.
+
+# 52
+M | Se você atravessar aquela porta, talvez não consiga voltar. || If you go through that door, you may not be able to come back.
+K | Então não temos escolha. || Then we have no choice.
+E | Temos. [..] Podemos escolher não fugir. || We do. We can choose not to run.
+T | Essa eu gostei. || I like that one.
+
+# 53
+K | Quantas vezes eu morri? || How many times have I died?
+@O Rei do Último Mundo (The King of the Last World) | Mais do que consegue imaginar. || More than you can imagine.
+K | E ele? || And him?
+@O Rei do Último Mundo (The King of the Last World) | Thornox morreu primeiro. || Thornox died first.
+T | Eu não me lembro. || I don't remember.
+@O Rei do Último Mundo (The King of the Last World) | Nenhum de vocês deveria lembrar. || None of you should remember.
+
+# 54
+K | Então nada disso foi real? || So none of it was real?
+O | Foi. [..] Tudo. || It was. All of it.
+@O Pai de Armadura Branca (The Father in White Armor) | Você está escolhendo o caos. || You are choosing chaos.
+K | Estou escolhendo a liberdade. || I am choosing freedom.
+@O Pai de Armadura Branca (The Father in White Armor) | Você não pode vencer. || You cannot win.
+
+# 55
+O | Ela não está morrendo. [..] Está terminando. || It isn't dying. It is ending.
+T | Você faria de novo? || Would you do it again?
+O | Não sei. || I don't know.
+T | Essa foi uma resposta honesta. || That was an honest answer.
+E | Para onde ela vai? || Where does it lead?
+K | Não sei. || I don't know.
+
+# 56
+T | Tive um sonho. || I had a dream.
+E | Vocês precisam ir embora. || You need to leave.
+E | Ninguém aqui tem sombra. || No one here has a shadow.
+K | Eu não gosto disso. || I don't like this.
+T | Finalmente concordamos em alguma coisa. || Finally, we agree on something.
+
+# 57
+K | Feche esse livro. || Close that book.
+K | Não estou dando uma ordem. [..] Estou avisando. || It's not an order. It's a warning.
+@O Primeiro Leitor (The First Reader) | Vocês ainda acreditam que estão juntos por escolha. || You still believe you are together by choice.
+T | Estamos. || We are.
+@O Primeiro Leitor (The First Reader) | Então vamos descobrir. || Then let us find out.
+
+# 58
+K | É real. || It's real.
+T | Parece que sim. || Looks like it.
+K | Não sei o que fazer quando ninguém está tentando me matar. || I don't know what to do when no one is trying to kill me.
+T | Podemos começar com comida. || We could start with food.
+@Guarda (Guard) | De onde? || Where from?
+K | De muito longe. || From very far away.
+@Guarda (Guard) | Essa resposta costuma significar problemas. || That answer usually means trouble.
+
+# 59
+K | Quem é você? || Who are you?
+@O Primeiro Silêncio (The First Silence) | A primeira coisa que existiu antes da primeira coisa. || The first thing that existed before the first thing.
+K | E se eles não quiserem? || And if they don't want it?
+@O Primeiro Silêncio (The First Silence) | Eles não terão escolha. || They will have no choice.
+K | Então teremos um problema. || Then we have a problem.
+
+# 60
+T | Ela está mais alta. || It's getting louder.
+K | Quem? || What is?
+T | A voz. || The voice.
+T | Se eu me perder, você vai ter que entrar no meu destino para me buscar. || If I get lost, you'll have to enter my destiny to bring me back.
+K | Então eu entro. || Then I'll go in.
+T | Não é tão simples. || It's not that simple.
+K | Nunca é. || It never is.
+
+# 61
+K | Eu vou com você. || I'm going with you.
+T | Dessa vez, não. || Not this time.
+@O Bibliotecário (The Librarian) | Se entrar agora, vai alterar a história. || If you go in now, you will change the story.
+K | E se eu não entrar? || And if I don't?
+@O Bibliotecário (The Librarian) | Também. || You will, too.
+T | Confia em mim. || Trust me.
+K | Volte. || Come back.
+
+# 62
+K | Isso não deveria ser possível. || That shouldn't be possible.
+T | Você realmente mudou. || You really have changed.
+K | Não vou deixar ninguém para trás. || I'm not leaving anyone behind.
+@Uma Voz (A Voice) | Então ninguém passará. || Then no one shall pass.
+K | Então ficamos todos. || Then we all stay.
+
+# 63
+T | Então vamos desaparecer. || Then we are going to disappear.
+K | Não vou deixar você decidir o seu sozinho. || I won't let you decide yours alone.
+T | Você é impossível. || You're impossible.
+K | Aprendi com você. || I learned from you.
+
+# 64
+K | THORNOX! || THORNOX!
+@A Fonte (The Source) | Ele não consegue ouvir você. || He can't hear you.
+@A Fonte (The Source) | Ele está onde sempre esteve. || He is where he has always been.
+K | Onde? || Where?
+@A Fonte (The Source) | Entre duas escolhas. || Between two choices.
+K | Então eu vou. || Then I'm going.
+
+# 65
+K | Você está com medo? || Are you afraid?
+T | Estou. || I am.
+K | Eu também. || So am I.
+M | Volte. || Come back.
+K | Eu vou. || I will.
+M | Os dois. || Both of you.
+
+# 66
+T | Não responda. || Don't answer.
+T | É uma armadilha. || It's a trap.
+@O Primeiro Leitor (The First Reader) | Vocês não sabem o que estão fazendo. || You don't know what you are doing.
+K | Pela primeira vez [,] isso é exatamente o que queremos. || For the first time, that is exactly what we want.
+
+# 67
+E | O mundo não tem nome. || The world has no name.
+K | Então como chamam o lugar onde vivem? || Then what do they call the place where they live?
+E | Casa. || Home.
+K | Talvez seja suficiente. || Maybe that's enough.
+K | Você esperava uma vida tranquila? || Were you hoping for a quiet life?
+T | Na verdade, sim. || Actually, yes.
+K | Então escolheu o irmão errado. || Then you picked the wrong brother.
+
+# 68
+T | Alguém está nos seguindo. || Someone is following us.
+@Liora (Liora) | Eu precisava encontrar vocês. || I needed to find you.
+K | E a estrela vermelha? || And the red star?
+K | Uma possibilidade? || A possibility?
+@Liora (Liora) | Não. [..] Uma pessoa. || No. A person.
+@Liora (Liora) | Ela acordou. || It woke up.
+
+# 69
+@O Outro Thornox (The Other Thornox) | Então você é o irmão que escolheu viver. || So you are the brother who chose to live.
+@O Outro Thornox (The Other Thornox) | Quero que você seja eu. || I want you to be me.
+@Aveline (Aveline) | Não deixem que eles se toquem! || Don't let them touch!
+T | Dessa vez, eu vou. || This time, I'm the one who goes.
+
+# 70
+@Aveline (Aveline) | Eu sinto muito. || I'm sorry.
+T | Escreve. || Write.
+K | O quê? || What?
+T | Não sei. || I don't know.
+K | Ótimo. [..] Então será nosso. || Great. Then it will be ours.
+
+# 71
+@A Senhora (The Lady) | Vocês chegaram. || You have arrived.
+K | Onde você quer que seja? || Where do you want it to be?
+T | Aqui. || Here.
+E | Achou mesmo que eu deixaria vocês irem sozinhos? || Did you really think I'd let you go alone?
+O | Nós também. || Same here.
+
+# 72
+@O Primeiro Silêncio (The First Silence) | Eu fui a escolha que vocês recusaram. || I was the choice you refused.
+T | A vida inteira você tentou me proteger. || You spent your whole life trying to protect me.
+T | Agora eu preciso proteger você. || Now I need to protect you.
+T | Confia em mim. || Trust me.
+
+# 73
+E | Se escrevermos, voltamos a ter um destino. || If we write it, we'll have a destiny again.
+K | Então finalmente temos uma escolha que não precisa ser feita. || Then at last we have a choice that doesn't need to be made.
+@Liora (Liora) | Está acabando! || It's running out!
+K | O quê? || What is?
+@Liora (Liora) | As possibilidades. || The possibilities.
+
+# 74
+@Liora (Liora) | O último inimigo. || The last enemy.
+@O Último Inimigo (The Last Enemy) | Eu não sou inimigo. || I am no enemy.
+K | Então o que você é? || Then what are you?
+@O Último Inimigo (The Last Enemy) | O que sobra quando uma história perde todos os personagens. || What remains when a story loses all its characters.
+T | O que você quer? || What do you want?
+@O Último Inimigo (The Last Enemy) | Nada. || Nothing.
+
+# 75
+@Azul (Azul) | Eu escolhi um mundo. || I chose a world.
+T | Quando eu era pequeno, plantei uma árvore. [..] Ela morreu na primeira semana. || When I was little, I planted a tree. It died in the first week.
+@Azul (Azul) | Essa história não ajudou nada. || That story didn't help at all.
+@Azul (Azul) | E se eu plantar errado? || What if I plant it wrong?
+T | Então planta outra. || Then plant another.
+
+# 76
+T | Você está pensando demais. || You're thinking too much.
+K | Vamos caminhar? || Shall we walk?
+T | Para onde? || Where to?
+K | Não sei. || I don't know.
+T | Finalmente uma resposta de que eu gosto. || Finally, an answer I like.
