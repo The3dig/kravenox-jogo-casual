@@ -72,3 +72,8 @@ $PY evolucoes3d.py --forma=9 --saida=/tmp/k/9 --vistas=lado,costas --w=1280 --am
 - O tampo da laje ocupa 239 dos 320 pontos; o miolo rebaixado é calmo, para o desenho do poder aparecer.
 - Depois de mudar qualquer arte: importar no Godot, `python3 ../ajustar_imports.py` e importar de novo.
 
+## Monstros leves para o MMO (24/12/2026)
+
+`PY=python ./leves.sh PASTA` faz os nove monstros comuns com 2.500 triângulos e texturas de 512, sem relevo
+(`criatura_glb.py --tri= --textura= --relevo=0`). `kit_criaturas.copia` vira cada um para +Z e
+`leves_escala.py COMPLETAS LEVES` deixa o corpo do mesmo tamanho. Ficam em `kit-kravenox/criaturas/leves`.

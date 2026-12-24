@@ -6,7 +6,7 @@ var i := -1
 var esp := 0
 var t := 0.0
 var alvo := Vector2.ZERO
-var cenas := ["batalha", "furia", "chefe", "horda", "colosso", "cacada", "refugio", "kravenox", "duelo", "historia", "mundos"]
+var cenas := ["batalha", "furia", "irmaos", "chefe", "horda", "colosso", "cacada", "refugio", "kravenox", "duelo", "historia", "mundos"]
 func arg(nome: String, padrao: String) -> String:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--" + nome + "="):
@@ -38,6 +38,10 @@ func base() -> void:
 	for n in j.NOVIDADES:
 		nov[n["id"]] = true
 	j.prog["novidades"] = nov
+	j.prog["irmaos_ini"] = true   # 24/12: cada foto de luta leva um irmão, na forma final
+	j.prog["irmaos_aviso"] = []
+	j.prog["irmaos"] = {"thornox": {"f": 10, "m": 1, "v": 50}, "lyra": {"f": 10, "m": 1, "v": 50}, "seraphyne": {"f": 10, "m": 1, "v": 50}}
+	j.prog["irmao"] = "lyra"
 	for m in j.MELHORIAS:
 		j.prog["melhorias"][m["id"]] = int(m["max"]) * 2 / 3
 	j.prog["modo_nv"] = {"horda": 6, "cacada": 4, "colosso": 3, "refugio": 5}
@@ -195,6 +199,7 @@ func _process(_d: float) -> bool:
 		return false
 	j.set_process(true)
 	base()
+	j.prog["irmao"] = {"furia": "thornox", "chefe": "seraphyne"}.get(cenas[i], "lyra")
 	match cenas[i]:
 		"batalha": luta(60, 9.0, 60 * 31, 3)
 		"furia": luta(int(arg("capf", "68")), float(arg("segf", "6.0")), 68 * 31, 3, true)
@@ -212,6 +217,9 @@ func _process(_d: float) -> bool:
 		"colosso": modo("colosso", 17.0, 7)
 		"cacada": modo("cacada", 90.0, 9)
 		"refugio": modo("refugio", 50.0, 11)
+		"irmaos":
+			j.irmao_sel = "lyra"
+			j.ir_para("irmaos")
 		"kravenox": j.ir_para("kravenox")
 		"mundos": j.ir_para("mundos")
 		"historia":

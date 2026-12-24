@@ -34,7 +34,7 @@ Festa de fim de ano: presente do dia em dobro e a skin Kravenox Natalino até 6 
 roguelite,offline,vilão,estratégia,defesa,torre,horda,monstro,combo,fusão,deckbuilder,chefe,ação
 ```
 
-**Descrição completa (as duas, até 4000) · 1452 letras**
+**Descrição completa (as duas, até 4000) · 1586 letras**
 
 ```
 Você não enfrenta o vilão. Você é o vilão.
@@ -49,7 +49,8 @@ COMO SE JOGA
 • Encheu a Fúria? Solte e veja a tela tremer.
 
 O QUE TEM NO JOGO
-• 19 mundos e 76 capítulos. Cada mundo abre com uma página do livro do Kravenox.
+• 19 mundos e 76 capítulos, cada mundo com o seu caminho, o seu clima e uma página do livro do Kravenox.
+• Os irmãos lutam ao seu lado: Thornox, Lyra e Seraphyne, cada um com um poder, dez formas e um mapa só dele.
 • Chefes de verdade: o Rei do Vazio, o Primeiro Devorador, a Coisa que Dormia.
 • Modo Pesadelo: os capítulos de volta, bem mais difíceis.
 • Melhorias, formas novas e uma Maestria que não tem fim.
@@ -100,7 +101,7 @@ Holiday event: double daily gifts and the Christmas Kravenox skin until January 
 roguelite,offline,villain,strategy,tower,defense,horde,monster,combo,merge,deckbuilder,boss,action
 ```
 
-**Descrição completa (as duas, até 4000) · 1473 letras**
+**Descrição completa (as duas, até 4000) · 1609 letras**
 
 ```
 You don't fight the villain. You are the villain.
@@ -115,7 +116,8 @@ HOW TO PLAY
 • Is the Fury full? Unleash it and feel the screen shake.
 
 WHAT'S IN THE GAME
-• 19 worlds and 76 chapters. Every world opens with a page from the Kravenox book.
+• 19 worlds and 76 chapters, each world with its own path, weather and a page from the Kravenox book.
+• The siblings fight by your side: Thornox, Lyra and Seraphyne, each with a power, ten forms and a map of their own.
 • Real bosses: the King of the Void, the First Devourer, the Thing That Slept.
 • Nightmare mode: the chapters again, much harder.
 • Upgrades, new forms and a Mastery that never ends.

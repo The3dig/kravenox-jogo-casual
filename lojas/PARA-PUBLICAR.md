@@ -10,7 +10,7 @@ As lojas mudam as regras: conferir de novo na hora de enviar.
 | App de Android, feito para o Android 16 (API 36), que o Google exige | montado sozinho a cada mudança: [Releases · App de Android](https://github.com/The3dig/kravenox-jogo-casual/releases/tag/app-android) |
 | App de iPhone, feito com o Xcode 26 (SDK do iOS 26), que a Apple exige | [Releases · App de iPhone](https://github.com/The3dig/kravenox-jogo-casual/releases/tag/app-iphone) |
 | Nome, descrições e palavras-chave, em português e inglês | `lojas/textos.md` |
-| 8 imagens por idioma para cada loja (9 na Apple, que aceita até 10), capa e ícones | `lojas/imagens/` |
+| 8 imagens por idioma para cada loja (10 na Apple, o máximo que ela aceita), capa e ícones (refeitas em 24/12/2026; as antigas em `versoes-antigas/lojas-2026-12-23`) | `lojas/imagens/` |
 | Política de privacidade | https://the3dig.github.io/kravenox-jogar/privacidade.html (inglês: `privacy.html`) |
 | Vídeo de divulgação de 32 segundos, em português e inglês | entregue ao Rone na conversa; para refazer, `godot/ferramentas/loja/` (`video.sh`, `legendas.js`, `monta-video.sh`) |
 | Página para excluir a conta (o Google exige uma na internet) | https://the3dig.github.io/kravenox-jogar/excluir-conta.html |
