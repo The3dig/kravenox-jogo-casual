@@ -76,6 +76,15 @@ $PY evolucoes3d.py --forma=9 --saida=/tmp/k/9 --vistas=lado,costas --w=1280 --am
 - O tampo da laje ocupa 239 dos 320 pontos; o miolo rebaixado é calmo, para o desenho do poder aparecer.
 - Depois de mudar qualquer arte: importar no Godot, `python3 ../ajustar_imports.py` e importar de novo.
 
+## Os símbolos dos poderes e os golpes (24/12/2026)
+
+- `icones.py --qual=garras --saida=PASTA`: um símbolo em 3D (garras, espinhos, raio, esmagamento, rasgo, cristal, passo,
+  corrida, escudo, fonte). `icones_acabamento.py PASTA ../../assets/ui` põe o contorno, a sombra e o tamanho final.
+- `icones.py --qual=fx_espinho --w=480 --h=156` e `--qual=fx_pedra0` (a 2) fazem o espinho que voa e as pedras;
+  `golpes_arte.py PASTA ../../assets/ui` monta esses dois e desenha a rachadura, a onda e a meia-lua do Rasgo.
+- Um símbolo tem de ser lido com 50 pontos de tela, em piso claro e escuro: testar pequeno antes de gostar dele grande.
+- Os símbolos antigos estão em `antes/icones/`.
+
 ## Monstros leves para o MMO (24/12/2026)
 
 `PY=python ./completas.sh PASTA` refaz as 18 criaturas completas (uns 10 mil triângulos), e `./leves.sh PASTA` faz os

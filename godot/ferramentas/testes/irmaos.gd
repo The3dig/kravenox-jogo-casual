@@ -149,6 +149,33 @@ func _initialize() -> void:
 		ve("save estragado não quebra", f >= 1 and f <= 10 and j.conta_irmao("lyra", "v") >= 1, lixo)
 	for lixo in [{"irmao": 5}, {"irmao": "ninguem"}, {"irmaos_aviso": "a"}, {"irmaos_dia": 3}, {"irmaos_ini": "sim"}]:
 		zera(40); j.prog.merge(lixo, true); j.consertar_save(j.prog); ve("chave estragada", j.irmao_atual() is Dictionary and j.prog.get("irmaos_aviso", []) is Array, lixo)
+	# ---- o irmão anda em cima da trilha, do outro lado do Kravenox (24/12, pedido do Rone: "sai muito da trilha")
+	var piores := []
+	for cap in range(1, 77, 4) + ["thornox", "lyra", "seraphyne", "erya", "mae"]:
+		zera(60); j.prog["irmaos_ini"] = true; j.prog["irmaos_ini2"] = true; j.prog["irmao"] = "lyra"
+		if cap is String: j.comecar_irmaos(cap)
+		else: j.comecar_capitulo(cap)
+		luta(); j.fila = ["larva"]; j.monstros = []; var fora := 0.0; var perto := 1e9; var passo_max := 0.0; var chegou := false
+		for q in 60 * 24:
+			j.hp = j.hp_max; j.fila = ["larva"]; j.t_spawn = 99.0; var ant: Vector2 = j.irmao_p; j.atualizar(1.0 / 60.0)
+			if j.irmao_no_anel and j.k_no_anel:
+				chegou = true; var menor := 1e9
+				for r in j.ROTA.size(): menor = minf(menor, Geometry2D.get_closest_point_to_segment(j.irmao_p, j.ponto_da_rota(r), j.ponto_da_rota((r + 1) % j.ROTA.size()) if r + 1 < j.ROTA.size() else j.ponto_da_rota(0)).distance_to(j.irmao_p))
+				fora = maxf(fora, menor); passo_max = maxf(passo_max, j.irmao_p.distance_to(ant))
+				if q > 60 * 6: perto = minf(perto, j.irmao_p.distance_to(j.k_vis))
+		piores.append([cap, int(perto), int(j.PASSO_GRADE)]); ve("anda na trilha: " + str(cap), chegou and fora < 0.6, fora); ve("sem saltos: " + str(cap), passo_max < 12.0, passo_max); ve("não encosta no Kravenox: " + str(cap), perto > j.PASSO_GRADE * 1.3, [perto, j.PASSO_GRADE])
+	print("IRMAOS menor distância em cada mapa: ", piores)
+	# e vale para todos eles, da primeira à última forma (24/12, o Rone: "todos os personagens novos vão estar seguindo dessa forma")
+	for h in j.IRMAOS:
+		for f in [1, 8, 10]:
+			zera(60); j.prog["irmaos_ini"] = true; j.prog["irmaos_ini2"] = true; j.prog["irmao"] = h["id"]; j.prog["irmaos"] = {h["id"]: {"f": f}}; j.comecar_capitulo(30); luta(); j.monstros = []; var fora := 0.0; var perto := 1e9; var andou := 0.0; var na_trilha := 0
+			for q in 60 * 14:
+				j.hp = j.hp_max; j.fila = ["larva"]; j.t_spawn = 99.0; var ant: Vector2 = j.irmao_p; j.atualizar(1.0 / 60.0)
+				if not (j.irmao_no_anel and j.k_no_anel): continue
+				na_trilha += 1; andou += j.irmao_p.distance_to(ant); var menor := 1e9
+				for r in j.ROTA.size(): menor = minf(menor, Geometry2D.get_closest_point_to_segment(j.irmao_p, j.ponto_da_rota(r), j.ponto_da_rota((r + 1) % j.ROTA.size())).distance_to(j.irmao_p))
+				fora = maxf(fora, menor); if q > 60 * 6: perto = minf(perto, j.irmao_p.distance_to(j.k_vis))
+			ve("%s, forma %d: anda na trilha, do outro lado" % [h["id"], f], na_trilha > 300 and fora < 0.6 and andou > 600.0 and perto > j.PASSO_GRADE * 1.3, [na_trilha, fora, andou, perto])
 	# ---- as imagens da Família entram aos poucos nos menus, e a tela abre sem carregar nada na hora
 	zera(60); j.prog["irmaos_ini"] = true; j.prog["irmaos_ini2"] = true; j.tex_irmaos.clear(); j.familia_pronta = ""; j.ir_para("inicio"); j.popup = {}; j.t_tela = 5.0; j.irmao_sel = "erya"
 	var voltas := 0

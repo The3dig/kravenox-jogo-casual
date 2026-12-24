@@ -1187,3 +1187,30 @@ era horrível, vou pedir pra aproveitar essa evolução no mmo".
 - **Era:** a faixa de aviso no alto da luta encolhia a letra até caber numa linha só. A regra d'As Mil Portas ficava
   de ponta a ponta e pequena demais para ler no celular.
 - **Passou a ser:** frase comprida quebra em duas linhas do mesmo tamanho. Vale para todos os avisos do jogo.
+
+## 2026-12-24: quem acompanha o Kravenox anda na trilha, do outro lado (versão 2026-12-24d)
+
+- **Era:** um "elástico" puxava o irmão até um ponto ao lado do Kravenox. Ele deslizava por cima dos vãos, cortava as
+  quinas na diagonal e trocava de lado quando o Kravenox virava.
+- **Passou a ser:** ele pisa nos mesmos quadros, com passos de verdade (quem já tem asas vai planando), mas do outro
+  lado da volta. Quando a onda começa, cada um sai do meio para um lado; quando acaba, os dois voltam. Nas 24 trilhas
+  ele fica sempre em cima do caminho e nunca a menos de um quadro e meio do Kravenox (está nos testes).
+- **Por quê:** o Rone mandou um vídeo: "a movimentação de quem está seguindo o Kravenox meia ruim, sai muito da
+  trilha" e "podia ele fazer um outro caminho?".
+- **No livro também é assim:** "Thornox pela frente, Kravenox pelas sombras" (Livro I, cap. 7).
+- A ajuda da Lyra, da Erya e da Mãe chega ao Kravenox por um fio de luz, já que elas agora estão longe dele. Nada mudou
+  na força dos poderes.
+- A frase "Fique perto de mim, irmão" não combinava mais e deu lugar a "Então eu vou com você" (Livro I, cap. 24).
+
+## 2026-12-24: símbolos dos poderes em 3D e golpes com arte própria (versão 2026-12-24d)
+
+- **Era:** dez símbolos planos. O do Esmagamento parecia um relógio de pedra, e o dos Espinhos, uma bolinha. Na luta, os
+  Espinhos e o Rasgo atiravam bolinhas escuras, e o Esmagamento era um aro fino.
+- **Passou a ser:** os dez símbolos esculpidos em 3D, com a mesma forma e a mesma cor de antes, para ninguém ter de
+  reaprender. O do Esmagamento é o chão se abrindo dentro de um círculo. Na luta, os espinhos brotam em volta dele e
+  saem voando, o chão racha e a onda vai **até o limite exato da área do golpe**, e o Rasgo é uma meia-lua que corta.
+  Vale também para a Horda e o Duelo.
+- **Por quê:** o Rone: "o símbolo do ataque em área acho ele meio feio e não sugere o ataque em área, e o ataque dos
+  espinhos acho ele muito zuado".
+- **Dano, alcance e quantidade não mudaram**, só o desenho.
+- Os símbolos antigos estão em `godot/ferramentas/esculpir/antes/icones/`.

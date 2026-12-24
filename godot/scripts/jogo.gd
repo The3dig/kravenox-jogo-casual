@@ -20,7 +20,7 @@ var OX := 57.0
 var OY := 200.0
 var LOJA_Y := 600.0      # onde começa o painel da loja: ALT - 220
 const NIVEL_MAX := 5
-const VERSAO := "2026-12-24c"   # aparece em Ajustes: diz qual versão está no aparelho
+const VERSAO := "2026-12-24d"   # aparece em Ajustes: diz qual versão está no aparelho
 const FASES := 4             # ondas por capítulo; a 4ª tem chefe
 const DANO_MONSTROS := 1.12
 const ABISMO_VIDA := 2.05   # 14/11: o Abismo estava fácil (ficou fora do reforço dos capítulos)
@@ -1716,10 +1716,14 @@ func ret_quadro(i: int) -> Rect2:
 
 
 func pos_kravenox() -> Vector2:
-	var a := int(k_pos) % ROTA.size()
+	return ponto_da_rota(k_pos)
+
+
+# Onde fica, na tela, um ponto da trilha (3.5 = no meio do caminho entre o 4º e o 5º quadro).
+func ponto_da_rota(p: float) -> Vector2:
+	var a := int(p) % ROTA.size()
 	var b := (a + 1) % ROTA.size()
-	var f := k_pos - floorf(k_pos)
-	return centro_quadro(ROTA[a]).lerp(centro_quadro(ROTA[b]), f) + Vector2(0, -18)
+	return centro_quadro(ROTA[a]).lerp(centro_quadro(ROTA[b]), p - floorf(p)) + Vector2(0, -18)
 
 
 func cruzamento(i: int) -> bool:
@@ -2144,9 +2148,10 @@ func ativar(i: int, repete := false) -> void:
 		"espinhos":
 			som("corte")
 			var n := 24 if lend else 8 + (nv - 1) * 2
+			efeitos.append({"t": "espinheiro", "p": k + Vector2(0, -4), "vida": 0.34, "max": 0.34})
 			for j in n:
 				var a := float(j) / n * TAU
-				tiros.append({"p": k, "v": Vector2.from_angle(a) * 330, "dano": 9 * mult, "fura": 2 if lend else 0,
+				tiros.append({"tipo": "espinho", "p": k + Vector2.from_angle(a) * 14.0, "v": Vector2.from_angle(a) * 330, "dano": 9 * mult, "fura": 2 if lend else 0,
 					"vida": 1.0, "cor": Color8(30, 30, 40), "r": 5.0, "acertos": [], "golpe": golpe.duplicate()})
 			if lend:
 				escudo = minf(80.0, escudo + 6)
@@ -2172,7 +2177,7 @@ func ativar(i: int, repete := false) -> void:
 		"esmagamento":
 			som("esmagamento")
 			var r := 900.0 if lend else 150.0 + nv * 12
-			anel(k + Vector2(0, 18), 20, minf(r, 420.0), 0.35, Color8(200, 150, 90))
+			esmagar_chao(k + Vector2(0, 18), minf(r, 420.0))
 			tremer(0.35 if lend else 0.2, 30)
 			for m in monstros:
 				if m["pos"].distance_to(k) < r:
@@ -2190,7 +2195,7 @@ func ativar(i: int, repete := false) -> void:
 				desvios = [-0.2, 0.2]
 			var d_r := 24 * mult * (1.5 if lend else 1.0) * (1.2 if "Fenda Elétrica" in sins else 1.0)
 			for d in desvios:
-				tiros.append({"p": k, "v": Vector2.from_angle(a + d) * 480, "dano": d_r, "fura": 99,
+				tiros.append({"tipo": "rasgo", "p": k, "v": Vector2.from_angle(a + d) * 480, "dano": d_r, "fura": 99,
 					"vida": 1.4, "cor": Color8(220, 30, 90), "r": 12.0 if "Fenda Elétrica" in sins else 9.0, "acertos": [], "golpe": golpe.duplicate()})
 		"cristal":
 			var cura := 4 + 3 * nv
@@ -2685,7 +2690,7 @@ func andar_no_anel(dt: float) -> void:
 		dobrar_poder(ROTA[atual])
 		if k_rastro and k_rapido > 0:
 			for j in 4:
-				tiros.append({"p": pos_kravenox(), "v": Vector2.from_angle(j * TAU / 4 + PI / 4) * 300, "dano": 9 * mult_dano(),
+				tiros.append({"tipo": "espinho", "p": pos_kravenox(), "v": Vector2.from_angle(j * TAU / 4 + PI / 4) * 300, "dano": 9 * mult_dano(),
 					"fura": 0, "vida": 0.8, "cor": Color8(30, 30, 40), "r": 5.0, "acertos": [], "golpe": {}})
 
 	k_vis = pos_kravenox()
@@ -2709,6 +2714,8 @@ func atualizar(dt: float) -> void:
 		e["vida"] -= dt
 		if e["t"] == "part":
 			e["p"] += e["v"] * dt
+		elif e["t"] == "pedra":
+			mover_pedra(e, dt)
 		if e["vida"] > 0:
 			vivos.append(e)
 	efeitos = vivos
@@ -4428,6 +4435,7 @@ func desenhar_sentido() -> void:
 func desenhar_mundo() -> void:
 	var k := k_vis
 	var itens := []
+	desenhar_efeitos_chao()
 	for m in monstros:
 		itens.append([m["pos"].y, m])
 	itens.append([k.y, null])
@@ -4451,14 +4459,93 @@ func desenhar_mundo() -> void:
 	desenhar_fala_irmao()
 
 
+# 24/12: os golpes com arte própria (ferramentas/esculpir/golpes_arte.py). Antes os espinhos e o rasgo eram bolinhas, e o
+# esmagamento, um aro fino. O Rone achou "muito zuado", e o golpe em área "não sugere o ataque em área".
+func esmagar_chao(p: Vector2, r: float) -> void:
+	efeitos.append({"t": "cratera", "p": p, "r": r, "g": randf() * TAU, "vida": 0.85, "max": 0.85})
+	for j in (14 if r > 210.0 else 9):
+		var a := randf() * TAU
+		efeitos.append({"t": "pedra", "p": p + Vector2(cos(a), sin(a) * 0.6) * randf_range(10, 30), "v": Vector2(cos(a) * randf_range(50, 190), -randf_range(170, 360)), "k": j % 3,
+			"g": randf() * TAU, "vg": randf_range(-9.0, 9.0), "tam": randf_range(13, 25), "chao": p.y + sin(a) * 44.0, "vida": 0.9})
+
+
+func mover_pedra(e: Dictionary, dt: float) -> void:
+	e["v"].y += 980.0 * dt
+	e["p"] += e["v"] * dt
+	e["g"] += e["vg"] * dt
+	if e["p"].y > e["chao"] and e["v"].y > 0:
+		e["p"].y = e["chao"]
+		e["v"] = Vector2(e["v"].x * 0.45, e["v"].y * -0.28)
+		e["vg"] *= 0.4
+
+
+# O que fica no chão, por baixo dos personagens.
+func desenhar_efeitos_chao() -> void:
+	for e in efeitos:
+		if e["t"] != "cratera":
+			continue
+		var f: float = 1.0 - clampf(e["vida"] / e["max"], 0, 1)
+		var r: float = e["r"]
+		var abre := 1.0 - pow(1.0 - minf(1.0, f * 5.0), 3.0)
+		brilho_suave(e["p"], r * 1.1 * abre, Color8(255, 116, 30), 1.2 * (1.0 - f))
+		var lado := r * 1.8 * (0.55 + 0.45 * abre)
+		girar(e["p"], e["g"])
+		draw_texture_rect(ui("fx_rachadura"), Rect2(-lado / 2, -lado / 2, lado, lado), false, Color(1, 1, 1, clampf((1.0 - f) * 1.7, 0, 1)))
+		soltar_giro()
+		# a onda anda até o limite exato da área do golpe
+		var ondaf := minf(1.0, f * 1.8)
+		if ondaf < 1.0:
+			var lo := r * 2.27 * (0.18 + 0.82 * (1.0 - pow(1.0 - ondaf, 2.2)))
+			draw_texture_rect(ui("fx_onda"), Rect2(e["p"] - Vector2(lo, lo) / 2, Vector2(lo, lo)), false, Color(1, 1, 1, 1.0 - ondaf * ondaf))
+
+
+func desenhar_tiro(t: Dictionary) -> void:
+	var some := clampf(t["vida"] * 7.0, 0, 1)
+	match str(t.get("tipo", "")):
+		"espinho":
+			var d: Vector2 = t["v"].normalized()
+			var ld := d.orthogonal() * 5.5
+			var c: float = 38.0 + t["r"] * 2.0
+			var rabo: Vector2 = t["p"] - d * c * 0.42
+			draw_polygon(PackedVector2Array([rabo - ld, rabo + ld, rabo - d * 44.0]), PackedColorArray([Color(1.0, 0.24, 0.14, 0.8 * some), Color(1.0, 0.24, 0.14, 0.8 * some), Color(0.7, 0.05, 0.2, 0.0)]))
+			var te := ui("fx_espinho")
+			var he := c * te.get_height() / te.get_width()
+			girar(t["p"], d.angle())
+			draw_texture_rect(te, Rect2(-c * 0.56, -he / 2, c, he), false, Color(1, 1, 1, some))
+			soltar_giro()
+		"rasgo":
+			var tr := ui("fx_rasgo")
+			var hr: float = 42.0 + t["r"] * 3.0
+			var lr := hr * tr.get_width() / tr.get_height()
+			brilho_suave(t["p"], hr * 0.75, Color(1.0, 0.12, 0.36), 0.8 * some)
+			for j in [2, 1, 0]:
+				girar(t["p"] - t["v"] * 0.024 * j, t["v"].angle())
+				draw_texture_rect(tr, Rect2(-lr * 0.72, -hr / 2, lr, hr), false, Color(1, 1, 1, [1.0, 0.36, 0.15][j] * some))
+				soltar_giro()
+		_:
+			brilho_suave(t["p"], t["r"] * 3, t["cor"], 1.2)
+			draw_circle(t["p"], t["r"], t["cor"])
+			draw_circle(t["p"], t["r"] * 0.5, Color(1, 0.9, 0.9, 0.9))
+
+
 func desenhar_efeitos() -> void:
 	# tiros: orbes com brilho
 	for t in tiros:
-		brilho_suave(t["p"], t["r"] * 3, t["cor"], 1.2)
-		draw_circle(t["p"], t["r"], t["cor"])
-		draw_circle(t["p"], t["r"] * 0.5, Color(1, 0.9, 0.9, 0.9))
+		desenhar_tiro(t)
 	for e in efeitos:
 		match e["t"]:
+			"espinheiro":
+				# os espinhos brotam em volta dele, girando, e só então voam
+				var f: float = 1.0 - clampf(e["vida"] / e["max"], 0, 1)
+				var le := 138.0 * (0.35 + 0.65 * (1.0 - pow(1.0 - f, 3.0)))
+				girar(e["p"], f * 0.8)
+				draw_texture_rect(ui("ic_espinhos"), Rect2(-le / 2, -le / 2, le, le), false, Color(1, 1, 1, clampf((1.0 - f) * 1.7, 0, 1)))
+				soltar_giro()
+			"pedra":
+				var tp: float = e["tam"]
+				girar(e["p"], e["g"])
+				draw_texture_rect_region(ui("fx_pedras"), Rect2(-tp / 2, -tp / 2, tp, tp), Rect2(e["k"] * 56, 0, 56, 56), Color(1, 1, 1, clampf(e["vida"] * 4.0, 0, 1)))
+				soltar_giro()
 			"poeira":
 				var a := clampf(e["vida"] / 0.45, 0, 1)
 				draw_circle(e["p"], 3.0 + 4.0 * (1.0 - a), Color(0.55, 0.5, 0.6, 0.35 * a))
@@ -4481,6 +4568,21 @@ func desenhar_efeitos() -> void:
 					var cl: Color = e["cor"] if cam[0] > 3 else Color(1, 0.98, 0.88)
 					draw_colored_polygon(PackedVector2Array([e["a"] - ld * cam[0] * 0.25 * f, pt - ld * cam[0] * f, pt + dl * 16.0 * f, pt + ld * cam[0] * f, e["a"] + ld * cam[0] * 0.25 * f]), Color(cl, cam[1] * f))
 				brilho_suave(e["b"], 46 * (1.4 - f), e["cor"], 1.6 * f)
+			"elo":
+				# um fio de luz que sai da mão do irmão e chega ao Kravenox, onde ele estiver
+				var f: float = 1.0 - clampf(e["vida"] / e["max"], 0, 1)
+				var ae: Vector2 = e["a"]
+				var be := k_vis + Vector2(0, -10)
+				var ce := (ae + be) / 2 + Vector2(0, -minf(90.0, ae.distance_to(be) * 0.35))
+				var ant_e := ae
+				for j in range(1, 17):
+					var u := j / 16.0
+					var pe := ae.lerp(ce, u).lerp(ce.lerp(be, u), u)
+					var luz_e := clampf(1.0 - absf(u - f * 1.25) * 3.0, 0.0, 1.0)
+					if luz_e > 0.0:
+						draw_line(ant_e, pe, Color(e["cor"], 0.35 * luz_e), 9.0, true)
+						draw_line(ant_e, pe, Color(Color(e["cor"]).lightened(0.5), luz_e), 3.0, true)
+					ant_e = pe
 			"vazio":
 				# as Mãos do Vazio: um buraco escuro que se fecha, com o aro violeta
 				var f: float = clampf(e["vida"] / e["max"], 0, 1)
@@ -7764,8 +7866,11 @@ func ontem() -> String:
 # Ao chegar à tela inicial: presente de quem voltou depois de muito tempo e
 # o aviso de cada novidade liberada (uma por vez).
 # Uma vez por versão grande, quem já jogava vê a lista do que mudou.
-const NOTAS_VERSAO := "2026-12-24b"
+const NOTAS_VERSAO := "2026-12-24d"
 const NOTAS := [   # [versão em que entrou, ícone, texto], da mais nova para a mais velha
+	["2026-12-24d", "esmagamento", "Os dez poderes têm símbolos novos, esculpidos em 3D"],
+	["2026-12-24d", "espinhos", "Golpes refeitos: os espinhos brotam e voam, o chão racha até onde o Esmagamento alcança, e o Rasgo corta em meia-lua"],
+	["2026-12-24d", "irmaos", "Quem luta com o Kravenox agora anda na trilha e cuida do outro lado do caminho"],
 	["2026-12-24b", "irmaos", "A Erya e a Mãe se juntam à família: cinco companheiros, cada um com um poder e dez formas"],
 	["2026-12-24b", "caveira", "Dois chefes novos, como o livro descreve: Caos, de seis olhos, e o Primeiro Irmão, de seis asas"],
 	["2026-12-24b", "mundos", "Dois mapas novos: As Mil Portas e O Entre, com regra e música próprias"],
@@ -8343,7 +8448,7 @@ func usar_golpe(g: String) -> void:
 	if g == "esmagar":
 		som("esmagamento")
 		tremer(0.4, 60)
-		anel(k + Vector2(0, 18), 20, 170, 0.4, Color8(200, 150, 90))
+		esmagar_chao(k + Vector2(0, 18), 170.0)
 		golpe = {"tonto": true}
 		for m in monstros:
 			if m["pos"].distance_to(k) < 170:
@@ -8352,7 +8457,7 @@ func usar_golpe(g: String) -> void:
 	else:
 		som("corte")
 		for j in 18:
-			tiros.append({"p": k, "v": Vector2.from_angle(j * TAU / 18) * 360, "dano": dano_base_esp() * 1.6, "fura": 2,
+			tiros.append({"tipo": "espinho", "p": k, "v": Vector2.from_angle(j * TAU / 18) * 360, "dano": dano_base_esp() * 1.6, "fura": 2,
 				"vida": 1.1, "cor": Color8(30, 30, 40), "r": 6.0, "acertos": [], "golpe": {"sangra": true}})
 
 
@@ -8395,7 +8500,7 @@ func extras_esp(de: Vector2, dt: float) -> void:
 	if hb("anel") > 0:
 		var n := 8 + 4 * hb("anel")
 		for j in n:
-			tiros.append({"p": de, "v": Vector2.from_angle(j * TAU / n) * 330, "dano": dano_base_esp() * 0.8, "fura": 0,
+			tiros.append({"tipo": "espinho", "p": de, "v": Vector2.from_angle(j * TAU / n) * 330, "dano": dano_base_esp() * 0.8, "fura": 0,
 				"vida": 1.0, "cor": Color8(30, 30, 40), "r": 5.0, "acertos": [], "golpe": {}})
 
 
@@ -8516,6 +8621,8 @@ func envelhecer_efeitos(dt: float) -> void:
 		e["vida"] -= dt
 		if e["t"] == "part" or e["t"] == "poeira":
 			e["p"] += e["v"] * dt
+		elif e["t"] == "pedra":
+			mover_pedra(e, dt)
 		if e["vida"] > 0:
 			vivos.append(e)
 	efeitos = vivos
@@ -9165,6 +9272,7 @@ func desenhar_esp() -> void:
 			base_tr = Transform2D(0.0, Vector2(0, dy))
 			soltar_giro()
 			desenhar_colosso()
+	desenhar_efeitos_chao()
 	var itens := []
 	for m in monstros:
 		itens.append([m["pos"].y, m])
@@ -13091,7 +13199,7 @@ const IRMAOS := [
 		"txt": ["O irmão mais velho. Passou séculos esperando o Kravenox acordar.", "A tiara voltou, e a runa da testa acendeu.", "A luz que ele guardava começa a vazar.", "Nem o tempo nem o Cisma o derrubaram.",
 			"A coroa escolheu quem protege, não quem manda.", "Atrás dele, o amanhecer.", "As pedras da ponte agora andam com ele.", "Os espinhos viraram asas.", "Enquanto ele estiver de pé, a cidade fica de pé.", "O sol que a Primeira Cidade nunca esqueceu."],
 		"ganho10": "A Lança de Luz alcança todos os monstros",
-		"falas": {"inicio": ["Eu vou pela frente.", "Fique perto de mim, irmão.", "Nós enfrentaremos juntos."], "chefe": ["Não tente vencê-lo sozinho.", "Ele chegou.", "Isso é uma armadilha."],
+		"falas": {"inicio": ["Eu vou pela frente.", "Então eu vou com você.", "Nós enfrentaremos juntos."], "chefe": ["Não tente vencê-lo sozinho.", "Ele chegou.", "Isso é uma armadilha."],
 			"perigo": ["Segure em mim!", "Você não precisa enfrentar isso sozinho."], "vitoria": ["Você está ficando melhor!", "Convencido.", "Essa foi boa."], "salva": "Não vou deixar você sozinho."}},
 	{"id": "lyra", "nome": "Lyra", "cap": 10, "w": 20, "cor": Color8(120, 210, 255), "u": 10.6, "espera": 10.0,
 		"poder": "Barreira de Memórias", "ic": "escudo", "desc": "A cada 10 segundos, as lembranças viram escudo em volta do Kravenox.",
@@ -13346,11 +13454,11 @@ func medida_irmao(id: String, n: int) -> Rect2:
 
 
 # u = pontos da tela por unidade da escultura
-func figura_irmao(id: String, n: int, base: Vector2, u: float, mod := Color.WHITE, vira := false, pequena := false) -> void:
+func figura_irmao(id: String, n: int, base: Vector2, u: float, mod := Color.WHITE, vira := false, pequena := false, giro := 0.0) -> void:
 	var m := medida_irmao(id, n)
 	var r := Rect2(m.position * u / 100.0, m.size * u / 100.0)
-	if vira:
-		girar(base, 0.0, Vector2(-1, 1))
+	if vira or giro != 0.0:
+		girar(base, giro, Vector2(-1 if vira else 1, 1))
 		draw_texture_rect(tex_irmao(id, n, pequena), r, false, mod)
 		soltar_giro()
 	else:
@@ -13358,8 +13466,39 @@ func figura_irmao(id: String, n: int, base: Vector2, u: float, mod := Color.WHIT
 
 
 # ---- na luta
+# 24/12: o Rone achou o andar do irmão estranho, "sai muito da trilha", e perguntou se ele não podia "fazer um outro
+# caminho". Antes um elástico puxava a figura para o lado do Kravenox, e ela deslizava por fora dos quadros. Agora ele
+# pisa na trilha como o Kravenox, mas do outro lado da volta: cada um cuida de um lado, e um não tampa o outro.
+var irmao_rota := 0.0       # em que ponto da trilha ele está
+var irmao_desvio := 0.0     # quantos quadros à frente do Kravenox
+var irmao_no_anel := false  # já chegou ao quadro dele
+var irmao_passo := 0.0      # quadros andados: marca o balanço dos passos
+var irmao_ritmo := 0.0      # 0 parado, 1 andando
+
+
+# O outro lado da trilha: a distância em quadros que deixa os dois mais longe um do outro na volta inteira. Em caminho que
+# cruza, a meia volta exata poria os dois no mesmo quadro.
+func outro_lado() -> float:
+	var n := ROTA.size()
+	var melhor := n / 2.0
+	var nota := -1.0
+	for d in range(ceili(n * 0.25), floori(n * 0.75) + 1):
+		var perto := 1e9
+		for p in n:
+			perto = minf(perto, centro_quadro(ROTA[p]).distance_to(centro_quadro(ROTA[(p + d) % n])))
+		var v := perto - absf(d - n / 2.0) * 0.5
+		if v > nota:
+			nota = v
+			melhor = d
+	return melhor
+
+
 func comecar_irmao() -> void:
-	irmao_p = k_vis + Vector2(-44, 4)
+	irmao_p = k_vis + Vector2(-46, 6)
+	irmao_dir = 1
+	irmao_desvio = outro_lado()
+	irmao_no_anel = false
+	irmao_ritmo = 0.0
 	irmao_t = 5.0
 	irmao_luz = 0.0
 	irmao_salvou = false
@@ -13386,17 +13525,34 @@ func mover_irmao(dt: float) -> void:
 	irmao_luz = maxf(0.0, irmao_luz - dt)
 	if irmao_atual().is_empty():
 		return
-	# vem atrás do Kravenox, do lado de onde ele veio
-	var alvo := k_vis + Vector2(-42.0 * k_dir, 5)
-	if not k_andando and estado != "onda":
-		alvo = k_vis + Vector2(-46, 6)
-	var d := alvo - irmao_p
-	if d.length() > 190:
-		irmao_p = alvo
+	var n := float(ROTA.size())
+	var antes := irmao_p
+	if estado == "onda" and irmao_no_anel:
+		if k_no_anel:
+			# no mesmo passo do Kravenox; aperta ou segura um pouco para voltar ao outro lado quando ele corre ou pula
+			var falta := fposmod(k_pos + irmao_desvio - irmao_rota + n / 2.0, n) - n / 2.0
+			irmao_rota = fposmod(irmao_rota + k_vel * clampf(1.0 + falta * 0.4, 0.45, 2.0) * dt, n)
+			irmao_p = ponto_da_rota(irmao_rota)
 	else:
-		irmao_p += d * (1.0 - exp(-3.4 * dt))
-	if absf(k_vis.x - irmao_p.x) > 6:
-		irmao_dir = 1 if k_vis.x > irmao_p.x else -1
+		# a pé, como o Kravenox: do meio para o quadro dele quando a onda começa, e de volta para o meio quando acaba
+		if estado != "onda":
+			irmao_no_anel = false
+			irmao_rota = fposmod(floorf(k_pos) + irmao_desvio, n)
+		var alvo := ponto_da_rota(irmao_rota) if estado == "onda" else CENTRO + Vector2(-46, -12)
+		var d := alvo - irmao_p
+		var passo_px := k_vel * PASSO_GRADE * dt * clampf(d.length() / 45.0, 0.35, 1.0)
+		if d.length() <= passo_px:
+			irmao_p = alvo
+			irmao_no_anel = estado == "onda"
+		else:
+			irmao_p += d.normalized() * passo_px
+	var foi := irmao_p - antes
+	irmao_passo += foi.length() / PASSO_GRADE
+	irmao_ritmo = move_toward(irmao_ritmo, 1.0 if foi.length() > 0.02 else 0.0, dt * 5.0)
+	if absf(foi.x) > 0.02 and absf(foi.x) > absf(foi.y) * 0.4:
+		irmao_dir = 1 if foi.x > 0 else -1
+	elif estado != "onda" and irmao_ritmo <= 0.0:
+		irmao_dir = 1
 
 
 func atualizar_irmao(dt: float) -> void:
@@ -13437,6 +13593,7 @@ func poder_irmao(h: Dictionary) -> void:
 					efeitos.append({"t": "lanca", "a": mao, "b": m["pos"], "vida": 0.42, "max": 0.42, "cor": h["cor"]})
 					ferir(m, dano if m == alvo else dano * 0.4, false)
 		"lyra":
+			elo_irmao(h)
 			var g := hp_max * 0.030 * k
 			escudo = maxf(escudo, minf(escudo + g, hp_max * 0.16))
 			if f >= 10:
@@ -13470,6 +13627,7 @@ func poder_irmao(h: Dictionary) -> void:
 					m["tonto"] = maxf(m["tonto"], 0.35 if m["chefe"] else 1.1)
 					ferir(m, (11.0 + 1.6 * capitulo) * forte, false)
 		"erya":
+			elo_irmao(h)
 			dobra_n = 2 if f >= 10 else 1
 			dobra_forca = k
 			efeitos.append({"t": "quinta", "p": k_vis, "vida": 0.85, "max": 0.85, "cor": h["cor"]})
@@ -13479,6 +13637,7 @@ func poder_irmao(h: Dictionary) -> void:
 			if perto.is_empty():
 				irmao_t = 0.5
 				return
+			elo_irmao(h)
 			efeitos.append({"t": "giro", "p": k_vis, "r": minf(raio, 170.0), "vida": 0.5, "max": 0.5, "cor": h["cor"]})
 			for m in perto:
 				if not m["chefe"]:
@@ -13491,6 +13650,10 @@ func poder_irmao(h: Dictionary) -> void:
 	irmao_luz = 0.7
 	som({"lyra": "fonte", "erya": "fonte", "mae": "corte"}.get(h["id"], "raio"))
 	soma_irmao(h["id"], "p")
+
+
+func elo_irmao(h: Dictionary) -> void:
+	efeitos.append({"t": "elo", "a": irmao_p + Vector2(0, -34), "vida": 0.55, "max": 0.55, "cor": h["cor"]})
 
 
 # A Erya: o poder em que o Kravenox pisou dispara de novo logo depois, na outra possibilidade.
@@ -13616,10 +13779,13 @@ func irmao_segura() -> bool:
 func desenhar_irmao_luta() -> void:
 	var h := irmao_atual()
 	var n := forma_irmao(h["id"])
-	var base := irmao_p + Vector2(0, 28 - 2.0 * absf(sin(tempo * 5.0)) if k_andando else 28 - 1.2 * sin(tempo * 2.2))
-	sombra_chao(irmao_p + Vector2(0, 28), 24, 0.5)
+	# dois passos por quadro, com o corpo balançando; quem já tem asas (forma 8 em diante) vai planando
+	var passo := irmao_passo * TAU
+	var alto := (6.0 + 2.0 * sin(tempo * 2.6)) if n >= 8 else (5.5 * absf(sin(passo)) * irmao_ritmo + 1.2 * sin(tempo * 2.2) * (1.0 - irmao_ritmo))
+	var giro := irmao_dir * 0.05 * irmao_ritmo if n >= 8 else 0.075 * sin(passo) * irmao_ritmo
+	sombra_chao(irmao_p + Vector2(0, 28), 24 - alto * 0.5, 0.5)
 	brilho_suave(irmao_p + Vector2(0, -6), 44, h["cor"], 0.45 + 1.6 * irmao_luz)
-	figura_irmao(h["id"], n, base, float(h["u"]) * (1.0 + 0.12 * sin(minf(1.0, irmao_luz / 0.7) * PI)), Color.WHITE, irmao_dir < 0, true)
+	figura_irmao(h["id"], n, irmao_p + Vector2(0, 28 - alto), float(h["u"]) * (1.0 + 0.12 * sin(minf(1.0, irmao_luz / 0.7) * PI)), Color.WHITE, irmao_dir < 0, true, giro)
 	# quanto falta para o poder: um arco fino em volta dos pés
 	if estado == "onda":
 		var cheio := clampf(1.0 - irmao_t / float(h["espera"]), 0.0, 1.0)
