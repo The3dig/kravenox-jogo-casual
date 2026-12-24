@@ -35,6 +35,10 @@ func base() -> void:
 	for n in j.NOVIDADES:
 		nov[n["id"]] = true
 	j.prog["novidades"] = nov
+	j.prog["irmaos_ini"] = true
+	j.prog["irmaos_aviso"] = []
+	j.prog["irmaos"] = {"thornox": {"f": 10, "m": 1, "v": 50}, "lyra": {"f": 10, "m": 1, "v": 50}, "seraphyne": {"f": 10, "m": 1, "v": 50}}
+	j.prog["irmao"] = "lyra"
 	for m in j.MELHORIAS:
 		j.prog["melhorias"][m["id"]] = int(m["max"]) * 2 / 3
 	j.prog["modo_nv"] = {"horda": 6, "cacada": 4, "colosso": 3, "refugio": 5}
@@ -53,6 +57,30 @@ func luta(cap: int, seg: float, semente: int, nivel: int) -> void:
 		vivo()
 		j.atualizar(1.0 / 60.0)
 	j.msg_t = 0.0
+# 24/12: os irmãos, os mapas deles e um passeio pelos mundos
+func mapa(id: String, seg: float, semente: int, nivel: int) -> void:
+	seed(semente)
+	j.prog["irmao"] = id
+	j.comecar_irmaos(id)
+	var ids := ["garras", "espinhos", "raio", "cristal", "esmagamento", "rasgo", "fonte", "escudo"]
+	for k in j.ANEL.size():
+		if j.terreno[k] != "maldita" and k % 6 != 5:
+			j.quadros[k] = {"id": ids[k % 8], "nv": nivel + k % 3}
+	j.onda = 3
+	j.escolha = {}
+	j.iniciar_onda()
+	for q in int(seg * 60):
+		vivo()
+		j.atualizar(1.0 / 60.0)
+	j.msg_t = 0.0
+	j.irmao_t = 0.8
+	j.irmao_txt_t = 0.0
+func passeio(k: int) -> void:
+	var m: int = [2, 3, 4, 7, 14, 16, 18, 19][k % 8]
+	j.prog["irmao"] = ["lyra", "thornox", "seraphyne"][k % 3]
+	luta(m * 4 - 2, 4.5, m * 17, 2)
+	j.irmao_t = 0.3
+	j.irmao_txt_t = 0.0
 func vivo() -> void:
 	j.hp = maxf(j.hp, j.hp_max * 0.7)
 	for m in j.monstros:
@@ -179,6 +207,14 @@ func _process(dt: float) -> bool:
 			"horda": modo("horda", 120.0, 5, 12)
 			"colosso": modo("colosso", 15.0, 7, 0)
 			"cacada": modo("cacada", 90.0, 9, 6)
+			"irmaos":
+				j.irmao_sel = "thornox"
+				j.irmao_ver = 0
+				j.ir_para("irmaos")
+			"mapa-lyra": mapa("lyra", 7.0, 11, 2)
+			"mapa-seraphyne": mapa("seraphyne", 7.0, 12, 2)
+			"mapa-thornox": mapa("thornox", 7.0, 13, 2)
+			"mundos": passeio(0)
 			"kravenox":
 				var cp := {}
 				for sk in ["magma", "gelo", "galaxia", "ouro", "essencia", "eclipse", "natal", "aurora"]:
@@ -186,6 +222,12 @@ func _process(dt: float) -> bool:
 				j.prog["compras"] = cp
 				j.ir_para("kravenox")
 		j.t_tela = 5.0
+	if cena == "irmaos" and quadro > 3:
+		j.irmao_sel = ["thornox", "lyra", "seraphyne"][mini(2, (quadro - 4) / 72)]
+	if cena == "mundos" and quadro > 4 and (quadro - 3) % 38 == 0:
+		passeio((quadro - 3) / 38)
+	if cena.begins_with("mapa") or cena == "mundos":
+		vivo()
 	if quadro > 3 and arg("quadros", "") != "":
 		root.get_texture().get_image().save_jpg("%s/%04d.jpg" % [arg("quadros", ""), quadro - 3], 0.93)
 	if quadro > 2:
