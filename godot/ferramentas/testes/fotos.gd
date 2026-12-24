@@ -3,7 +3,7 @@ extends SceneTree
 var j
 var i := 0
 var espera := 0
-var telas := ["abertura", "inicio", "melhorias", "acampamento", "modos", "mundos", "ajustes", "kravenox", "formas", "conquistas", "bestiario", "grimorio", "cronicas", "ecos", "colecao", "missoes", "loja", "jogos", "online", "ranking", "ordem", "duelo", "pactos", "evento", "passe", "sugestoes",
+var telas := ["abertura", "inicio", "melhorias", "acampamento", "modos", "mundos", "ajustes", "kravenox", "formas", "irmaos", "conquistas", "bestiario", "grimorio", "cronicas", "ecos", "colecao", "missoes", "loja", "jogos", "online", "ranking", "ordem", "duelo", "pactos", "evento", "passe", "sugestoes",
 	"*jogo", "*onda", "*escolha", "*vitoria", "*derrota", "*abismo", "*horda", "*cacada", "*refugio", "*colosso", "*popup"]
 func arg(nome: String, padrao: String) -> String:
 	for a in OS.get_cmdline_user_args():

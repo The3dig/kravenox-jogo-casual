@@ -1101,3 +1101,44 @@ era horrível, vou pedir pra aproveitar essa evolução no mmo".
   asas até o 14 e o sol do 15 ao 19. O corpo tem sempre o mesmo tamanho na tela.
 - As artes são fotos do modelo 3D feito para o MMO (`kravenox-jogar/kit-kravenox/herois/thornox`).
   As antigas estão em `godot/ferramentas/esculpir/antes/thornox-estatua*.png`.
+
+## 2026-12-24: cada mundo com a sua cara (versão 2026-12-24a)
+
+- **Era:** os mesmos quadros cinza nos 19 mundos, só com outro tom, por cima da pintura escurecida.
+- **Passou a ser:** um caminho esculpido em 3D para cada mundo (basalto com Essência, pedra com raízes,
+  ponte de madeira, calçada em brasa, gelo com neve, ferro, livros, pergaminho, constelações, flores, grama),
+  com clima próprio (vaga-lumes, brasas, neve, chuva, páginas, runas, pétalas, borboletas) e a pintura mais clara.
+- **Por quê:** o Rone reparou: "eu vi que nos mundos não mudaram muita coisa, né".
+- O miolo da laje é calmo de propósito: é onde ficam o "+" e o desenho do poder. As fendas acesas foram
+  diminuídas nos mundos 1, 9, 10, 13 e 18 depois de ver a primeira tela de um jogador novo.
+- A laje antiga (`assets/ui/laje.png`) continua no projeto e entra sozinha se faltar a do mundo.
+
+## 2026-12-24: os irmãos lutam junto, e três mapas novos (versão 2026-12-24a)
+
+- **Era:** Thornox, Lyra e Seraphyne em 3D eram só do MMO ("favor não misturar", 23/12).
+- **Passou a ser:** eles entram no Quadros do Cisma como bônus de quem conquista. Palavras do Rone: "tente
+  aproveitar essas imagens pro seu jogo também, quem sabe criar um módulo sobre esses personagens, um bônus
+  pra quem conquista algo, ou mapas novos" e "pode juntar os jogos, quem manda é o livro".
+- **O livro decide quando cada um chega:** Thornox depois do capítulo 6 (O Sangue dos Irmãos), Lyra depois do
+  10 (A Filha Esquecida), Seraphyne depois do 18 (O que Existia Antes). As frases que eles falam na luta são
+  do RPG do livro.
+- **O que fazem:** um por vez anda atrás do Kravenox e usa um poder de tempos em tempos (Lança de Luz, Barreira
+  de Memórias, Mãos do Vazio). Cada um tem dez formas, por conquista: vencer o mapa, capítulos, usos do poder,
+  chefes e Pesadelo. Na 3 devolvem parte do golpe, na 6 seguram um golpe fatal por partida, na 10 o poder
+  alcança todos. É a mesma ideia das dez evoluções do MMO.
+- **Os mapas:** A Primeira Cidade (só elites, e o Devorador vem duas vezes), A Árvore Branca (multidão de fracos,
+  e cada volta cura) e O Eclipse (apaga dois poderes de cada vez, mas rende mais essência). Caminho em forma de
+  muralha, de árvore e de eclipse, cenário esculpido e música própria. A primeira vitória dá uma aura.
+- **Nada disso é vendido.**
+- **Equilíbrio, medido com o robô:** sem irmão, a menor vida média fica em 78%; com um irmão na forma 10, de 80%
+  a 84%. Na primeira versão a Lyra levava a 95%, então o escudo dela diminuiu e os monstros sentem uma parte
+  da ajuda (`acompanha()`). O mapa do Thornox era impossível logo depois do capítulo 6 e ficou mais leve no começo.
+- **Depois, no final:** juntar o RPG 2D, que já tem os 76 capítulos (pedido do Rone).
+
+## 2026-12-24: as músicas dos mapas dos irmãos
+
+- O Rone pediu: "cuida bem das músicas que você já estava fazendo novas". As 25 regravadas em 23/12 não
+  foram tocadas.
+- As três novas seguem o mesmo método: `memoria` (Árvore Branca) e `seraphyne` (Eclipse) são os temas delas no
+  RPG do livro, e `auren` (Primeira Cidade) foi para o tom menor, como as outras. Mesmo volume (-18 LUFS),
+  mesmo timbre, laço sem emenda.

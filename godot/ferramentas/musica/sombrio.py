@@ -9,7 +9,7 @@ NOTA = {'C': 0, 'C#': 1, 'Db': 1, 'D': 2, 'D#': 3, 'Eb': 3, 'E': 4, 'F': 5, 'F#'
 NOME = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'G#', 'A', 'Bb', 'B']
 QUAL = {'': [0, 4, 7], 'm': [0, 3, 7], 'dim': [0, 3, 6], 'sus': [0, 5, 7], '7': [0, 4, 7, 10], 'm7': [0, 3, 7, 10], '5': [0, 7]}
 DESCE = -3            # semitons
-MAIOR = {'alem': 'D', 'cidade': 'C', 'origem': 'C', 'estrelas': 'E', 'semNome': 'F'}
+MAIOR = {'alem': 'D', 'cidade': 'C', 'origem': 'C', 'estrelas': 'E', 'semNome': 'F', 'auren': 'G'}
 TROCA = {             # {compasso (a partir de 0): acorde}
     'reino': {2: 'Am', 3: 'Eb', 6: 'Edim', 11: 'Dm'},
     'valdora': {11: 'Gm'},

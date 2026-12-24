@@ -40,7 +40,7 @@ conversa nova sem perder nada. Leia inteiro antes de mexer.
 ## O jogo hoje
 
 Tudo em `godot/scripts/jogo.gd` (um nó só, desenho em `_draw()`).
-Versão atual em Ajustes: **2026-12-23m** (site e apps), com as formas novas do Kravenox e o Thornox guardião (ver `decisoes.md`) (códigos de beta tester por pessoa: godot/ferramentas/codigo_beta.py) (português e inglês: dicionário em godot/dados/en.json, função tx()) (Loja do Apoiador: 7 toques na versão em Ajustes liberam tudo para testar) (constante `VERSAO`).
+Versão atual em Ajustes: **2026-12-24a** (site e apps), com os mundos de cara nova, os irmãos e três mapas (ver `decisoes.md`) (códigos de beta tester por pessoa: godot/ferramentas/codigo_beta.py) (português e inglês: dicionário em godot/dados/en.json, função tx()) (Loja do Apoiador: 7 toques na versão em Ajustes liberam tudo para testar) (constante `VERSAO`).
 Branch de trabalho desde 9/11: `claude/new-session-7fm2ni` (saiu da
 `claude/kravenox-ultima-fogueira`).
 
@@ -95,6 +95,16 @@ Branch de trabalho desde 9/11: `claude/new-session-7fm2ni` (saiu da
   `godot/assets/cine` (`ferramentas/cinema.py`), trilha em `ferramentas/musica/abertura.py`.
   Se mudar a cena, suba `CINE` para todos verem a nova uma vez. Para gravar em vídeo:
   `ferramentas/loja/video.sh PASTA cine 19.6`.
+- **Mundos** (24/12): cada um tem a sua laje em `godot/assets/lajes/mundo-NN.png` (três variações, feitas por
+  `ferramentas/esculpir/lajes.py`), o seu clima (`CLIMA`) e a sua luz (`LUZ_MUNDO`). `mapa_da_tela()` diz qual
+  mapa está aberto: 1 a 19 são os mundos, 20 a 22 os mapas dos irmãos.
+- **Os irmãos** (24/12): seção "os irmãos" no fim do `jogo.gd` (`IRMAOS`, `PASSOS_IRMAO`, `poder_irmao`,
+  `comecar_irmaos`, `desenhar_irmaos`), `tela == "irmaos"`, `tipo_partida == "irmaos"`. Progresso em
+  `prog["irmaos"]` (`v` vitórias, `c` chefes, `p` usos do poder, `s` Pesadelo, `m` mapa, `f` forma) e
+  `prog["irmao"]` (quem vai junto). Figuras em `assets/irmaos`, feitas por `ferramentas/figuras_irmaos.py` a
+  partir dos modelos de `kravenox-jogar/kit-kravenox/herois`. Para pôr a Erya e a Mãe: figuras, uma linha em
+  `IRMAOS`, uma laje, um cenário e uma música. Pelo livro, a Erya aparece em II-1 e a Mãe entra em II-20.
+- **Combinado para o fim:** juntar o RPG 2D, que tem os 76 capítulos ("quem manda é o livro").
 - **Música:** trilhas do RPG (`godot/musica/*.ogg`: reino, abismo, batalha,
   chefe, espinhos, vitoria, gameover), com fade. Efeitos do Cratera do Cisma
   (`godot/sons/`).

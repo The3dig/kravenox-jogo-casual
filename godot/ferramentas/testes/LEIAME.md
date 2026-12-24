@@ -41,3 +41,13 @@ que rodaram: numa sessão nova, ajustar o caminho do Godot e das pastas.
 | `celular_novo.js` | celular novo: entrar na conta pela abertura e receber um progresso alto |
 | `instalar.js` | o site é instalável? as janelas de instalar do Android e do iPhone |
 | `sem_traducao.py` | textos que ainda não têm inglês |
+
+## Os irmãos e os mundos (24/12/2026)
+
+- `irmaos.gd`: chegada pelo capítulo do livro, conquistas, poderes, mapas, prêmios, toques, progresso estragado
+  e as peças dos 22 mapas. `godot --headless --path . -s ferramentas/testes/irmaos.gd`
+- `irmaos_web.js URL PASTA`: o mesmo caminho no navegador, por toque, medindo engasgos.
+- `esperto.gd` aceita `--irmao=lyra --forma=5` (quem vai junto) e `--mapa=lyra` (joga o mapa), para medir a dificuldade.
+- `fotos_mundos.gd` e `fotos_irmaos.gd`: fotos da luta em cada mundo e das telas dos irmãos.
+- `macaco.gd` e `saves.gd` já passam pela tela, pelos mapas e por dados estragados dos irmãos.
+

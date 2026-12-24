@@ -24,7 +24,7 @@ def base(lado=.97, alto=.30, canto=.09, funda=.085, miolo=.70, rocha=None, quebr
     if extra: extra(V)
     at = {}
     if rocha:
-        x, y = np.meshgrid(V.eixos[0], V.eixos[1], indexing='ij'); q = np.clip((miolo - .01 - np.maximum(np.abs(x), np.abs(y) / SY)) / .06, 0, 1); fo = np.repeat((1 - .62 * q)[:, :, None], V.n[2], 2).astype(F); at['fenda'] = V.rocha(rocha[0], rocha[1], rocha[2], max(.042, rocha[3] * 1.35), sem + 1, .30, .06, fo)
+        x, y = np.meshgrid(V.eixos[0], V.eixos[1], indexing='ij'); q = np.clip((miolo - .01 - np.maximum(np.abs(x), np.abs(y) / SY)) / .06, 0, 1); fo = np.repeat((1 - .84 * q)[:, :, None], V.n[2], 2).astype(F); at['fenda'] = V.rocha(rocha[0], rocha[1], rocha[2], max(.042, rocha[3] * 1.35), sem + 1, .30, .06, fo)
     v, f, a = V.malha(at, .01); a.setdefault('fenda', np.zeros(len(v), F)); a['miolo'] = np.clip((miolo + .02 - np.maximum(np.abs(v[:, 0]), np.abs(v[:, 1]) / SY)) / .06, 0, 1).astype(F); return v, f, a
 
 
@@ -36,7 +36,7 @@ def m_pedra(c0, c1, c2, veio=None, f_veio=0.0, miolo=None, rug=(.55, .85), metal
     if musgo: k = m.conta('MULTIPLY', m.conta('MULTIPLY', m.faixa(cima, .35, .8), m.faixa(m.barulho(2.2, 6, .65, .5), .47, .60)), m.conta('SUBTRACT', 1.0, m.conta('MULTIPLY', mi, .75))); c = m.mistura(k, c, m.mistura(m.faixa(m.barulho(34, 6, .7), .35, .65), cor(musgo[0]), cor(musgo[1])))
     if neve: k = m.conta('MULTIPLY', m.faixa(cima, .40, .75), m.conta('SUBTRACT', 1.0, m.conta('MULTIPLY', mi, .9))); c = m.mistura(k, c, cor(neve))
     ent = {'Base Color': c, 'Roughness': m.faixa(n2, .3, .7, *rug), 'Metallic': metal, 'Normal': m.relevo(m.conta('ADD', n2, m.conta('MULTIPLY', m.barulho(60 * esc, 4, .6), .4)), .5, .016)}
-    if veio: f = m.conta('MULTIPLY', m.conta('MULTIPLY', m.faixa(fd, .35, 1.0), m.faixa(m.barulho(2.4, 3, .5), .38, .60)), m.conta('MULTIPLY', m.conta('SUBTRACT', 1.0, m.conta('MULTIPLY', mi, .78)), f_veio)); ent.update({'Emission Color': m.mistura(m.faixa(fd, .5, 1.0), cor(veio[0]), cor(veio[1])), 'Emission Strength': f})
+    if veio: f = m.conta('MULTIPLY', m.conta('MULTIPLY', m.faixa(fd, .35, 1.0), m.faixa(m.barulho(2.4, 3, .5), .38, .60)), m.conta('MULTIPLY', m.conta('SUBTRACT', 1.0, m.conta('MULTIPLY', mi, .93)), f_veio)); ent.update({'Emission Color': m.mistura(m.faixa(fd, .5, 1.0), cor(veio[0]), cor(veio[1])), 'Emission Strength': f})
     elif brilho_miolo: ent.update({'Emission Color': cor(miolo[1]), 'Emission Strength': m.conta('MULTIPLY', mi, brilho_miolo)})
     return m.liga(m.no('BsdfPrincipled', ent).outputs[0])
 
@@ -94,7 +94,7 @@ def mundo(w, k):
     """w = mundo, k = variação (0, 1, 2)"""
     s = w * 10 + k; rs = np.random.RandomState(s); L = []; por = lambda m, mat: L.append((m, getattr(mat, 'm', mat))); casca = lambda *c: m_casca(*c)
     if w == 1:      # A Cratera do Cisma: basalto rachado com a Essência por dentro
-        por(base(rocha=(.42, .05, .06, .030), quebra=1, sem=s), m_pedra('#1c1826', '#3d3550', '#7a6d98', ('#7a22ff', '#e2b0ff'), 5.0, ('#100c18', '#1f1830'))); cr = m_cristal('#2a0a66', '#a050ff', .9, .5, .25, .2)
+        por(base(rocha=(.50, .05, .055, .026), quebra=1, sem=s), m_pedra('#2a2438', '#50466a', '#9486b4', ('#6a18f0', '#c890ff'), 2.8, ('#100c18', '#1c162c'))); cr = m_cristal('#2a0a66', '#a050ff', .9, .5, .25, .2)
         for i in range(4): p = beira(rs.uniform(0, 4), .88); por(crist((*p, .0), rs.uniform(.16, .34), rs.uniform(.045, .075), s + i), cr)
     elif w == 2:      # A Floresta das Raízes: pedra com musgo abraçada por raízes de seiva vermelha
         por(base(rocha=(.55, .04, .05, .030), quebra=1, sem=s), m_pedra('#22241e', '#474a38', '#7c8060', miolo=('#12150f', '#23281c'), musgo=('#1f3a14', '#5c8a2c'))); mr = Material('raizv'); n = mr.barulho(9, 8, .7, .6); q = mr.atributo('sulco'); x = mr.mistura(mr.faixa(n, .3, .7), cor('#24160f'), cor('#5a3a26')); x = mr.mistura(mr.faixa(q, .6, 1.7), x, cor('#94694a')); mr.liga(mr.no('BsdfPrincipled', {'Base Color': x, 'Roughness': .7, 'Emission Color': cor('#ff2a18'), 'Emission Strength': mr.conta('MULTIPLY', mr.faixa(q, -1.2, -.5, 1, 0), 2.2)}).outputs[0]); q0 = rs.uniform(0, 4)
@@ -155,7 +155,7 @@ def mundo(w, k):
         por(base(canto=.05, sem=s), m_pedra('#2a1840', '#52307a', '#a078d0', miolo=('#150a24', '#2c1748'))); ou = m_liso('#e8ae3a', .24, 1.0, .06, '#7a4a10'); por(moldura(.86, .055, .010, canto=.05), ou); por(moldura(.755, .016, .004, canto=.04), ou)
         for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1)): c = A(.86 * sx, Y(.86 * sy), .02); por(bolota(c, (.105, .105, .060)), ou); por(bolota(c + (0, .018, .055), (.030, .030, .012)), m_liso('#1a0c06', .5)); por(raiz([c + (0, .01, .060), c + (0, -.055, .050)], [.012, .022], s, 3, 0, 0, 0, 3, 6), m_liso('#1a0c06', .5))
     elif w == 13:      # A Cidade dos Espinhos: pedra negra em brasa, cercada de espinhos
-        por(base(rocha=(.42, .045, .06, .028), sem=s), m_pedra('#160b0d', '#3a1a1c', '#7a4040', ('#ff1808', '#ff8a4a'), 5.0, ('#0e0607', '#240e10'))); es = m_osso('#0c0608', '#6a2a2a')
+        por(base(rocha=(.42, .045, .06, .028), sem=s), m_pedra('#160b0d', '#3a1a1c', '#7a4040', ('#f01404', '#ff6a30'), 3.6, ('#0e0607', '#200c0e'))); es = m_osso('#0c0608', '#6a2a2a')
         for i in range(15): q = i * 4 / 15 + rs.uniform(-.06, .06); p = A(*beira(q, .90), 0); d = p / np.linalg.norm(p); w_ = A(-d[1], d[0], 0) * rs.choice((-1, 1)); h = rs.uniform(.22, .44); por(espinho(p + (0, 0, -.06), p + d * .10 + w_ * .16 + (0, 0, h), rs.uniform(.045, .075), tuple(w_ * .10), 12, 10), es)
     elif w == 14:      # A Biblioteca do Fim: um livro fechado, de couro, com cantos de ouro
         def livro(V):
@@ -194,7 +194,7 @@ def mundo(w, k):
         lz = m_grad(['#0a3a9c', '#1f9cff', '#d4f4ff'], .8, .15)
         for i in range(9): c = A(*beira(rs.uniform(0, 4), .88), .06); a = rs.uniform(0, 6.28); por(folha(c, c + (math.cos(a) * .15, math.sin(a) * .15, .14), .045, .4), lz)
     elif w == 21:      # O Eclipse (Seraphyne): obsidiana com fio de prata, a luz violeta e cacos de espelho
-        por(base(rocha=(.50, .045, .05, .024), quebra=1, sem=s), m_pedra('#0e0a16', '#281f3c', '#7c6ca8', ('#7a1cff', '#e4c0ff'), 5.5, ('#08050d', '#170f28'), rug=(.12, .30))); pr = m_liso('#d4d6ea', .20, 1.0, .03); por(moldura(.795, .020, .010, canto=.04), pr)
+        por(base(rocha=(.50, .045, .05, .024), quebra=1, sem=s), m_pedra('#0e0a16', '#281f3c', '#7c6ca8', ('#7a1cff', '#d8a8ff'), 3.6, ('#08050d', '#150e24'), rug=(.12, .30))); pr = m_liso('#d4d6ea', .20, 1.0, .03); por(moldura(.795, .020, .010, canto=.04), pr)
         for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1)): c = A(.86 * sx, Y(.86 * sy), -.02); por(espinho(c, c + (.09 * sx, .10 * sy, .32), .055, (.03 * sx, .03 * sy, 0), 12, 10), m_osso('#0a0612', '#5a3a9c'))
         es = m_grad(['#4a1ab0', '#b48cff', '#ffffff'], .5, .08)
         for i in range(5): por(crist((*beira(rs.uniform(0, 4), .90), .0), rs.uniform(.14, .28), rs.uniform(.05, .08), s + i, .7), es)

@@ -20,7 +20,7 @@ var OX := 57.0
 var OY := 200.0
 var LOJA_Y := 600.0      # onde começa o painel da loja: ALT - 220
 const NIVEL_MAX := 5
-const VERSAO := "2026-12-23m"   # aparece em Ajustes: diz qual versão está no aparelho
+const VERSAO := "2026-12-24a"   # aparece em Ajustes: diz qual versão está no aparelho
 const FASES := 4             # ondas por capítulo; a 4ª tem chefe
 const DANO_MONSTROS := 1.12
 const ABISMO_VIDA := 2.05   # 14/11: o Abismo estava fácil (ficou fora do reforço dos capítulos)
@@ -52,6 +52,10 @@ const FORMAS := {
 	"U": [[0, 0], [1, 0], [1, 1], [1, 2], [2, 2], [3, 2], [3, 1], [3, 0], [4, 0], [4, 1], [4, 2], [4, 3], [4, 4], [3, 4], [2, 4], [1, 4], [0, 4], [0, 3], [0, 2], [0, 1]],
 	"laço": [[2, 0], [2, 1], [2, 2], [2, 3], [2, 4], [1, 4], [0, 4], [0, 3], [0, 2], [1, 2], [2, 2], [3, 2], [4, 2], [4, 1], [4, 0], [3, 0]],
 	"laço duplo": [[1, 0], [1, 1], [1, 2], [1, 3], [1, 4], [2, 4], [3, 4], [4, 4], [4, 3], [4, 2], [4, 1], [4, 0], [5, 0], [5, 1], [5, 2], [4, 2], [3, 2], [2, 2], [1, 2], [0, 2], [0, 1], [0, 0]],
+	# 24/12: os mapas dos irmãos
+	"árvore": [[1, 0], [2, 0], [3, 0], [4, 0], [4, 1], [5, 1], [5, 2], [4, 2], [3, 2], [3, 3], [3, 4], [2, 4], [2, 3], [2, 2], [1, 2], [0, 2], [0, 1], [1, 1]],
+	"eclipse": [[1, 0], [2, 0], [3, 0], [4, 0], [4, 1], [5, 1], [5, 2], [5, 3], [4, 3], [4, 4], [3, 4], [2, 4], [1, 4], [1, 3], [0, 3], [0, 2], [0, 1], [1, 1]],
+	"muralha": [[0, 0], [1, 0], [1, 1], [2, 1], [2, 0], [3, 0], [3, 1], [4, 1], [4, 0], [5, 0], [5, 1], [5, 2], [5, 3], [4, 3], [3, 3], [2, 3], [1, 3], [0, 3], [0, 2], [0, 1]],
 	"U grande": [[0, 0], [1, 0], [1, 1], [1, 2], [2, 2], [3, 2], [4, 2], [4, 1], [4, 0], [5, 0], [5, 1], [5, 2], [5, 3], [5, 4], [4, 4], [3, 4], [2, 4], [1, 4], [0, 4], [0, 3], [0, 2], [0, 1]],
 }
 # Um caminho por mundo (19): "anel LxA" é um anel retangular. Espelhado = true vira de lado.
@@ -222,6 +226,7 @@ const NOVIDADES := [
 	{"id": "desafio", "ic": "desafio", "desde": 6, "titulo": "DESAFIO DO DIA", "texto": "Um capítulo com regra especial, diferente a cada dia. Prêmio grande uma vez por dia."},
 	{"id": "modos", "ic": "modos", "desde": 5, "titulo": "MODOS", "texto": "Nova aba Modos, embaixo: a Horda já está aberta. Colosso abre no capítulo 10, Refúgio no 15 e Caçada no 20."},
 	{"id": "pesadelo", "ic": "garras", "desde": 5, "titulo": "PESADELO", "texto": "Os capítulos vencidos voltam bem mais difíceis e dão fragmentos em dobro. Botão no alto da tela inicial."},
+	{"id": "irmaos", "ic": "irmaos", "desde": 7, "titulo": "OS IRMÃOS", "texto": "O Thornox agora anda com você. A Lyra chega no capítulo 10 e a Seraphyne no 18. Cada um tem um poder, dez formas e um mapa só dele."},
 	{"id": "pactos", "ic": "pactos", "desde": 9, "titulo": "PACTOS DO ABISMO", "texto": "Ligue maldições para deixar o jogo mais difícil e ganhar mais fragmentos."},
 ]
 const DESC_MONSTROS := {
@@ -670,6 +675,8 @@ func musica_certa() -> String:
 			return "vitoria"
 		"derrota":
 			return "gameover"
+	if tipo_partida == "irmaos":
+		return irmao_def(irmao_mapa)["musica"]
 	return MUSICA_MUNDO[clampi(mundo_de(capitulo) - 1, 0, MUSICA_MUNDO.size() - 1)]
 
 
@@ -816,7 +823,7 @@ func tamanho_save(d: Dictionary) -> int:
 # tipo errado sai, e o resto do progresso continua valendo.
 const TIPOS_SAVE := {"feitos": {}, "feitos_p": {}, "melhorias": {}, "vistos": {}, "bonus": {}, "baus": {}, "compras": {}, "total": {}, "conquistas": {},
 	"grimorio": {}, "obras": {}, "pactos": {}, "modos": {}, "abates": {}, "estrelas": {}, "estrelas_p": {}, "novidades": {}, "partida": {}, "missoes": {}, "passe": {},
-	"evento": {}, "festa": {}, "modo_nv": {}, "perfil_env": {}, "poder_env": {}, "pacto_rec": {}, "paginas": {}, "pendentes_online": []}
+	"evento": {}, "festa": {}, "modo_nv": {}, "irmaos": {}, "irmaos_dia": {}, "irmaos_aviso": [], "perfil_env": {}, "poder_env": {}, "pacto_rec": {}, "paginas": {}, "pendentes_online": []}
 
 
 func consertar_save(d: Dictionary) -> void:
@@ -827,11 +834,11 @@ func consertar_save(d: Dictionary) -> void:
 			"vol_musica", "vol_efeitos", "furia_presente", "cine"]:
 		if d.has(k) and not (d[k] is float or d[k] is int):
 			d.erase(k)
-	for k in ["presente", "bau_loja", "desafio_dia", "desafio_tentado", "conta", "token", "nome_duelo", "skin", "aura", "moldura", "eco", "titulo", "idioma", "modo",
+	for k in ["presente", "bau_loja", "desafio_dia", "desafio_tentado", "conta", "token", "nome_duelo", "skin", "aura", "moldura", "eco", "titulo", "idioma", "modo", "irmao",
 			"ordem", "ordem_premio", "beta", "beta_nome", "id_jogador", "festa_vista"]:
 		if d.has(k) and not d[k] is String:
 			d.erase(k)
-	for k in ["mudo", "vibracao", "tutorial", "admin", "teste_compras", "abismo_v2", "abismo_v3", "eco_estelar", "beta_frag", "soberano", "forma_escondida"]:
+	for k in ["mudo", "vibracao", "tutorial", "admin", "teste_compras", "abismo_v2", "abismo_v3", "eco_estelar", "beta_frag", "soberano", "forma_escondida", "irmaos_ini"]:
 		if d.has(k) and not d[k] is bool:
 			d.erase(k)
 	if d.has("fragmentos"):
@@ -999,13 +1006,18 @@ func raiva_guardada() -> int:
 
 func fim_capitulo(venceu: bool) -> void:
 	estrelas_novas = 0
+	if tipo_partida == "irmaos":
+		fim_irmaos(venceu)
+		return
 	if tipo_partida == "abismo":
 		fim_abismo()
 		return
 	if tipo_partida == "desafio":
 		fim_desafio(venceu)
 		return
+	var lib_antes := int(prog["liberado"])
 	if venceu:
+		irmao_venceu()
 		prog.erase("raiva")
 	else:
 		prog["raiva"] = {"cap": modo + str(capitulo), "n": mini(RAIVA_MAX, raiva_guardada() + 1)}
@@ -1043,6 +1055,7 @@ func fim_capitulo(venceu: bool) -> void:
 			var rec: Dictionary = prog.get("pacto_rec", {})
 			rec[str(capitulo)] = maxi(int(rec.get(str(capitulo), 0)), pts)
 			prog["pacto_rec"] = rec
+	irmaos_que_chegaram(lib_antes)
 	prog["fragmentos"] = int(prog["fragmentos"]) + premio_fim
 	salvar()
 
@@ -1244,7 +1257,8 @@ func salvar_partida() -> void:
 	prog["partida"] = {"modo": modo, "capitulo": capitulo, "onda": onda, "essencia": essencia, "hp": hp, "escudo": escudo, "dano": dano_partida,
 		"quadros": qs, "loja": loja, "trocas": trocas_gratis, "pagas": trocas_pagas, "bonus_pendente": bonus_pendente,
 		"premio_fim": premio_fim, "mortes": mortes, "tamanho": ANEL.size(), "tipo": tipo_partida,
-		"bencaos": bencaos, "escolha": escolha, "onda_elite": onda_elite, "furia": furia, "desafio": desafio}
+		"bencaos": bencaos, "escolha": escolha, "onda_elite": onda_elite, "furia": furia, "desafio": desafio,
+		"mapa": irmao_mapa if tipo_partida == "irmaos" else "", "salvou": irmao_salvou}
 	salvar()
 
 
@@ -1271,6 +1285,7 @@ func retomar_partida() -> void:
 	var esc = pt.get("escolha", {})
 	escolha = esc if esc is Dictionary else {}
 	onda_elite = bool(pt.get("onda_elite", false))
+	irmao_salvou = pt.get("salvou", false) == true
 	furia = float(pt.get("furia", 0.0))
 	hp_max = calc_hp_max()
 	k_vel = calc_k_vel()
@@ -1364,6 +1379,8 @@ func voltar_do_aparelho() -> void:
 			popup = {"titulo": "SAIR", "texto": "Toque em voltar de novo para fechar o jogo."}
 	elif tela == "leitura":
 		ir_para(leitura_volta)
+	elif tela == "irmaos" and irmao_janela:
+		irmao_janela = false
 	elif tela in ["formas", "conquistas", "grimorio", "cronicas", "ecos", "bestiario", "colecao"]:
 		ir_para("kravenox")
 	elif tela in ["ranking", "ordem", "sugestoes", "duelo"]:
@@ -1395,6 +1412,9 @@ func sair_da_luta() -> void:
 			terminar_modo(false)   # sair no meio conta o que já fez
 		return
 	guardar_pote()
+	if tipo_partida == "irmaos":
+		ir_para("irmaos")
+		return
 	if tipo_partida != "capitulo" or em_risco:
 		ir_para("inicio")
 		return
@@ -1470,7 +1490,9 @@ func ir_para(t: String) -> void:
 			var wm := mundo_de(cap_atual()) - 1
 			js_musica.guardar(",".join([MUSICA_MUNDO[clampi(wm, 0, MUSICA_MUNDO.size() - 1)], "batalha", "chefe", "espinhos", "vitoria", "gameover",
 				MUSICA_MUNDO[clampi(wm + 1, 0, MUSICA_MUNDO.size() - 1)]]))
+		preparar_irmaos()
 		checar_novidades()
+		mostrar_aviso_irmao(true)
 		talvez_pedir_conta()
 		talvez_sugerir_instalar()
 		if not ultrapassagem_vista:
@@ -1513,8 +1535,9 @@ func forma_por_nome(nome: String) -> Array:
 
 func montar_caminho() -> void:
 	var w := clampi(mundo_de(capitulo) - 1, 0, CAMINHO_DO_MUNDO.size() - 1)
-	var forma := forma_por_nome(CAMINHO_DO_MUNDO[w][0])
-	var espelho: bool = CAMINHO_DO_MUNDO[w][1]
+	var no_mapa := tipo_partida == "irmaos" and tela == "jogo"
+	var forma := forma_por_nome(irmao_def(irmao_mapa)["caminho"] if no_mapa else CAMINHO_DO_MUNDO[w][0])
+	var espelho: bool = not no_mapa and CAMINHO_DO_MUNDO[w][1]
 	var cols := 0
 	var lins := 0
 	for c in forma:
@@ -1634,6 +1657,7 @@ func novo_jogo() -> void:
 	k_mult = 1.0
 	k_ultimo = 0
 	k_dir = 1
+	comecar_irmao()
 	monstros = []
 	tiros = []
 	efeitos = []
@@ -1650,6 +1674,8 @@ func novo_jogo() -> void:
 	mortes = 0
 	if tipo_partida == "abismo":
 		aviso(tx("Abismo sem Fim · recorde: %s de dano") % num_grande(int(prog.get("abismo_dano", 0))), 3.0)
+	elif tipo_partida == "irmaos":
+		aviso(irmao_def(irmao_mapa)["regra"], 4.5)
 	elif tipo_partida == "desafio":
 		aviso("Desafio do Dia: %s" % regra_desafio()["nome"], 3.5)
 	elif raiva_n > 0:
@@ -1740,6 +1766,8 @@ var renda_resto := 0.0
 
 
 func renda_monstros() -> float:
+	if tipo_partida == "irmaos" and irmao_mapa == "seraphyne":
+		return 1.5
 	if tipo_partida != "capitulo":
 		return 1.0
 	if capitulo <= 16:
@@ -1812,8 +1840,19 @@ func iniciar_onda() -> void:
 	var tipos := tipos_do_capitulo(capitulo)
 	equilibrar_fauna(tipos)
 	fila = []
-	for _i in mini(46, 4 + onda * 2 + mini(8, (capitulo - 1) / 3)):
+	var quantos := mini(46, 4 + onda * 2 + mini(8, (capitulo - 1) / 3))
+	if tipo_partida == "irmaos":
+		quantos = int(round(quantos * float({"lyra": 1.7, "thornox": 0.55}.get(irmao_mapa, 1.0))))
+	for _i in quantos:
 		fila.append(tipos.pick_random())
+	if tipo_partida == "irmaos" and irmao_mapa == "thornox" and onda == 2:
+		fila.insert(mini(2, fila.size()), chefe_do_capitulo())   # o Devorador já aparece no meio do mapa
+		aviso("Chefe: %s!" % MONSTROS[chefe_do_capitulo()]["nome"], 3.0)
+		fala_irmao("chefe")
+		t_spawn = 0.8
+		t_onda = 0.0
+		gap = maxf(0.5, 1.5 - capitulo * 0.01)
+		return
 	if tipo_partida == "abismo":
 		if robo:
 			print("ROBO abismo onda %d · vida %d/%d · bênçãos %d · dano %s" % [onda, int(hp), int(hp_max), bencaos.size(), num_grande(dano_partida)])
@@ -1856,6 +1895,7 @@ func iniciar_onda() -> void:
 		if tipo_partida == "desafio" and regra_desafio()["id"] == "chefe_duplo":
 			fila.insert(8, "larvamae" if c != "larvamae" else "semrosto")
 		aviso("Chefe: %s!" % MONSTROS[c]["nome"], 3.0)
+		fala_irmao("chefe")
 	else:
 		aviso("Fase %d de %d" % [onda, FASES], 1.5)
 	t_spawn = 0.8
@@ -1870,6 +1910,8 @@ func bonus_ativo() -> bool:
 
 
 func chefe_do_capitulo() -> String:
+	if tipo_partida == "irmaos" and tela == "jogo":
+		return irmao_def(irmao_mapa)["chefe"]
 	if CHEFE_DO_CAP.has(capitulo):
 		return CHEFE_DO_CAP[capitulo]
 	var j := (capitulo - 1) % CAPS_POR_MUNDO
@@ -1910,6 +1952,8 @@ func equilibrar_fauna(tipos: Array) -> void:
 
 # Os monstros do capítulo, com repetição para os mais comuns.
 func tipos_do_capitulo(cap: int) -> Array:
+	if tipo_partida == "irmaos" and tela == "jogo":
+		return fauna_irmao(cap)
 	var f: Array = FAUNA[clampi(mundo_de(cap) - 1, 0, FAUNA.size() - 1)]
 	var pesos := [4, 3, 3, 3]
 	var v := []
@@ -1942,11 +1986,14 @@ func melhoria_esperada(id: String) -> float:
 func acompanha() -> Vector2:
 	if tipo_partida != "capitulo" or pesadelo_ativo():
 		return Vector2.ONE
+	# 24/12: com um irmão junto, os monstros sentem uma parte da ajuda (medido com o robô: sem isto, a
+	# Lyra na forma 10 deixava a luta sem perigo nenhum)
+	var ajuda := 0.0 if irmao_atual().is_empty() else 0.014 * forma_irmao(irmao_atual()["id"])
 	var ataque := func(f: float, c: float) -> float: return (1.0 + 0.1 * f) * (1.0 + 0.03 * c)
 	var corpo := func(v: float, d: float) -> float: return (150.0 + 20.0 * v) / (1.0 - 0.03 * d)
 	var a: float = ataque.call(nivel_melhoria("forca"), nivel_melhoria("critico")) / ataque.call(melhoria_esperada("forca"), melhoria_esperada("critico"))
 	var c: float = corpo.call(nivel_melhoria("vida"), nivel_melhoria("defesa")) / corpo.call(melhoria_esperada("vida"), melhoria_esperada("defesa"))
-	return Vector2(pow(maxf(1.0, a), ACOMPANHA_VIDA), pow(maxf(1.0, c), ACOMPANHA_DANO))
+	return Vector2(pow(maxf(1.0, a), ACOMPANHA_VIDA) * (1.0 + ajuda), pow(maxf(1.0, c), ACOMPANHA_DANO) * (1.0 + ajuda * 1.2))
 
 
 func criar_monstro(tipo: String, p = null) -> void:
@@ -1975,7 +2022,14 @@ func criar_monstro(tipo: String, p = null) -> void:
 		elif em_risco:
 			vida *= 1.0 + 0.3 * risco_n
 	else:
-		vida *= ajuste_vida
+		vida *= ajuste_vida * (0.62 if tipo_partida == "irmaos" and irmao_mapa == "lyra" else 1.0)
+	# os mapas dos irmãos abrem cedo: quem acabou de chegar pega leve, e a força cheia vem uns 18 capítulos depois
+	var folga := 1.0
+	if tipo_partida == "irmaos":
+		folga = lerpf({"thornox": 0.42, "lyra": 0.80}.get(irmao_mapa, 0.85), 1.0, clampf((capitulo - int(irmao_def(irmao_mapa)["cap"])) / 18.0, 0.0, 1.0))
+		vida *= folga
+	if chefe and tipo_partida == "irmaos" and irmao_mapa == "thornox" and onda == 2:
+		vida *= 0.40   # a primeira vinda do Devorador é só um aviso
 	var forte := PESADELO_VIDA if pesadelo_ativo() else 1.0
 	vida *= forte * (1.4 if pacto("robustos") else 1.0)
 	if tipo_partida == "abismo":
@@ -1995,13 +2049,13 @@ func criar_monstro(tipo: String, p = null) -> void:
 		dano *= CHEFE_SUAVE.get(capitulo, 1.0)
 	var junto := acompanha()
 	vida *= junto.x
-	dano *= junto.y
+	dano *= junto.y * folga
 	var premio: int = m["premio"] if not chefe else 10 + capitulo
 	# elite: um traço especial, o dobro de vida e de prêmio
 	var traco := ""
 	if not chefe and not filho_nasce and liberou("elites"):
 		var chance := 0.06 + 0.002 * capitulo + (0.25 if pacto("elites") else 0.0)
-		if onda_elite or (tipo_partida == "desafio" and regra_desafio()["id"] == "elites"):
+		if onda_elite or (tipo_partida == "desafio" and regra_desafio()["id"] == "elites") or (tipo_partida == "irmaos" and irmao_mapa == "thornox"):
 			chance = 1.0
 		if randf() < chance:
 			traco = TRACOS.keys().pick_random()
@@ -2327,6 +2381,7 @@ func ferir(m: Dictionary, dano: float, critico_ok := true) -> void:
 		if m["chefe"]:
 			som("estouro")
 			contar_total("chefes")
+			soma_irmao(str(irmao_atual().get("id", "")), "c")
 			tremer(1.0, 220)
 			lento_t = 0.7
 		som("acerto")
@@ -2532,6 +2587,8 @@ func andar_no_anel(dt: float) -> void:
 		# no salto ele corre bem rápido e só o quadro onde cai dispara
 		var antes_s := pos_kravenox().x
 		var d := minf(k_salto, k_vel * 7.0 * dt)
+		if k_pos + d >= ROTA.size():
+			volta_completa()
 		k_pos = fmod(k_pos + d, float(ROTA.size()))
 		k_salto -= d
 		k_anim += dt * k_vel * 14
@@ -2560,6 +2617,8 @@ func andar_no_anel(dt: float) -> void:
 			k_mult = 1.0
 			k_rastro = false
 	var antes := pos_kravenox().x
+	if k_pos + vel * dt >= ROTA.size():
+		volta_completa()
 	k_pos = fmod(k_pos + vel * dt, float(ROTA.size()))
 	k_anim += dt * vel * 6
 	var depois := pos_kravenox().x
@@ -2604,6 +2663,7 @@ func atualizar(dt: float) -> void:
 	textos = textos.filter(func(t): return t["vida"] > 0)
 	# Fora do anel ele anda a pé, no passo normal: para o meio quando a onda
 	# acaba e de volta ao seu quadro quando a próxima começa.
+	mover_irmao(dt)
 	k_flash = maxf(0.0, k_flash - dt)
 	combo_t -= dt
 	if combo_t <= 0:
@@ -2706,6 +2766,8 @@ func atualizar(dt: float) -> void:
 						m["hp"] = minf(m["hp_max"], m["hp"] + dano * 0.5)
 					if nb("espelho") > 0:
 						ferir(m, dano * 0.4 * nb("espelho"), false)
+					if devolve_irmao() > 0:
+						ferir(m, dano * devolve_irmao(), false)
 					if liberou("furia"):
 						furia = minf(100.0, furia + 1.5)
 					if dano >= 15:
@@ -2761,7 +2823,10 @@ func atualizar(dt: float) -> void:
 		filho_nasce = false
 	pendentes.clear()
 	atualizar_eco(dt)
+	atualizar_irmao(dt)
 
+	if hp <= 0:
+		irmao_segura()
 	if hp <= 0 and em_risco:
 		# caiu arriscando: o capítulo já estava vencido, fica com metade do pote
 		hp = 0.0
@@ -2813,7 +2878,7 @@ func atualizar(dt: float) -> void:
 			prog["fragmentos"] = int(prog["fragmentos"]) + premio_bonus
 			estado = "vitoria"
 			limpar_partida()
-		elif tipo_partida == "desafio" and onda >= FASES:
+		elif tipo_partida in ["desafio", "irmaos"] and onda >= FASES:
 			fim_capitulo(true)
 			estado = "vitoria"
 			limpar_partida()
@@ -3029,6 +3094,8 @@ func clique_jogo(p: Vector2) -> void:
 			guardar_pote()
 			if tipo_partida == "abismo":
 				comecar_abismo()
+			elif tipo_partida == "irmaos":
+				comecar_irmaos(irmao_mapa)
 			elif tipo_partida == "desafio":
 				ir_para("inicio")
 			elif estado == "vitoria" and capitulo >= TOTAL_CAPITULOS:
@@ -3039,6 +3106,9 @@ func clique_jogo(p: Vector2) -> void:
 			guardar_pote()
 			if sugere_melhorar():
 				ir_para("melhorias")
+				return
+			if tipo_partida == "irmaos":
+				ir_para("irmaos")
 				return
 			if tipo_partida != "capitulo":
 				ir_para("modos")
@@ -3575,6 +3645,8 @@ func _draw() -> void:
 			desenhar_kravenox_tela()
 		"formas":
 			desenhar_formas()
+		"irmaos":
+			desenhar_irmaos()
 		"conquistas":
 			desenhar_conquistas()
 		"ajustes":
@@ -3683,6 +3755,10 @@ func desenhar_fim() -> void:
 	if tipo_partida == "abismo":
 		titulo = "NOVO RECORDE!" if abismo_novo_rec else "O ABISMO VENCEU"
 		t2 = tx("Onda %d · dano %s") % [maxi(0, onda - 1), num_grande(dano_partida)]
+	elif tipo_partida == "irmaos":
+		titulo = "MAPA VENCIDO" if venceu else "O KRAVENOX CAIU"
+		if venceu:
+			t2 = tx(irmao_def(irmao_mapa)["mapa"])
 	elif tipo_partida == "desafio":
 		titulo = "DESAFIO VENCIDO" if venceu else "DESAFIO PERDIDO"
 		t2 = "Desafio do Dia · %s" % regra_desafio()["nome"]
@@ -3720,7 +3796,13 @@ func desenhar_fim() -> void:
 	escrever_esq("+%d fragmentos" % int(premio_fim * clampf(t_fim * 1.6, 0, 1)), Vector2(LARG / 2 - 54, y + 24), 22, Color8(255, 190, 176))
 	var nota := ""
 	var cor_n := OURO
-	if bonus_res == "ok":
+	if tipo_partida == "irmaos" and venceu:
+		if irmao_premio != "":
+			nota = tx("Você ganhou a %s! Para usar ou trocar, abra a Loja.") % tx(item_loja(irmao_premio)["nome"])
+		else:
+			nota = "Uma vez por dia, o prêmio é maior."
+			cor_n = CINZA
+	elif bonus_res == "ok":
 		nota = "Bônus: a torre ficou de pé! (+%d)" % premio_bonus
 	elif bonus_res == "caiu":
 		nota = "Bônus: a torre caiu"
@@ -3748,6 +3830,8 @@ func desenhar_fim() -> void:
 	var t_botao := "Início" if final else ("Próximo capítulo" if venceu else "Tentar de novo")
 	if tipo_partida == "abismo":
 		t_botao = "Tentar de novo"
+	elif tipo_partida == "irmaos":
+		t_botao = "Jogar de novo" if venceu else "Tentar de novo"
 	elif tipo_partida == "desafio":
 		t_botao = "Início"
 	elif bonus_res == "risco":
@@ -3757,7 +3841,7 @@ func desenhar_fim() -> void:
 		botao_ic(botoes()["mundos"], "Melhorias", OURO, "melhorias", true)
 		selo(botoes()["mundos"].position + Vector2(botoes()["mundos"].size.x - 6, 5), 22)
 	else:
-		botao(botoes()["mundos"], "Mundos" if tipo_partida == "capitulo" else "Modos", AZUL, true, false)
+		botao(botoes()["mundos"], "Mundos" if tipo_partida == "capitulo" else ("Irmãos" if tipo_partida == "irmaos" else "Modos"), AZUL, true, false)
 	if venceu and pode_arriscar():
 		botao(botoes()["arriscar"], "Arriscar mais uma onda", OURO, true, false)
 
@@ -3942,6 +4026,8 @@ func desenhar_topo() -> void:
 	tit_txt += tx("CAP. %d") % capitulo + " · " + tx(CAPITULOS[capitulo - 1]).to_upper()
 	if tipo_partida == "abismo":
 		tit_txt = tx("ABISMO · RECORDE ") + num_grande(recorde_dano_ao_vivo())
+	elif tipo_partida == "irmaos":
+		tit_txt = str(irmao_def(irmao_mapa)["nome"]).to_upper() + " · " + tx(irmao_def(irmao_mapa)["mapa"]).to_upper()
 	elif tipo_partida == "desafio":
 		tit_txt = tx("DESAFIO · ") + tx(regra_desafio()["nome"]).to_upper()
 	var tit := encurtar(tit_txt, fonte_titulo, 13, LARG - 86 - w)
@@ -4034,8 +4120,9 @@ func desenhar_quadro(i: int) -> void:
 	elif q == null and terreno[i] == "":
 		# quadro vazio: a runa de "ponha um poder aqui", na luz do mundo
 		var luz_m: Color = LUZ_MUNDO[mapa_da_tela() - 1]
-		var rr := TAM * 0.27
-		draw_texture_rect_region(tex_clima(), Rect2(r.get_center() - Vector2(rr, rr), Vector2(rr, rr) * 2), Rect2(11 * 64, 0, 64, 64), Color(luz_m, 0.62 + 0.14 * sin(tempo * 1.8 + i)))
+		var rr := TAM * 0.30
+		brilho_suave(r.get_center(), TAM * 0.50, Color(0.03, 0.02, 0.05), 1.0)
+		draw_texture_rect_region(tex_clima(), Rect2(r.get_center() - Vector2(rr, rr), Vector2(rr, rr) * 2), Rect2(11 * 64, 0, 64, 64), Color(luz_m.lightened(0.15), 0.80 + 0.14 * sin(tempo * 1.8 + i)))
 	if terreno[i] != "":
 		desenhar_terreno(i, r)
 	if apagados.has(i):
@@ -4150,6 +4237,10 @@ var tex_clima_: Texture2D
 
 # Qual mapa está na tela: 1 a 19 são os mundos; 20 a 22, os dos irmãos.
 func mapa_da_tela() -> int:
+	if tela == "jogo" and tipo_partida == "irmaos":
+		return int(irmao_def(irmao_mapa)["w"])
+	if tela == "irmaos":
+		return int(irmao_aberto()["w"])
 	return clampi(mundo_de(cap_do_fundo()), 1, LUZ_MUNDO.size())
 
 
@@ -4266,6 +4357,8 @@ func desenhar_mundo() -> void:
 	for m in monstros:
 		itens.append([m["pos"].y, m])
 	itens.append([k.y, null])
+	if not irmao_atual().is_empty():
+		itens.append([irmao_p.y - 2, "irmao"])
 	if bonus_ativo() or (estado == "vitoria" and bonus_res in ["ok", "caiu"]):
 		itens.append([CENTRO.y + 20, "torre"])
 	itens.sort_custom(func(a, b): return a[0] < b[0])
@@ -4274,10 +4367,14 @@ func desenhar_mundo() -> void:
 		if m == null:
 			desenhar_kravenox(k)
 		elif m is String:
-			desenhar_torre()
+			if m == "irmao":
+				desenhar_irmao_luta()
+			else:
+				desenhar_torre()
 		else:
 			desenhar_monstro(m, k)
 	desenhar_efeitos()
+	desenhar_fala_irmao()
 
 
 func desenhar_efeitos() -> void:
@@ -4300,6 +4397,26 @@ func desenhar_efeitos() -> void:
 				var rr := lerpf(e["r0"], e["r1"], f)
 				draw_arc(e["p"], rr, 0, TAU, 48, Color(e["cor"], (1.0 - f) * 0.35), 9, true)
 				draw_arc(e["p"], rr, 0, TAU, 48, Color(e["cor"], 1.0 - f), 2.5, true)
+			"lanca":
+				# a Lança de Luz do Thornox: um feixe que afina e um clarão onde bate
+				var f: float = clampf(e["vida"] / e["max"], 0, 1)
+				var dl: Vector2 = (e["b"] - e["a"]).normalized()
+				var ld := dl.orthogonal()
+				var pt: Vector2 = e["a"].lerp(e["b"], clampf((1.0 - f) * 4.0, 0, 1))
+				for cam in [[11.0, 0.30], [5.0, 0.75], [2.0, 1.0]]:
+					var cl: Color = e["cor"] if cam[0] > 3 else Color(1, 0.98, 0.88)
+					draw_colored_polygon(PackedVector2Array([e["a"] - ld * cam[0] * 0.25 * f, pt - ld * cam[0] * f, pt + dl * 16.0 * f, pt + ld * cam[0] * f, e["a"] + ld * cam[0] * 0.25 * f]), Color(cl, cam[1] * f))
+				brilho_suave(e["b"], 46 * (1.4 - f), e["cor"], 1.6 * f)
+			"vazio":
+				# as Mãos do Vazio: um buraco escuro que se fecha, com o aro violeta
+				var f: float = clampf(e["vida"] / e["max"], 0, 1)
+				var rv: float = e["r"] * (0.25 + 0.75 * f)
+				brilho_suave(e["p"], rv * 1.25, e["cor"], 0.9 * f)
+				brilho_suave(e["p"], rv * 0.9, Color(0.02, 0.0, 0.05), 1.9 * f)
+				draw_arc(e["p"], rv * 0.82, 0, TAU, 40, Color(e["cor"], 0.9 * f), 3.0, true)
+				for j in 7:
+					var ang := j * TAU / 7 + tempo * 5.0
+					draw_line(e["p"] + Vector2.from_angle(ang) * rv, e["p"] + Vector2.from_angle(ang + 0.5) * rv * 0.45, Color(e["cor"].lightened(0.4), 0.75 * f), 2.0, true)
 			"garra":
 				# uma varrida rápida em volta dele, que some no fim
 				var f: float = 1.0 - e["vida"] / 0.3
@@ -4776,6 +4893,7 @@ func botoes_menu() -> Dictionary:
 	b["evento"] = Rect2(LARG - 86, 142 + vao * 3 if sobra > 40 else 372.0, 74, 74)
 	b["kx_colecao"] = Rect2(12, 128 + 80 * 3 if sobra > 50 else 366.0, 74, 74)
 	b["fora"] = Rect2(12, ALT - 292, 80, 74)
+	b["irmaos"] = Rect2(LARG - 92, ALT - 292, 80, 74)
 	b["loja"] = Rect2(224, 19, 92, 38)
 	b["jogos"] = Rect2(58, 95, 122, 38)
 	b["online"] = Rect2(185, 95, 96, 38)
@@ -4912,6 +5030,12 @@ func clique_menu(p: Vector2) -> void:
 			if b["voltar"].has_point(p):
 				ir_para("inicio")
 				return
+		"irmaos":
+			if b["voltar"].has_point(p) and not irmao_janela:
+				ir_para("inicio")
+				return
+			if clique_irmaos(p):
+				return
 		"mundos", "melhorias", "missoes", "ajustes", "kravenox", "acampamento", "pactos", "modos", "loja", "jogos", "online":
 			if b["voltar"].has_point(p):
 				ir_para("inicio")
@@ -4952,6 +5076,10 @@ func clique_menu(p: Vector2) -> void:
 				comecar_abismo()
 			elif b["pactos"].has_point(p) and liberou("pactos"):
 				ir_para("pactos")
+			elif b["irmaos"].has_point(p) and liberou("irmaos"):
+				irmao_sel = ""
+				irmao_ver = 0
+				ir_para("irmaos")
 			elif b["ajustes"].has_point(p):
 				ir_para("ajustes")
 			elif b["normal"].has_point(p):
@@ -5144,6 +5272,9 @@ func clique_menu(p: Vector2) -> void:
 						som("gema")
 						if lista[i]["id"] == "duelo":
 							ir_para("duelo")
+						elif lista[i]["id"] == "irmaos":
+							irmao_ver = 0
+							ir_para("irmaos")
 						elif lista[i]["id"] in MODOS_COM_NIVEL:
 							modo_aberto = lista[i]["id"]
 						else:
@@ -5369,8 +5500,10 @@ func desenhar_popup() -> void:
 		alt = linhas + 366.0
 	if popup.has("forma"):
 		alt = 372.0
+	if popup.has("irmao"):
+		alt = 432.0
 	var r := Rect2(36, ALT / 2 - alt / 2, LARG - 72, alt)
-	if premio or popup.has("forma"):
+	if premio or popup.has("forma") or popup.has("irmao"):
 		# raios de luz girando atrás do prêmio
 		for k in 10:
 			var a := tempo * 0.5 + k * TAU / 10
@@ -5405,6 +5538,16 @@ func desenhar_popup() -> void:
 				yt += 22
 			texto_quebrado(lista[k][1], Vector2(r.position.x + 80, yt), r.size.x - 104, 15, Color(0.94, 0.91, 0.88, ap), 4)
 			py += hl
+	elif popup.has("irmao"):
+		var hp_ := irmao_def(popup["irmao"])
+		var ni := int(popup["forma_i"])
+		var mi := medida_irmao(popup["irmao"], ni)
+		var ui_ := minf(234.0 / (-mi.position.y / 100.0 + 0.2), 330.0 / (mi.size.x / 100.0))
+		var bi := Vector2(LARG / 2, r.position.y + 274 - sin(tempo * 1.4) * 2)
+		brilho_suave(bi + Vector2(0, -100), 170, hp_["cor"], 1.5 + 0.3 * sin(tempo * 3))
+		figura_irmao(popup["irmao"], ni, bi, ui_ * clampf(t * 5.0, 0.4, 1.0))
+		escrever_caber(hp_["formas"][ni - 1], Vector2(LARG / 2, r.position.y + 302), 22, Color(hp_["cor"]).lightened(0.5), r.size.x - 40, true, fonte_titulo)
+		texto_quebrado(popup["texto"], Vector2(r.position.x + 24, r.position.y + 318), r.size.x - 48, 15, Color8(230, 222, 214), 3, true)
 	elif popup.has("forma"):
 		var fm := int(popup["forma"])
 		var cf: Color = CORES_FORMA[fm]
@@ -5498,6 +5641,12 @@ func desenhar_inicio() -> void:
 	brilho_suave(base + Vector2(0, -100), 130, cor_forma(), 0.5 + 0.1 * sin(tempo * 1.5))
 	var pe := base + Vector2(0, -12 - sin(tempo * 1.4) * 3)
 	var alto := minf(212 + (ALT - ALT_BASE) * 0.30, (pe.y - b["normal"].end.y - 134) * (0.84 if festa() else 1.0))   # sem cobrir o título
+	var ir_h := irmao_atual()
+	if not ir_h.is_empty():
+		# quem está com ele espera um passo atrás, do lado direito
+		var bi := base + Vector2(112, -16 + sin(tempo * 1.2 + 1.0) * 2)
+		brilho_suave(bi + Vector2(0, -60), 78, ir_h["cor"], 0.55)
+		figura_irmao(ir_h["id"], forma_irmao(ir_h["id"]), bi, alto * 0.112 * float(ir_h["u"]) / 11.0, Color(0.94, 0.94, 0.97), true)
 	desenhar_kx(pe, alto)
 	if festa():
 		gorro(pe, alt_kx(alto))
@@ -5559,6 +5708,8 @@ func desenhar_inicio() -> void:
 	if aparece("fora"):
 		var vf := valor_fora()
 		botao_icone(b["fora"], "fora", "Vigília +%d" % vf if vf > 0 else "Vigília", vf >= 1)
+	if liberou("irmaos"):
+		botao_icone(b["irmaos"], "irmaos", "Irmãos", irmaos_com_novidade())
 	if liberou("desafio"):
 		botao_icone(b["desafio"], "desafio", "Desafio", not desafio_feito_hoje() and str(prog.get("desafio_tentado", "")) != hoje())
 	if liberou("abismo"):
@@ -7481,6 +7632,8 @@ func comecar_desafio() -> void:
 
 
 func fim_desafio(venceu: bool) -> void:
+	if venceu:
+		irmao_venceu()
 	if venceu and not desafio_feito_hoje():
 		premio_fim = 15 + 3 * mundo_de(capitulo)
 		prog["desafio_dia"] = hoje()
@@ -7503,8 +7656,11 @@ func ontem() -> String:
 # Ao chegar à tela inicial: presente de quem voltou depois de muito tempo e
 # o aviso de cada novidade liberada (uma por vez).
 # Uma vez por versão grande, quem já jogava vê a lista do que mudou.
-const NOTAS_VERSAO := "2026-12-23m"
+const NOTAS_VERSAO := "2026-12-24a"
 const NOTAS := [   # [versão em que entrou, ícone, texto], da mais nova para a mais velha
+	["2026-12-24a", "mundos", "Os 19 mundos têm cara nova: um caminho diferente em cada um, com neve, brasas, páginas ao vento e vaga-lumes"],
+	["2026-12-24a", "irmaos", "Thornox, Lyra e Seraphyne lutam ao lado do Kravenox: cada um tem um poder e dez formas para conquistar"],
+	["2026-12-24a", "fragmento", "Três mapas novos, um de cada irmão, com regra e música próprias"],
 	["2026-12-23m", "formas", "O Kravenox agora muda de forma de verdade: lâminas, rachaduras em brasa e asas"],
 	["2026-12-23m", "escudo", "Thornox refeito: um guardião de luz que cresce junto com os mundos"],
 	["2026-12-23l", "tempo2", "Abre mais rápido: tela de carregamento nova e 2,5 MB a menos para baixar"],
@@ -7834,6 +7990,7 @@ var tiros_m := []   # tiros dos monstros (Caçada)
 
 func lista_modos() -> Array:
 	var v := MODOS.duplicate()
+	v.append({"id": "irmaos", "nome": "Mapas dos Irmãos", "desc": "A Primeira Cidade, a Árvore Branca e o Eclipse: um mapa para cada irmão, com regra própria.", "desde": 7})
 	v.append({"id": "abismo", "nome": "Abismo sem Fim", "desc": "Ondas sem fim no caminho de quadros, cada vez mais fortes.", "desde": 5})
 	v.append({"id": "desafio", "nome": "Desafio do Dia", "desc": "Um capítulo com regra especial, diferente a cada dia.", "desde": 6})
 	if not "SUBDOMINIO" in servidor_duelo:   # só aparece quando o servidor estiver no ar
@@ -7856,6 +8013,8 @@ func texto_rec(id: String) -> String:
 			return "Recorde: %d de dano" % r
 		"refugio":
 			return "Recorde: %d:%02d de 2:30" % [r / 60, r % 60]
+		"irmaos":
+			return tx("Vencidos: %d de 3") % IRMAOS.filter(func(h): return conta_irmao(h["id"], "m") > 0).size()
 		"abismo":
 			return tx("Recorde: %s de dano") % num_grande(int(prog.get("abismo_dano", 0)))
 		"desafio":
@@ -9672,6 +9831,10 @@ const LOJA_ITENS := [
 	{"id": "aura_runas", "nome": "Aura das Runas", "preco": "Passe", "tipo": "aura", "cor": Color8(70, 255, 215), "desc": "a luz em volta do Kravenox fica verde das runas", "exclusivo": true, "temp": 3, "como": "Passe do Cisma (temporada 3), nível 15 da trilha paga."},
 	{"id": "moldura_vitral", "nome": "Moldura de Vitral", "preco": "Passe", "tipo": "moldura", "cor": Color8(255, 190, 90), "desc": "os quadros com poder ganham borda de vitral", "exclusivo": true, "temp": 3, "como": "Passe do Cisma (temporada 3), nível 8 da trilha paga."},
 	{"id": "skin_natal", "nome": "Kravenox Natalino", "preco": "Festa", "tipo": "skin", "skin": "natal", "cor": Color8(255, 90, 90), "desc": "listras de bengala doce, da Festa de fim de ano", "exclusivo": true, "como": "Abra o Presente do dia em 3 dias da Festa de fim de ano (20/12 a 6/1)."},
+	# 24/12: ganhas na primeira vitória em cada mapa dos irmãos
+	{"id": "aura_sol", "nome": "Aura do Sol", "preco": "Conquista", "tipo": "aura", "cor": Color8(255, 214, 110), "desc": "a luz em volta do Kravenox fica cor de sol", "exclusivo": true, "como": "Vença o mapa A Primeira Cidade."},
+	{"id": "aura_fonte", "nome": "Aura da Fonte", "preco": "Conquista", "tipo": "aura", "cor": Color8(120, 214, 255), "desc": "a luz em volta do Kravenox fica azul da Fonte", "exclusivo": true, "como": "Vença o mapa A Árvore Branca."},
+	{"id": "aura_eclipse", "nome": "Aura do Eclipse", "preco": "Conquista", "tipo": "aura", "cor": Color8(196, 130, 255), "desc": "a luz em volta do Kravenox fica violeta de eclipse", "exclusivo": true, "como": "Vença o mapa O Eclipse."},
 	{"id": "moldura_brasa", "nome": "Moldura de Brasa", "preco": "R$ 2,90", "tipo": "moldura", "cor": Color8(255, 90, 40), "desc": "os quadros com poder ganham borda de brasa"},
 	{"id": "vel4", "nome": "Velocidade 4×", "preco": "R$ 4,90", "tipo": "conforto", "cor": Color8(214, 178, 106), "desc": "o botão de velocidade ganha o 4×"},
 	{"id": "fora24", "nome": "Vigília de 24 horas", "preco": "R$ 2,90", "tipo": "conforto", "cor": Color8(214, 178, 106), "desc": "a Vigília junta fragmentos por até 24 h, e não 12 h"},
@@ -12799,3 +12962,651 @@ func cap_do_fundo() -> int:
 const FUNDO_DO_MODO := {"horda": 7, "duelo": 7, "cacada": 1, "refugio": 0, "colosso": 0}   # mundo - 1
 
 
+# ============================================================ os irmãos (24/12)
+# Pedido do Rone: "tente aproveitar essas imagens pro seu jogo também, quem sabe criar um módulo sobre
+# esses personagens, um bônus pra quem conquista algo, ou mapas novos"; e "pode juntar os jogos, quem
+# manda é o livro". Cada irmão se junta depois do capítulo em que se junta no livro, anda atrás do
+# Kravenox na luta, usa um poder, fala frases do livro e muda de forma dez vezes, sempre por conquista
+# (nada disto é vendido). E cada um tem um mapa só dele.
+# As figuras saem dos modelos 3D de kravenox-jogar/kit-kravenox/herois (ferramentas/figuras_irmaos.py).
+const IRMAOS := [
+	{"id": "thornox", "nome": "Thornox", "cap": 6, "w": 22, "cor": Color8(255, 196, 70), "u": 11.6, "espera": 9.0,
+		"poder": "Lança de Luz", "ic": "raio", "desc": "A cada 9 segundos, uma lança de luz atinge o monstro mais forte.",
+		"mapa": "A Primeira Cidade", "musica": "auren", "chefe": "devorador", "caminho": "muralha", "fauna": ["sentinela", "sentinela", "soldado", "verme", "esfera"],
+		"regra": "Só elites atacam a cidade, e o Devorador vem duas vezes.", "aura": "aura_sol",
+		"formas": ["Guardião da Luz", "Thornox Coroado", "Luz Renascida", "Thornox Eterno", "Coroa do Sol", "Aurora", "Guarda das Pedras", "Asas da Aurora", "Muralha de Luz", "Sol da Primeira Cidade"],
+		"txt": ["O irmão mais velho. Passou séculos esperando o Kravenox acordar.", "A tiara voltou, e a runa da testa acendeu.", "A luz que ele guardava começa a vazar.", "Nem o tempo nem o Cisma o derrubaram.",
+			"A coroa escolheu quem protege, não quem manda.", "Atrás dele, o amanhecer.", "As pedras da ponte agora andam com ele.", "Os espinhos viraram asas.", "Enquanto ele estiver de pé, a cidade fica de pé.", "O sol que a Primeira Cidade nunca esqueceu."],
+		"falas": {"inicio": ["Eu vou pela frente.", "Fique perto de mim, irmão.", "Nós enfrentaremos juntos."], "chefe": ["Não tente vencê-lo sozinho.", "Ele chegou.", "Isso é uma armadilha."],
+			"perigo": ["Segure em mim!", "Você não precisa enfrentar isso sozinho."], "vitoria": ["Você está ficando melhor!", "Convencido.", "Essa foi boa."], "salva": "Não vou deixar você sozinho."}},
+	{"id": "lyra", "nome": "Lyra", "cap": 10, "w": 20, "cor": Color8(120, 210, 255), "u": 10.6, "espera": 10.0,
+		"poder": "Barreira de Memórias", "ic": "escudo", "desc": "A cada 10 segundos, as lembranças viram escudo em volta do Kravenox.",
+		"mapa": "A Árvore Branca", "musica": "memoria", "chefe": "coisa", "caminho": "árvore", "fauna": ["raiz", "raiz", "eco", "esfera", "larva"],
+		"regra": "Vem uma multidão de monstros fracos, e cada volta no caminho cura.", "aura": "aura_fonte",
+		"formas": ["Guardiã da Memória", "Voz da Fonte", "Barreira de Memórias", "Memória Viva", "Eco da Vida", "Memória Coletiva", "Mil Memórias", "Asas da Fonte", "Coro da Fonte", "A Primeira Memória"],
+		"txt": ["A filha esquecida, presa em raízes negras dentro da Fonte.", "A Fonte fala, e ela responde.", "As raízes que a prendiam agora a defendem.", "Ela lembra do que os irmãos esqueceram.",
+			"Cada lembrança se espalha como um anel na água.", "As páginas de um povo inteiro flutuam com ela.", "Mil vidas, mil luzes, nenhuma apagada.", "As raízes viraram asas.", "Todas as vozes da Fonte cantam juntas.", "A Árvore Branca guarda tudo o que foi vivido."],
+		"falas": {"inicio": ["Juntos.", "Você ainda corre muito rápido.", "Eu também não confio em você."], "chefe": ["Ele está acordando.", "Eles não param!", "Isso não é um ser."],
+			"perigo": ["Você também não está bem.", "Não consigo segurar por muito tempo!"], "vitoria": ["Conseguimos.", "Eu sabia.", "Conviver com vocês tem efeitos colaterais."], "salva": "Eu não vou deixar você."}},
+	{"id": "seraphyne", "nome": "Seraphyne", "cap": 18, "w": 21, "cor": Color8(186, 120, 255), "u": 11.2, "espera": 11.0,
+		"poder": "Mãos do Vazio", "ic": "abismo", "desc": "A cada 11 segundos, o Vazio puxa e atordoa os monstros que estão juntos.",
+		"mapa": "O Eclipse", "musica": "seraphyne", "chefe": "reivazio", "caminho": "eclipse", "fauna": ["eco", "eco", "fragmento", "sentinela", "servo"],
+		"regra": "O eclipse apaga dois poderes de cada vez, mas os monstros deixam mais essência.", "aura": "aura_eclipse",
+		"formas": ["Mãos do Vazio", "Espelho do Vazio", "Fronteira", "Seraphyne do Ciclo", "Correntes do Vazio", "Silêncio", "Mil Reflexos", "Asas de Cristal", "Fome do Vazio", "A Última Filha"],
+		"txt": ["A mulher de armadura negra, com uma pequena escuridão na palma.", "O Vazio devolve o olhar de quem olha para ele.", "Ninguém atravessa o limite que ela põe.", "Três lâminas, uma para cada irmão.",
+			"O que ela prende não se solta.", "Não é uma explosão: é um silêncio.", "Em cada caco, o inimigo vê a si mesmo.", "Asas feitas do que o Vazio não quis.", "A fome do Vazio agora obedece a ela.", "Criada para tomar o lugar dos irmãos, escolheu ser irmã."],
+		"falas": {"inicio": ["Agora começa a parte difícil.", "Vocês são completamente insanos.", "Eu não gosto de água."], "chefe": ["Temos um problema maior.", "Estamos sendo seguidos.", "Você está despertando rápido demais."],
+			"perigo": ["Ainda não.", "Você ainda acha que pode escolher seus inimigos?"], "vitoria": ["Talvez. Mas não hoje.", "Finalmente uma boa escolha.", "Vocês fizeram uma bagunça."], "salva": "Não dessa vez."}},
+]
+# O que falta para cada forma nova (da 2 à 10): m = vencer o mapa, v = capítulos vencidos com ele, p = vezes que
+# o poder foi usado, c = chefes derrotados, s = capítulos no Pesadelo.
+const PASSOS_IRMAO := [["m", 1], ["v", 3], ["p", 100], ["c", 10], ["v", 12], ["p", 500], ["c", 30], ["s", 8], ["v", 50]]
+const GANHO_FORMA := {3: "Quem fere o Kravenox leva 15% de volta", 6: "Uma vez por partida, segura o golpe que ia derrubar o Kravenox", 8: "O poder volta 20% mais rápido", 10: "O poder alcança todos os monstros"}
+var irmao_mapa := ""       # de quem é o mapa desta partida
+var irmao_sel := ""        # quem está aberto na tela dos irmãos
+var irmao_janela := false
+var irmao_ver := 0         # forma que está sendo olhada (1 a 10); 0 = a atual
+var irmao_p := Vector2.ZERO
+var irmao_t := 0.0         # tempo até o próximo poder
+var irmao_luz := 0.0       # brilho de quando usa o poder
+var irmao_salvou := false
+var irmao_premio := ""     # a aura que saiu na primeira vitória do mapa
+var irmao_avisou := false  # já falou que a vida está baixa nesta fase
+var irmao_txt := ""
+var irmao_txt_t := 0.0
+var irmao_dir := 1
+var eclipse_t := 0.0
+var tex_irmaos := {}
+var ret_irmaos: Dictionary = {}
+
+
+func irmao_def(id: String) -> Dictionary:
+	for h in IRMAOS:
+		if h["id"] == id:
+			return h
+	return {}
+
+
+func irmao_livre(h: Dictionary) -> bool:
+	return not h.is_empty() and int(prog["liberado"]) > int(h["cap"])
+
+
+# Quem está com o Kravenox agora ({} = ninguém).
+func irmao_atual() -> Dictionary:
+	var h := irmao_def(str(prog.get("irmao", "")))
+	return h if irmao_livre(h) else {}
+
+
+func conta_irmao(id: String, chave: String) -> int:
+	var d = prog.get("irmaos", {}).get(id, {})
+	var v = d.get(chave, 0) if d is Dictionary else 0
+	return int(v) if v is float or v is int else 0
+
+
+func forma_irmao(id: String) -> int:
+	return clampi(conta_irmao(id, "f"), 1, 10)
+
+
+# Quanto já fez e quanto falta para a forma n (2 a 10).
+func passo_irmao(id: String, n: int) -> Vector2i:
+	var p: Array = PASSOS_IRMAO[n - 2]
+	return Vector2i(mini(conta_irmao(id, p[0]), int(p[1])), int(p[1]))
+
+
+func texto_passo(h: Dictionary, n: int) -> String:
+	var p: Array = PASSOS_IRMAO[n - 2]
+	match p[0]:
+		"m":
+			return tx("Vença o mapa: %s") % tx(h["mapa"])
+		"p":
+			return tx("Use o poder %d vezes") % int(p[1])
+		"c":
+			return tx("Derrote %d chefes com %s") % [int(p[1]), h["nome"]]
+		"s":
+			return tx("Vença %d capítulos no Pesadelo com %s") % [int(p[1]), h["nome"]]
+	return tx("Vença %d capítulos com %s") % [int(p[1]), h["nome"]]
+
+
+# Soma uma conquista para um irmão e vê se ele muda de forma.
+func soma_irmao(id: String, chave: String, n := 1) -> void:
+	if robo or id == "":
+		return
+	var todos: Dictionary = prog.get("irmaos", {})
+	var d = todos.get(id, {})
+	if not d is Dictionary:
+		d = {}
+	d[chave] = conta_irmao(id, chave) + n
+	todos[id] = d
+	prog["irmaos"] = todos
+	var f := forma_irmao(id)
+	while f < 10 and passo_irmao(id, f + 1).x >= passo_irmao(id, f + 1).y:
+		f += 1
+		d["f"] = f
+		var fila_a: Array = prog.get("irmaos_aviso", [])
+		fila_a.append([id, f])
+		prog["irmaos_aviso"] = fila_a
+		if tela == "jogo":
+			aviso(tx("%s mudou de forma: %s!") % [irmao_def(id)["nome"], tx(irmao_def(id)["formas"][f - 1])], 3.5)
+			som("nivel")
+
+
+# Quem acabou de se juntar ao grupo já vai junto, se ainda não houver ninguém.
+func irmaos_que_chegaram(antes: int) -> void:
+	if robo:
+		return
+	for h in IRMAOS:
+		if antes <= int(h["cap"]) and int(prog["liberado"]) > int(h["cap"]):
+			if irmao_atual().is_empty():
+				prog["irmao"] = h["id"]
+			var fila_a: Array = prog.get("irmaos_aviso", [])
+			fila_a.append([h["id"], 1])
+			prog["irmaos_aviso"] = fila_a
+
+
+# Quem já estava longe quando os irmãos entraram no jogo ganha todos de uma vez. As janelas
+# deles esperam a pessoa abrir a tela dos irmãos, para não empilhar avisos na inicial.
+func preparar_irmaos() -> void:
+	if robo or prog.get("irmaos_ini", false) == true:
+		return
+	prog["irmaos_ini"] = true
+	if int(prog["liberado"]) > int(IRMAOS[0]["cap"]):
+		irmaos_que_chegaram(0)
+		for a in prog.get("irmaos_aviso", []):
+			a.append(true)
+		var vistas: Dictionary = prog.get("novidades", {})
+		vistas["irmaos"] = true
+		prog["novidades"] = vistas
+
+
+# Na tela inicial e na dos irmãos: mostra quem chegou ou mudou de forma, um por vez.
+func mostrar_aviso_irmao(na_inicial := false) -> void:
+	if robo or not popup.is_empty():
+		return
+	var fila_a: Array = prog.get("irmaos_aviso", [])
+	if fila_a.is_empty() or (na_inicial and fila_a[0] is Array and fila_a[0].size() > 2):
+		return
+	var a = fila_a.pop_front()
+	prog["irmaos_aviso"] = fila_a
+	salvar()
+	if not a is Array or a.size() < 2:
+		return
+	var h := irmao_def(str(a[0]))
+	if h.is_empty():
+		return
+	var n := clampi(int(a[1]), 1, 10)
+	popup = {"titulo": tx("%s SE JUNTOU A VOCÊ!") % str(h["nome"]).to_upper() if n == 1 else tx("%s MUDOU DE FORMA!") % str(h["nome"]).to_upper(),
+		"texto": h["txt"][n - 1], "irmao": h["id"], "forma_i": n}
+	som("nivel")
+
+
+# ---- figuras
+func tex_irmao(id: String, n: int, pequena := false) -> Texture2D:
+	var nome := "%s-%d%s" % [id, n - 1, "-p" if pequena else ""]
+	if not tex_irmaos.has(nome):
+		while tex_irmaos.size() >= 14:   # dez miniaturas, a da luta e três grandes
+			tex_irmaos.erase(tex_irmaos.keys()[0])
+		tex_irmaos[nome] = load("res://assets/irmaos/%s.png" % nome)
+	return tex_irmaos[nome]
+
+
+# x, y, largura e altura em centésimos de unidade da escultura, com os pés em (0, 0); o corpo tem uns 590.
+func medida_irmao(id: String, n: int) -> Rect2:
+	if ret_irmaos.is_empty():
+		var d = JSON.parse_string(FileAccess.get_file_as_string("res://dados/irmaos.json"))
+		ret_irmaos = d if d is Dictionary else {}
+	var v: Array = ret_irmaos.get(id, [])
+	return Rect2(v[n - 1][0], v[n - 1][1], v[n - 1][2], v[n - 1][3]) if v.size() >= n else Rect2(-200, -590, 400, 600)
+
+
+# u = pontos da tela por unidade da escultura
+func figura_irmao(id: String, n: int, base: Vector2, u: float, mod := Color.WHITE, vira := false, pequena := false) -> void:
+	var m := medida_irmao(id, n)
+	var r := Rect2(m.position * u / 100.0, m.size * u / 100.0)
+	if vira:
+		girar(base, 0.0, Vector2(-1, 1))
+		draw_texture_rect(tex_irmao(id, n, pequena), r, false, mod)
+		soltar_giro()
+	else:
+		draw_texture_rect(tex_irmao(id, n, pequena), Rect2(base + r.position, r.size), false, mod)
+
+
+# ---- na luta
+func comecar_irmao() -> void:
+	irmao_p = k_vis + Vector2(-44, 4)
+	irmao_t = 5.0
+	irmao_luz = 0.0
+	irmao_salvou = false
+	irmao_avisou = false
+	irmao_txt_t = 0.0
+	eclipse_t = 9.0
+	fala_irmao("inicio")
+
+
+func fala_irmao(quando: String) -> void:
+	var h := irmao_atual()
+	if h.is_empty() or robo:
+		return
+	var f = h["falas"].get(quando, "")
+	irmao_txt = str(f) if f is String else str(f.pick_random())
+	irmao_txt_t = 2.8
+
+
+func mover_irmao(dt: float) -> void:
+	irmao_txt_t = maxf(0.0, irmao_txt_t - dt)
+	irmao_luz = maxf(0.0, irmao_luz - dt)
+	if irmao_atual().is_empty():
+		return
+	# vem atrás do Kravenox, do lado de onde ele veio
+	var alvo := k_vis + Vector2(-42.0 * k_dir, 5)
+	if not k_andando and estado != "onda":
+		alvo = k_vis + Vector2(-46, 6)
+	var d := alvo - irmao_p
+	if d.length() > 190:
+		irmao_p = alvo
+	else:
+		irmao_p += d * (1.0 - exp(-3.4 * dt))
+	if absf(k_vis.x - irmao_p.x) > 6:
+		irmao_dir = 1 if k_vis.x > irmao_p.x else -1
+
+
+func atualizar_irmao(dt: float) -> void:
+	if tipo_partida == "irmaos":
+		regra_do_mapa(dt)
+	var h := irmao_atual()
+	if h.is_empty():
+		return
+	if hp < hp_max * 0.3 and not irmao_avisou and hp > 0:
+		irmao_avisou = true
+		fala_irmao("perigo")
+	if monstros.is_empty():
+		return
+	irmao_t -= dt
+	if irmao_t <= 0:
+		irmao_t = float(h["espera"]) * (0.8 if forma_irmao(h["id"]) >= 8 else 1.0)
+		poder_irmao(h)
+
+
+func poder_irmao(h: Dictionary) -> void:
+	var f := forma_irmao(h["id"])
+	var k := 1.0 + 0.06 * (f - 1)
+	var mao := irmao_p + Vector2(0, -34)
+	var forte := k * (1.0 + 0.1 * nivel_melhoria("forca")) * bonus_maestria()
+	match h["id"]:
+		"thornox":
+			var alvo = null
+			for m in monstros:
+				if m["hp"] > 0 and m["pos"].x > -20 and m["pos"].x < LARG + 20 and m["pos"].y > 70 and (alvo == null or m["hp"] > alvo["hp"]):
+					alvo = m
+			if alvo == null:
+				irmao_t = 0.6
+				return
+			var dano := (24.0 + 3.4 * capitulo) * forte
+			for m in monstros.duplicate():
+				if m == alvo or (f >= 10 and m["hp"] > 0):
+					efeitos.append({"t": "lanca", "a": mao, "b": m["pos"], "vida": 0.42, "max": 0.42, "cor": h["cor"]})
+					ferir(m, dano if m == alvo else dano * 0.4, false)
+		"lyra":
+			var g := hp_max * 0.030 * k
+			escudo = maxf(escudo, minf(escudo + g, hp_max * 0.16))
+			if f >= 10:
+				hp = minf(hp_max, hp + hp_max * 0.01)
+			for j in 2:
+				efeitos.append({"t": "anel", "p": k_vis, "r0": 14, "r1": 52 + j * 18, "vida": 0.55 + j * 0.15, "max": 0.55 + j * 0.15, "cor": h["cor"]})
+			texto_voa(k_vis + Vector2(0, -62), "+%d" % int(g), h["cor"], 16)
+		"seraphyne":
+			# o ponto com mais monstros em volta
+			var raio := 600.0 if f >= 10 else 118.0
+			var meio: Vector2 = Vector2.ZERO
+			var mais := 0
+			for m in monstros:
+				if m["hp"] <= 0 or m["pos"].x < 0 or m["pos"].x > LARG or m["pos"].y < 90:
+					continue
+				var n := 0
+				for o in monstros:
+					if o["hp"] > 0 and o["pos"].distance_to(m["pos"]) < raio:
+						n += 1
+				if n > mais:
+					mais = n
+					meio = m["pos"]
+			if mais == 0:
+				irmao_t = 0.6
+				return
+			efeitos.append({"t": "vazio", "p": meio, "r": minf(raio, 150.0), "vida": 0.8, "max": 0.8, "cor": h["cor"]})
+			for m in monstros.duplicate():
+				if m["hp"] > 0 and m["pos"].distance_to(meio) < raio:
+					if not m["chefe"]:
+						m["pos"] = m["pos"].lerp(meio, 0.35)
+					m["tonto"] = maxf(m["tonto"], 0.35 if m["chefe"] else 1.1)
+					ferir(m, (11.0 + 1.6 * capitulo) * forte, false)
+	irmao_luz = 0.7
+	som("fonte" if h["id"] == "lyra" else "raio")
+	soma_irmao(h["id"], "p")
+
+
+# Forma 3: quem fere o Kravenox leva um pouco de volta.
+func devolve_irmao() -> float:
+	var h := irmao_atual()
+	return 0.15 if not h.is_empty() and forma_irmao(h["id"]) >= 3 else 0.0
+
+
+# Forma 6: uma vez por partida, o golpe que ia derrubar o Kravenox não derruba.
+func irmao_segura() -> bool:
+	var h := irmao_atual()
+	if h.is_empty() or irmao_salvou or forma_irmao(h["id"]) < 6:
+		return false
+	irmao_salvou = true
+	hp = maxf(1.0, hp_max * 0.15)
+	irmao_txt = str(h["falas"]["salva"])
+	irmao_txt_t = 3.2
+	irmao_luz = 1.2
+	for m in monstros:
+		m["tonto"] = maxf(m["tonto"], 1.4)
+	for j in 3:
+		efeitos.append({"t": "anel", "p": k_vis, "r0": 20, "r1": 120 + j * 70, "vida": 0.7 + j * 0.15, "max": 0.7 + j * 0.15, "cor": h["cor"]})
+	som("nivel")
+	tremer(0.6, 120)
+	return true
+
+
+func desenhar_irmao_luta() -> void:
+	var h := irmao_atual()
+	var n := forma_irmao(h["id"])
+	var base := irmao_p + Vector2(0, 28 - 2.0 * absf(sin(tempo * 5.0)) if k_andando else 28 - 1.2 * sin(tempo * 2.2))
+	sombra_chao(irmao_p + Vector2(0, 28), 24, 0.5)
+	brilho_suave(irmao_p + Vector2(0, -6), 44, h["cor"], 0.45 + 1.6 * irmao_luz)
+	figura_irmao(h["id"], n, base, float(h["u"]) * (1.0 + 0.12 * sin(minf(1.0, irmao_luz / 0.7) * PI)), Color.WHITE, irmao_dir < 0, true)
+	# quanto falta para o poder: um arco fino em volta dos pés
+	if estado == "onda":
+		var cheio := clampf(1.0 - irmao_t / float(h["espera"]), 0.0, 1.0)
+		draw_arc(irmao_p + Vector2(0, 30), 17, PI * 0.12, PI * 0.12 + PI * 0.76 * cheio, 14, Color(h["cor"], 0.9), 2.5, true)
+
+
+# O balão com a frase do livro.
+func desenhar_fala_irmao() -> void:
+	if irmao_txt_t <= 0 or irmao_txt == "" or irmao_atual().is_empty():
+		return
+	var h := irmao_atual()
+	var t := tx(irmao_txt)
+	var a := clampf(minf(irmao_txt_t * 3.0, (3.2 - irmao_txt_t) * 5.0 + 0.2), 0.0, 1.0)
+	var larg := minf(196.0, fonte.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 4)
+	var alt := altura_texto(irmao_txt, larg + 2, 14)
+	var c := irmao_p + Vector2(0, -78 - alt / 2)
+	c.x = clampf(c.x, larg / 2 + 18, LARG - larg / 2 - 18)
+	c.y = maxf(c.y, 150 + alt / 2)
+	var r := Rect2(c - Vector2(larg / 2 + 10, alt / 2 + 7), Vector2(larg + 20, alt + 14))
+	var bico := clampf(irmao_p.x, r.position.x + 14, r.end.x - 14)
+	draw_colored_polygon(PackedVector2Array([Vector2(bico - 7, r.end.y - 1), Vector2(bico + 7, r.end.y - 1), Vector2(bico, r.end.y + 9)]), Color(0.06, 0.04, 0.09, 0.94 * a))
+	caixa(r, Color(0.06, 0.04, 0.09, 0.94 * a), 9, 1, Color(h["cor"], 0.85 * a))
+	texto_quebrado(irmao_txt, r.position + Vector2(9, 4), larg + 2, 14, Color(0.97, 0.94, 0.99, a), 3, true)
+
+
+# ---- os mapas dos irmãos
+func comecar_irmaos(id: String) -> void:
+	var h := irmao_def(id)
+	if not irmao_livre(h):
+		return
+	irmao_mapa = id
+	modo = "normal"
+	tipo_partida = "irmaos"
+	capitulo = clampi(int(prog["liberado"]) - 1, int(h["cap"]) + 1, TOTAL_CAPITULOS)
+	tela = "jogo"
+	novo_jogo()
+	if str(partida_guardada().get("mapa", "")) == id:
+		retomar_partida()
+
+
+func fauna_irmao(cap: int) -> Array:
+	var v: Array = irmao_def(irmao_mapa)["fauna"].filter(func(t): return cap >= int(MONSTRO_DESDE[t]))
+	return v if not v.is_empty() else ["larva"]
+
+
+# Cada mapa tem a sua regra (ver "regra" em IRMAOS).
+func regra_do_mapa(dt: float) -> void:
+	if irmao_mapa != "seraphyne" or estado != "onda":
+		return
+	eclipse_t -= dt
+	if eclipse_t > 0:
+		return
+	eclipse_t = 12.0
+	var cheios := []
+	for i in quadros.size():
+		if quadros[i] != null and not apagados.has(i):
+			cheios.append(i)
+	cheios.shuffle()
+	for i in cheios.slice(0, 2 if cheios.size() > 4 else 1):
+		apagados[i] = 4.5
+		anel(centro_quadro(i), 8, 46, 0.4, Color8(150, 70, 255))
+
+
+# Uma volta inteira no caminho.
+func volta_completa() -> void:
+	if tipo_partida == "irmaos" and irmao_mapa == "lyra" and hp > 0 and hp < hp_max:
+		var c := hp_max * 0.05
+		hp = minf(hp_max, hp + c)
+		texto_voa(k_vis + Vector2(0, -58), "+%d" % int(c), VERDE, 16)
+
+
+func fim_irmaos(venceu: bool) -> void:
+	var h := irmao_def(irmao_mapa)
+	if venceu:
+		var primeira := conta_irmao(irmao_mapa, "m") == 0
+		soma_irmao(irmao_mapa, "m")
+		var hoje_ja: Dictionary = prog.get("irmaos_dia", {})
+		irmao_premio = h["aura"] if primeira else ""
+		if primeira:
+			premio_fim = 40 + 3 * mundo_de(capitulo)
+			var cp: Dictionary = prog.get("compras", {})
+			cp[h["aura"]] = "mapa"
+			prog["compras"] = cp
+			if str(prog.get("aura", "")) == "":
+				prog["aura"] = h["aura"]
+		elif str(hoje_ja.get(irmao_mapa, "")) != hoje():
+			premio_fim = 10 + 2 * mundo_de(capitulo)
+		else:
+			premio_fim = 2
+		hoje_ja[irmao_mapa] = hoje()
+		prog["irmaos_dia"] = hoje_ja
+		irmao_venceu()
+	else:
+		irmao_premio = ""
+		premio_fim = maxi(0, onda - 1)
+	prog["fragmentos"] = int(prog["fragmentos"]) + premio_fim
+	limpar_partida()
+	salvar()
+
+
+# Conta a vitória para quem está junto.
+func irmao_venceu() -> void:
+	var a := irmao_atual()
+	if a.is_empty():
+		return
+	soma_irmao(a["id"], "v")
+	if pesadelo_ativo():
+		soma_irmao(a["id"], "s")
+	fala_irmao("vitoria")
+
+
+# ---- a tela
+func ret_irmao(i: int) -> Rect2:
+	return Rect2(12 + i * 154, TOPO_MUNDOS + 2, 148, 62)
+
+
+func ret_botao_irmao(k: int) -> Rect2:
+	return Rect2(12 + k * 232, ALT - 142, 224, 50)
+
+
+func ret_forma_irmao(i: int) -> Rect2:
+	return Rect2(12 + (i % 5) * 92, ALT - 270 + (i / 5) * 61, 88, 58)
+
+
+func irmao_aberto() -> Dictionary:
+	var h := irmao_def(irmao_sel)
+	if h.is_empty():
+		h = irmao_atual()
+	return h if not h.is_empty() else IRMAOS[0]
+
+
+func irmaos_com_novidade() -> bool:
+	return not (prog.get("irmaos_aviso", []) as Array).is_empty() or IRMAOS.any(func(h): return irmao_livre(h) and conta_irmao(h["id"], "m") == 0)
+
+
+func desenhar_irmaos() -> void:
+	mostrar_aviso_irmao()
+	var h := irmao_aberto()
+	var livre := irmao_livre(h)
+	var f := forma_irmao(h["id"])
+	var n := clampi(irmao_ver, 1, 10) if irmao_ver > 0 else f
+	var tem_f := livre and n <= f
+	pintar_fundo()
+	draw_rect(TELA, Color(0.03, 0.02, 0.06, 0.10 if livre else 0.55))
+	desenhar_clima(int(h["w"]), Rect2(0, TOPO_MUNDOS + 60, LARG, ALT - 380 - TOPO_MUNDOS), 1.0 if livre else 0.4)
+	degrade(Rect2(TELA.position.x, ALT - 460, TELA.size.x, 130), Color(0.03, 0.02, 0.05, 0.0), Color(0.03, 0.02, 0.05, 0.90))
+	draw_rect(Rect2(TELA.position.x, ALT - 330, TELA.size.x, 330), Color(0.03, 0.02, 0.05, 0.90))
+	# a figura, do tamanho que cabe entre as abas e o nome
+	var chao := ALT - 392.0
+	var livre_alto := chao - (TOPO_MUNDOS + 78.0)
+	var med := medida_irmao(h["id"], n)
+	var u := minf(livre_alto / maxf(6.7, -med.position.y / 100.0 + 0.1), 430.0 / maxf(6.0, med.size.x / 100.0))
+	var base := Vector2(LARG / 2, chao - 6 - 2.0 * sin(tempo * 1.4))
+	sombra_chao(Vector2(LARG / 2, chao), 74, 0.6)
+	brilho_suave(base + Vector2(0, -u * 3.0), u * 4.6, h["cor"], 0.8 + 0.15 * sin(tempo * 1.7) if tem_f else 0.35)
+	figura_irmao(h["id"], n, base, u, Color.WHITE if tem_f else Color(0.05, 0.03, 0.09, 0.96))
+	# quem são
+	for i in IRMAOS.size():
+		var g: Dictionary = IRMAOS[i]
+		var r := ret_irmao(i)
+		var ok := irmao_livre(g)
+		var este: bool = g["id"] == h["id"]
+		var junto: bool = ok and str(prog.get("irmao", "")) == g["id"]
+		caixa(r, Color(0.07, 0.05, 0.10, 0.94), 10, 2 if este else 1, OURO if este else Color(PEDRA_BORDA, 0.8), true, 4)
+		brilho_suave(r.position + Vector2(30, 34), 30, g["cor"], 0.9 if ok else 0.25)
+		rosto_irmao(g["id"], forma_irmao(g["id"]), Rect2(r.position + Vector2(4, 4), Vector2(52, 54)), Color.WHITE if ok else Color(0.06, 0.04, 0.10))
+		escrever_caber(g["nome"], r.position + Vector2(101, 24), 16, BRANCO if ok else CINZA, 86, true, fonte_titulo)
+		if not ok:
+			icone_ui("cadeado", r.position + Vector2(101, 44), 20, Color(0.75, 0.73, 0.8))
+		else:
+			escrever_caber(tx("com você") if junto else tx("Forma %d") % forma_irmao(g["id"]), r.position + Vector2(101, 45), 13, VERDE if junto else Color8(200, 190, 214), 86)
+	# nome da forma, história e o que ela dá
+	var y := ALT - 366.0
+	letreiro(tx(h["formas"][n - 1]) if livre else str(h["nome"]).to_upper(), Vector2(LARG / 2, y), 27, 440, Color(h["cor"]).lightened(0.65), Color(h["cor"]))
+	if not livre:
+		texto_quebrado(tx("Junta-se ao Kravenox depois do capítulo %d: %s") % [int(h["cap"]), tx(CAPITULOS[int(h["cap"]) - 1])], Vector2(30, y + 24), LARG - 60, 16, Color8(230, 222, 236), 3, true)
+	else:
+		escrever_caber(h["txt"][n - 1], Vector2(LARG / 2, y + 28), 15, Color8(232, 224, 238), LARG - 30, false)
+		if n == f + 1 or (n > f and irmao_ver > 0):
+			var ps := passo_irmao(h["id"], n)
+			var rb := Rect2(40, y + 42, LARG - 80, 24)
+			if n == f + 1:
+				barra_cheia(rb, clampf(float(ps.x) / float(ps.y), 0, 1), Color(h["cor"]).lightened(0.1), Color(h["cor"]).darkened(0.45))
+				escrever_caber("%s  ·  %d/%d" % [texto_passo(h, n), ps.x, ps.y], rb.get_center(), 14, BRANCO, rb.size.x - 16)
+			else:
+				escrever_caber(texto_passo(h, n), rb.get_center(), 14, CINZA, rb.size.x - 16)
+		elif n == f and f < 10:
+			var ps2 := passo_irmao(h["id"], f + 1)
+			var rb2 := Rect2(40, y + 42, LARG - 80, 24)
+			barra_cheia(rb2, clampf(float(ps2.x) / float(ps2.y), 0, 1), Color(h["cor"]).lightened(0.1), Color(h["cor"]).darkened(0.45))
+			escrever_caber("%s  ·  %d/%d" % [texto_passo(h, f + 1), ps2.x, ps2.y], rb2.get_center(), 14, BRANCO, rb2.size.x - 16)
+		# o poder dele, ou o que esta forma acrescenta
+		if n == f:
+			escrever_caber(tx(h["poder"]) + ": " + tx(h["desc"]), Vector2(LARG / 2, ALT - 286), 14, Color(h["cor"]).lightened(0.45), LARG - 24)
+		else:
+			escrever_caber(GANHO_FORMA.get(n, "O poder fica 6% mais forte") if n > 1 else h["desc"], Vector2(LARG / 2, ALT - 286 if n > f else y + 54), 14, Color(h["cor"]).lightened(0.45), LARG - 40)
+		# as dez formas
+		for i in 10:
+			var rf := ret_forma_irmao(i)
+			var ab := i + 1 <= f
+			caixa(rf, Color(0.08, 0.06, 0.11, 0.95), 8, 2 if i + 1 == n else 1, OURO if i + 1 == n else Color(PEDRA_BORDA, 0.75), true)
+			if ab:
+				brilho_suave(rf.get_center(), 32, h["cor"], 0.55)
+			mini_irmao(h["id"], i + 1, rf.grow(-3), Color.WHITE if ab else Color(0.02, 0.01, 0.04, 0.9))
+			if not ab:
+				icone_ui("cadeado", rf.position + Vector2(rf.size.x - 13, 13), 16, Color(0.7, 0.68, 0.76))
+		# levar junto e o mapa
+		var com: bool = str(prog.get("irmao", "")) == h["id"]
+		botao_ic(ret_botao_irmao(0), "Está com você" if com else "Levar comigo", VERDE if com else CINZA, "certo" if com else "irmaos", com)
+		botao_ic(ret_botao_irmao(1), h["mapa"], ROXO, "mundos", conta_irmao(h["id"], "m") == 0)
+		if conta_irmao(h["id"], "m") == 0:
+			selo(ret_botao_irmao(1).position + Vector2(ret_botao_irmao(1).size.x - 5, 4), 20)
+	cabecalho("IRMÃOS", "Eles lutam ao seu lado e mudam de forma por conquista.")
+	desenhar_abas()
+	desenhar_janela_irmao()
+	desenhar_popup()
+
+
+# Só o rosto, para as abas do alto.
+func rosto_irmao(id: String, n: int, r: Rect2, mod := Color.WHITE) -> void:
+	var m := medida_irmao(id, n)
+	var t := tex_irmao(id, n, true)
+	var e := t.get_width() / m.size.x   # pontos da imagem por centésimo de unidade
+	var topo := {"thornox": -560.0, "lyra": -580.0, "seraphyne": -590.0}.get(id, -580.0) as float
+	var lado := 250.0
+	var o := Rect2((Vector2(-lado / 2, topo * lerpf(0.88, 1.04, (n - 1) / 9.0) - 8.0) - m.position) * e, Vector2(lado, lado * r.size.y / r.size.x) * e)
+	draw_texture_rect_region(t, r, o.intersection(Rect2(Vector2.ZERO, t.get_size())), mod)
+
+
+func mini_irmao(id: String, n: int, r: Rect2, mod := Color.WHITE) -> void:
+	var t := tex_irmao(id, n, true)
+	var e := minf(r.size.x / t.get_width(), r.size.y / t.get_height())
+	var s := Vector2(t.get_size()) * e
+	draw_texture_rect(t, Rect2(Vector2(r.get_center().x - s.x / 2, r.end.y - s.y), s), false, mod)
+
+
+func ret_janela_irmao() -> Rect2:
+	return Rect2(28, ALT / 2 - 190, LARG - 56, 372)
+
+
+# Antes de entrar no mapa: a pintura, a regra e o prêmio.
+func desenhar_janela_irmao() -> void:
+	if not irmao_janela:
+		return
+	var h := irmao_aberto()
+	var r := ret_janela_irmao()
+	var nova := conta_irmao(h["id"], "m") == 0
+	draw_rect(TELA, Color(0, 0, 0, 0.66))
+	placa9("painel", r, 24)
+	var q := Rect2(r.position + Vector2(18, 34), Vector2(r.size.x - 36, 138))
+	cobrir(textura_fundo(), q, Color.WHITE, 0.16)
+	caixa(q, Color(0, 0, 0, 0), 4, 2, OURO, false)
+	placa9("fita", Rect2(LARG / 2 - 172, r.position.y - 22, 344, 46), 18)
+	escrever_caber(h["mapa"], Vector2(LARG / 2, r.position.y), 19, Color8(255, 226, 160), 290, true, fonte_titulo)
+	texto_quebrado(h["regra"], Vector2(r.position.x + 28, q.end.y + 10), r.size.x - 56, 16, Color8(240, 232, 244), 3, true)
+	var pr := tx("Na primeira vitória: %d fragmentos, a forma nova e a %s.") % [40 + 3 * mundo_de(clampi(int(prog["liberado"]) - 1, int(h["cap"]) + 1, TOTAL_CAPITULOS)), tx(item_loja(h["aura"]).get("nome", ""))] if nova else tx("Uma vez por dia, o prêmio é maior.")
+	texto_quebrado(pr, Vector2(r.position.x + 28, q.end.y + 62), r.size.x - 56, 15, Color8(255, 206, 130), 3, true)
+	botao(Rect2(LARG / 2 - 110, r.end.y - 68, 220, 52), "ENTRAR", VERMELHO, true, true)
+	icone_ui("fechar", Vector2(r.end.x - 24, r.position.y + 22), 30)
+
+
+func clique_irmaos(p: Vector2) -> bool:
+	if irmao_janela:
+		var j := ret_janela_irmao()
+		if Rect2(LARG / 2 - 110, j.end.y - 68, 220, 52).has_point(p):
+			irmao_janela = false
+			som("gema")
+			comecar_irmaos(irmao_aberto()["id"])
+		elif not j.has_point(p) or Rect2(j.end.x - 54, j.position.y - 6, 54, 56).has_point(p):
+			irmao_janela = false
+		return true
+	for i in IRMAOS.size():
+		if ret_irmao(i).has_point(p):
+			irmao_sel = IRMAOS[i]["id"]
+			irmao_ver = 0
+			som("toque")
+			return true
+	var h := irmao_aberto()
+	if not irmao_livre(h):
+		return false
+	for i in 10:
+		if ret_forma_irmao(i).has_point(p):
+			irmao_ver = i + 1
+			som("toque")
+			return true
+	if ret_botao_irmao(0).has_point(p):
+		prog["irmao"] = "" if str(prog.get("irmao", "")) == h["id"] else h["id"]
+		salvar()
+		som("nivel" if prog["irmao"] != "" else "toque")
+		return true
+	if ret_botao_irmao(1).has_point(p):
+		irmao_janela = true
+		som("toque")
+		return true
+	return false

@@ -82,6 +82,11 @@ func troca_de_progresso() -> void:
 	if rng.randf() < 0.3: d["eco"] = ["rubro", "verde", "nenhum"][rng.randi() % 3]; d["baus"] = {"1": true, "2": true}
 	if rng.randf() < 0.2: d[["compras", "melhorias", "partida", "missoes", "evento", "paginas", "novidades"][rng.randi() % 7]] = [null, 5, "x", [], {"a": []}][rng.randi() % 5]
 	if rng.randf() < 0.3: d["conta"] = "zzmacaco1"; d["token"] = "t"
+	# 24/12: os irmãos, em formas variadas e às vezes com dados estragados
+	if rng.randf() < 0.7:
+		d["irmao"] = ["lyra", "thornox", "seraphyne", "", "ninguem"][rng.randi() % 5]; d["irmaos"] = {}
+		for id in ["lyra", "thornox", "seraphyne"]: if rng.randf() < 0.7: d["irmaos"][id] = {"f": rng.randi_range(1, 10), "v": rng.randi() % 60, "p": rng.randi() % 600, "c": rng.randi() % 40, "m": rng.randi() % 2, "s": rng.randi() % 9}
+		if rng.randf() < 0.15: d[["irmaos", "irmao", "irmaos_aviso", "irmaos_dia"][rng.randi() % 4]] = [null, 5, "x", [], {"lyra": 3}, [["lyra", 99], 7]][rng.randi() % 6]
 	for k in ["user://progresso.json", "user://progresso-copia.json"]:
 		if FileAccess.file_exists(k): DirAccess.remove_absolute(k)
 	j.apagar_saves()
@@ -202,17 +207,18 @@ func _process(_d: float) -> bool:
 	elif s < 0.938:
 		j.carregar_progresso()
 	elif s < 0.95 and not (j.tela in ["jogo", "especial"]):
-		var ts := ["inicio", "melhorias", "acampamento", "modos", "mundos", "ajustes", "kravenox", "formas", "conquistas", "bestiario", "grimorio", "cronicas", "ecos", "colecao", "missoes", "loja", "jogos", "online", "ranking", "ordem", "duelo", "pactos", "evento", "passe", "sugestoes"]
+		var ts := ["inicio", "melhorias", "acampamento", "modos", "mundos", "ajustes", "kravenox", "formas", "irmaos", "conquistas", "bestiario", "grimorio", "cronicas", "ecos", "colecao", "missoes", "loja", "jogos", "online", "ranking", "ordem", "duelo", "pactos", "evento", "passe", "sugestoes"]
 		j.ir_para(ts[rng.randi() % ts.size()])
 	elif s < 0.955:
 		j.trocar_idioma()
 	elif s < 0.9575:
 		troca_de_progresso()
 	elif s < 0.962 and not (j.tela in ["jogo", "especial"]):
-		var md := rng.randi() % 7
+		var md := rng.randi() % 10
 		if md < 4: j.comecar_modo(["horda", "colosso", "refugio", "cacada"][md])
 		elif md == 4: j.comecar_abismo()
 		elif md == 5: j.comecar_desafio()
+		elif md >= 7: j.comecar_irmaos(["lyra", "thornox", "seraphyne"][md - 7])
 		else: j.comecar_capitulo(1 + rng.randi() % 76)
 	# acelera o jogo: vários passos por quadro
 	if j.pausado:

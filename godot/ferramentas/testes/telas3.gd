@@ -4,7 +4,7 @@ var j
 var i := -1
 var esp := 0
 var S := ""
-var telas := ["inicio", "melhorias", "acampamento", "modos", "mundos", "ajustes", "kravenox", "formas", "conquistas", "bestiario", "grimorio", "ecos", "colecao", "missoes", "loja", "jogos", "online", "ranking", "ordem", "pactos", "evento", "passe", "vigilia", "presente", "baus", "monstro", "conquista_nova", "pausa", "encruzilhada", "derrota", "derrota_sem", "vitoria", "skin", "novo", "notas", "conta", "conta2", "codigo", "perguntar", "pagina", "pagina2", "fim_livro1", "fim_livro2", "maestria", "maestria_tranc", "duas_linhas", "c_apagar", "c_trocar", "c_excluir", "c_ordem"]
+var telas := ["inicio", "melhorias", "acampamento", "modos", "mundos", "ajustes", "kravenox", "formas", "irmaos", "conquistas", "bestiario", "grimorio", "ecos", "colecao", "missoes", "loja", "jogos", "online", "ranking", "ordem", "pactos", "evento", "passe", "vigilia", "presente", "baus", "monstro", "conquista_nova", "pausa", "encruzilhada", "derrota", "derrota_sem", "vitoria", "skin", "novo", "notas", "conta", "conta2", "codigo", "perguntar", "pagina", "pagina2", "fim_livro1", "fim_livro2", "maestria", "maestria_tranc", "duas_linhas", "c_apagar", "c_trocar", "c_excluir", "c_ordem"]
 func arg(nome: String, padrao: String) -> String:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--" + nome + "="):

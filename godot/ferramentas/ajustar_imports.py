@@ -22,8 +22,11 @@ n+=muda(P+'assets/ui/arena.png.import',{'compress/mode':'1','compress/lossy_qual
 for x in 'coisa devorador reivazio larvamae semrosto gigante punho larva sentinela esfera verme raiz eco fragmento soldado servo thornox thornox-2 thornox-3 thornox-4'.split():
     f=P+'assets/arte/%s.png.import'%x
     if os.path.exists(f): n+=muda(f,{'compress/mode':'1','compress/lossy_quality':'0.86','mipmaps/generate':'false'})
+for w in (20,21,22): n+=muda(P+'assets/fundos/mundo-%d.jpg.import'%w,{'compress/lossy_quality':'0.74'})
 # 24/12: as lajes de cada mundo e o clima
 for f in glob.glob(P+'assets/lajes/mundo-*.import'): n+=muda(f,{'compress/mode':'1','compress/lossy_quality':'0.80','mipmaps/generate':'false'})
+# 24/12: as figuras dos irmãos (a pequena, da luta, com mipmaps)
+for f in glob.glob(P+'assets/irmaos/*.import'): n+=muda(f,{'compress/mode':'1','compress/lossy_quality':'0.78' if f.endswith('-p.png.import') else '0.72','mipmaps/generate':'true' if f.endswith('-p.png.import') else 'false','process/fix_alpha_border':'true'})
 # 23/12: as formas do Kravenox
 for f in glob.glob(P+'assets/formas/*.import'): n+=muda(f,{'compress/mode':'1','compress/lossy_quality':'0.76','mipmaps/generate':'false'})
 # 23/12: imagens da abertura animada

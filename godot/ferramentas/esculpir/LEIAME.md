@@ -60,3 +60,15 @@ for f in 2 3 4 5 6 7 8 9; do $PY formas.py --forma=$f --saida=/tmp/f/f$f.png --w
 python3 marcas.py && python3 formas_acabamento.py /tmp/f && python3 ../ajustar_imports.py
 $PY evolucoes3d.py --forma=9 --saida=/tmp/k/9 --vistas=lado,costas --w=1280 --am=18 --glb=1
 ```
+
+## O caminho e o clima de cada mundo (24/12/2026)
+
+- `lajes.py`: a laje de cada mundo (1 a 19) e dos mapas dos irmãos (20 a 22). Cada mundo é um trecho de
+  `mundo(w, k)`. `PY=python ./lajes_todas.sh PASTA 320 20 0,1,2` faz as 66 em cerca de um minuto;
+  `python3 lajes_folha.py PASTA` monta as faixas em `assets/lajes`.
+- `clima.py`: as doze partículas brancas que o jogo tinge (`assets/lajes/clima.png`).
+- `cenarios.py` e `cenarios_monta.py`: os cenários da Árvore Branca, do Eclipse e da Primeira Cidade, em três
+  camadas, com o céu, a neblina e o brilho feitos na montagem (`assets/fundos/mundo-20.jpg` a 22).
+- O tampo da laje ocupa 239 dos 320 pontos; o miolo rebaixado é calmo, para o desenho do poder aparecer.
+- Depois de mudar qualquer arte: importar no Godot, `python3 ../ajustar_imports.py` e importar de novo.
+

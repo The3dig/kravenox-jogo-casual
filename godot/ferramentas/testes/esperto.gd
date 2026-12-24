@@ -1,5 +1,5 @@
 # Robô esperto: joga como uma pessoa que já entendeu o jogo (troca a loja até achar peça igual, funde tudo).
-# -- --robo --semente=N --caps=5,10 --melhorias=normal|max|zero [--pesadelo=1]
+# -- --robo --semente=N --caps=5,10 --melhorias=normal|max|zero [--pesadelo=1] [--irmao=lyra --forma=5] [--mapa=lyra]
 extends SceneTree
 var j
 var caps := []
@@ -30,7 +30,10 @@ func comeca() -> void:
 	j.prog["melhorias"] = nivel(caps[ic]); j.prog["liberado"] = 76
 	for c in range(1, caps[ic]): j.prog["feitos"][str(c)] = true
 	if arg("pesadelo", "") != "": j.modo = "pesadelo"
-	j.comecar_capitulo(caps[ic]); hpmin = 1.0; trocas = 0; tq = 0.0
+	j.prog["irmao"] = arg("irmao", ""); j.prog["irmaos"] = {arg("irmao", "x"): {"f": int(arg("forma", "1"))}}   # 24/12: quem vai junto
+	if arg("mapa", "") != "": j.prog["liberado"] = caps[ic] + 1; j.comecar_irmaos(arg("mapa", ""))   # o mapa de um irmão, com a força do capítulo pedido
+	else: j.comecar_capitulo(caps[ic])
+	hpmin = 1.0; trocas = 0; tq = 0.0
 func melhor_escolha() -> void:
 	var ops: Array = j.escolha["opcoes"]; var k := 0
 	for q in ops.size():

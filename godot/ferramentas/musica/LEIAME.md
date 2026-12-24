@@ -23,6 +23,11 @@ rodado sozinho, mostra os acordes de cada faixa e onde a melodia raspa num acord
 do celular toca (acima de 300 Hz). `mede.py` acusa apito agudo, e `confere_musica.py`
 compara duas gravações (brilho, tom, emenda do laço). `espectro.py` desenha os sons.
 
+## Mapas dos irmãos (24/12/2026)
+
+`memoria` (a Árvore Branca da Lyra), `seraphyne` (o Eclipse) e `auren` (a Primeira Cidade do Thornox) já
+estavam nas partituras do RPG e nunca tinham tocado neste jogo. Mesmo método e mesmas medidas das outras.
+
 ## Trilha da abertura animada
 
 `abertura.py` compõe os 22 segundos da abertura do jogo, com cada golpe num corte de cena.
