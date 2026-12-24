@@ -1222,3 +1222,13 @@ era horrível, vou pedir pra aproveitar essa evolução no mmo".
   oposto ao Kravenox continuam iguais.
 - **Por quê:** o Rone, vendo o vídeo da 24d: "não gostei dos pulinhos deles sem andar, prefiro eles deslizando como no final do
   vídeo". As figuras são uma imagem só, sem pernas que se mexem: pular sem andar ficava falso.
+
+## 2026-12-24: o RPG 2D continua um jogo à parte, sem mexer nele
+
+- **Era:** a combinação "depois vamos juntar o 2D ainda no final". Perguntei se podia pôr no Quadros do Cisma uma cena
+  curta antes de cada capítulo, e entendi o "Continuar" do Rone como um sim. Ele não tinha lido a pergunta.
+- **Passou a ser:** o RPG 2D fica como está, independente, com o link dele ("o 2d tem que ficar original", "o 2d vc não vai
+  mexer nele né"). Nada dele foi mudado, e nada das cenas foi publicado.
+- **Em aberto, para o Rone pensar:** se o Quadros do Cisma ganha ou não essas cenas. As falas vêm do livro, não do RPG. O
+  texto das 76, conferido com o livro e em inglês, está guardado em `godot/ferramentas/historia/`; o jogo não usa.
+- **Aprendido:** "Continuar" não vale como resposta a uma pergunta que muda o rumo. Antes de começar, confirmar.

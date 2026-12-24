@@ -107,7 +107,8 @@ Branch de trabalho desde 9/11: `claude/new-session-7fm2ni` (saiu da
   Lyra (10), Seraphyne (18), Erya (50) e a Mãe (55). Quem já tinha passado do 50 recebe as duas por `irmaos_ini2`.
   Para pôr mais alguém: figuras, uma linha em `IRMAOS`, uma laje, um cenário e uma música; a tela usa até 17
   imagens de uma vez, e o limite de `tex_irmao` é 24 (abaixo disso aparece um retângulo branco).
-- **Combinado para o fim:** juntar o RPG 2D, que tem os 76 capítulos ("quem manda é o livro").
+- **O RPG 2D não entra aqui e não se mexe nele** (Rone, 24/12): é um jogo à parte. Uma cena curta antes de cada capítulo
+  do Quadros do Cisma é só uma ideia, esperando a resposta dele; o texto está em `godot/ferramentas/historia/`.
 - **Música:** trilhas do RPG (`godot/musica/*.ogg`: reino, abismo, batalha,
   chefe, espinhos, vitoria, gameover), com fade. Efeitos do Cratera do Cisma
   (`godot/sons/`).
