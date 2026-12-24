@@ -1,4 +1,4 @@
-# Fotografa cada chefe e cada monstro dentro da luta. -- --saida=P [--quais=coisa,devorador,...,menores,colosso,bestiario,ficha]
+# Fotografa cada chefe e cada monstro dentro da luta. -- --saida=P [--quais=coisa,devorador,...,menores,colosso,bestiario,ficha_thornox] [--cap=76]
 extends SceneTree
 var j
 var S := ""
@@ -34,9 +34,9 @@ func _initialize() -> void:
 		elif t == "bestiario":
 			j.ir_para("bestiario"); j.t_tela = 9.0
 		elif t.begins_with("ficha_"):
-			j.ir_para("bestiario"); j.t_tela = 9.0; j.clique_ficha(t.substr(6))
+			j.ir_para("bestiario"); j.t_tela = 9.0; j.clique(j.ret_bicho(j.ORDEM_BESTIARIO.find(t.substr(6))).get_center())
 		else:
-			j.comecar_capitulo(CAP.get(t, 40)); j.pagina = {}; j.escolha = {}
+			j.comecar_capitulo(int(arg("cap", str(CAP.get(t, 40))))); j.pagina = {}; j.escolha = {}
 			var ids := ["garras", "espinhos", "raio", "cristal", "esmagamento", "rasgo", "fonte", "escudo"]
 			for k in j.ANEL.size():
 				if j.terreno[k] != "maldita" and k % 3 != 2: j.quadros[k] = {"id": ids[k % 8], "nv": 1 + k % 3}

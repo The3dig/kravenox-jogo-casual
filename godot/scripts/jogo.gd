@@ -230,7 +230,7 @@ const DESC_MONSTROS := {
 	"sentinela": "Guerreiros de armadura negra rachada por veios roxos, olhos roxos e espadas. Andam em grupo.",
 	"larvamae": "A maior das Larvas da Essência. Chama larvas menores.",
 	"semrosto": "Uma Sentinela do Vazio sem rosto, maior que as outras. Chama sentinelas esféricas.",
-	"thornox": "O irmão do Kravenox. Espera no último capítulo de cada mundo.",
+	"thornox": "O irmão do Kravenox, guardião da luz. Espera no último capítulo de cada mundo, e a cada mundo chega com mais luz.",
 	"raiz": "Raízes que andam e se alimentam do Vazio. Curam os monstros que ficam perto delas: acabe com elas primeiro.",
 	"eco": "O que sobrou de quem o Cisma levou, sussurrando o seu nome. Quando some, volta mais uma vez, mais fraco.",
 	"fragmento": "Pedaço de cristal com vontade própria. A cada golpe que leva, fica mais rápido.",
@@ -283,7 +283,7 @@ var MONSTROS := {
 	"sentinela": {"nome": "Sentinela do Vazio", "hp": 55.0, "vel": 30.0, "dano": 10.0, "premio": 4, "img": "sentinela", "alt": 100.0, "anda": "marcha"},
 	"larvamae": {"nome": "Larva-Mãe", "hp": 420.0, "vel": 18.0, "dano": 20.0, "premio": 40, "img": "larvamae", "alt": 118.0, "anda": "rasteja", "chefe": true},
 	"semrosto": {"nome": "Sentinela sem Rosto", "hp": 1100.0, "vel": 14.0, "dano": 28.0, "premio": 80, "img": "semrosto", "alt": 168.0, "anda": "marcha", "chefe": true},
-	"thornox": {"nome": "Thornox", "hp": 2300.0, "vel": 16.0, "dano": 35.0, "premio": 0, "img": "thornox", "alt": 130.0, "anda": "marcha", "chefe": true},
+	"thornox": {"nome": "Thornox", "hp": 2300.0, "vel": 16.0, "dano": 35.0, "premio": 0, "img": "thornox", "alt": 134.0, "anda": "marcha", "chefe": true},
 	# 22/12: monstros e chefes do RPG do livro (kravenox-jogar/rpg), cada um com um jeito
 	"raiz": {"nome": "Raiz Rastejante", "hp": 44.0, "vel": 27.0, "dano": 7.0, "premio": 4, "img": "raiz", "alt": 72.0, "anda": "rasteja"},
 	"eco": {"nome": "Eco Faminto", "hp": 21.0, "vel": 48.0, "dano": 6.0, "premio": 3, "img": "eco", "alt": 74.0, "anda": "flutua"},
@@ -294,6 +294,27 @@ var MONSTROS := {
 	"devorador": {"nome": "O Primeiro Devorador", "hp": 1000.0, "vel": 22.0, "dano": 26.0, "premio": 60, "img": "devorador", "alt": 150.0, "anda": "flutua", "chefe": true},
 	"reivazio": {"nome": "O Rei do Vazio", "hp": 1400.0, "vel": 15.0, "dano": 30.0, "premio": 80, "img": "reivazio", "alt": 172.0, "anda": "flutua", "chefe": true},
 }
+# 23/12: o Thornox é o irmão de luz e também evolui: quanto mais longe o mundo, mais luz ele
+# tem. O corpo tem o mesmo tamanho nas quatro artes; a altura cresce por causa da coroa e das asas.
+const THORNOX_FORMAS := [[4, "thornox", 134.0], [9, "thornox-2", 165.0], [14, "thornox-3", 172.0], [99, "thornox-4", 193.0]]   # [até o mundo, arte, altura]
+
+
+func forma_thornox() -> Array:
+	var w := mundo_de(capitulo if tipo_partida == "capitulo" else int(prog["liberado"]))
+	for f in THORNOX_FORMAS:
+		if w <= int(f[0]):
+			return f
+	return THORNOX_FORMAS[-1]
+
+
+func img_monstro(tipo: String) -> String:
+	return forma_thornox()[1] if tipo == "thornox" else MONSTROS[tipo]["img"]
+
+
+func alt_monstro(tipo: String) -> float:
+	return forma_thornox()[2] if tipo == "thornox" else float(MONSTROS[tipo]["alt"])
+
+
 const FILHOTES := {"larvamae": "larva", "semrosto": "esfera", "thornox": "verme", "coisa": "raiz", "devorador": "esfera", "reivazio": "eco"}
 const MULT_CHEFE := {"larvamae": 1.0, "semrosto": 1.4, "thornox": 1.8, "coisa": 1.25, "devorador": 1.25, "reivazio": 1.55}
 # Quem aparece em cada mundo (o primeiro é o mais comum). Até o mundo 2, os
@@ -683,7 +704,7 @@ var fila_arte := []
 func preparar_artes(tipos: Array) -> void:
 	fila_arte = []
 	for t in tipos:
-		var n: String = MONSTROS[t]["img"]
+		var n := img_monstro(t)
 		if not tex.has(n) and not fila_arte.has(n):
 			fila_arte.append(n)
 
@@ -4243,7 +4264,8 @@ func desenhar_kravenox(k: Vector2) -> void:
 
 func desenhar_monstro(m: Dictionary, k: Vector2) -> void:
 	var info: Dictionary = MONSTROS[m["tipo"]]
-	var alt: float = info["alt"]
+	var alt := alt_monstro(m["tipo"])
+	var img := img_monstro(m["tipo"])
 	var p: Vector2 = m["pos"]
 	var t: float = m["anim"]
 	var base := p + Vector2(0, alt * 0.4)
@@ -4286,10 +4308,10 @@ func desenhar_monstro(m: Dictionary, k: Vector2) -> void:
 	if m["traco"] != "":
 		luz = TRACOS[m["traco"]][1]
 		brilho_suave(p, alt * 0.8, luz, 0.6)
-	contorno(info["img"], base - Vector2(0, sobe), alt, virar, Color(luz, 0.8 if m["traco"] != "" else (0.5 if m["chefe"] else 0.36)), giro, esmaga)
-	var r := desenhar_arte(info["img"], base - Vector2(0, sobe), alt, virar, mod, false, giro, esmaga)
+	contorno(img, base - Vector2(0, sobe), alt, virar, Color(luz, 0.8 if m["traco"] != "" else (0.5 if m["chefe"] else 0.36)), giro, esmaga)
+	var r := desenhar_arte(img, base - Vector2(0, sobe), alt, virar, mod, false, giro, esmaga)
 	if m["flash"] > 0:
-		desenhar_arte(info["img"], base - Vector2(0, sobe), alt, virar, Color(1, 1, 1, 0.85), true, giro, esmaga)
+		desenhar_arte(img, base - Vector2(0, sobe), alt, virar, Color(1, 1, 1, 0.85), true, giro, esmaga)
 	if m["sangra"] > 0:
 		for j in 2:
 			var f := fmod(tempo * 2 + j * 0.5, 1.0)
@@ -6266,15 +6288,15 @@ func botao_preco(r: Rect2, custo: int, sempre := false) -> void:
 
 # O monstro com luz atrás: muitos são escuros e sumiam no fundo escuro.
 func retrato_monstro(tipo: String, base: Vector2, alto: float, visto := true) -> void:
-	var info: Dictionary = MONSTROS[tipo]
+	var img := img_monstro(tipo)
 	var luz := Color8(120, 170, 255) if tipo == "thornox" else Color8(176, 120, 255)
 	brilho_suave(base + Vector2(0, -alto * 0.48), alto * 0.95, luz, 1.1 if visto else 0.2)
 	sombra_chao(base, alto * 0.44)
 	if not visto:
-		desenhar_arte(info["img"], base, alto, false, Color(0, 0, 0, 0.92))
+		desenhar_arte(img, base, alto, false, Color(0, 0, 0, 0.92))
 		return
-	contorno(info["img"], base, alto, false, Color(luz.lightened(0.35), 0.5))
-	desenhar_arte(info["img"], base, alto, false)
+	contorno(img, base, alto, false, Color(luz.lightened(0.35), 0.5))
+	desenhar_arte(img, base, alto, false)
 
 
 func desenhar_bestiario() -> void:
@@ -7345,6 +7367,7 @@ func ontem() -> String:
 const NOTAS_VERSAO := "2026-12-23m"
 const NOTAS := [   # [versão em que entrou, ícone, texto], da mais nova para a mais velha
 	["2026-12-23m", "formas", "O Kravenox agora muda de forma de verdade: lâminas, rachaduras em brasa e asas"],
+	["2026-12-23m", "escudo", "Thornox refeito: um guardião de luz que cresce junto com os mundos"],
 	["2026-12-23l", "tempo2", "Abre mais rápido: tela de carregamento nova e 2,5 MB a menos para baixar"],
 	["2026-12-23k", "batalha", "Abertura animada: para ver de novo, toque em Ver abertura na primeira tela"],
 	["2026-12-23j", "som", "Som mais sombrio: músicas regravadas e efeitos novos na luta"],

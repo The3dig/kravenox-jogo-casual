@@ -1057,7 +1057,7 @@ O Rone gravou a tela do iPhone abrindo o jogo. A gravação mostrou duas falhas:
 - A mesma gravação confirmou a abertura animada num iPhone de verdade: imagem e som com
   3 a 5 centésimos de segundo de diferença, sem engasgo.
 
-## 2026-12-23: formas do Kravenox que mudam de verdade (versão 2026-12-23m, ainda não publicada)
+## 2026-12-23: formas do Kravenox que mudam de verdade (versão 2026-12-23m)
 
 A tela Formas dizia que o Kravenox mudava de forma, mas só a cor da luz em volta mudava. O
 Rone viu as formas novas e aprovou: "Maravilhoso, isso mesmo, siga a essência, aquele outro
@@ -1073,8 +1073,7 @@ era horrível, vou pedir pra aproveitar essa evolução no mmo".
 - **Tela Formas:** dez cartas; as que faltam aparecem só como sombra. Tocar numa abre a
   imagem grande e diz quantas melhorias faltam. O botão "Mostrar no Kravenox" esconde as
   lâminas de quem prefere o boneco limpo.
-- **Por que não está no ar:** no pedido do kit para o MMO o Rone escreveu "não mude nada no
-  jogo publicado". A versão está testada e espera o OK dele.
+- **Publicada** em 23/12 à noite, junto com o Thornox novo, depois do OK do Rone ("pode fazer tudo").
 
 ## 2026-12-23: o Kravenox inteiro em 3D, para o Reino Quebrado Online
 
@@ -1086,3 +1085,19 @@ era horrível, vou pedir pra aproveitar essa evolução no mmo".
 - Os 16 chefes e monstros esculpidos para o jogo também viraram modelos leves, em
   `kravenox-jogar/kit-kravenox/criaturas` (`godot/ferramentas/esculpir/criatura_glb.py`).
 - Se o arquivo da estátua (STL) aparecer, ele passa a valer no lugar deste corpo.
+
+## 2026-12-23: o Thornox vira o guardião de luz (versão 2026-12-23m)
+
+- **Era:** a estátua azul de rosto claro, olhos pretos e sorriso aberto, igual em todos os mundos.
+- **Passou a ser:** o corpo do Kravenox em azul, olhos dourados acesos, boca fechada com presas e
+  runa na testa, com armadura e luz dourada. Aparece na luta, no bestiário e na abertura.
+- **Por quê:** ao ver em 3D a versão da estátua, o Rone disse: "tem muito cara de bobão, não gostei
+  dele não; se quiser dar uma aperfeiçoada vai servir pro seu jogo também". Depois de ver a nova na
+  luta e na abertura: "com luz é melhor, pode fazer tudo".
+- **Coerência com o universo:** a ficha diz que "Kravenox e Thornox têm o mesmo corpo: um é a
+  sombra, o outro é a luz". No Livro 2 há um Thornox Coroado de roupa negra e sem luz; o Rone
+  preferiu o de luz nos jogos.
+- **Ele também evolui** (`THORNOX_FORMAS`, em `jogo.gd`): armadura até o mundo 4, aurora até o 9,
+  asas até o 14 e o sol do 15 ao 19. O corpo tem sempre o mesmo tamanho na tela.
+- As artes são fotos do modelo 3D feito para o MMO (`kravenox-jogar/kit-kravenox/herois/thornox`).
+  As antigas estão em `godot/ferramentas/esculpir/antes/thornox-estatua*.png`.

@@ -65,6 +65,11 @@ func _initialize() -> void:
 	toque(j.ret_mostra_forma().get_center()); ve("dá para esconder", not j.mostra_forma() and j.alt_kx(100.0) == 100.0); toque(j.ret_mostra_forma().get_center()); ve("e mostrar de novo", j.mostra_forma() and j.alt_kx(100.0) < 100.0)
 	for alt in [820.0, 1060.0]: j.medidas(alt); ve("cartas e botão cabem na tela de %d" % int(alt), j.ret_mostra_forma().end.y < alt - 80, j.ret_mostra_forma())
 	for q in 10: ve("forma %d tem imagem e texto" % q, (q < 2 or ResourceLoader.exists("res://assets/formas/forma-%d.png" % q)) and j.FORMA_TXT[q] != "" and j.FORMA_TAM.size() == 10)
+	# A4. o Thornox cresce com os mundos: cada etapa tem arte, e a luta e o bestiário usam a do mundo certo
+	zera(); feitos(76)
+	for q in [[1, "thornox"], [16, "thornox"], [17, "thornox-2"], [36, "thornox-2"], [37, "thornox-3"], [56, "thornox-3"], [57, "thornox-4"], [76, "thornox-4"]]: j.capitulo = q[0]; j.tipo_partida = "capitulo"; ve("Thornox cresce com os mundos: capítulo %d" % q[0], j.img_monstro("thornox") == q[1] and ResourceLoader.exists("res://assets/arte/%s.png" % q[1]), j.img_monstro("thornox"))
+	j.tipo_partida = "abismo"; j.capitulo = 1; ve("fora dos capítulos vale o mundo mais longe", j.img_monstro("thornox") == "thornox-4"); j.tipo_partida = "capitulo"
+	ve("os outros monstros continuam com a arte deles", j.MONSTROS.keys().all(func(t): return t == "thornox" or (j.img_monstro(t) == j.MONSTROS[t]["img"] and j.alt_monstro(t) == float(j.MONSTROS[t]["alt"]))))
 	# B. botão voltar na página
 	zera(); j.comecar_capitulo(1); ve("página de novo", not j.pagina.is_empty())
 	for k in 2:
