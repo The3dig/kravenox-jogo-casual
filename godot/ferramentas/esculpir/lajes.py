@@ -1,6 +1,6 @@
-# O caminho de cada mundo, esculpido em 3D: uma laje própria para cada um dos 19 mundos e para os três
-# mapas dos irmãos (20 = a Árvore Branca da Lyra, 21 = o Eclipse da Seraphyne, 22 = a Primeira Cidade do
-# Thornox). Até 24/12/2026 era a mesma laje cinza em todos, só com outro tom.
+# O caminho de cada mundo, esculpido em 3D: uma laje própria para cada um dos 19 mundos e para os cinco
+# mapas da família (20 = a Árvore Branca da Lyra, 21 = o Eclipse da Seraphyne, 22 = a Primeira Cidade do
+# Thornox, 23 = as Mil Portas da Erya, 24 = o Entre, da Mãe). Até 24/12/2026 era a mesma laje cinza em todos, só com outro tom.
 #   python lajes.py --mundo=3 --variacao=0 --saida=PASTA      (depois, lajes_folha.py junta e recorta)
 # A laje tem 2 x 2 unidades vistas de cima; a câmera olha com 64 graus, então o fundo é esticado para o
 # tampo sair quadrado na tela e a frente aparece como uma bordinha embaixo. O miolo é rebaixado e calmo:
@@ -198,6 +198,21 @@ def mundo(w, k):
         for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1)): c = A(.86 * sx, Y(.86 * sy), -.02); por(espinho(c, c + (.09 * sx, .10 * sy, .32), .055, (.03 * sx, .03 * sy, 0), 12, 10), m_osso('#0a0612', '#5a3a9c'))
         es = m_grad(['#4a1ab0', '#b48cff', '#ffffff'], .5, .08)
         for i in range(5): por(crist((*beira(rs.uniform(0, 4), .90), .0), rs.uniform(.14, .28), rs.uniform(.05, .08), s + i, .7), es)
+    elif w == 23:      # As Mil Portas (Erya): cada quadro é uma porta deitada, com a luz do outro lado vazando pela fresta
+        por(base(canto=.05, rocha=(.9, .02, .03, .018), sem=s), m_pedra('#0b241b', '#1d4a3a', '#7ac8a2', miolo=('#071711', '#10302a'))); ou = m_liso('#e4b64c', .26, 1.0, .06, '#7a5210'); lz = m_liso('#ffd87a', .3, 0, 3.0); vd = m_liso('#18e08a', .15, 0, 1.6)
+        for l in (-1, 1):
+            for dei in (0, 1): V = Volume((-1.05, Y(-1.05), -.14), (1.05, Y(1.05), .16), .022); V.caixa((0, Y(.865 * l), .015) if dei else (.865 * l, 0, .015), (.965, Y(.098), .060) if dei else (.098, Y(.745), .060), .022, 0); fe = V.rocha(.9, .006, .02, .014, s + dei + l, .2, .05); v, f, a = V.malha({'fenda': fe}, .01); a['miolo'] = np.zeros(len(v), F); por((v, f, a), madeira_(dei))
+        por(moldura(.742, .013, .016, canto=.03), lz); por(moldura(.952, .012, .040, canto=.05), ou)
+        for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1)):      # a quinta marca nos cantos: quatro pedras e a do meio
+            c = A(.865 * sx, Y(.865 * sy), .080); por(bolota(c - (0, 0, .012), (.100, .100, .020)), ou); por(gema(c + (0, 0, .012), .038), vd); [por(gema(c + (math.cos(a) * .066, math.sin(a) * .066 * SY, .008), .018), lz) for a in (0, math.pi / 2, math.pi, -math.pi / 2)]
+        for t in (-.42, .42): c = [(-.865, Y(t), .075), (.865, Y(t), .075), (t, Y(.865), .075)][k]; por(bolota(c, (.095, .042, .016) if k < 2 else (.042, .095, .016)), ou); por(bolota((c[0] + (.07 if k == 0 else -.07 if k == 1 else 0), c[1] - (.07 if k == 2 else 0), .082), (.022, .022, .016)), ou)
+        c = [(.865, 0, .085), (-.865, 0, .085), (0, Y(-.865), .085)][k]; por(raiz([A(*c) + (math.cos(a) * .058, math.sin(a) * .058, .018) for a in np.linspace(0, 2 * math.pi, 13)], [.013, .013], s, 3, 0, 0, 0, 3, 7), ou)
+    elif w == 24:      # O Entre (a Mãe): pedra sem chão, amarrada por correntes brancas
+        por(base(rocha=(.62, .045, .05, .024), quebra=1, sem=s), m_pedra('#231e2e', '#4f4762', '#b4a8c8', ('#ff7a5c', '#ffe6da'), 2.2, ('#0f0b16', '#201a2c'))); fe = m_liso('#e6dff0', .28, .85, .02, '#8c8099'); q0 = rs.uniform(0, 1); n = 24; falta = {int(rs.uniform(3, n - 3)) + j for j in range(2)} if k else set()
+        for i in range(n):
+            if i in falta: continue
+            q = q0 + i * 4 / n; p, z = A(*beira(q, .872), .02), A(*beira(q + .03, .872), .02); e = z - p; e /= np.linalg.norm(e); t = abs((q % 1) * 2 - 1); por(elo(p + (0, 0, .030 + .010 * (i % 2)), e, A(-e[1], e[0], 0) if i % 2 else A(-e[1] * .8, e[0] * .8, 1), .090, .030), fe)
+        for i in range(3): p = A(*beira(rs.uniform(0, 4), .93), -.05); por(crist(p, rs.uniform(.16, .30), rs.uniform(.045, .07), s + i, .6), m_cristal('#6a52b8', '#f6eeff', .7, .5, .25, .2))
     else:      # A Primeira Cidade (Thornox): marfim e ouro com o sol gravado
         por(base(canto=.06, sem=s), m_pedra('#a08c66', '#e0d0a8', '#fffaea', miolo=('#2e2414', '#4e3e22'), rug=(.3, .5))); ou = m_liso('#f0b02c', .22, 1.0, .10, '#8a5410'); por(moldura(.785, .026, .010, canto=.10), ou); lz = m_liso('#ffc43a', .2, 0, 2.4)
         for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
@@ -206,9 +221,24 @@ def mundo(w, k):
     return L
 
 
+def madeira_(dei):
+    """tábua escura com os veios no comprimento"""
+    m = Material('madeira'); p = m.no('NewGeometry').outputs['Position']; g = m.no('VectorMath', {0: p, 1: (1.6, 19, 19) if dei else (19, 1.6, 19)}, operation='MULTIPLY').outputs[0]; n = m.no('TexNoise', {'Scale': 1.0, 'Detail': 6, 'Roughness': .62, 'Vector': g}).outputs[0]; c = m.mistura(m.faixa(n, .32, .70), cor('#24120a'), cor('#6b4024')); c = m.mistura(m.faixa(m.quina(), .505, .57, 0, .75), c, cor('#c08a56')); c = m.mistura(m.faixa(m.quina(), .40, .49, .85, 0), c, cor('#070302')); return m.liga(m.no('BsdfPrincipled', {'Base Color': c, 'Roughness': .58, 'Coat Weight': .15, 'Normal': m.relevo(n, .4, .012)}).outputs[0])
+
+
+def gema(c, r):
+    """pedra lapidada vista de cima"""
+    c = A(*c); g = np.radians(np.arange(8) * 45 + 22.5); v = np.concatenate([c + np.stack([np.cos(g) * r, np.sin(g) * r * SY, g * 0], 1), c + np.stack([np.cos(g) * r * .55, np.sin(g) * r * .55 * SY, g * 0 + r * .55], 1), [c + (0, 0, r * .62)]]).astype(F); f = [x for j in range(8) for x in ((j, (j + 1) % 8, 8 + (j + 1) % 8), (j, 8 + (j + 1) % 8, 8 + j), (16, 8 + j, 8 + (j + 1) % 8))]; return v, np.array(f), {'comp': np.full(17, .7, F)}
+
+
+def elo(c, e, x, r=.052, fio=.0135, n=26, m=9):
+    """um elo de corrente: e = comprimento, x = largura"""
+    c, e, x = A(*c), A(*e), A(*x); e /= np.linalg.norm(e); x = x - e * (x @ e); x /= np.linalg.norm(x); g, h = np.linspace(0, 2 * np.pi, n, endpoint=False), np.linspace(0, 2 * np.pi, m, endpoint=False); C = np.cos(g)[:, None] * e * r * 1.45 + np.sin(g)[:, None] * x * r * .80; ou = C / np.linalg.norm(C, axis=1, keepdims=True); z = np.cross(e, x); P = c + C[:, None] + (np.cos(h)[None, :, None] * ou[:, None] + np.sin(h)[None, :, None] * z) * fio; v, f, at = pano(np.concatenate([P, P[:1]]), fecha=True); return v, fora(v, f), at
+
+
 def luzes(w):
     """a mesma luz em todos, para o caminho combinar com o resto; só o contraluz muda de cor"""
-    c = {1: '#a070ff', 2: '#58e0b0', 3: '#7a90ff', 4: '#ff8a3a', 5: '#d0a0ff', 6: '#4ad8ff', 7: '#c4ecff', 8: '#93a0c4', 9: '#b8a8ff', 10: '#c070ff', 11: '#ffd070', 12: '#ffcc5a', 13: '#ff3a28', 14: '#ffb45a', 15: '#4ac0ff', 16: '#8a9cff', 17: '#e0ffa0', 18: '#6ac4ff', 19: '#fff0a0', 20: '#7ad0ff', 21: '#a050ff', 22: '#ffd060'}[w]
+    c = {1: '#a070ff', 2: '#58e0b0', 3: '#7a90ff', 4: '#ff8a3a', 5: '#d0a0ff', 6: '#4ad8ff', 7: '#c4ecff', 8: '#93a0c4', 9: '#b8a8ff', 10: '#c070ff', 11: '#ffd070', 12: '#ffcc5a', 13: '#ff3a28', 14: '#ffb45a', 15: '#4ac0ff', 16: '#8a9cff', 17: '#e0ffa0', 18: '#6ac4ff', 19: '#fff0a0', 20: '#7ad0ff', 21: '#a050ff', 22: '#ffd060', 23: '#5affb0', 24: '#ffb49a'}[w]
     luz('AREA', (-3.4, -1.6, 6.0), (0, 0, 0), 330, '#fff2e4', 2.2); luz('AREA', (3.6, -3.4, 3.4), (0, 0, 0), 70, '#dfe6ff', 3.0); luz('AREA', (1.2, 4.6, 2.6), (0, 0, 0), 190, c, 1.8)
     m = bpy.data.worlds.new('mundo'); bpy.context.scene.world = m; m.use_nodes = True; fu = m.node_tree.nodes.get('Background') or m.node_tree.nodes.new('ShaderNodeBackground'); fu.inputs[0].default_value = cor('#8a90b4'); fu.inputs[1].default_value = .42
 
