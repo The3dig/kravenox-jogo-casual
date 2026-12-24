@@ -20,7 +20,7 @@ var OX := 57.0
 var OY := 200.0
 var LOJA_Y := 600.0      # onde começa o painel da loja: ALT - 220
 const NIVEL_MAX := 5
-const VERSAO := "2026-12-24d"   # aparece em Ajustes: diz qual versão está no aparelho
+const VERSAO := "2026-12-24e"   # aparece em Ajustes: diz qual versão está no aparelho
 const FASES := 4             # ondas por capítulo; a 4ª tem chefe
 const DANO_MONSTROS := 1.12
 const ABISMO_VIDA := 2.05   # 14/11: o Abismo estava fácil (ficou fora do reforço dos capítulos)
@@ -13472,7 +13472,6 @@ func figura_irmao(id: String, n: int, base: Vector2, u: float, mod := Color.WHIT
 var irmao_rota := 0.0       # em que ponto da trilha ele está
 var irmao_desvio := 0.0     # quantos quadros à frente do Kravenox
 var irmao_no_anel := false  # já chegou ao quadro dele
-var irmao_passo := 0.0      # quadros andados: marca o balanço dos passos
 var irmao_ritmo := 0.0      # 0 parado, 1 andando
 
 
@@ -13547,7 +13546,6 @@ func mover_irmao(dt: float) -> void:
 		else:
 			irmao_p += d.normalized() * passo_px
 	var foi := irmao_p - antes
-	irmao_passo += foi.length() / PASSO_GRADE
 	irmao_ritmo = move_toward(irmao_ritmo, 1.0 if foi.length() > 0.02 else 0.0, dt * 5.0)
 	if absf(foi.x) > 0.02 and absf(foi.x) > absf(foi.y) * 0.4:
 		irmao_dir = 1 if foi.x > 0 else -1
@@ -13779,10 +13777,10 @@ func irmao_segura() -> bool:
 func desenhar_irmao_luta() -> void:
 	var h := irmao_atual()
 	var n := forma_irmao(h["id"])
-	# dois passos por quadro, com o corpo balançando; quem já tem asas (forma 8 em diante) vai planando
-	var passo := irmao_passo * TAU
-	var alto := (6.0 + 2.0 * sin(tempo * 2.6)) if n >= 8 else (5.5 * absf(sin(passo)) * irmao_ritmo + 1.2 * sin(tempo * 2.2) * (1.0 - irmao_ritmo))
-	var giro := irmao_dir * 0.05 * irmao_ritmo if n >= 8 else 0.075 * sin(passo) * irmao_ritmo
+	# todos deslizam um pouco acima do chão, inclinados para onde vão. Por umas horas quem não tinha asas dava pulinhos, e o
+	# Rone não gostou: "prefiro eles deslizando" (24/12)
+	var alto := 6.0 + 2.0 * sin(tempo * 2.6)
+	var giro := irmao_dir * 0.05 * irmao_ritmo
 	sombra_chao(irmao_p + Vector2(0, 28), 24 - alto * 0.5, 0.5)
 	brilho_suave(irmao_p + Vector2(0, -6), 44, h["cor"], 0.45 + 1.6 * irmao_luz)
 	figura_irmao(h["id"], n, irmao_p + Vector2(0, 28 - alto), float(h["u"]) * (1.0 + 0.12 * sin(minf(1.0, irmao_luz / 0.7) * PI)), Color.WHITE, irmao_dir < 0, true, giro)

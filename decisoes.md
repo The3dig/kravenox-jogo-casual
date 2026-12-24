@@ -1214,3 +1214,11 @@ era horrível, vou pedir pra aproveitar essa evolução no mmo".
   espinhos acho ele muito zuado".
 - **Dano, alcance e quantidade não mudaram**, só o desenho.
 - Os símbolos antigos estão em `godot/ferramentas/esculpir/antes/icones/`.
+
+## 2026-12-24: os companheiros deslizam, sem pulinhos (versão 2026-12-24e)
+
+- **Era:** na 24d, quem ainda não tinha asas (formas 1 a 7) andava com pulinhos, balançando o corpo; da forma 8 em diante, planava.
+- **Passou a ser:** os cinco deslizam em todas as formas, um pouco acima do chão e inclinados para onde vão. A trilha e o lado
+  oposto ao Kravenox continuam iguais.
+- **Por quê:** o Rone, vendo o vídeo da 24d: "não gostei dos pulinhos deles sem andar, prefiro eles deslizando como no final do
+  vídeo". As figuras são uma imagem só, sem pernas que se mexem: pular sem andar ficava falso.
