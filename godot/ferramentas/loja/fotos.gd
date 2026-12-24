@@ -39,8 +39,9 @@ func base() -> void:
 		nov[n["id"]] = true
 	j.prog["novidades"] = nov
 	j.prog["irmaos_ini"] = true   # 24/12: cada foto de luta leva um irmão, na forma final
+	j.prog["irmaos_ini2"] = true
 	j.prog["irmaos_aviso"] = []
-	j.prog["irmaos"] = {"thornox": {"f": 10, "m": 1, "v": 50}, "lyra": {"f": 10, "m": 1, "v": 50}, "seraphyne": {"f": 10, "m": 1, "v": 50}}
+	j.prog["irmaos"] = {"thornox": {"f": 10, "m": 1, "v": 50}, "lyra": {"f": 10, "m": 1, "v": 50}, "seraphyne": {"f": 10, "m": 1, "v": 50}, "erya": {"f": 10, "m": 1, "v": 50}, "mae": {"f": 10, "m": 1, "v": 50}}
 	j.prog["irmao"] = "lyra"
 	for m in j.MELHORIAS:
 		j.prog["melhorias"][m["id"]] = int(m["max"]) * 2 / 3
@@ -218,7 +219,7 @@ func _process(_d: float) -> bool:
 		"cacada": modo("cacada", 90.0, 9)
 		"refugio": modo("refugio", 50.0, 11)
 		"irmaos":
-			j.irmao_sel = "lyra"
+			j.irmao_sel = "mae"
 			j.ir_para("irmaos")
 		"kravenox": j.ir_para("kravenox")
 		"mundos": j.ir_para("mundos")

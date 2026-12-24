@@ -36,8 +36,9 @@ func base() -> void:
 		nov[n["id"]] = true
 	j.prog["novidades"] = nov
 	j.prog["irmaos_ini"] = true
+	j.prog["irmaos_ini2"] = true
 	j.prog["irmaos_aviso"] = []
-	j.prog["irmaos"] = {"thornox": {"f": 10, "m": 1, "v": 50}, "lyra": {"f": 10, "m": 1, "v": 50}, "seraphyne": {"f": 10, "m": 1, "v": 50}}
+	j.prog["irmaos"] = {"thornox": {"f": 10, "m": 1, "v": 50}, "lyra": {"f": 10, "m": 1, "v": 50}, "seraphyne": {"f": 10, "m": 1, "v": 50}, "erya": {"f": 10, "m": 1, "v": 50}, "mae": {"f": 10, "m": 1, "v": 50}}
 	j.prog["irmao"] = "lyra"
 	for m in j.MELHORIAS:
 		j.prog["melhorias"][m["id"]] = int(m["max"]) * 2 / 3
@@ -74,6 +75,17 @@ func mapa(id: String, seg: float, semente: int, nivel: int) -> void:
 		j.atualizar(1.0 / 60.0)
 	j.msg_t = 0.0
 	j.irmao_t = 0.8
+	j.irmao_txt_t = 0.0
+# 24/12: a luta contra um chefe, com ele inteiro no meio da cena
+func contra(cap: int, chefe: String, lugar: Vector2, quem: String, semente: int) -> void:
+	j.prog["irmao"] = quem
+	luta(cap, 6.0, semente, 2)
+	j.monstros = j.monstros.filter(func(m): return m["chefe"] or m["pos"].distance_to(lugar) > 100)
+	for m in j.monstros:
+		if m["chefe"]:
+			m["pos"] = lugar
+			m["hp"] = m["hp_max"] * 0.8
+	j.irmao_t = 1.4
 	j.irmao_txt_t = 0.0
 func passeio(k: int) -> void:
 	var m: int = [2, 3, 4, 7, 14, 16, 18, 19][k % 8]
@@ -214,6 +226,14 @@ func _process(dt: float) -> bool:
 			"mapa-lyra": mapa("lyra", 7.0, 11, 2)
 			"mapa-seraphyne": mapa("seraphyne", 7.0, 12, 2)
 			"mapa-thornox": mapa("thornox", 7.0, 13, 2)
+			"familia":
+				j.irmao_sel = "erya"
+				j.irmao_ver = 0
+				j.ir_para("irmaos")
+			"mapa-erya": mapa("erya", 7.0, 14, 2)
+			"mapa-mae": mapa("mae", 7.0, 15, 2)
+			"chefe-caos": contra(43, "caos", Vector2(250, 262), "erya", 21)
+			"chefe-primeiro": contra(46, "primeiro", Vector2(240, 250), "mae", 22)
 			"mundos": passeio(0)
 			"kravenox":
 				var cp := {}
@@ -224,9 +244,19 @@ func _process(dt: float) -> bool:
 		j.t_tela = 5.0
 	if cena == "irmaos" and quadro > 3:
 		j.irmao_sel = ["thornox", "lyra", "seraphyne"][mini(2, (quadro - 4) / 72)]
+	if cena == "familia" and quadro > 3:
+		j.irmao_sel = ["erya", "mae", "thornox", "lyra", "seraphyne"][mini(4, (quadro - 4) / 40)]
+	if cena == "chefe-caos" and quadro in [26, 70, 112]:
+		for m in j.monstros:
+			if m["chefe"]:
+				j.poder_do_chefe(m)
+	if cena == "chefe-primeiro" and quadro == 62:
+		for m in j.monstros.duplicate():
+			if m["chefe"]:
+				j.ferir(m, m["hp_max"] * 3.0, false)
 	if cena == "mundos" and quadro > 4 and (quadro - 3) % 38 == 0:
 		passeio((quadro - 3) / 38)
-	if cena.begins_with("mapa") or cena == "mundos":
+	if cena.begins_with("mapa") or cena.begins_with("chefe-") or cena == "mundos":
 		vivo()
 	if quadro > 3 and arg("quadros", "") != "":
 		root.get_texture().get_image().save_jpg("%s/%04d.jpg" % [arg("quadros", ""), quadro - 3], 0.93)

@@ -199,7 +199,7 @@ objeto('gola', junta(go), m_osso('#0e0a16', '#4a3868'))
 
 # olhos frios, e o orbe que apaga os quadros
 for l in (-1, 1):
-    bola_de_luz((0.090 * l, -0.365, 2.003), (0.054, 0.022, 0.0165), m_luz('#a050ff', 4.5), (0, 23 * l, 0))
+    bola_de_luz((0.090 * l, -0.365, 2.003), (0.054, 0.022, 0.0165), m_luz('#ece4ff', 4.5), (0, 23 * l, 0))      # brancos e sem pupila, como no livro (I-34)
 orb = np.array((-0.86, -0.86, 1.76))
 m = Material('orbe')
 fr = m.no('LayerWeight', {'Blend': 0.28}).outputs['Facing']
