@@ -32,6 +32,7 @@ const CAPS_POR_MUNDO := 4
 var CENTRO := Vector2(240, 383)   # meio do anel: onde o Kravenox espera entre as ondas
 var ANEL: Array = []   # as casas (quadros) do mundo atual, cada uma uma vez (montado em montar_caminho)
 var ROTA: Array = []   # a ordem em que o Kravenox anda: índices de ANEL; num cruzamento a mesma casa aparece 2 vezes
+var ORDEM_LAJES := []   # os quadros de cima para baixo
 
 # Caminhos dos mundos: voltas fechadas na grade (x, y), na ordem em que o
 # Kravenox anda. Começam pequenos e crescem ao longo dos mundos.
@@ -1533,6 +1534,8 @@ func montar_caminho() -> void:
 			ANEL.append(g)
 			k = ANEL.size() - 1
 		ROTA.append(k)
+	ORDEM_LAJES = range(ANEL.size())
+	ORDEM_LAJES.sort_custom(func(a, b): return ANEL[a].y < ANEL[b].y)
 	var area := LOJA_Y - 210.0   # a altura entre o placar e a loja
 	PASSO_GRADE = minf(94.0, minf(460.0 / cols, area / lins))
 	TAM = PASSO_GRADE - 10.0
@@ -3619,11 +3622,13 @@ func _draw() -> void:
 
 
 func desenhar_jogo() -> void:
-	desenhar_fundo(0.30)
+	desenhar_cenario()
+	desenhar_lajes()
 	for i in ANEL.size():
 		desenhar_quadro(i)
 	desenhar_sentido()
 	desenhar_sinergias()
+	desenhar_clima(mapa_da_tela(), Rect2(0, 118, LARG, LOJA_Y - 118))
 	desenhar_mundo()
 	desenhar_topo()   # por cima dos monstros que entram pelo alto
 	desenhar_loja()
@@ -4024,8 +4029,13 @@ func desenhar_quadro(i: int) -> void:
 	var q = quadros[i]
 	var sel := selec == ["quadro", i]
 	var luz: float = brilho[i] / 0.35
-	# laje de pedra: uma imagem pronta (antes eram várias caixas e linhas por quadro)
-	draw_texture_rect(textura_laje(q == null and terreno[i] != "maldita"), r.grow(4), false, cor_da_pedra())
+	if faixa_lajes() == null:
+		draw_texture_rect(textura_laje(q == null and terreno[i] != "maldita"), r.grow(4), false, cor_da_pedra())
+	elif q == null and terreno[i] == "":
+		# quadro vazio: a runa de "ponha um poder aqui", na luz do mundo
+		var luz_m: Color = LUZ_MUNDO[mapa_da_tela() - 1]
+		var rr := TAM * 0.27
+		draw_texture_rect_region(tex_clima(), Rect2(r.get_center() - Vector2(rr, rr), Vector2(rr, rr) * 2), Rect2(11 * 64, 0, 64, 64), Color(luz_m, 0.62 + 0.14 * sin(tempo * 1.8 + i)))
 	if terreno[i] != "":
 		desenhar_terreno(i, r)
 	if apagados.has(i):
@@ -4058,6 +4068,8 @@ func desenhar_quadro(i: int) -> void:
 		elif q["id"] == "fonte" and fonte_seca(i):
 			icone_ui("fonte", c + Vector2(0, -4), 52, Color(0.42, 0.40, 0.48))   # já rendeu o que podia nesta fase
 		else:
+			if faixa_lajes() != null:
+				brilho_suave(c + Vector2(0, -2), TAM * 0.62, Color(0.03, 0.02, 0.05), 1.5)
 			icone(q["id"], c + Vector2(0, -4), 0.95)
 		if lend:
 			# coroa dourada: poder lendário
@@ -4096,7 +4108,134 @@ func icone(iid: String, c: Vector2, e: float) -> void:
 			draw_circle(c + Vector2(cos(a), sin(a) * 0.5) * 24 * e, 1.8 * e, Color(1, 0.9, 1, 0.8))
 
 
-# Tom da pedra de cada mundo: o caminho combina com o cenário.
+# ============================================================ o caminho de cada mundo (24/12)
+# O Rone reparou que "nos mundos não mudaram muita coisa": eram os mesmos quadros cinza em
+# todos, por cima da pintura escurecida. Agora cada mundo tem a laje dele, esculpida em 3D
+# (ferramentas/esculpir/lajes.py), o seu clima e o cenário mais à mostra. 20 a 22 são os
+# mapas dos irmãos: a Árvore Branca, o Eclipse e a Primeira Cidade.
+const LUZ_MUNDO := [Color8(186, 120, 255), Color8(130, 240, 150), Color8(170, 190, 255), Color8(255, 160, 80), Color8(214, 170, 255),
+	Color8(90, 220, 255), Color8(190, 236, 255), Color8(170, 180, 210), Color8(200, 180, 255), Color8(224, 160, 255),
+	Color8(255, 220, 130), Color8(255, 208, 110), Color8(255, 100, 70), Color8(255, 214, 140), Color8(110, 210, 255),
+	Color8(190, 210, 255), Color8(210, 246, 140), Color8(150, 216, 255), Color8(236, 250, 150), Color8(150, 222, 255),
+	Color8(204, 140, 255), Color8(255, 220, 120)]
+# [desenho, quantos, cor, menor, maior, anda x, anda y, balanço, gira, pisca, força] (ferramentas/esculpir/clima.py)
+const CLIMA := [
+	[[1, 14, Color8(176, 100, 255), 10, 20, 4, -24, 14, 0, 1, 0.9], [0, 5, Color8(110, 60, 190), 120, 200, 7, 0, 20, 0, 0, 0.16]],
+	[[0, 16, Color8(150, 255, 160), 9, 18, 6, -5, 34, 0, 2, 1.0], [3, 6, Color8(96, 140, 60), 12, 18, 9, 26, 26, 1, 0, 0.75]],
+	[[0, 6, Color8(120, 150, 230), 130, 220, 12, 0, 16, 0, 0, 0.17], [0, 14, Color8(200, 212, 255), 5, 9, 9, 11, 14, 0, 1, 0.7]],
+	[[1, 20, Color8(255, 130, 44), 8, 18, 12, -48, 20, 0, 1, 1.0], [0, 10, Color8(150, 134, 130), 7, 12, 16, 22, 18, 0, 0, 0.5]],
+	[[0, 18, Color8(228, 200, 255), 6, 13, 3, -10, 18, 0, 2, 0.9], [6, 4, Color8(255, 220, 150), 12, 20, 0, -6, 10, 0, 2, 0.8]],
+	[[6, 10, Color8(120, 230, 255), 12, 22, 0, -24, 12, 0, 2, 0.9], [0, 12, Color8(80, 190, 255), 6, 12, 0, -36, 8, 0, 1, 0.8]],
+	[[2, 26, Color8(240, 250, 255), 8, 17, -18, 50, 24, 1, 0, 0.9]],
+	[[10, 26, Color8(170, 184, 214), 26, 40, -46, 430, 0, 0, 0, 0.42], [1, 7, Color8(255, 80, 50), 7, 12, 8, -30, 16, 0, 1, 0.8]],
+	[[9, 10, Color8(206, 194, 255), 11, 21, 3, -9, 14, 1, 1, 0.8], [6, 8, Color8(236, 230, 255), 8, 15, 0, -4, 6, 0, 2, 0.8]],
+	[[1, 12, Color8(255, 120, 50), 8, 16, 8, -42, 18, 0, 1, 1.0], [1, 12, Color8(110, 196, 255), 8, 16, -8, -42, 18, 0, 1, 1.0]],
+	[[6, 7, Color8(196, 140, 255), 11, 20, 4, -9, 16, 0, 2, 0.9], [6, 7, Color8(96, 240, 206), 11, 20, -4, -7, 16, 0, 2, 0.9], [0, 8, Color8(255, 220, 120), 6, 12, 2, -10, 20, 0, 2, 0.9]],
+	[[0, 18, Color8(255, 210, 110), 6, 12, 0, -14, 16, 0, 2, 0.95], [6, 6, Color8(255, 230, 160), 12, 20, 0, -8, 10, 0, 2, 0.9]],
+	[[1, 18, Color8(255, 66, 40), 8, 16, -10, -30, 20, 0, 1, 1.0], [0, 9, Color8(120, 34, 30), 8, 14, 12, 20, 18, 0, 0, 0.6]],
+	[[4, 8, Color8(246, 230, 192), 16, 26, -14, 20, 38, 1, 0, 0.85], [0, 14, Color8(255, 220, 150), 5, 10, 4, -8, 14, 0, 2, 0.8]],
+	[[8, 13, Color8(100, 206, 255), 13, 23, 0, -20, 16, 0, 2, 0.85], [0, 8, Color8(140, 220, 255), 6, 11, 0, -26, 10, 0, 1, 0.7]],
+	[[6, 18, Color8(222, 236, 255), 8, 18, 1, 0, 2, 0, 2, 0.95], [10, 2, Color8(210, 226, 255), 60, 90, 170, 230, 0, 0, 0, 0.7]],
+	[[3, 8, Color8(158, 206, 96), 12, 19, 14, 16, 28, 1, 0, 0.85], [0, 12, Color8(240, 255, 190), 5, 10, 6, -8, 18, 0, 2, 0.8]],
+	[[5, 13, Color8(224, 242, 255), 11, 18, -12, 20, 30, 1, 0, 0.9], [0, 12, Color8(130, 206, 255), 7, 14, 0, -12, 14, 0, 2, 0.9]],
+	[[7, 5, Color8(255, 220, 96), 16, 24, 15, -5, 46, 0, 3, 1.0], [3, 7, Color8(150, 206, 80), 11, 17, 10, 18, 26, 1, 0, 0.85], [0, 8, Color8(255, 250, 200), 6, 11, 4, -8, 18, 0, 2, 0.8]],
+	[[3, 12, Color8(140, 220, 255), 12, 20, -8, 20, 28, 1, 0, 0.9], [0, 14, Color8(200, 242, 255), 7, 14, 0, -14, 14, 0, 2, 0.95]],
+	[[9, 10, Color8(222, 200, 255), 11, 22, 0, -10, 18, 1, 1, 0.85], [1, 14, Color8(168, 80, 255), 8, 16, 0, -34, 14, 0, 1, 1.0]],
+	[[0, 18, Color8(255, 226, 140), 7, 14, 0, -18, 14, 0, 2, 0.95], [6, 8, Color8(255, 242, 196), 11, 20, 0, -10, 10, 0, 2, 0.9]],
+]
+const VEU_MUNDO := {4: 0.10, 10: 0.16, 14: 0.12, 15: 0.24, 18: 0.12, 19: 0.20, 20: 0.14, 22: 0.22}   # quanto a pintura escurece na luta; os outros, 0.06
+var tex_lajes := {}
+var tex_clima_: Texture2D
+
+
+# Qual mapa está na tela: 1 a 19 são os mundos; 20 a 22, os dos irmãos.
+func mapa_da_tela() -> int:
+	return clampi(mundo_de(cap_do_fundo()), 1, LUZ_MUNDO.size())
+
+
+# A faixa com as três variações da laje deste mapa. Só a do mapa atual fica na memória.
+func faixa_lajes() -> Texture2D:
+	var w := mapa_da_tela()
+	if not tex_lajes.has(w):
+		tex_lajes.clear()
+		var cam := "res://assets/lajes/mundo-%02d.png" % w
+		tex_lajes[w] = load(cam) if ResourceLoader.exists(cam) else null
+	return tex_lajes[w]
+
+
+func tex_clima() -> Texture2D:
+	if tex_clima_ == null:
+		tex_clima_ = load("res://assets/lajes/clima.png")
+	return tex_clima_
+
+
+func desenhar_lajes() -> void:
+	var t := faixa_lajes()
+	if t == null:
+		return
+	var u := (TAM + 4.0) / 239.0   # o tampo ocupa 239 dos 320 pontos de cada desenho
+	for i in ORDEM_LAJES:
+		var k: int = (i * 7 + ANEL[i].x * 3 + ANEL[i].y * 5) % 3
+		draw_texture_rect_region(t, Rect2(ret_quadro(i).get_center() - Vector2(160, 160) * u, Vector2(320, 320) * u), Rect2(k * 320, 0, 320, 320))
+
+
+# O cenário da luta: a pintura do mundo respirando devagar, com o véu mais leve e a névoa na cor dele.
+func desenhar_cenario() -> void:
+	var w := mapa_da_tela()
+	if TELA.size.x > TELA.size.y:
+		pintar_fundo()
+	else:
+		var s := 1.035 + 0.02 * sin(tempo * 0.11)
+		var t := TELA.size * s
+		cobrir(textura_fundo(), Rect2(TELA.get_center() - t / 2 + Vector2(sin(tempo * 0.07) * 6, cos(tempo * 0.09) * 5), t))
+	draw_rect(TELA, Color(0.03, 0.02, 0.06, float(VEU_MUNDO.get(w, 0.06))))
+	draw_texture_rect(vinheta, TELA, false, Color(1, 1, 1, 0.75))
+	var luz: Color = LUZ_MUNDO[w - 1]
+	for k in 2:
+		brilho_suave(Vector2(LARG / 2 + sin(tempo * 0.2 + k * 2.6) * 120, ALT * 0.44 + cos(tempo * 0.17 + k) * 90), 190, luz.darkened(0.45), 0.34)
+
+
+# Partículas do clima. Nada fica guardado: a posição sai do tempo e do número de cada uma.
+func desenhar_clima(w: int, area: Rect2, forca := 1.0) -> void:
+	var t := tex_clima()
+	var j := 0
+	for c in CLIMA[w - 1]:
+		j += 1
+		for k in int(c[1]):
+			var h := k * 12.9898 + j * 78.233 + w * 3.7
+			var a := absf(fmod(sin(h) * 43758.5453, 1.0))
+			var b := absf(fmod(sin(h * 1.7 + 2.3) * 24634.6345, 1.0))
+			var vel := 0.6 + 0.8 * b
+			var fase := a * TAU
+			var x := fposmod(a * area.size.x + float(c[5]) * vel * tempo + float(c[7]) * sin(tempo * (0.5 + b * 0.6) + fase), area.size.x + 60.0) - 30.0
+			var y := fposmod(b * area.size.y * 1.37 + float(c[6]) * vel * tempo, area.size.y + 60.0) - 30.0
+			var alfa: float = float(c[10]) * forca * clampf(minf(y, area.size.y - y) / 70.0, 0.0, 1.0)
+			var s := lerpf(float(c[3]), float(c[4]), b)
+			var esc := Vector2(s, s)
+			match int(c[9]):
+				1:
+					alfa *= 0.55 + 0.45 * sin(tempo * (3.0 + b * 3.0) + fase)
+				2:
+					alfa *= maxf(0.0, 0.35 + 0.65 * sin(tempo * (0.9 + b * 1.1) + fase))
+				3:
+					esc.x *= 0.35 + 0.65 * absf(sin(tempo * 9.0 + fase))   # asas batendo
+			if alfa < 0.02:
+				continue
+			var p := area.position + Vector2(x, y)
+			var orig := Rect2(int(c[0]) * 64, 0, 64, 64)
+			if int(c[8]) == 1:
+				girar(p, tempo * (0.5 + b) * (1.0 if k % 2 == 0 else -1.0) + fase, Vector2(1, 0.55 + 0.45 * absf(sin(tempo * 1.3 + fase))))
+				draw_texture_rect_region(t, Rect2(-esc / 2, esc), orig, Color(c[2], alfa))
+				soltar_giro()
+			elif int(c[0]) == 10:
+				girar(p, -atan2(float(c[5]), float(c[6])))   # risco de chuva ou estrela cadente, na direção em que cai
+				draw_texture_rect_region(t, Rect2(-esc / 2, esc), orig, Color(c[2], alfa))
+				soltar_giro()
+			else:
+				draw_texture_rect_region(t, Rect2(p - esc / 2, esc), orig, Color(c[2], alfa))
+
+
+# Tom da pedra de cada mundo: só para a laje antiga, se faltar a esculpida.
 const TOM_PEDRA := [Color(1, 1, 1), Color(0.90, 1.02, 0.86), Color(1.04, 0.92, 0.92), Color(1.08, 0.94, 0.84), Color(1.06, 0.98, 0.84),
 	Color(0.90, 0.98, 1.08), Color(0.94, 1.0, 1.08), Color(0.92, 0.90, 0.98), Color(0.94, 0.88, 1.08), Color(1.08, 0.90, 0.84),
 	Color(1.0, 0.98, 0.90), Color(0.90, 0.94, 1.10), Color(0.98, 0.90, 0.94), Color(1.06, 0.96, 0.84), Color(0.96, 0.92, 1.06),
@@ -12629,7 +12768,7 @@ var tex_fundos := {}
 
 
 func textura_fundo() -> Texture2D:
-	return fundo_do_mundo(mundo_de(cap_do_fundo()))
+	return fundo_do_mundo(mapa_da_tela())
 
 
 func fundo_do_mundo(w: int) -> Texture2D:
