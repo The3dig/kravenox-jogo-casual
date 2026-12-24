@@ -19,10 +19,10 @@ for x in PESADAS:
     if os.path.exists(f): n+=muda(f,{'compress/mode':'1','compress/lossy_quality':'0.93'})
 n+=muda(P+'assets/ui/arena.png.import',{'compress/mode':'1','compress/lossy_quality':'0.85'})
 # 23/12: criaturas esculpidas em 3D: WebP com perdas bem leves (a arte tem muito detalhe e ficaria pesada)
-for x in 'coisa devorador reivazio larvamae semrosto gigante punho larva sentinela esfera verme raiz eco fragmento soldado servo thornox thornox-2 thornox-3 thornox-4'.split():
+for x in 'coisa devorador reivazio caos primeiro larvamae semrosto gigante punho larva sentinela esfera verme raiz eco fragmento soldado servo thornox thornox-2 thornox-3 thornox-4'.split():
     f=P+'assets/arte/%s.png.import'%x
     if os.path.exists(f): n+=muda(f,{'compress/mode':'1','compress/lossy_quality':'0.86','mipmaps/generate':'false'})
-for w in (20,21,22): n+=muda(P+'assets/fundos/mundo-%d.jpg.import'%w,{'compress/lossy_quality':'0.74'})
+for w in (20,21,22,23,24): n+=muda(P+'assets/fundos/mundo-%d.jpg.import'%w,{'compress/lossy_quality':'0.74'})
 # 24/12: as lajes de cada mundo e o clima
 for f in glob.glob(P+'assets/lajes/mundo-*.import'): n+=muda(f,{'compress/mode':'1','compress/lossy_quality':'0.80','mipmaps/generate':'false'})
 # 24/12: as figuras dos irmãos (a pequena, da luta, com mipmaps)

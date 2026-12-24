@@ -1,7 +1,7 @@
-# As figuras dos irmãos (Thornox, Lyra, Seraphyne) para o Quadros do Cisma, a partir das fotos do modelo 3D.
+# As figuras da família (Thornox, Lyra, Seraphyne, Erya e a Mãe) para o Quadros do Cisma, a partir das fotos do modelo 3D.
 # As fotos saem dos programas do kit (kravenox-jogar/kit-kravenox/herois/fonte):
 #   python lyra_formas.py --forma=N --saida=FOTOS/lyra/N --vistas=tres --cima=2 --w=1000
-#   python3 figuras_irmaos.py thornox=PASTA lyra=PASTA seraphyne=PASTA      (cada PASTA tem 0..9/tres.png)
+#   python3 figuras_irmaos.py thornox=PASTA lyra=PASTA seraphyne=PASTA erya=PASTA mae=PASTA      (cada PASTA tem 0..9/tres.png)
 # Grava godot/assets/irmaos/<quem>-<n>.png (grande), <quem>-<n>-p.png (para a luta) e dados/irmaos.json com o
 # retângulo de cada uma: x, y, largura e altura em centésimos de unidade da escultura, com os pés em (0, 0).
 import json, os, sys
@@ -9,7 +9,7 @@ import numpy as np
 from PIL import Image, ImageFilter
 from scipy import ndimage
 P = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); S = P + '/assets/irmaos'; os.makedirs(S, exist_ok=True)
-U = 1000 / 11.2; CX, PE = 500, 500 + 4.60 * np.cos(np.radians(2)) * U; COR = {'thornox': (0, 2), 'lyra': (2, 0), 'seraphyne': (2, 1)}; T = {}
+U = 1000 / 11.2; CX, PE = 500, 500 + 4.60 * np.cos(np.radians(2)) * U; COR = {'thornox': (0, 2), 'lyra': (2, 0), 'seraphyne': (2, 1), 'erya': (1, 0), 'mae': (0, 1)}; T = {}
 for a in sys.argv[1:]:
     quem, pasta = a.split('='); T[quem] = []
     for n in range(10):

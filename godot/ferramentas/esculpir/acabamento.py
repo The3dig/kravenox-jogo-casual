@@ -2,7 +2,7 @@
 import sys, os
 import numpy as np
 from PIL import Image, ImageFilter
-CHEFES = {'coisa': 600, 'devorador': 600, 'reivazio': 640, 'larvamae': 520, 'semrosto': 660, 'gigante': 900, 'punho': 440}
+CHEFES = {'coisa': 600, 'devorador': 600, 'reivazio': 640, 'caos': 660, 'primeiro': 640, 'larvamae': 520, 'semrosto': 660, 'gigante': 900, 'punho': 440}
 MENORES = {'larva': 300, 'sentinela': 440, 'esfera': 360, 'verme': 360, 'raiz': 380, 'eco': 380, 'fragmento': 360, 'soldado': 420, 'servo': 360}
 ent, sai = sys.argv[1:3]
 for n, alt in {**CHEFES, **MENORES}.items():

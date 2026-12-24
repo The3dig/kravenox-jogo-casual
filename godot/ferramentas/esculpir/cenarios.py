@@ -49,6 +49,11 @@ def tabua(c, u, w, a, b, e):
     c, u, w = A(*c), A(*u), A(*w); n = np.cross(u, w); v = np.array([c + u * a * x + w * b * y + n * e * z for z in (-1, 1) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))], F); f = np.array([(0, 2, 1), (0, 3, 2), (4, 5, 6), (4, 6, 7)] + [x for j in range(4) for x in ((j, (j + 1) % 4, 4 + (j + 1) % 4), (j, 4 + (j + 1) % 4, 4 + j))]); return v, fora(v, f), {'comp': np.full(8, .5, F)}
 
 
+def octa(c, a, b):
+    """pedra de oito faces, em pé"""
+    c = A(*c); v = np.array([c + A(0, 0, b), c + A(a, 0, 0), c + A(0, -a * .6, 0), c + A(-a, 0, 0), c + A(0, a * .6, 0), c - A(0, 0, b)], F); f = np.array([x for j in range(4) for x in ((0, 1 + j, 1 + (j + 1) % 4), (5, 1 + (j + 1) % 4, 1 + j))]); return v, fora(v, f), {'comp': np.array([1, .5, .8, .5, .5, .2], F)}
+
+
 def porta(c, larg, alt, g, por, md, ou, lz, aberta=0, fino=1):
     """porta de arco em ponta com a luz do outro lado. g = para onde olha (graus); aberta = graus das folhas"""
     c = A(*c); u, w = A(math.cos(math.radians(g)), math.sin(math.radians(g)), 0), A(0, 0, 1); n = A(-u[1], u[0], 0); h0 = alt * .60; me = lambda z: larg if z <= h0 else larg * math.sqrt(max(0, 1 - ((z - h0) / (alt - h0)) ** 1.7)); zz = np.concatenate([np.linspace(0, h0, 4), h0 + (alt - h0) * np.sin(np.linspace(0, np.pi / 2, 9 if fino else 5))[1:]]); esq = [c - u * me(z) + w * z for z in zz]; P = esq + [c + u * me(z) + w * z for z in zz[::-1][1:]]
@@ -115,7 +120,7 @@ def cena(w, camada):
             for i in range(9): a = -2.2 + i * .55; x1 = a * rs.uniform(1.0, 1.4); por(raiz([(a * .15, -.2, 9.5), (a * .55, -.85, 9.25), (a * .95, -.95, 8.7), (x1, -.8, 7.9 - rs.uniform(0, .8)), (x1 * 1.05, -.7, 7.0 - rs.uniform(0, 1.0))], [.27, .20, .14, .09, .015], i, 5, .2, 4, .14, 12, 14), br)
             for x, z, s in ((-2.65, 12.3, .30), (2.55, 12.0, .32), (-1.55, 13.9, .24), (1.70, 14.2, .26), (-3.25, 14.7, .26), (3.30, 14.6, .24), (-.75, 16.2, .20), (.95, 16.6, .19)): por(raiz([(x, -.6, z + s * 3.6), (x, -.6, z + s * 3.6 + .7)], [.022, .022], 1, 3, 0, 0, 0, 5, 6), ou); porta((x, -.6, z), s, s * 3.6, rs.uniform(-20, 20), por, md, ou, lz, rs.uniform(95, 130))
             c = A(0, -1.15, 11.55)      # as quatro marcas no tronco e, no centro delas, a quinta
-            for (dx, dz), h, r in zip(((0, 1), (1, 0), (0, -1), (-1, 0), (0, 0)), ('#ffb52e', '#2ea4ff', '#9a3cff', '#ff3a26', '#f4fff8'), (.21, .21, .21, .21, .30)): p = c + A(dx * .58, 0, dz * .66); por(cristal(p - A(0, 0, r * 1.25), p + A(0, 0, r * 1.25), r * .62, 4, 3, .50, .98), m_liso(h, .15, 0, 3.0 if dx or dz else 3.8))
+            for (dx, dz), h, r in zip(((0, 1), (1, 0), (0, -1), (-1, 0), (0, 0)), ('#ffb52e', '#2ea4ff', '#9a3cff', '#ff3a26', '#f4fff8'), (.21, .21, .21, .21, .30)): p = c + A(dx * .58, 0, dz * .66); por(octa(p, r * .80, r * 1.25), m_liso(h, .15, 0, 2.4 if dx or dz else 3.0))
         else:
             for l in (-1, 1):
                 for i, (z0, x, s, gi, ab) in enumerate(((.55, 4.15, 1.10, 20, 58), (7.0, 4.75, .92, 28, 64), (12.5, 4.45, .98, 16, 60))): porta((l * x, -.2 * (i % 2), z0), s, s * 4.7, l * gi, por, md, ou, lz, ab); por(bloco((l * x, .1, z0 - .20), (s * 1.35, .55, .20), .05, .06, (.6, .03, .04, .03), i), m_pedra('#0c211a', '#1f4638', '#74bc9a'))

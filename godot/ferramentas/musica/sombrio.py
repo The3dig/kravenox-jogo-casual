@@ -9,7 +9,7 @@ NOTA = {'C': 0, 'C#': 1, 'Db': 1, 'D': 2, 'D#': 3, 'Eb': 3, 'E': 4, 'F': 5, 'F#'
 NOME = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'G#', 'A', 'Bb', 'B']
 QUAL = {'': [0, 4, 7], 'm': [0, 3, 7], 'dim': [0, 3, 6], 'sus': [0, 5, 7], '7': [0, 4, 7, 10], 'm7': [0, 3, 7, 10], '5': [0, 7]}
 DESCE = -3            # semitons
-MAIOR = {'alem': 'D', 'cidade': 'C', 'origem': 'C', 'estrelas': 'E', 'semNome': 'F', 'auren': 'G'}
+MAIOR = {'alem': 'D', 'cidade': 'C', 'origem': 'C', 'estrelas': 'E', 'semNome': 'F', 'auren': 'G', 'escolha': 'D'}
 TROCA = {             # {compasso (a partir de 0): acorde}
     'reino': {2: 'Am', 3: 'Eb', 6: 'Edim', 11: 'Dm'},
     'valdora': {11: 'Gm'},
@@ -101,7 +101,7 @@ def choques(tr):
 if __name__ == '__main__':
     P = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'partituras.json')))
     maior = lambda ac: sum(parte(a)[1] == '' for a in ac) / len(ac)
-    for n in 'abismo floresta antigo valdora primeiro origem alem guerra reiVazio guerraMundos primeiroMundo entre cidade biblioteca fortaleza estrelas semNome aster vale reino batalha chefe espinhos vitoria gameover'.split():
+    for n in 'abismo floresta antigo valdora primeiro origem alem guerra reiVazio guerraMundos primeiroMundo entre cidade biblioteca fortaleza estrelas semNome aster vale memoria seraphyne auren escolha despedida caos reino batalha chefe espinhos vitoria gameover'.split():
         a, b = P[n], escurece(n, P[n]); (ra, da), (rb, db) = choques(a), choques(b)
         print('%-14s maiores %3.0f%% -> %3.0f%% · melodia dentro do acorde %3.0f%% -> %3.0f%% · %s' % (n, maior(a['chords']) * 100, maior(b['chords']) * 100, da * 100, db * 100, ' '.join(b['chords'])))
         for k in sorted(set(rb)): print('      compasso %d: %s%s' % (k, ', '.join(rb[k]), '' if k not in ra else '   (já era assim)'))
