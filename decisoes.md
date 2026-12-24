@@ -1142,3 +1142,44 @@ era horrível, vou pedir pra aproveitar essa evolução no mmo".
 - As três novas seguem o mesmo método: `memoria` (Árvore Branca) e `seraphyne` (Eclipse) são os temas delas no
   RPG do livro, e `auren` (Primeira Cidade) foi para o tom menor, como as outras. Mesmo volume (-18 LUFS),
   mesmo timbre, laço sem emenda.
+
+## 2026-12-24: a família completa, com a Erya e a Mãe (versão 2026-12-24b)
+
+- **Era:** três irmãos (Thornox, Lyra e Seraphyne) e três mapas. A tela chamava-se "Irmãos".
+- **Passou a ser:** cinco companheiros e cinco mapas. Como a Mãe não é irmã, a tela virou **"Família"** (botão,
+  título e o cartão "Mapas da Família" em Modos).
+- **Por quê:** o Rone liberou a sequência inteira: "pode fazer, não precisa mais pedir autorização" e "pode
+  fazer tudo".
+- **O livro decide quando cada uma chega:** a Erya depois do capítulo 50, que é o 15 do Livro II (O Mundo sem
+  Nome), e a Mãe depois do 55, que é o 20 (Quando a Fonte Morreu). Quem já tinha passado desses capítulos recebe
+  as duas ao abrir o jogo.
+- **O que fazem:** a Erya faz o próximo poder do caminho disparar duas vezes (Mil Possibilidades); a Mãe corta tudo
+  em volta e devolve um pouco de vida (Voltem, os Dois). As dez formas seguem as mesmas conquistas dos outros três.
+- **Os mapas:** *As Mil Portas* (os monstros saem de quatro portas, mas cada bênção vale por duas) e *O Entre* (quem
+  morre volta uma vez, mais fraco, e deixa essência de novo; o caminho cruza em dois lugares). Cada um com cenário,
+  caminho esculpido, música e aura próprios. **Nada disso é vendido.**
+- **Equilíbrio, medido com o robô nos capítulos 53, 60 e 67:** sem ninguém, a menor vida média fica em 60%; com a
+  Erya, de 68% a 69%; com a Mãe na forma 10, 78%. As Mil Portas ficaram em 76% e O Entre em 70%, depois de
+  apertados: na primeira medida estavam fáceis demais (79% e 76%).
+
+## 2026-12-24: Caos e o Primeiro Irmão viram chefes
+
+- **Era:** os capítulos 43 e 46 repetiam chefes que já tinham aparecido.
+- **Passou a ser:** cada um tem o chefe que o livro põe lá. **Caos** no 43 (Livro II, cap. 8, "O Nascimento do Caos"):
+  seis olhos, cada um mostrando um mundo; ele troca dois poderes de lugar, e no fim da onda tudo volta. **O Primeiro
+  Irmão** no 46 (cap. 11, "A Prisão entre Mundos"): quatro braços, seis asas, rosto sem boca e coração negro; fica mais
+  forte com o tempo e se levanta uma vez. Também são os chefes d'As Mil Portas e d'O Entre.
+- **Cuidado com a cara deles:** a primeira versão do Caos ficou com jeito de boneco e foi refeita antes de entrar.
+  O Rone não quer chefe "super infantil e mal feito".
+- As outras aparições dos chefes antigos não mudaram.
+
+## 2026-12-24: três músicas novas, e as 25 não foram tocadas
+
+- `escolha` (As Mil Portas), `despedida` (O Entre) e `caos` (a luta contra o Caos), com o mesmo método, o mesmo
+  volume (-18 LUFS) e o laço sem emenda. A `escolha` nasceu alegre demais e foi para o tom menor.
+
+## 2026-12-24: aviso comprido em duas linhas
+
+- **Era:** a faixa de aviso no alto da luta encolhia a letra até caber numa linha só. A regra d'As Mil Portas ficava
+  de ponta a ponta e pequena demais para ler no celular.
+- **Passou a ser:** frase comprida quebra em duas linhas do mesmo tamanho. Vale para todos os avisos do jogo.

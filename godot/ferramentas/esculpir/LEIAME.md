@@ -12,6 +12,8 @@ seguindo o que o livro diz de cada um.
 | `coisa.py` | A Coisa que Dormia: pedra, sombra e raízes; no lugar do rosto, uma abertura vertical; dedos de cristal |
 | `devorador.py` | O Primeiro Devorador: a asa que cobre o céu |
 | `reivazio.py` | O Rei do Vazio: a noite dentro do manto e o orbe que apaga os quadros |
+| `caos.py` | Caos (Livro II, cap. 8): máscara partida em três, seis olhos, cada um mostrando um mundo, corpo de retalhos e uma mão enorme |
+| `primeiro.py` | O Primeiro Irmão (Livro II, cap. 11): quatro braços, seis asas, rosto sem boca, coração negro e as correntes quebradas da prisão |
 | `larvamae.py` | Larva-Mãe, com a ninhada nas costas (`--filhote` = a Larva comum) |
 | `semrosto.py` | Sentinela sem Rosto (`--comum` = a Sentinela do Vazio) |
 | `gigante.py` | o Gigante do Vazio e o punho, do modo Colosso (cap. 17) |
@@ -63,12 +65,14 @@ $PY evolucoes3d.py --forma=9 --saida=/tmp/k/9 --vistas=lado,costas --w=1280 --am
 
 ## O caminho e o clima de cada mundo (24/12/2026)
 
-- `lajes.py`: a laje de cada mundo (1 a 19) e dos mapas dos irmãos (20 a 22). Cada mundo é um trecho de
-  `mundo(w, k)`. `PY=python ./lajes_todas.sh PASTA 320 20 0,1,2` faz as 66 em cerca de um minuto;
+- `lajes.py`: a laje de cada mundo (1 a 19) e dos mapas da família (20 a 24). Cada mundo é um trecho de
+  `mundo(w, k)`. `PY=python ./lajes_todas.sh PASTA 320 20 0,1,2` faz as 72 em pouco mais de um minuto;
   `python3 lajes_folha.py PASTA` monta as faixas em `assets/lajes`.
 - `clima.py`: as doze partículas brancas que o jogo tinge (`assets/lajes/clima.png`).
-- `cenarios.py` e `cenarios_monta.py`: os cenários da Árvore Branca, do Eclipse e da Primeira Cidade, em três
-  camadas, com o céu, a neblina e o brilho feitos na montagem (`assets/fundos/mundo-20.jpg` a 22).
+- `cenarios.py` e `cenarios_monta.py`: os cenários da Árvore Branca, do Eclipse, da Primeira Cidade, d'As Mil
+  Portas e d'O Entre, em três camadas, com o céu, a neblina e o brilho feitos na montagem
+  (`assets/fundos/mundo-20.jpg` a 24).
+- `porta_mapa.py`: a porta acesa dos quatro cantos d'As Mil Portas (`assets/irmaos/porta.png`).
 - O tampo da laje ocupa 239 dos 320 pontos; o miolo rebaixado é calmo, para o desenho do poder aparecer.
 - Depois de mudar qualquer arte: importar no Godot, `python3 ../ajustar_imports.py` e importar de novo.
 

@@ -40,7 +40,7 @@ conversa nova sem perder nada. Leia inteiro antes de mexer.
 ## O jogo hoje
 
 Tudo em `godot/scripts/jogo.gd` (um nó só, desenho em `_draw()`).
-Versão atual em Ajustes: **2026-12-24a** (site e apps), com os mundos de cara nova, os irmãos e três mapas (ver `decisoes.md`) (códigos de beta tester por pessoa: godot/ferramentas/codigo_beta.py) (português e inglês: dicionário em godot/dados/en.json, função tx()) (Loja do Apoiador: 7 toques na versão em Ajustes liberam tudo para testar) (constante `VERSAO`).
+Versão atual em Ajustes: **2026-12-24b** (site e apps), com os mundos de cara nova, a família de cinco e cinco mapas (ver `decisoes.md`) (códigos de beta tester por pessoa: godot/ferramentas/codigo_beta.py) (português e inglês: dicionário em godot/dados/en.json, função tx()) (Loja do Apoiador: 7 toques na versão em Ajustes liberam tudo para testar) (constante `VERSAO`).
 Branch de trabalho desde 9/11: `claude/new-session-7fm2ni` (saiu da
 `claude/kravenox-ultima-fogueira`).
 
@@ -56,7 +56,8 @@ Branch de trabalho desde 9/11: `claude/new-session-7fm2ni` (saiu da
 - **Monstros:** Larva da Essência, Sentinela Esférica, Verme de Dentes (nome
   provisório), Sentinela do Vazio, Raiz Rastejante, Eco Faminto, Fragmento
   Errante, Soldado de Pedra, Servo do Primeiro. Chefes: Larva-Mãe, Sentinela
-  sem Rosto, A Coisa que Dormia, O Primeiro Devorador, O Rei do Vazio, Thornox.
+  sem Rosto, A Coisa que Dormia, O Primeiro Devorador, O Rei do Vazio, Thornox, Caos (cap. 43) e O Primeiro
+  Irmão (cap. 46).
   Desde 23/12 são esculpidos em 3D (Blender) por `godot/ferramentas/esculpir/`
   (tem LEIAME); as artes antigas estão em `esculpir/antes/`.
 - **Equilíbrio (23/12):** `custo_troca()` (trocar encarece a cada vez), `rende()`
@@ -97,13 +98,15 @@ Branch de trabalho desde 9/11: `claude/new-session-7fm2ni` (saiu da
   `ferramentas/loja/video.sh PASTA cine 19.6`.
 - **Mundos** (24/12): cada um tem a sua laje em `godot/assets/lajes/mundo-NN.png` (três variações, feitas por
   `ferramentas/esculpir/lajes.py`), o seu clima (`CLIMA`) e a sua luz (`LUZ_MUNDO`). `mapa_da_tela()` diz qual
-  mapa está aberto: 1 a 19 são os mundos, 20 a 22 os mapas dos irmãos.
-- **Os irmãos** (24/12): seção "os irmãos" no fim do `jogo.gd` (`IRMAOS`, `PASSOS_IRMAO`, `poder_irmao`,
+  mapa está aberto: 1 a 19 são os mundos, 20 a 24 os mapas da família.
+- **A família** (24/12; no código continua "irmãos"): seção "os irmãos" no fim do `jogo.gd` (`IRMAOS`, `PASSOS_IRMAO`, `poder_irmao`,
   `comecar_irmaos`, `desenhar_irmaos`), `tela == "irmaos"`, `tipo_partida == "irmaos"`. Progresso em
   `prog["irmaos"]` (`v` vitórias, `c` chefes, `p` usos do poder, `s` Pesadelo, `m` mapa, `f` forma) e
   `prog["irmao"]` (quem vai junto). Figuras em `assets/irmaos`, feitas por `ferramentas/figuras_irmaos.py` a
-  partir dos modelos de `kravenox-jogar/kit-kravenox/herois`. Para pôr a Erya e a Mãe: figuras, uma linha em
-  `IRMAOS`, uma laje, um cenário e uma música. Pelo livro, a Erya aparece em II-1 e a Mãe entra em II-20.
+  partir dos modelos de `kravenox-jogar/kit-kravenox/herois`. São cinco desde a 24b: Thornox (depois do cap. 6),
+  Lyra (10), Seraphyne (18), Erya (50) e a Mãe (55). Quem já tinha passado do 50 recebe as duas por `irmaos_ini2`.
+  Para pôr mais alguém: figuras, uma linha em `IRMAOS`, uma laje, um cenário e uma música; a tela usa até 17
+  imagens de uma vez, e o limite de `tex_irmao` é 24 (abaixo disso aparece um retângulo branco).
 - **Combinado para o fim:** juntar o RPG 2D, que tem os 76 capítulos ("quem manda é o livro").
 - **Música:** trilhas do RPG (`godot/musica/*.ogg`: reino, abismo, batalha,
   chefe, espinhos, vitoria, gameover), com fade. Efeitos do Cratera do Cisma
