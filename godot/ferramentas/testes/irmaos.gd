@@ -149,4 +149,10 @@ func _initialize() -> void:
 		ve("save estragado não quebra", f >= 1 and f <= 10 and j.conta_irmao("lyra", "v") >= 1, lixo)
 	for lixo in [{"irmao": 5}, {"irmao": "ninguem"}, {"irmaos_aviso": "a"}, {"irmaos_dia": 3}, {"irmaos_ini": "sim"}]:
 		zera(40); j.prog.merge(lixo, true); j.consertar_save(j.prog); ve("chave estragada", j.irmao_atual() is Dictionary and j.prog.get("irmaos_aviso", []) is Array, lixo)
+	# ---- o aviso da regra cabe em duas linhas legíveis, nos dois idiomas
+	for id in ["pt", "en"]:
+		j.idioma = id; j.cache_tx.clear()
+		for h in j.IRMAOS:
+			var ls: Array = j.duas_linhas(j.tx(h["regra"]), 15, j.LARG - 70); ve("aviso legível: " + h["mapa"] + " " + id, ls.size() <= 2 and " ".join(ls) == j.tx(h["regra"]) and ls.all(func(l): return j.fonte.get_string_size(l, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x <= j.LARG - 70), ls)
+	j.idioma = "pt"; j.cache_tx.clear()
 	print("IRMAOS: %d certos, %d errados" % [ok, ruim]); quit()

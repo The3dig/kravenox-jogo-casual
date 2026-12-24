@@ -1682,7 +1682,7 @@ func novo_jogo() -> void:
 	if tipo_partida == "abismo":
 		aviso(tx("Abismo sem Fim · recorde: %s de dano") % num_grande(int(prog.get("abismo_dano", 0))), 3.0)
 	elif tipo_partida == "irmaos":
-		aviso(irmao_def(irmao_mapa)["regra"], 4.5)
+		aviso(irmao_def(irmao_mapa)["regra"], maxf(4.5, irmao_def(irmao_mapa)["regra"].length() * 0.056))
 	elif tipo_partida == "desafio":
 		aviso("Desafio do Dia: %s" % regra_desafio()["nome"], 3.5)
 	elif raiva_n > 0:
@@ -1849,7 +1849,7 @@ func iniciar_onda() -> void:
 	fila = []
 	var quantos := mini(46, 4 + onda * 2 + mini(8, (capitulo - 1) / 3))
 	if tipo_partida == "irmaos":
-		quantos = int(round(quantos * float({"lyra": 1.7, "thornox": 0.55, "mae": 0.78}.get(irmao_mapa, 1.0))))
+		quantos = int(round(quantos * float({"lyra": 1.7, "thornox": 0.55, "erya": 1.15, "mae": 0.82}.get(irmao_mapa, 1.0))))
 	for _i in quantos:
 		fila.append(tipos.pick_random())
 	if tipo_partida == "irmaos" and irmao_mapa == "thornox" and onda == 2:
@@ -2312,8 +2312,14 @@ func poder_do_chefe(m: Dictionary) -> void:
 					cheios.append(i)
 			cheios.shuffle()
 			if cheios.size() > 1:
-				trocar_quadros(cheios[0], cheios[1])
-				trocas_caos.append([cheios[0], cheios[1]])
+				# de preferência dois poderes diferentes: trocar iguais não se nota
+				var par: int = cheios[1]
+				for i in cheios.slice(1):
+					if quadros[i]["id"] != quadros[cheios[0]]["id"]:
+						par = i
+						break
+				trocar_quadros(cheios[0], par)
+				trocas_caos.append([cheios[0], par])
 				som("raio")
 			criar_monstro("fragmento", m["pos"] + Vector2(randf_range(-50, 50), randf_range(-30, 50)))
 		"primeiro":
@@ -3774,15 +3780,30 @@ func desenhar_jogo() -> void:
 func desenhar_aviso() -> void:
 	if msg_t <= 0 or msg == "" or not escolha.is_empty():
 		return
-	var m := tx(msg)
-	var tam := 18
-	while tam > 11 and fonte.get_string_size(m, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x > LARG - 70:
-		tam -= 1
-	var w := fonte.get_string_size(m, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
+	var linhas := duas_linhas(tx(msg), 15, LARG - 70)
+	var tam := 18 if linhas.size() == 1 else 16
+	var w := 0.0
+	for l in linhas:
+		while tam > 11 and fonte.get_string_size(l, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x > LARG - 70:
+			tam -= 1
+	for l in linhas:
+		w = maxf(w, fonte.get_string_size(l, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x)
 	var a := clampf(msg_t * 2, 0, 1)
-	var r := Rect2(LARG / 2 - w / 2 - 22, 170, w + 44, 36)
+	var r := Rect2(LARG / 2 - w / 2 - 22, 170, w + 44, 36 + (linhas.size() - 1) * 22)
 	placa9("fita", r.grow_individual(6, 0, 6, 2), 18, Color(1, 1, 1, a))
-	escrever(m, r.get_center(), tam, Color(1, 0.95, 0.85, a), true)
+	for i in linhas.size():
+		escrever(linhas[i], r.get_center() + Vector2(0, (i - (linhas.size() - 1) / 2.0) * 21), tam, Color(1, 0.95, 0.85, a), true)
+
+
+# Frase que não cabe em uma linha no tamanho pedido vira duas, cortada no espaço mais perto do meio.
+func duas_linhas(t: String, tam: int, larg: float) -> Array:
+	if fonte.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x <= larg:
+		return [t]
+	var corte := -1
+	for i in t.length():
+		if t[i] == " " and (corte < 0 or absi(i - t.length() / 2) < absi(corte - t.length() / 2)):
+			corte = i
+	return [t] if corte < 0 else [t.left(corte), t.substr(corte + 1)]
 
 
 func desenhar_fim() -> void:
@@ -4495,7 +4516,7 @@ func desenhar_efeitos() -> void:
 					for j in range(1, 13):
 						var u := j / 12.0
 						var pq := ini.lerp(ct, u).lerp(ct.lerp(fim_, u), u)
-						draw_line(ant, pq, Color(1.0, 0.72, 0.36, (1.0 - f) * 0.7) if s > 0 else Color(0.70, 0.46, 1.0, (1.0 - f) * 0.7), 3.0, true)
+						draw_line(ant, pq, Color(1.0, 0.72, 0.36, (1.0 - f) * 0.9) if s > 0 else Color(0.70, 0.46, 1.0, (1.0 - f) * 0.9), 5.0, true)
 						ant = pq
 					var ug := minf(1.0, f * 1.5)
 					pedra_da_marca(ini.lerp(ct, ug).lerp(ct.lerp(fim_, ug), ug), 9.0 * (1.0 - f * 0.6), Color(1, 0.94, 0.84, 1.0 - f * f))
@@ -13111,7 +13132,7 @@ const IRMAOS := [
 			"perigo": ["Não tenha medo de quem você é.", "Você precisa lembrar."], "vitoria": ["Finalmente.", "Para casa.", "Você cresceu."], "salva": "Ainda não."}},
 ]
 # Quanto os mapas pegam leve com quem acabou de chegar (a força cheia vem uns 18 capítulos depois).
-const FOLGA_MAPA := {"thornox": 0.42, "lyra": 0.80, "seraphyne": 0.85, "erya": 0.85, "mae": 0.85}
+const FOLGA_MAPA := {"thornox": 0.42, "lyra": 0.80, "seraphyne": 0.85, "erya": 1.12, "mae": 1.0}
 # O que falta para cada forma nova (da 2 à 10): m = vencer o mapa, v = capítulos vencidos com ele, p = vezes que
 # o poder foi usado, c = chefes derrotados, s = capítulos no Pesadelo.
 const PASSOS_IRMAO := [["m", 1], ["v", 3], ["p", 100], ["c", 10], ["v", 12], ["p", 500], ["c", 30], ["s", 8], ["v", 50]]

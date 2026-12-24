@@ -84,8 +84,8 @@ func troca_de_progresso() -> void:
 	if rng.randf() < 0.3: d["conta"] = "zzmacaco1"; d["token"] = "t"
 	# 24/12: os irmãos, em formas variadas e às vezes com dados estragados
 	if rng.randf() < 0.7:
-		d["irmao"] = ["lyra", "thornox", "seraphyne", "", "ninguem"][rng.randi() % 5]; d["irmaos"] = {}
-		for id in ["lyra", "thornox", "seraphyne"]: if rng.randf() < 0.7: d["irmaos"][id] = {"f": rng.randi_range(1, 10), "v": rng.randi() % 60, "p": rng.randi() % 600, "c": rng.randi() % 40, "m": rng.randi() % 2, "s": rng.randi() % 9}
+		d["irmao"] = ["lyra", "thornox", "seraphyne", "erya", "mae", "", "ninguem"][rng.randi() % 7]; d["irmaos"] = {}
+		for id in ["lyra", "thornox", "seraphyne", "erya", "mae"]: if rng.randf() < 0.7: d["irmaos"][id] = {"f": rng.randi_range(1, 10), "v": rng.randi() % 60, "p": rng.randi() % 600, "c": rng.randi() % 40, "m": rng.randi() % 2, "s": rng.randi() % 9}
 		if rng.randf() < 0.15: d[["irmaos", "irmao", "irmaos_aviso", "irmaos_dia"][rng.randi() % 4]] = [null, 5, "x", [], {"lyra": 3}, [["lyra", 99], 7]][rng.randi() % 6]
 	for k in ["user://progresso.json", "user://progresso-copia.json"]:
 		if FileAccess.file_exists(k): DirAccess.remove_absolute(k)
@@ -214,11 +214,11 @@ func _process(_d: float) -> bool:
 	elif s < 0.9575:
 		troca_de_progresso()
 	elif s < 0.962 and not (j.tela in ["jogo", "especial"]):
-		var md := rng.randi() % 10
+		var md := rng.randi() % 12
 		if md < 4: j.comecar_modo(["horda", "colosso", "refugio", "cacada"][md])
 		elif md == 4: j.comecar_abismo()
 		elif md == 5: j.comecar_desafio()
-		elif md >= 7: j.comecar_irmaos(["lyra", "thornox", "seraphyne"][md - 7])
+		elif md >= 7: j.comecar_irmaos(["lyra", "thornox", "seraphyne", "erya", "mae"][md - 7])
 		else: j.comecar_capitulo(1 + rng.randi() % 76)
 	# acelera o jogo: vários passos por quadro
 	if j.pausado:
