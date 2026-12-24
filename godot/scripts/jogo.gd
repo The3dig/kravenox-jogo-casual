@@ -752,7 +752,10 @@ func adiantar_artes() -> void:
 		if fila_ui.is_empty():
 			fundo_do_mundo(mundo_de(cap_atual()))   # a pintura da tela inicial também já fica pronta
 		return
-	if fila_arte.is_empty() or Engine.get_process_frames() % 5 != 0:
+	if fila_arte.is_empty():
+		adiantar_familia()
+		return
+	if Engine.get_process_frames() % 5 != 0:
 		return
 	var n: String = fila_arte.pop_front()
 	if not tex.has(n):
@@ -13296,15 +13299,41 @@ func tex_irmao(id: String, n: int, pequena := false) -> Texture2D:
 	var nome := "%s-%d%s" % [id, n - 1, "-p" if pequena else ""]
 	var t: Texture2D = tex_irmaos.get(nome, null)
 	if t == null:
-		# a tela usa até 17 de uma vez: dez miniaturas, as cinco abas, a grande e a da luta. Sai sempre a
-		# que está parada há mais tempo; soltar uma que está na tela deixa um quadrado branco no lugar
-		while tex_irmaos.size() >= 24:
-			tex_irmaos.erase(tex_irmaos.keys()[0])
+		# as miniaturas ficam (as 50 somam uns 8 MB); das grandes, só as 7 usadas por último. Sai sempre a que está
+		# parada há mais tempo: soltar uma que está na tela deixa um quadrado branco no lugar
+		if not pequena:
+			var grandes := tex_irmaos.keys().filter(func(k): return not k.ends_with("-p"))
+			while grandes.size() >= 7:
+				tex_irmaos.erase(grandes.pop_front())
 		t = load("res://assets/irmaos/%s.png" % nome)
 	else:
 		tex_irmaos.erase(nome)   # volta para o fim da fila
 	tex_irmaos[nome] = t
 	return t
+
+
+# 24/12: a tela Família usa 16 imagens de uma vez, e carregar todas ao abrir dava um tranco de uns 100 ms. Agora elas
+# entram uma por vez enquanto o jogador está nos menus: os rostos das abas, as dez da vez, as outras e, na própria
+# tela, a figura grande de cada aba.
+var familia_pronta := ""
+func adiantar_familia() -> void:
+	if not tela in ["inicio", "irmaos"] or familia_pronta == tela or t_tela < 0.7 or Engine.get_process_frames() % 3 != 0 or not irmao_livre(IRMAOS[0]):
+		return
+	var ids := IRMAOS.map(func(x): return x["id"])
+	var ordem := ids.map(func(id): return [id, forma_irmao(id), true])
+	var primeiro: String = irmao_aberto()["id"]
+	ids.erase(primeiro)
+	for id in [primeiro] + ids:
+		for n in range(1, 11):
+			ordem.append([id, n, true])
+	if tela == "irmaos":
+		for id in [primeiro] + ids:
+			ordem.append([id, forma_irmao(id), false])
+	for p in ordem:
+		if not tex_irmaos.has("%s-%d%s" % [p[0], p[1] - 1, "-p" if p[2] else ""]):
+			tex_irmao(p[0], p[1], p[2])
+			return
+	familia_pronta = tela
 
 
 # x, y, largura e altura em centésimos de unidade da escultura, com os pés em (0, 0); o corpo tem uns 590.

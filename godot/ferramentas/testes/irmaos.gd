@@ -149,6 +149,16 @@ func _initialize() -> void:
 		ve("save estragado não quebra", f >= 1 and f <= 10 and j.conta_irmao("lyra", "v") >= 1, lixo)
 	for lixo in [{"irmao": 5}, {"irmao": "ninguem"}, {"irmaos_aviso": "a"}, {"irmaos_dia": 3}, {"irmaos_ini": "sim"}]:
 		zera(40); j.prog.merge(lixo, true); j.consertar_save(j.prog); ve("chave estragada", j.irmao_atual() is Dictionary and j.prog.get("irmaos_aviso", []) is Array, lixo)
+	# ---- as imagens da Família entram aos poucos nos menus, e a tela abre sem carregar nada na hora
+	zera(60); j.prog["irmaos_ini"] = true; j.prog["irmaos_ini2"] = true; j.tex_irmaos.clear(); j.familia_pronta = ""; j.ir_para("inicio"); j.popup = {}; j.t_tela = 5.0; j.irmao_sel = "erya"
+	var voltas := 0
+	while j.familia_pronta == "" and voltas < 4000: voltas += 1; await process_frame; j.adiantar_familia()
+	ve("as 50 miniaturas entram na tela inicial", j.tex_irmaos.keys().filter(func(k): return k.ends_with("-p")).size() == 50, [voltas, j.tex_irmaos.size()])
+	j.ir_para("irmaos"); j.t_tela = 5.0; voltas = 0
+	while j.familia_pronta != "irmaos" and voltas < 400: voltas += 1; await process_frame; j.adiantar_familia()
+	ve("e na tela Família, a grande de cada um", j.IRMAOS.all(func(h): return j.tex_irmaos.has("%s-%d" % [h["id"], j.forma_irmao(h["id"]) - 1])), j.tex_irmaos.size())
+	for n in range(1, 11): j.tex_irmao("lyra", n)
+	ve("das grandes ficam só sete", j.tex_irmaos.keys().filter(func(k): return not k.ends_with("-p")).size() == 7)
 	# ---- o aviso da regra cabe em duas linhas legíveis, nos dois idiomas
 	for id in ["pt", "en"]:
 		j.idioma = id; j.cache_tx.clear()
