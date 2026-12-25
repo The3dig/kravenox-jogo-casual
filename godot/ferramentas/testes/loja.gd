@@ -175,7 +175,7 @@ func _initialize() -> void:
 	j.popup = {}; j.ir_para("inicio"); ve("convida uma vez só", str(j.popup.get("acao", ["", ""])[1]) != "historia"); j.popup = {}
 	j.assistir_historia(3); j.andar_cena(2.0); var ev := InputEventMouseButton.new(); ev.button_index = MOUSE_BUTTON_LEFT; ev.pressed = true; ev.position = j.get_global_transform_with_canvas() * j.ret_pular_cena().get_center(); j._unhandled_input(ev); ve("próxima", j.cena["cap"] == 4); ev.position = j.get_global_transform_with_canvas() * j.ret_sair_serie().get_center(); j._unhandled_input(ev); ve("sair guarda o lugar", j.cena.is_empty() and j.serie_parada() == 4, j.serie_parada())
 	j.ir_para("cronicas"); j.popup = {}; toca(j.botoes_menu()["cr_serie"].get_center()); ve("continua de onde parou", j.em_serie() and j.cena["cap"] == 4); j.cena = {}
-	for alt in [820.0, 900.0, 1040.0]: j.ALT = alt; var bm: Dictionary = j.botoes_menu(); ve("botões das Crônicas sem se cobrir", not bm["cr_serie"].intersects(bm["cr_rpg"]) and not bm["cr_rpg"].intersects(bm["cr_cena"]) and bm["cr_serie"].position.y >= j.papel_cronica().end.y, [alt, bm["cr_serie"], bm["cr_rpg"], bm["cr_cena"]])
+	for alt in [820.0, 900.0, 1040.0]: j.ALT = alt; var bm: Dictionary = j.botoes_menu(); ve("botões das Crônicas sem se cobrir", not bm["cr_serie"].intersects(bm["cr_rpg"]) and not bm["cr_rpg"].intersects(bm["cr_cena"]) and bm["cr_cena"].end.y < j.y_cronica("fita") and bm["cr_serie"].position.y > j.y_cronica("fita") + j.QUADRO.y, [alt, bm["cr_serie"], bm["cr_rpg"], bm["cr_cena"]])
 	j.ALT = 1040.0
 	# ---- progresso estragado não derruba nada
 	for v in [null, 5, "x", [], {"a": []}, true, -3, "skin_nao_existe", {"thornox": 7}, {"thornox": "ossos"}]:

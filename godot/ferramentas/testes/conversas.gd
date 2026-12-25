@@ -83,7 +83,7 @@ func _initialize() -> void:
 	j.ir_para("ajustes"); j.popup = {}; j.clique_menu(j.botoes_menu()["cenas"].get_center()); ve("Ajustes desliga", not j.cenas_ligadas()); j.clique_menu(j.botoes_menu()["cenas"].get_center()); ve("Ajustes liga", j.cenas_ligadas())
 	var b: Dictionary = j.botoes_menu(); var linhas := ["musica", "efeitos", "vibracao", "cenas", "idioma", "conta_aj"]
 	for i in linhas.size() - 1: ve("Ajustes: %s não encosta em %s" % [linhas[i], linhas[i + 1]], b[linhas[i]].end.y <= b[linhas[i + 1]].position.y, [b[linhas[i]], b[linhas[i + 1]]])
-	ve("Crônicas: botões separados", b["cr_rpg"].end.y <= b["cr_cena"].position.y and not b["cr_cena"].intersects(b["cr_ant"]) and not b["cr_cena"].intersects(b["cr_prox"]), [b["cr_rpg"], b["cr_cena"]])
+	ve("Crônicas: botões separados", b["cr_cena"].end.y <= b["cr_rpg"].position.y and not b["cr_cena"].intersects(b["cr_ant"]) and not b["cr_cena"].intersects(b["cr_prox"]), [b["cr_rpg"], b["cr_cena"]])
 	ve("o convite acha o RPG", j.JOGOS_NOSSOS.any(func(g): return str(g["url"]).ends_with("/rpg/")))
 	# ---- progresso estragado e arquivo faltando
 	for v in [null, "abc", -5, 1e12, [], {}, true, "7"]:

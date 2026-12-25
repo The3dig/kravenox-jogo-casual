@@ -1769,5 +1769,21 @@
  "Volta à loja em %s.": "Returns to the shop on %s.",
  "DE VOLTA": "IT'S BACK",
  "Veio no Passe do Cisma, temporada %d.": "First came in the Schism Pass, season %d.",
- "Todas as skins foram refeitas em 3D, uma por uma: cristal, prata, vitral, magma... Quem já tinha ganhou a versão nova": "Every skin was remade in 3D, one by one: crystal, silver, stained glass, magma... If you already had one, you got the new version"
+ "Todas as skins foram refeitas em 3D, uma por uma: cristal, prata, vitral, magma... Quem já tinha ganhou a versão nova": "Every skin was remade in 3D, one by one: crystal, silver, stained glass, magma... If you already had one, you got the new version",
+ "Jogar o RPG": "Play the RPG",
+ "PERSONAGEM DE TESTE": "TEST CHARACTER",
+ "Personagem de teste": "Test character",
+ "PERSONAGEM APAGADO": "CHARACTER DELETED",
+ "Criar": "Create",
+ "Personagem de teste (tudo no máximo)": "Test character (everything maxed)",
+ "Apagar o personagem de teste": "Delete the test character",
+ "Primeiro apague o personagem de teste (nos Ajustes). O seu progresso de verdade volta como estava.": "Delete the test character first (in Settings). Your real progress comes back just as it was.",
+ "Não consegui guardar o seu progresso de verdade, então não liguei o teste. Nada mudou.": "I couldn't store your real progress, so the test was not turned on. Nothing changed.",
+ "Tudo aberto e no nível máximo. O seu progresso de verdade está guardado, e nada daqui vai para a conta nem para o ranking. Para voltar: Ajustes, Apagar o personagem de teste.": "Everything is open and at max level. Your real progress is stored, and nothing from here goes to your account or the rankings. To go back: Settings, Delete the test character.",
+ "O seu progresso de verdade volta como estava antes.": "Your real progress comes back just as it was.",
+ "O seu progresso voltou: capítulo %d, %d fragmentos.": "Your progress is back: chapter %d, %d shards.",
+ "Abre tudo e põe o Kravenox no nível máximo, para procurar erros. O seu progresso de verdade fica guardado e volta quando você apagar o personagem.": "Opens everything and sets Kravenox to max level, to look for bugs. Your real progress is stored and comes back when you delete the character.",
+ "No personagem de teste nada vai para a internet.": "With the test character nothing goes online.",
+ "Quem luta ao lado do Kravenox agora corre com as próprias pernas": "Whoever fights beside Kravenox now runs on their own legs",
+ "Crônicas em quadros: cada capítulo vencido vira uma cena com quem aparece nele, e os mundos ganharam cartazes novos": "Chronicles in panels: every chapter you win becomes a scene with who appears in it, and the worlds got new posters"
 }

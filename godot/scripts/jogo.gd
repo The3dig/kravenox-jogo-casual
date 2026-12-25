@@ -20,7 +20,7 @@ var OX := 57.0
 var OY := 200.0
 var LOJA_Y := 600.0      # onde começa o painel da loja: ALT - 220
 const NIVEL_MAX := 5
-const VERSAO := "2026-12-25d"   # aparece em Ajustes: diz qual versão está no aparelho
+const VERSAO := "2026-12-25e"   # aparece em Ajustes: diz qual versão está no aparelho
 const FASES := 4             # ondas por capítulo; a 4ª tem chefe
 const DANO_MONSTROS := 1.12
 const ABISMO_VIDA := 2.05   # 14/11: o Abismo estava fácil (ficou fora do reforço dos capítulos)
@@ -444,6 +444,22 @@ var desafio := {}                # {"dia", "regra", "capitulo", "armas"}
 var trechos := {}
 var trechos_en := {}
 var cron_cap := 0
+# as Crônicas em quadros (25/12)
+const QUADRO := Vector2(98, 66)
+const QUADRO_VAO := 8.0
+var cron_visto := 0        # o capítulo que está na tela
+var cron_t := 0.0          # há quantos segundos ele entrou
+var cron_lado := 1.0       # de que lado
+var cron_ordem := []       # quem aparece, de trás para a frente
+var cron_elenco := {}
+var cron_fita := 0.0       # quanto a tira de quadros já rolou
+var cron_fita_v := 0.0
+var cron_fita_ini := 0.0
+var cron_pega := false     # o dedo está na tira
+var cron_segue := true     # a tira acompanha o capítulo aberto
+var cron_limpa := false    # só a imagem, sem textos: usado por ferramentas/loja/quadros.gd
+var cap_figuras := 0       # de que capítulo são as figuras quando não há conversa aberta
+var tex_quadros: Texture2D
 var nova_cronica := false
 
 # som: trilhas do RPG 2D (kravenox-jogar/rpg/music) e efeitos do Cratera do Cisma
@@ -1489,8 +1505,9 @@ func fechar_cena() -> void:
 
 func gente_cena(quem: String) -> Array:
 	var g: Array = CENA_GENTE[quem]
+	var c := int(cena["cap"]) if not cena.is_empty() else cap_figuras
 	for m in CENA_MUDA:
-		if m[0] == quem and not cena.is_empty() and int(cena["cap"]) >= int(m[1]):
+		if m[0] == quem and c >= int(m[1]):
 			return [g[0], m[2], g[2], g[3]]
 	return g
 
@@ -1623,7 +1640,7 @@ func desenhar_cena() -> void:
 	var quem: String = cena["falas"][i][0]
 	var pintura := fundo_do_mundo(mundo_de(cena["cap"]))
 	if TELA.size.x > TELA.size.y:
-		cobrir(arte_mundo(mundo_de(cena["cap"])), TELA, Color(0.62, 0.60, 0.68))
+		cobrir(pintura, TELA, Color(0.40, 0.38, 0.46))
 		cobrir(pintura, Rect2(0, TELA.position.y, LARG, TELA.size.y), Color(0.86, 0.83, 0.92))
 	else:
 		var z := 1.06 + minf(tt, 40.0) * 0.002   # a pintura se aproxima devagar
@@ -1935,6 +1952,11 @@ func toque_pausa(p: Vector2) -> void:
 
 
 func ir_para(t: String) -> void:
+	if tela == "cronicas" or t == "cronicas":
+		tex_cena.clear()       # as figuras e a tira de quadros só ficam na memória com as Crônicas abertas
+		tex_quadros = null
+		cron_visto = 0
+		cron_pega = false
 	tela = t
 	cena = {}   # nenhuma conversa atravessa de uma tela para outra
 	ficha = {}
@@ -3515,10 +3537,16 @@ func _unhandled_input(ev: InputEvent) -> void:
 			toque_rola = rol_ver()
 			rol_vel = 0.0
 			arrastou = false
+			cron_pega = tela == "cronicas" and popup.is_empty() and absf(p.y - y_cronica("fita") - QUADRO.y / 2) < QUADRO.y / 2 + 9
+			cron_fita_ini = cron_fita
+			cron_fita_v = 0.0
 		elif not arrastou:
+			cron_pega = false
 			clique_menu(p)
 		elif tela == "ajustes":
 			guardar_volumes()
+		elif tela == "cronicas":
+			soltar_cronica(p)
 	elif ev is InputEventMouseMotion and tela == "jogo" and not arrasto.is_empty():
 		var p: Vector2 = make_input_local(ev).position
 		if p.distance_to(toque_ini) > 10:
@@ -3531,8 +3559,13 @@ func _unhandled_input(ev: InputEvent) -> void:
 			if tela == "ajustes" and arrastar_volume(p):
 				arrastou = true
 				return
-			if p.distance_to(toque_ini) > 10 and rol_max() > 0:
+			if p.distance_to(toque_ini) > 10 and (rol_max() > 0 or tela == "cronicas"):
 				arrastou = true
+			if cron_pega and arrastou:
+				var nova := cron_fita_ini - (p.x - toque_ini.x)
+				cron_fita_v = lerpf(cron_fita_v, (nova - cron_fita) / maxf(0.008, get_process_delta_time()), 0.4)
+				cron_fita = nova
+				cron_segue = false
 			if arrastou and rol_max() > 0:
 				var novo := toque_rola - (p.y - toque_ini.y)
 				rol_vel = lerpf(rol_vel, (novo - rol_ver()) / maxf(0.008, get_process_delta_time()), 0.4)
@@ -4146,8 +4179,8 @@ func desenhar_fundo(veu := 0.38) -> void:
 
 func pintar_fundo() -> void:
 	if TELA.size.x > TELA.size.y:
-		# tela deitada: a faixa larga do mundo atrás e a pintura em pé no meio
-		cobrir(arte_mundo(mundo_de(cap_do_fundo())), TELA, Color(0.75, 0.75, 0.8))
+		# tela deitada: a mesma pintura, grande e escura, atrás da que fica em pé no meio
+		cobrir(textura_fundo(), TELA, Color(0.45, 0.44, 0.52))
 		cobrir(textura_fundo(), Rect2(0, TELA.position.y, LARG, TELA.size.y))
 		return
 	cobrir(textura_fundo(), TELA)
@@ -5440,6 +5473,7 @@ func feito_da_missao(ms: Dictionary) -> int:
 	var id := "mortes" if ms["id"] == "mortes2" else str(ms["id"])
 	return int(missoes_do_dia().get(id, 0))
 var tex_mundo := {}
+var tex_cartaz := {}
 var cap_sel := 0          # capítulo escolhido na tela inicial (0 = o próximo)
 var popup := {}           # {"titulo", "texto", "valor", "acao"}
 
@@ -5447,13 +5481,18 @@ var popup := {}           # {"titulo", "texto", "valor", "acao"}
 var mapa_quadro := -1   # no mapa, no máximo uma ilustração carregada por quadro
 
 
-func arte_mundo_sem_pressa(w: int) -> Texture2D:
-	if not tex_mundo.has(w):
+# O cartaz de cada mundo na lista: a pintura nova com quem aparece nos capítulos dele (ferramentas/loja/quadros.gd). Mundo
+# trancado mostra só a paisagem, para não contar quem vem.
+func cartaz_do_mundo(w: int, aberto: bool) -> Texture2D:
+	if not aberto:
+		w = -w
+	if not tex_cartaz.has(w):
 		if mapa_quadro == Engine.get_process_frames():
 			t_parado = 0.0
 			return null
 		mapa_quadro = Engine.get_process_frames()
-	return arte_mundo(w)
+		tex_cartaz[w] = load("res://assets/mundos/cartaz-%02d.jpg" % w) if w > 0 else arte_mundo(-w)
+	return tex_cartaz[w]
 
 
 func arte_mundo(w: int) -> Texture2D:
@@ -5620,15 +5659,14 @@ func botoes_menu() -> Dictionary:
 		b["pacto%d" % i] = Rect2(LARG - 142, 176 + i * 66 + 11, 112, 40)
 	for i in ECOS.size():
 		b["eco%d" % i] = Rect2(LARG - 146, 150 + i * 120 + 33, 112, 44)
-	b["cr_ant"] = Rect2(16, ALT - 160, 64, 56)
-	b["cr_prox"] = Rect2(LARG - 80, ALT - 160, 64, 56)
+	var y_ver := y_cronica("ver")
+	b["cr_ant"] = Rect2(16, y_ver - 3, 64, 56)
+	b["cr_prox"] = Rect2(LARG - 80, y_ver - 3, 64, 56)
 	b["vibracao"] = Rect2(326, 205, 132, 36)
 	b["cenas"] = Rect2(326, 246, 132, 36)
-	b["cr_cena"] = Rect2(LARG / 2 - 112, ALT - 160, 224, 48)
-	var y_cr := papel_cronica().end.y
-	var vao_cr := maxf(5.0, (ALT - 168.0 - y_cr - 50.0 - 36.0) / 3.0)
-	b["cr_serie"] = Rect2(30, y_cr + vao_cr, LARG - 60, 50)
-	b["cr_rpg"] = Rect2(LARG / 2 - 168, y_cr + vao_cr * 2 + 50, 336, 36)
+	b["cr_cena"] = Rect2(LARG / 2 - 118, y_ver, 236, 50)
+	b["cr_serie"] = Rect2(14, y_cronica("pe"), 288, 46)
+	b["cr_rpg"] = Rect2(310, y_cronica("pe"), LARG - 324, 46)
 	var nomes := ["melhorias", "acampamento", "inicio", "modos", "mundos", "ajustes_aba"]
 	for i in 6:
 		b["aba_" + nomes[i]] = Rect2(i * 80, ALT - 82, 80, 82)
@@ -5653,6 +5691,7 @@ func botoes_menu() -> Dictionary:
 	b["apagar"] = Rect2(244, y_aj + 54 + esp_aj, 214, 46)
 	b["versao"] = Rect2(120, y_aj + 118 + esp_aj * 2, 240, 44)
 	b["instalar"] = Rect2(LARG / 2 - 140, ALT - 136, 280, 44)
+	b["teste_max"] = Rect2(LARG / 2 - 150, b["versao"].end.y + 10, 300, 44)
 	b["popup_ok"] = Rect2(LARG / 2 - 90, ALT / 2 + 30, 180, 50)
 	return b
 
@@ -6035,17 +6074,24 @@ func clique_menu(p: Vector2) -> void:
 				return
 			var k := clampi(lista.find(cron_cap), 0, lista.size() - 1)
 			if b["cr_ant"].has_point(p):
-				cron_cap = lista[maxi(0, k - 1)]
+				mudar_cronica(-1)
 			elif b["cr_prox"].has_point(p):
-				cron_cap = lista[mini(lista.size() - 1, k + 1)]
-			elif b["cr_cena"].has_point(p):
+				mudar_cronica(1)
+			elif b["cr_cena"].has_point(p) or (p.y > TOPO_MUNDOS and p.y < y_cronica("ver") - 130.0):   # tocar na imagem também abre
 				abrir_cena(lista[k], true)
 			elif b["cr_serie"].has_point(p) and lista.size() > 1:
 				assistir_historia(serie_parada() if serie_parada() > 0 else lista[0])
-			elif b["cr_rpg"].has_point(p):
+			elif ret_rpg(lista.size()).has_point(p):
 				for jg in JOGOS_NOSSOS:
 					if str(jg["url"]).ends_with("/rpg/"):
 						abrir_link(jg["url"])
+			else:
+				for i in lista.size():
+					if ret_quadro_cron(i).grow(3).has_point(p):
+						if lista[i] != cron_cap:
+							cron_cap = lista[i]
+							som("gema")
+						return
 		"bestiario":
 			for i in ORDEM_BESTIARIO.size():
 				var tipo: String = ORDEM_BESTIARIO[i]
@@ -6078,6 +6124,11 @@ func clique_menu(p: Vector2) -> void:
 				abrir_leitura("creditos")
 			elif b["privacidade"].has_point(p):
 				abrir_leitura("privacidade")
+			elif b["teste_max"].has_point(p) and (em_teste() or bool(prog.get("admin", false))):
+				if em_teste():
+					desligar_teste()
+				elif await confirmar("Personagem de teste", "Abre tudo e põe o Kravenox no nível máximo, para procurar erros. O seu progresso de verdade fica guardado e volta quando você apagar o personagem.", "Criar"):
+					ligar_teste()
 			elif b["versao"].has_point(p) and (OS.is_debug_build() or bool(prog.get("admin", false))):
 				# 22/12: o modo de teste da loja é só da conta do dono (antes, 7 toques
 				# liberavam tudo que é pago para qualquer pessoa)
@@ -6104,7 +6155,147 @@ func clique_menu(p: Vector2) -> void:
 				apagar_progresso()
 
 
+# ------------------------------------------------------------ personagem de teste no máximo (25/12)
+# O Rone: "pega o meu char e deixa ele no lvl máximo, que aí consigo entrar em tudo e procurar erros" e "depois a gente deleta ele".
+# Só a conta do dono vê o botão. O progresso de verdade vai para um arquivo à parte (e já está na conta); enquanto o teste está
+# ligado, nada é mandado para a conta nem para os rankings. Apagar o personagem traz o progresso de volta como estava.
+const ARQUIVO_ANTES := "user://antes-do-teste.json"
+const CODIGO_TESTE := "1339af9d471178f9d9e2c9aba7008f05a09282cb0a9bb7f246aa614c3c2c6072"   # impressão digital do código do dono, para quando ele não estiver na conta
+
+
+func em_teste() -> bool:
+	return liga(prog.get("teste_max", false))
+
+
+func aviso_do_teste() -> bool:
+	if em_teste():
+		popup = {"titulo": "PERSONAGEM DE TESTE", "texto": "Primeiro apague o personagem de teste (nos Ajustes). O seu progresso de verdade volta como estava."}
+	return em_teste()
+
+
+func progresso_antes_do_teste() -> Dictionary:
+	var l := [ler_save(ARQUIVO_ANTES)]
+	if OS.has_feature("web"):
+		var t = JavaScriptBridge.eval("(function(){try{return localStorage.getItem('kx_antes_do_teste')||''}catch(e){return ''}})()")
+		var d = JSON.parse_string(str(t)) if str(t) != "" else null
+		if d is Dictionary:
+			l.append(d)
+	for d in l:
+		if d is Dictionary and d.has("feitos") and not liga(d.get("teste_max", false)):
+			return d
+	return {}
+
+
+# Tudo aberto e no máximo: capítulos, estrelas, pesadelo, melhorias, acampamento, família, loja...
+func progresso_maximo(de: Dictionary) -> Dictionary:
+	var d := de.duplicate(true)
+	d.erase("partida")
+	d["liberado"] = TOTAL_CAPITULOS
+	d["liberado_p"] = TOTAL_CAPITULOS
+	for k in ["feitos", "feitos_p", "estrelas", "estrelas_p", "bonus", "melhorias", "obras", "vistos", "abates", "baus", "grimorio", "irmaos", "novidades", "compras", "modo_nv"]:
+		if not d.get(k, null) is Dictionary:
+			d[k] = {}
+	for c in range(1, TOTAL_CAPITULOS + 1):
+		for k in ["feitos", "feitos_p", "bonus"]:
+			d[k][str(c)] = true
+		d["estrelas"][str(c)] = 7
+		d["estrelas_p"][str(c)] = 7
+	for m in MELHORIAS:
+		d["melhorias"][m["id"]] = int(m["max"])
+	d["melhorias"]["maestria"] = maxi(20, int(d["melhorias"].get("maestria", 0)))
+	for o in CONSTRUCOES:
+		d["obras"][o["id"]] = int(o["max"])
+	for t in MONSTROS:
+		d["vistos"][t] = true
+		d["abates"][t] = maxi(100, int(d["abates"].get(t, 0)))
+	for w in range(1, mundo_de(TOTAL_CAPITULOS) + 1):
+		d["baus"][str(w)] = true
+	for s in SINERGIAS:
+		d["grimorio"]["S:" + str(s["nome"])] = true
+	for s in LENDARIAS:
+		d["grimorio"]["L:" + str(s)] = true
+	for h in IRMAOS:
+		d["irmaos"][h["id"]] = {"f": 10, "m": 1, "v": 60, "p": 600, "c": 40, "s": 10}
+	for n in NOVIDADES:
+		d["novidades"][n["id"]] = true
+	for it in LOJA_ITENS:
+		if str(it["id"]) != "" and not d["compras"].has(it["id"]):
+			d["compras"][it["id"]] = "teste"
+	for md in ["horda", "colosso", "refugio", "cacada"]:
+		d["modo_nv"][md] = maxi(10, int(d["modo_nv"].get(md, 1)))
+	if str(d.get("irmao", "")) == "":
+		d["irmao"] = "thornox"
+	d["fragmentos"] = 99999
+	d["eco_estelar"] = true
+	d["soberano"] = true
+	d["tutorial"] = true
+	d["convite_historia"] = true
+	d["notas_vistas"] = NOTAS_VERSAO
+	d["teste_max"] = true
+	return d
+
+
+func ligar_teste() -> void:
+	if em_teste():
+		return
+	subir_save(true)   # a conta fica com o progresso de verdade, como ele está agora
+	var texto := JSON.stringify(prog)
+	var f := FileAccess.open(ARQUIVO_ANTES, FileAccess.WRITE)
+	if f:
+		f.store_string(texto)
+		f.close()
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("try{localStorage.setItem('kx_antes_do_teste',%s)}catch(e){}" % JSON.stringify(texto))
+	var guardado := progresso_antes_do_teste()
+	if int(guardado.get("liberado", 0)) != int(prog["liberado"]) or guardado["feitos"].size() != prog["feitos"].size():
+		popup = {"titulo": "PERSONAGEM DE TESTE", "texto": "Não consegui guardar o seu progresso de verdade, então não liguei o teste. Nada mudou."}
+		return
+	prog = progresso_maximo(prog)
+	depois_de_trocar_progresso()
+	som("nivel")
+	popup = {"titulo": "PERSONAGEM DE TESTE", "texto": "Tudo aberto e no nível máximo. O seu progresso de verdade está guardado, e nada daqui vai para a conta nem para o ranking. Para voltar: Ajustes, Apagar o personagem de teste."}
+
+
+func desligar_teste() -> void:
+	if await confirmar("Apagar o personagem de teste", "O seu progresso de verdade volta como estava antes.", "Apagar"):
+		voltar_do_teste()
+
+
+func voltar_do_teste() -> void:
+	var d := progresso_antes_do_teste()
+	if d.is_empty():
+		# o arquivo sumiu: o progresso de verdade ainda está na conta
+		d = {"liberado": 1, "feitos": {}, "conta": prog.get("conta", ""), "token": prog.get("token", ""), "id_jogador": prog.get("id_jogador", ""), "admin": prog.get("admin", false)}
+	apagar_saves()
+	gravar_save(JSON.stringify(d))
+	carregar_progresso()
+	if FileAccess.file_exists(ARQUIVO_ANTES):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(ARQUIVO_ANTES))
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("try{localStorage.removeItem('kx_antes_do_teste')}catch(e){}")
+	depois_de_trocar_progresso()
+	som("nivel")
+	popup = {"titulo": "PERSONAGEM APAGADO", "texto": tx("O seu progresso voltou: capítulo %d, %d fragmentos.") % [int(prog["liberado"]), int(prog["fragmentos"])]}
+	if conta() != "":
+		baixar_save(false)
+
+
+func depois_de_trocar_progresso() -> void:
+	cap_sel = 0
+	modo = "normal"
+	cache_menu = {}
+	cache_loja = {}
+	irmao_sel = ""
+	irmao_ver = 0
+	familia_pronta = ""
+	cena = {}
+	salvar()
+
+
 func apagar_progresso() -> void:
+	if em_teste():
+		desligar_teste()
+		return
 	var aviso_ap := "Capítulos, melhorias, fragmentos e skins voltam ao zero. Não dá para desfazer."
 	if conta() != "":
 		aviso_ap = "Capítulos, melhorias, fragmentos e skins voltam ao zero, também na sua conta. Não dá para desfazer."
@@ -6553,7 +6744,7 @@ func desenhar_mundos() -> void:
 		caixa(r, Color(0.06, 0.05, 0.08, 0.95), 12, 2 if atual else 1, OURO if atual else Color(PEDRA_BORDA, 0.9), true, 6)
 		# a ilustração do mundo
 		var ri := Rect2(r.position + Vector2(6, 6), Vector2(r.size.x - 12, 150))
-		var tm := arte_mundo_sem_pressa(w + 1)
+		var tm := cartaz_do_mundo(w + 1, aberto)
 		if tm != null:
 			var fonte_r := Rect2(0, (tm.get_height() - tm.get_width() * ri.size.y / ri.size.x) / 2.0, tm.get_width(), tm.get_width() * ri.size.y / ri.size.x)
 			draw_texture_rect_region(tm, ri, fonte_r, Color.WHITE if aberto else Color(0.35, 0.32, 0.4))
@@ -6683,6 +6874,10 @@ func desenhar_ajustes() -> void:
 	escrever(tx("versão ") + VERSAO, Vector2(LARG / 2, yv + 34), 13, CINZA, false)
 	if instala != "":
 		botao_ic(b["instalar"], "Instalar no celular", OURO, "celular", true)
+	if em_teste():
+		botao_ic(b["teste_max"], "Apagar o personagem de teste", VERMELHO, "caveira", true)
+	elif bool(prog.get("admin", false)):
+		botao_ic(b["teste_max"], "Personagem de teste (tudo no máximo)", ROXO, "estrelaOuro")
 	desenhar_abas()
 	desenhar_popup()
 
@@ -8415,8 +8610,10 @@ func ontem() -> String:
 # Ao chegar à tela inicial: presente de quem voltou depois de muito tempo e
 # o aviso de cada novidade liberada (uma por vez).
 # Uma vez por versão grande, quem já jogava vê a lista do que mudou.
-const NOTAS_VERSAO := "2026-12-25c"
+const NOTAS_VERSAO := "2026-12-25e"
 const NOTAS := [   # [versão em que entrou, ícone, texto], da mais nova para a mais velha
+	["2026-12-25e", "irmaos", "Quem luta ao lado do Kravenox agora corre com as próprias pernas"],
+	["2026-12-25e", "cronicas", "Crônicas em quadros: cada capítulo vencido vira uma cena com quem aparece nele, e os mundos ganharam cartazes novos"],
 	["2026-12-25c", "loja", "Loja nova, com skins esculpidas em 3D que andam de verdade na luta, mascotes, caminhos e trajes para a família"],
 	["2026-12-25c", "colecao", "Todas as skins foram refeitas em 3D, uma por uma: cristal, prata, vitral, magma... Quem já tinha ganhou a versão nova"],
 	["2026-12-25c", "livro", "Veja a história desde o começo sem recomeçar o jogo: toque no rosto do Kravenox e em Crônicas"],
@@ -8646,54 +8843,200 @@ func cronicas() -> Array:
 	return v
 
 
-func papel_cronica() -> Rect2:
-	var y := TOPO_MUNDOS + 270.0
-	return Rect2(24, y, LARG - 48, clampf(ALT - 168.0 - y - 104.0, 150.0, 216.0))
+# De baixo para cima: os dois botões do pé, a tira de quadros e "Ver a conversa"
+func y_cronica(o: String) -> float:
+	var pe := ALT - 82.0 - 54.0
+	var fita := pe - 16.0 - QUADRO.y
+	return pe if o == "pe" else (fita if o == "fita" else fita - 18.0 - 50.0)
 
 
-func desenhar_cronicas() -> void:
-	desenhar_fundo(0.75)
-	cabecalho("CRÔNICAS", "Pedaços da história do Kravenox. Cada capítulo vencido abre mais um.")
+# Com um capítulo só, não há história para ver em sequência: o botão do RPG fica no meio.
+func ret_rpg(quantos: int) -> Rect2:
+	return botoes_menu()["cr_rpg"] if quantos > 1 else Rect2(LARG / 2 - 110, y_cronica("pe"), 220, 46)
+
+
+func ret_quadro_cron(i: int) -> Rect2:
+	return Rect2(Vector2(LARG / 2 - QUADRO.x / 2 + i * (QUADRO.x + QUADRO_VAO) - cron_fita, y_cronica("fita")), QUADRO)
+
+
+# O Kravenox à esquerda, quem mais fala à direita e o seguinte atrás, como nas conversas.
+func montar_elenco(c: int) -> void:
+	var n := {}
+	for f in falas_da_cena(c):
+		if CENA_GENTE.has(f[0]):
+			n[f[0]] = int(n.get(f[0], 0)) + str(f[1]).length()
+	var outros := n.keys().filter(func(q): return q != "K")
+	outros.sort_custom(func(a, b): return n[a] > n[b] or (n[a] == n[b] and str(a) < str(b)))
+	var lugares := []
+	if n.has("K"):
+		lugares = [["K", 0.26 if not outros.is_empty() else 0.5, 0.0]]
+	elif not outros.is_empty():
+		lugares = [[outros.pop_front(), 0.27 if not outros.is_empty() else 0.5, 0.0]]
+	if not outros.is_empty():
+		lugares.append([outros[0], 0.74, 0.0])
+	if outros.size() > 1:
+		lugares.push_front([outros[1], 0.50, 1.0])
+	cron_ordem = []
+	cron_elenco = {}
+	for l in lugares:
+		cron_ordem.append(l[0])
+		cron_elenco[l[0]] = {"x": l[1], "x0": l[1], "e": 0.86 if l[2] > 0 else 1.0, "s": l[2], "luz": 0.62 if l[2] > 0 else 1.0, "a": 0.0}
+	# só as figuras deste capítulo ficam na memória
+	cap_figuras = c
+	var usa := cron_ordem.map(func(q): return gente_cena(q)[1])
+	cap_figuras = 0
+	for nome in tex_cena.keys():
+		if not nome in usa:
+			tex_cena.erase(nome)
+
+
+func mexer_cronica(dt: float, k: int, total: int) -> void:
+	var vao := QUADRO.x + QUADRO_VAO
+	if cron_visto != cron_cap:
+		if cron_visto == 0:
+			cron_fita = k * vao
+		cron_lado = -1.0 if cron_cap < cron_visto else 1.0
+		cron_visto = cron_cap
+		cron_t = 0.0
+		cron_segue = true
+		cron_fita_v = 0.0
+		montar_elenco(cron_cap)
+	cron_t += dt
+	# as figuras entram na memória uma por quadro; a imagem só abre com todas prontas
+	cap_figuras = cron_cap
+	for q in cron_ordem:
+		if adiantar_figura_cena(q):
+			cron_t = 0.0
+			break
+	cap_figuras = 0
+	if cron_pega:
+		return
+	if absf(cron_fita_v) > 10.0:
+		cron_fita += cron_fita_v * dt
+		cron_fita_v *= exp(-dt * 3.4)
+	elif cron_segue:
+		cron_fita = lerpf(cron_fita, k * vao, 1.0 - exp(-dt * 9.0))
+	cron_fita = clampf(cron_fita, 0.0, (total - 1) * vao)
+
+
+func mudar_cronica(passo: int) -> void:
 	var lista := cronicas()
 	if lista.is_empty():
+		return
+	var k := clampi(lista.find(cron_cap) + passo, 0, lista.size() - 1)
+	if lista[k] != cron_cap:
+		cron_cap = lista[k]
+		som("gema")
+
+
+# O dedo saiu da tela depois de arrastar: na imagem, vira a página; na tira, ela continua rolando.
+func soltar_cronica(p: Vector2) -> void:
+	var d := p - toque_ini
+	if not cron_pega and absf(d.x) > 44.0 and absf(d.x) > absf(d.y):
+		mudar_cronica(1 if d.x < 0 else -1)
+	cron_pega = false
+
+
+# O Rone: "gostei muito das storyboards, muito mesmo, só aquela tela que achei muito ainda estilo antigo". Em vez da ilustração
+# velha e de uma caixa meio vazia, a tela é um quadro do storyboard: a pintura do mundo, quem aparece no capítulo, a frase do livro
+# e a tira com os quadros de todos os capítulos vencidos.
+func desenhar_cronicas() -> void:
+	var lista := cronicas()
+	if lista.is_empty():
+		desenhar_fundo(0.6)
+		cabecalho("CRÔNICAS", "Pedaços da história do Kravenox. Cada capítulo vencido abre mais um.")
 		escrever("Vença um capítulo para liberar a primeira crônica.", Vector2(LARG / 2, 300), 15, CINZA)
 		desenhar_abas()
 		return
 	if not cron_cap in lista:
 		cron_cap = lista[-1]
 	var c := cron_cap
-	var w := mundo_de(c)
-	var tm := arte_mundo(w)
-	var ri := Rect2(16, TOPO_MUNDOS + 4, LARG - 32, 190)
-	var fr := Rect2(0, (tm.get_height() - tm.get_width() * ri.size.y / ri.size.x) / 2.0, tm.get_width(), tm.get_width() * ri.size.y / ri.size.x)
-	draw_texture_rect_region(tm, ri, fr)
-	degrade(Rect2(ri.position + Vector2(0, ri.size.y - 60), Vector2(ri.size.x, 60)), Color(0, 0, 0, 0), Color(0.03, 0.02, 0.05, 1))
-	caixa(ri, Color(0, 0, 0, 0), 8, 2, Color(OURO, 0.6), false)
-	escrever("CAPÍTULO %d" % c, Vector2(LARG / 2, ri.end.y + 26), 24, BRANCO, true, fonte_titulo)
-	escrever(CAPITULOS[c - 1], Vector2(LARG / 2, ri.end.y + 56), 18, OURO)
-	var t := trecho(c)
-	if t == "":
-		t = "(o trecho deste capítulo ainda não foi guardado)"
-	var papel := papel_cronica()
-	caixa(papel, Color8(36, 30, 26), 10, 1, Color(OURO, 0.4), true, 6)
-	var alt_t := texto_quebrado("“" + t + "”", papel.position + Vector2(18, 14), papel.size.x - 36, 17, PAPEL_C, int((papel.size.y - 18) / 22.0))
-	if idioma != "pt" and not trechos_en.has(str(c)):
-		escrever(tx("(texto em português, a língua do livro)"), papel.position + Vector2(papel.size.x / 2, alt_t + 28), 12, CINZA, false)
 	var k := lista.find(c)
+	var mostra := lista.size() + mini(2, TOTAL_CAPITULOS - lista.size())   # os dois próximos aparecem trancados
+	mexer_cronica(get_process_delta_time(), k, mostra)
+	# o texto encosta no botão, e a imagem fica com tudo o que sobra em cima
+	var t := trecho(c)
+	t = "“" + t + "”" if t != "" else tx("(o trecho deste capítulo ainda não foi guardado)")
+	var tam := 18
+	var linhas := linhas_do_texto(t, LARG - 52, tam)
+	while tam > 14 and linhas.size() > 5:
+		tam -= 1
+		linhas = linhas_do_texto(t, LARG - 52, tam)
+	var so_pt: bool = idioma != "pt" and not trechos_en.has(str(c))
+	var y_txt := y_cronica("ver") - 14.0 - linhas.size() * tam * 1.32 - (17.0 if so_pt else 0.0)
+	var y_tit := y_txt - 36.0
+	var entra := 1.0 - pow(1.0 - clampf(cron_t / 0.5, 0.0, 1.0), 3.0)
+	# a pintura do mundo
+	var pintura := fundo_do_mundo(mundo_de(c))
+	if TELA.size.x > TELA.size.y:
+		cobrir(pintura, TELA, Color(0.40, 0.38, 0.46))
+		cobrir(pintura, Rect2(0, TELA.position.y, LARG, TELA.size.y), Color(0.90, 0.87, 0.95))
+	else:
+		var z := 1.07 + 0.015 * sin(tempo * 0.15)
+		cobrir(pintura, Rect2(TELA.get_center() - TELA.size * z / 2 - Vector2(0, TELA.size.y * 0.025), TELA.size * z), Color(0.90, 0.87, 0.95))
+	# quem aparece
+	var chao := y_tit + 14.0
+	var alto := minf((chao - TOPO_MUNDOS - 2.0) / 1.10, 432.0)
+	cap_figuras = c
+	for q in cron_ordem:
+		var a: Dictionary = cron_elenco[q]
+		a["x"] = float(a["x0"]) + cron_lado * 0.09 * (1.0 - entra)
+		a["a"] = entra
+		figura_cena(q, a, chao, alto)
+	cap_figuras = 0
+	if cron_limpa:
+		return
+	var esc := Color(0.03, 0.015, 0.05)
+	degrade(Rect2(TELA.position.x, y_tit - 118, TELA.size.x, 104), Color(esc, 0.0), Color(esc, 0.95))
+	draw_rect(Rect2(TELA.position.x, y_tit - 14.5, TELA.size.x, TELA.end.y - y_tit + 14.5), Color(esc, 0.95))
+	# o capítulo e a frase do livro
+	escrever(tx("CAPÍTULO %d") % c, Vector2(LARG / 2, y_tit - 32), 15, Color8(222, 178, 110), true, fonte_titulo)
+	letreiro(CAPITULOS[c - 1], Vector2(LARG / 2, y_tit - 4), 27, LARG - 36)
+	draw_texture_rect(ui("divisa"), Rect2(LARG / 2 - 150, y_tit + 15, 300, 14), false)
+	for i in linhas.size():
+		escrever(linhas[i], Vector2(LARG / 2, y_txt + (i + 0.5) * tam * 1.32), tam, Color(PAPEL_C, clampf((cron_t - 0.10 - i * 0.07) * 5.0, 0.0, 1.0)), false)
+	if so_pt:
+		escrever("(texto em português, a língua do livro)", Vector2(LARG / 2, y_cronica("ver") - 20.0), 12, CINZA, false)
 	var b := botoes_menu()
-	for lado in [["cr_ant", -1.0, k > 0], ["cr_prox", 1.0, k < lista.size() - 1]]:
-		var r: Rect2 = b[lado[0]]
-		var cc := r.get_center()
-		var s: float = lado[1]
-		icone_ui("seta", cc, 40, Color.WHITE if lado[2] else Color(0.35, 0.32, 0.4, 0.7), 0.0 if s > 0 else PI)
+	for lado in [["cr_ant", PI, k > 0], ["cr_prox", 0.0, k < lista.size() - 1]]:
+		icone_ui("seta", b[lado[0]].get_center(), 40, Color.WHITE if lado[2] else Color(0.35, 0.32, 0.4, 0.7), lado[1])
 	botao_ic(b["cr_cena"], "Ver a conversa", OURO, "livro", true)
-	escrever("%d de %d" % [k + 1, lista.size()], Vector2(LARG / 2, ALT - 100), 13, CINZA)
+	desenhar_fita(lista, k, mostra)
 	if lista.size() > 1:
 		var par := serie_parada()
 		botao_ic(b["cr_serie"], tx("Continuar a história · capítulo %d") % par if par > 0 else tx("Ver a história desde o começo"), OURO, "cronicas", true)
 	# 25/12: quem gostou da história encontra o RPG 2D, que conta o livro inteiro
-	botao_ic(b["cr_rpg"], "Viver a história inteira: jogue o RPG", ROXO, "mundos")
+	botao_ic(ret_rpg(lista.size()), "Jogar o RPG", ROXO, "mundos")
+	cabecalho("CRÔNICAS", "Pedaços da história do Kravenox. Cada capítulo vencido abre mais um.")
 	desenhar_abas()
+
+
+# A tira de quadros: um por capítulo vencido, e os dois próximos trancados.
+func desenhar_fita(lista: Array, k: int, mostra: int) -> void:
+	var y := y_cronica("fita")
+	draw_rect(Rect2(TELA.position.x, y - 9, TELA.size.x, QUADRO.y + 18), Color(0, 0, 0, 0.55))
+	for yy in [y - 9, y + QUADRO.y + 9]:
+		draw_line(Vector2(TELA.position.x, yy), Vector2(TELA.end.x, yy), Color(OURO, 0.32), 1.0)
+	if tex_quadros == null:
+		tex_quadros = load("res://assets/cronicas/quadros.jpg")
+	for i in mostra:
+		var r := ret_quadro_cron(i)
+		if r.end.x < TELA.position.x - 6 or r.position.x > TELA.end.x + 6:
+			continue
+		if i >= lista.size():
+			caixa(r, Color(0.06, 0.05, 0.085, 0.95), 5, 1, Color(1, 1, 1, 0.13))
+			icone_ui("cadeado", r.get_center(), 24, Color(0.6, 0.57, 0.66))
+			continue
+		var j: int = int(lista[i]) - 1
+		var este := i == k
+		if este:
+			r = r.grow(5)
+			brilho_suave(r.get_center(), 78, OURO, 0.9)
+		draw_texture_rect_region(tex_quadros, r, Rect2((j % 8) * 168.0, (j / 8) * 112.0, 168, 112), Color.WHITE if este else Color(0.66, 0.62, 0.72))
+		caixa(r, Color(0, 0, 0, 0), 4, 2 if este else 1, OURO if este else Color(OURO, 0.38), false)
+		var pn := r.position + Vector2(16, r.size.y - 12)
+		draw_rect(Rect2(pn - Vector2(13, 9), Vector2(26, 18)), Color(0.02, 0.01, 0.03, 0.72))
+		escrever(str(lista[i]), pn, 13, Color8(255, 226, 160) if este else Color8(206, 196, 214), false)
 
 
 const ICONE_ECO := {"rubro": "espada", "verde": "coracao", "dourado": "essencia", "azul": "escudinho"}
@@ -10833,6 +11176,27 @@ func passo_da_skin(sk: String, base: Vector2, u: float, quadro: int, virar: bool
 	soltar_giro()
 
 
+# A corrida de quem luta ao lado do Kravenox, na forma ou no traje em uso: [nome da tira, [x, y, larg., alt., passo]]. O passo
+# é quanto o corpo anda por quadro, em centésimos da unidade da escultura.
+func tira_da_familia(id: String, n: int) -> Array:
+	var tj := traje_de(id)
+	var nome := "%s-%s" % [id, tj] if tj != "" else "%s-%d" % [id, n - 1]
+	return [nome, enfeites().get("corre", {}).get(nome, [])]
+
+
+func passo_da_familia(id: String, n: int, base: Vector2, u: float, quadro: int, virar: bool, mod := Color.WHITE) -> bool:
+	var tira := tira_da_familia(id, n)
+	var q: Array = tira[1]
+	if q.size() < 5:
+		return false
+	var t := tex_de("res://assets/irmaos/corre/%s.png" % tira[0])
+	var w := t.get_width() / 9.0
+	girar(base, 0.0, Vector2(-1.0 if virar else 1.0, 1.0))
+	draw_texture_rect_region(t, Rect2(q[0] * u / 100.0, q[1] * u / 100.0, q[2] * u / 100.0, q[3] * u / 100.0), Rect2(w * clampi(quadro, 0, 8), 0, w, t.get_height()), mod)
+	soltar_giro()
+	return true
+
+
 func mascote_atual() -> String:
 	var m := str(prog.get("mascote", ""))
 	return m if m != "" and item_loja(m).get("tipo", "") == "mascote" and tem(m) else ""
@@ -11818,6 +12182,8 @@ func copiar_progresso() -> void:
 
 
 func colar_progresso() -> void:
+	if aviso_do_teste():
+		return
 	var c := await perguntar("Cole aqui o código do outro celular:", "", true)
 	if c.strip_edges() == "":
 		return
@@ -12250,6 +12616,11 @@ func pedir_codigo() -> void:
 	c = c.strip_edges().to_upper().replace(" ", "").replace("-", "")
 	if c == "":
 		return
+	if c.sha256_text() == CODIGO_TESTE:
+		ligar_teste()
+		return
+	if aviso_do_teste():
+		return
 	if RECUPERACOES.has(c.sha256_text()):
 		aplicar_recuperacao(c.sha256_text())
 		return
@@ -12681,6 +13052,8 @@ func nome_online() -> String:
 
 
 func chamar_api(metodo: String, caminho: String, corpo := {}) -> Dictionary:
+	if em_teste() and metodo == "POST" and (caminho in ["/recorde", "/perfil", "/save/guardar", "/save/carregar", "/conta/excluir"] or caminho.begins_with("/ordem/")):
+		return {"erro": "No personagem de teste nada vai para a internet."}
 	var h := HTTPRequest.new()
 	h.timeout = 8.0
 	add_child(h)
@@ -14910,6 +15283,7 @@ var irmao_rota := 0.0       # em que ponto da trilha ele está
 var irmao_desvio := 0.0     # quantos quadros à frente do Kravenox
 var irmao_no_anel := false  # já chegou ao quadro dele
 var irmao_ritmo := 0.0      # 0 parado, 1 andando
+var irmao_quadro := 0.0     # em que quadro da corrida ele está (0 a 8)
 
 
 # O outro lado da trilha: a distância em quadros que deixa os dois mais longe um do outro na volta inteira. Em caminho que
@@ -14984,6 +15358,11 @@ func mover_irmao(dt: float) -> void:
 			irmao_p += d.normalized() * passo_px
 	var foi := irmao_p - antes
 	irmao_ritmo = move_toward(irmao_ritmo, 1.0 if foi.length() > 0.02 else 0.0, dt * 5.0)
+	# as pernas andam pelo tanto que o corpo andou: o pé não escorrega, em qualquer velocidade
+	var h := irmao_atual()
+	var tira: Array = tira_da_familia(h["id"], forma_irmao(h["id"]))[1]
+	if tira.size() >= 5 and foi.length() > 0.0:
+		irmao_quadro = fmod(irmao_quadro + minf(foi.length(), 30.0) / maxf(0.5, tira[4] * float(h["u"]) / 100.0), 8.0)
 	if absf(foi.x) > 0.02 and absf(foi.x) > absf(foi.y) * 0.4:
 		irmao_dir = 1 if foi.x > 0 else -1
 	elif estado != "onda" and irmao_ritmo <= 0.0:
@@ -15214,13 +15593,14 @@ func irmao_segura() -> bool:
 func desenhar_irmao_luta() -> void:
 	var h := irmao_atual()
 	var n := forma_irmao(h["id"])
-	# todos deslizam um pouco acima do chão, inclinados para onde vão. Por umas horas quem não tinha asas dava pulinhos, e o
-	# Rone não gostou: "prefiro eles deslizando" (24/12)
-	var alto := 6.0 + 2.0 * sin(tempo * 2.6)
-	var giro := irmao_dir * 0.05 * irmao_ritmo
-	sombra_chao(irmao_p + Vector2(0, 28), 24 - alto * 0.5, 0.5)
+	# 24/12: davam pulinhos sem mexer as pernas e o Rone preferiu que deslizassem. 25/12: com o Kravenox correndo em 3D, "está
+	# estupendo, menos o Thornox que fica deslizando". Agora cada um corre com as próprias pernas, no passo do Kravenox.
+	var pe := irmao_p + Vector2(0, 28)
+	var u := float(h["u"]) * (1.0 + 0.12 * sin(minf(1.0, irmao_luz / 0.7) * PI))
+	sombra_chao(pe, 24, 0.5)
 	brilho_suave(irmao_p + Vector2(0, -6), 44, h["cor"], 0.45 + 1.6 * irmao_luz)
-	figura_da_familia(h["id"], n, irmao_p + Vector2(0, 28 - alto), float(h["u"]) * (1.0 + 0.12 * sin(minf(1.0, irmao_luz / 0.7) * PI)), Color.WHITE, irmao_dir < 0, true, giro)
+	if not passo_da_familia(h["id"], n, pe, u, int(irmao_quadro) if irmao_ritmo > 0.15 else 8, irmao_dir < 0):
+		figura_da_familia(h["id"], n, pe, u, Color.WHITE, irmao_dir < 0, true)
 	# quanto falta para o poder: um arco fino em volta dos pés
 	if estado == "onda":
 		var cheio := clampf(1.0 - irmao_t / float(h["espera"]), 0.0, 1.0)
