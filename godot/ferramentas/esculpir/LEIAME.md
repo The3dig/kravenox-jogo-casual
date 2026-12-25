@@ -118,6 +118,7 @@ python3 gente_acabamento.py /tmp/f lira && python3 ../ajustar_imports.py        
 
 - `skins3d.py`: as skins esculpidas do Kravenox. Uma função por skin (`gelo`, `ouro`, `reiouro`...), registrada em `SKINS`. Tira a foto de frente, na medida
   exata de `assets/arte/kravenox.png` (100 pontos por unidade), e os nove quadros do andar (`posa()` calcula o passo por cima do esqueleto do kit).
+- `desenhos.py`: o que vai gravado na pele (vitral, letras inventadas, constelações, a página do livro, escamas). Sai em `desenhos/`; `desenho()` projeta no corpo.
 - `trajes_familia.py`: a escultura aprovada de cada companheira com outras cores (`TROCAS` diz que matiz vira qual). Os do Thornox saem de
   `skins3d.py --skin=thornox-ossos`.
 - `mascotes.py` e `caminhos.py`: um mascote ou um piso por função. Os pisos entram em `assets/lajes/mundo-31.png` a `34.png` por `lajes_folha.py`.
@@ -134,4 +135,4 @@ python3 skins3d_acabamento.py /tmp/k && python3 ../ajustar_imports.py       # e 
 
 - Skin nova: a função aqui, o nome em `SKINS_3D` (e em `SKINS_COM_COROA`, se tiver coroa) e a linha em `LOJA_ITENS`, no `jogo.gd`. O teste `testes/loja.gd` acusa o
   que faltar.
-- `pintar_skins.py` ainda faz as skins de pontos, menos `gelo`, `ouro`, `sombrio` e `brasa`, que agora são esculpidas.
+- `pintar_skins.py` fazia as skins de pontos. Todas foram esculpidas em 25/12/2026; ele fica como registro.

@@ -10946,7 +10946,59 @@ func compras_ligadas() -> bool:
 
 
 func a_venda(it: Dictionary) -> bool:
-	return str(it.get("preco", "")).begins_with("R$")
+	return preco_tabela(it) != "" and (str(it["preco"]).begins_with("R$") or voltou(it["id"]))
+
+
+# Três meses depois do fim de uma temporada, o que era da trilha paga volta avulso à loja, e a skin da trilha grátis passa a sair
+# nos baús, de graça. Assim ninguém fica sem, e a loja tem novidade todo mês sem precisar de versão nova.
+const VOLTA_DIAS := 90
+const AVULSO := {"skin": "R$ 6,90", "traje": "R$ 4,90", "mascote": "R$ 3,90", "aura": "R$ 2,90", "moldura": "R$ 1,90"}
+var do_passe := {}   # id do item -> [temporada, trilha]
+
+
+func veio_do_passe(id: String) -> Array:
+	if do_passe.is_empty():
+		for t in TEMPORADAS.size():
+			for tr in ["gratis", "pago"]:
+				for n in TEMPORADAS[t][tr]:
+					if TEMPORADAS[t][tr][n].has("item"):
+						do_passe[TEMPORADAS[t][tr][n]["item"]] = [t + 1, tr]
+	return do_passe.get(id, [])
+
+
+func temporada_passou(id: String) -> bool:
+	return not veio_do_passe(id).is_empty() and int(veio_do_passe(id)[0]) <= temporada_idx()
+
+
+func dia_da_volta(id: String) -> String:
+	var v := veio_do_passe(id)
+	return "" if v.is_empty() else Time.get_date_string_from_unix_time((PASSE_INICIO_DIA + int(v[0]) * PASSE_DIAS + VOLTA_DIAS) * 86400)
+
+
+func voltou(id: String) -> bool:
+	return dia_da_volta(id) != "" and hoje() >= dia_da_volta(id)
+
+
+# O preço da nossa tabela; "" = não se vende nem vai se vender
+func preco_tabela(it: Dictionary) -> String:
+	if str(it.get("preco", "")).begins_with("R$"):
+		return it["preco"]
+	var v := veio_do_passe(str(it.get("id", "")))
+	if v.is_empty() or v[1] == "gratis":
+		return ""
+	return "R$ 9,90" if it.get("raro", false) else str(AVULSO.get(it["tipo"], ""))
+
+
+func skins_do_bau() -> Array:
+	veio_do_passe("")
+	return SKINS_DO_BAU + do_passe.keys().filter(func(id): return do_passe[id][1] == "gratis" and id.begins_with("skin_") and voltou(id)).map(func(id): return id.trim_prefix("skin_"))
+
+
+func data_curta(d: String) -> String:
+	var p := d.split("-")
+	if p.size() < 3:
+		return d
+	return "%d/%d" % [int(p[2]), int(p[1])] if idioma == "pt" else "%s %d" % [["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][clampi(int(p[1]) - 1, 0, 11)], int(p[2])]
 
 
 # No site, o que é pago aparece como "Em breve"; no app das lojas, só com a compra ligada (a Apple recusa o que não funciona)
@@ -10956,7 +11008,7 @@ func mostra_venda() -> bool:
 
 # Dá para ganhar jogando: skins nos baús das fases, auras e molduras no Baú do Dia
 func de_graca(it: Dictionary) -> bool:
-	return it["tipo"] == "skin" and it["skin"] in SKINS_DO_BAU or it["tipo"] in ["aura", "moldura"] and not it.get("exclusivo", false)
+	return it["tipo"] == "skin" and it["skin"] in skins_do_bau() or it["tipo"] in ["aura", "moldura"] and not it.get("exclusivo", false)
 
 
 func e_meu(it: Dictionary) -> bool:
@@ -10968,7 +11020,7 @@ func lancado(it: Dictionary) -> bool:
 
 
 func novo_na_loja(it: Dictionary) -> bool:
-	var d := str(it.get("desde", ""))
+	var d := str(it.get("desde", dia_da_volta(it["id"]) if a_venda(it) else ""))
 	return d != "" and lancado(it) and Time.get_unix_time_from_datetime_string(hoje()) - Time.get_unix_time_from_datetime_string(d) < 30 * 86400
 
 
@@ -11001,11 +11053,13 @@ func estado_item(it: Dictionary) -> Array:
 			return ["É seu", VERDE, true]
 		return ["Em uso" if usando(it) else "Usar", VERDE, not usando(it)]
 	if a_venda(it) and compras_ligadas():
-		return [preco_de(it["id"], it["preco"]), OURO, true]
+		return [preco_de(it["id"], preco_tabela(it)), OURO, true]
 	if de_graca(it):
 		return ["Nos baús" if it["tipo"] == "skin" else "Baú do Dia", CINZA, true]
 	if a_venda(it):
 		return ["Em breve", CINZA, true]
+	if temporada_passou(it["id"]):
+		return [tx("Volta %s") % data_curta(dia_da_volta(it["id"])), CINZA, true]
 	return [it["preco"], CINZA, true]
 
 
@@ -11044,9 +11098,10 @@ func blocos_loja() -> Array:
 			y = grade(l, y, "Acabou de chegar", da_loja(["mascote", "caminho", "traje", "skin"], func(it): return a_venda(it) and novo_na_loja(it) and not it["id"] in d))
 		"skins":
 			var padrao := [SKIN_PADRAO]
-			y = grade(l, y, "" if tela == "colecao" else "Lendárias", (padrao if tela == "colecao" else []) + da_loja(["skin"], func(it): return it.get("raro", false) and it["preco"] != "Passe"))
+			y = grade(l, y, "" if tela == "colecao" else "Lendárias", (padrao if tela == "colecao" else []) + da_loja(["skin"], func(it): return it.get("raro", false) and (it["preco"] != "Passe" or a_venda(it))))
 			y = grade(l, y, "Esculpidas", ([] if tela == "colecao" else padrao) + da_loja(["skin"], func(it): return it["skin"] in SKINS_DO_BAU))
-			y = grade(l, y, "Do Passe do Cisma", da_loja(["skin"], func(it): return it["preco"] == "Passe"))
+			y = grade(l, y, "De temporadas passadas", da_loja(["skin"], func(it): return it["preco"] == "Passe" and a_venda(it) and not it.get("raro", false)))
+			y = grade(l, y, "Do Passe do Cisma", da_loja(["skin"], func(it): return it["preco"] == "Passe" and not a_venda(it)))
 			y = grade(l, y, "De conquista, evento e festa", da_loja(["skin"], func(it): return it["preco"] in ["Conquista", "Evento", "Festa", "Beta"]))
 		"familia":
 			y = grade(l, y, "Trajes", da_loja(["traje"]), 210.0)
@@ -11266,7 +11321,7 @@ func preco_num(p: String) -> float:
 func desconto_do_pacote(it: Dictionary) -> int:
 	var soma := 0.0
 	for x in it.get("itens", []):
-		var v := preco_num(str(item_loja(x)["preco"]))
+		var v := preco_num(preco_tabela(item_loja(x)))
 		if v <= 0:
 			return 0
 		soma += v
@@ -11314,7 +11369,7 @@ func desenhar_carta(r: Rect2, it: Dictionary) -> void:
 	escrever_caber(nome_curto(it), Vector2(r.get_center().x, r.end.y - 48), 14, Color8(255, 236, 200) if raro else BRANCO, r.size.x - 12)
 	botao_da_carta(Rect2(r.position.x + 10, r.end.y - 35, r.size.x - 20, 27), ["Em uso", VERDE, false] if uso and it["id"] == "" else estado_item(it))
 	if novo_na_loja(it) and not e_meu(it):
-		etiqueta_nova(r.position + Vector2(-2, 8))
+		etiqueta_nova(r.position + Vector2(-2, 8), "DE VOLTA" if voltou(it["id"]) else "NOVO")
 
 
 func desenhar_destaque(r: Rect2, ids: Array) -> void:
@@ -11439,15 +11494,21 @@ func clique_ficha(p: Vector2) -> void:
 		salvar()
 	elif a_venda(it) and compras_ligadas():
 		comprar(it["id"])
-	elif it["preco"] == "Passe":
+	elif it["preco"] == "Passe" and not a_venda(it) and not de_graca(it) and not temporada_passou(it["id"]):
 		ir_para("passe")
 	else:
 		var t := "A venda começa quando o jogo chegar às lojas da Apple e do Google."
-		if de_graca(it):
+		if temporada_passou(it["id"]) and not a_venda(it):
+			t = como_volta(it)
+		elif de_graca(it):
 			t = tx("Sai no baú que abre no fim de cada fase dos capítulos. Chance agora: %d%%. Cada baú sem skin aumenta a chance.") % chance_skin() if it["tipo"] == "skin" else tx("Pode sair no Baú do Dia, na Vitrine: é grátis e abre uma vez por dia.")
 		elif it.get("exclusivo", false):
 			t = str(it.get("como", "Exclusiva dos beta testers: abre com o código de presente (Ajustes → Código de presente)."))
 		popup = {"titulo": tx(it["nome"]).to_upper(), "texto": t}
+
+
+func como_volta(it: Dictionary) -> String:
+	return tx("Volta nos baús, de graça, em %s." if veio_do_passe(it["id"])[1] == "gratis" else "Volta à loja em %s.") % data_curta(dia_da_volta(it["id"]))
 
 
 # O Kravenox como aparece na luta, com uma skin qualquer
@@ -11550,7 +11611,7 @@ func desenhar_ficha() -> void:
 	escrever_caber(tx("SKIN LENDÁRIA") if raro and it["tipo"] == "skin" else tx(TIPO_DO_ITEM.get(it["tipo"], "")), Vector2(LARG / 2, 34), 13, cor.lightened(0.4), 280, true, fonte_titulo)
 	escrever_caber(tx(it["nome"]), Vector2(LARG / 2, 66), 28, Color8(255, 240, 208), LARG - 60, true, fonte_titulo)
 	if novo_na_loja(it) and not e_meu(it):
-		etiqueta_nova(Vector2(LARG - 66, 22))
+		etiqueta_nova(Vector2(LARG - (96 if voltou(it["id"]) else 66), 22), "DE VOLTA" if voltou(it["id"]) else "NOVO")
 	var y := ALT * 0.632
 	if not it["tipo"] in ["conforto", "pacote"]:
 		previa_na_luta(it, Rect2(14, y, LARG - 28, 124))
@@ -11565,13 +11626,13 @@ func desenhar_ficha() -> void:
 	elif it["tipo"] == "traje" and not irmao_livre(irmao_def(it["quem"])):
 		escrever_caber(tx("Dá para usar quando %s chegar: capítulo %d") % [tx(irmao_def(it["quem"])["nome"]), int(irmao_def(it["quem"])["cap"])], Vector2(LARG / 2, y2 + 4), 14, Color8(255, 220, 150), LARG - 50, false)
 	elif it.has("como") and not e_meu(it) and y2 + 14 < ret_ficha("agir").position.y:
-		escrever_caber(it["como"], Vector2(LARG / 2, y2 + 4), 14, Color8(255, 220, 150), LARG - 50, false)
+		escrever_caber(como_volta(it) if temporada_passou(it["id"]) and not voltou(it["id"]) else str(it["como"]), Vector2(LARG / 2, y2 + 4), 14, Color8(255, 220, 150), LARG - 50, false)
 	var est := estado_item(it)
 	if e_meu(it) and it["tipo"] in ["skin", "aura", "moldura", "mascote", "caminho", "traje"] and usando(it):
 		est = ["Tirar", CINZA, true]
 	elif not e_meu(it) and est[1] == OURO:
 		est = [tx("Comprar · %s") % est[0], OURO, true]
-	elif not e_meu(it) and it["preco"] == "Passe":
+	elif not e_meu(it) and it["preco"] == "Passe" and not a_venda(it) and not temporada_passou(it["id"]):
 		est = ["Ver o Passe", ROXO, true]
 	var rb := ret_ficha("agir")
 	if est[1] == ROXO:
@@ -11595,8 +11656,8 @@ func produto_de(id: String) -> String:
 func produtos() -> Dictionary:
 	var d := {}
 	for it in LOJA_ITENS:
-		if a_venda(it):
-			d[it["id"]] = [it["nome"], it["preco"]]
+		if preco_tabela(it) != "":   # também o que ainda vai voltar: a loja precisa conhecer todos
+			d[it["id"]] = [it["nome"], preco_tabela(it)]
 	for t in TEMPORADAS.size():
 		d["passe_t%d" % (t + 1)] = ["Passe do Cisma, temporada %d" % (t + 1), PASSE_PRECO]
 		d["passe_l_t%d" % (t + 1)] = ["Passe Lendário, temporada %d" % (t + 1), PASSE_LENDARIO_PRECO]
@@ -12518,7 +12579,7 @@ func chance_skin() -> int:
 
 
 func skins_faltando() -> Array:
-	return SKINS_DO_BAU.filter(func(sk): return not tem("skin_" + sk))
+	return skins_do_bau().filter(func(sk): return not tem("skin_" + sk))
 
 
 func bau_de_fase() -> void:
@@ -14136,7 +14197,7 @@ func conhecer_passe(lendario: bool) -> void:
 	if lendario:
 		var ex: Array = temporada_def().get("lendario", []).map(func(id): return tx(item_loja(id)["nome"]))
 		l.append(["coroa", tx("%s já na hora, para sempre.") % (" + ".join(PackedStringArray(ex))), tx("SÓ NO LENDÁRIO")])
-	l.append(["colecao", tx("%d skins e mais: auras, moldura, títulos e outros enfeites, um a cada poucos níveis.") % skins, tx("A TRILHA PAGA")])
+	l.append(["colecao", tx("%d skins e mais: auras, moldura, títulos e outros enfeites, um a cada poucos níveis. Avulsas, só três meses depois da temporada.") % skins, tx("A TRILHA PAGA")])
 	l.append(["tempo2", tx("Liberada até o fim da temporada. Tudo o que você pegar no Passe é seu para sempre."), tx("VELOCIDADE 4×")])
 	l.append(["certo", tx("Fragmentos e melhorias ficam na trilha grátis, iguais para todo mundo."), tx("NÃO DÁ VANTAGEM")])
 	popup = {"titulo": "PASSE LENDÁRIO" if lendario else "PASSE DO CISMA", "texto": "", "lista": l}

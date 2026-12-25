@@ -50,8 +50,8 @@ func _initialize() -> void:
 		var id: String = it["id"]; ve("id repetido", not ids.has(id), id); ids[id] = true
 		for k in ["nome", "preco", "tipo", "cor", "desc"]: ve("falta " + k, it.has(k), id)
 		ve("nome de produto aceito pelas lojas", RegEx.create_from_string("^[a-z][a-z0-9_]{2,40}$").search(j.produto_de(id)) != null, id)
-		if j.a_venda(it): ve("preço bem escrito", RegEx.create_from_string("^R\\$ [0-9]{1,2},90$").search(it["preco"]) != null, it["preco"])
-		else: ve("o que não se compra diz como ganhar", it.has("como") or id == "skin_pioneiro", id)
+		if j.preco_tabela(it) != "": ve("preço bem escrito", RegEx.create_from_string("^R\\$ [0-9]{1,2},90$").search(j.preco_tabela(it)) != null, [it["id"], j.preco_tabela(it)])
+		if not j.a_venda(it): ve("o que não se compra diz como ganhar", it.has("como") or id == "skin_pioneiro", id)
 		if it.has("desde"): ve("data bem escrita", RegEx.create_from_string("^20[0-9]{2}-[01][0-9]-[0-3][0-9]$").search(it["desde"]) != null, it["desde"])
 		if it.has("mundo"): ve("mundo existe", it["mundo"] >= 1 and it["mundo"] <= 24, id)
 		match it["tipo"]:
@@ -82,12 +82,12 @@ func _initialize() -> void:
 	# ---- desconto dos pacotes: conta certa e nunca ao contrário
 	for it in j.LOJA_ITENS: if it["tipo"] == "pacote": ve("pacote vale a pena", it["id"] == "apoiador" or j.desconto_do_pacote(it) >= 15 and j.desconto_do_pacote(it) <= 60, [it["id"], j.desconto_do_pacote(it)])
 	for t in range(1, j.TEMPORADAS.size()):
-		var soma: float = j.preco_num(j.PASSE_PRECO); for x in j.TEMPORADAS[t]["lendario"]: ve("o que vem no Lendário existe e se vende", j.a_venda(j.item_loja(x)), x); soma += j.preco_num(j.item_loja(x)["preco"])
+		var soma: float = j.preco_num(j.PASSE_PRECO); for x in j.TEMPORADAS[t]["lendario"]: ve("o que vem no Lendário existe e se vende", j.a_venda(j.item_loja(x)), x); soma += j.preco_num(j.preco_tabela(j.item_loja(x)))
 		ve("o Lendário vale a pena", soma > j.preco_num(j.PASSE_LENDARIO_PRECO) + 2, soma)
 	# ---- as telas: três alturas, dois idiomas, com e sem compra, em cada mês
 	for alt in [820.0, 930.0, 1040.0]:
 		for lingua in ["pt", "en"]:
-			for dia in ["2026-12-25", "2027-01-20", "2027-02-20", "2027-06-01"]:
+			for dia in ["2026-12-25", "2027-01-20", "2027-02-20", "2027-03-20", "2027-07-01"]:
 				for caso in ["teste", "site", "app"]:
 					limpa(); j.ALT = alt; j.idioma = lingua; j.cache_tx.clear(); em(dia); j.pago_visivel = caso != "app"
 					if caso == "teste": j.prog["admin"] = true; j.prog["teste_compras"] = true
@@ -108,6 +108,16 @@ func _initialize() -> void:
 	# ---- os lançamentos chegam sozinhos
 	limpa(); em("2027-01-15"); ve("antes do dia não aparece", not j.visivel_na_loja(j.item_loja("skin_ossos"))); em("2027-01-16"); ve("no dia aparece", j.visivel_na_loja(j.item_loja("skin_ossos")) and j.novo_na_loja(j.item_loja("skin_ossos"))); ve("e vira o destaque", j.destaques()[0] == "skin_ossos", j.destaques())
 	em("2027-03-20"); ve("depois de um mês deixa de ser novo", not j.novo_na_loja(j.item_loja("skin_ossos")))
+	# ---- o que foi do Passe volta sozinho, três meses depois: o pago, avulso; o grátis, nos baús
+	for caso in [["skin_rubro", "2027-03-17", "R$ 6,90"], ["aura_aurora", "2027-03-17", "R$ 2,90"], ["skin_galaxia", "2027-04-16", "R$ 6,90"], ["mascote_livrovazio", "2027-05-16", "R$ 3,90"], ["skin_reiasas", "2027-06-15", "R$ 9,90"], ["traje_thornox_ossos", "2027-06-15", "R$ 4,90"]]:
+		limpa(); j.vende = true; j.abrir_cobranca(Balcao.new()); j.cobranca = j.cobranca; var it: Dictionary = j.item_loja(caso[0]); var dia: String = caso[1]; ve("o dia da volta", j.dia_da_volta(caso[0]) == dia, [caso, j.dia_da_volta(caso[0])])
+		em(Time.get_date_string_from_unix_time(int(Time.get_unix_time_from_datetime_string(dia)) - 86400)); ve("na véspera ainda não", not j.a_venda(it) and str(j.estado_item(it)[0]) == "Volta " + j.data_curta(dia), j.estado_item(it)); j.abrir_ficha(caso[0]); j.ficha["t"] = 1.0; toca(j.ret_ficha("agir").get_center()); ve("a ficha diz quando volta", j.data_curta(dia) in str(j.popup.get("texto", "")) and j.tela != "passe", j.popup); j.popup = {}
+		em(dia); ve("no dia volta, com preço", j.a_venda(it) and j.preco_tabela(it) == caso[2] and j.novo_na_loja(it) and j.visivel_na_loja(it), [caso, j.estado_item(it)]); j.precos_loja = {}; ve("e o botão mostra o preço", str(j.estado_item(it)[0]) == caso[2], j.estado_item(it))
+	limpa(); em("2027-03-16"); ve("a grátis ainda não sai no baú", j.skins_do_bau().size() == 4, j.skins_do_bau()); em("2027-03-17"); ve("a grátis passa a sair no baú", "cisma" in j.skins_do_bau() and j.skins_do_bau().size() == 5 and j.de_graca(j.item_loja("skin_cisma")) and not j.a_venda(j.item_loja("skin_cisma")), j.skins_do_bau()); em("2027-07-01"); ve("todas as grátis, no fim", j.skins_do_bau().size() == 8, j.skins_do_bau())
+	for t in j.TEMPORADAS.size():
+		var soma_t := 0.0
+		for n in j.TEMPORADAS[t]["pago"]: if j.TEMPORADAS[t]["pago"][n].has("item"): soma_t += j.preco_num(j.preco_tabela(j.item_loja(j.TEMPORADAS[t]["pago"][n]["item"])))
+		ve("o Passe segue sendo o melhor negócio", soma_t > j.preco_num(j.PASSE_PRECO) * 1.5, [t + 1, soma_t])
 	# ---- comprar de mentira, no teste do dono
 	limpa(); j.prog["teste_compras"] = true; ve("só o dono liga o teste", OS.is_debug_build() or not j.teste_da_loja()); j.prog["admin"] = true
 	for id in j.produtos():

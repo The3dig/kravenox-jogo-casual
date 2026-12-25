@@ -5,6 +5,8 @@
 Todos são produtos **que se compram uma vez** (na Apple, *Non-Consumable*; na Play, *produto único*): ficam para sempre e voltam pelo botão
 **Restaurar compras**. O **produto** é o código que se digita no cadastro, igual nas duas lojas. **Nada aqui deixa o Kravenox mais forte.**
 
+**O que foi da trilha paga de uma temporada volta avulso 90 dias depois dela** (e a skin da trilha grátis passa a sair nos baús, de graça).
+
 "Fica com você" é o preço menos os 15% da loja, **antes de imposto**. O preço em dólar é só uma sugestão.
 
 ## Passe do Cisma (um por temporada de 30 dias)
@@ -39,6 +41,18 @@ Todos são produtos **que se compram uma vez** (na Apple, *Non-Consumable*; na P
 | `kx_skin_futuro` | Kravenox do Futuro<br>Kravenox of the Future | Mais velho, mais ferido e com uma armadura que ele ainda não conhece<br>Older, more wounded, in an armor he has yet to know | R$ 9,90 | 1.99 | R$ 8,42 | 25/12/2026 |
 | `kx_skin_ossos` | Rei do Último Mundo<br>King of the Last World | Armadura e coroa feitas com os ossos de mundos mortos<br>Armor and crown made from the bones of dead worlds | R$ 9,90 | 1.99 | R$ 8,42 | 16/01/2027 |
 | `kx_skin_silencio` | O Silêncio<br>The Silence | Todo feito de escuro, desfazendo-se em fumaça<br>Made entirely of darkness, fading into smoke | R$ 9,90 | 1.99 | R$ 8,42 | 15/02/2027 |
+| `kx_skin_rubro` | Kravenox Rubro<br>Crimson Kravenox | Laca vermelha com escamas em fio de ouro<br>Red lacquer with scales traced in gold | R$ 6,90 | 1.99 | R$ 5,87 | 17/03/2027 |
+| `kx_skin_obsidiana` | Kravenox de Obsidiana<br>Obsidian Kravenox | Vidro de vulcão lascado, com o fio roxo e azul<br>Chipped volcanic glass, its edges violet and blue | R$ 6,90 | 1.99 | R$ 5,87 | 17/03/2027 |
+| `kx_skin_aurora` | Kravenox Aurora<br>Aurora Kravenox | A noite gelada com a aurora correndo pelo corpo<br>A frozen night with the aurora running across his body | R$ 6,90 | 1.99 | R$ 5,87 | 17/03/2027 |
+| `kx_skin_magma` | Kravenox de Magma<br>Magma Kravenox | Rocha escura boiando em lava<br>Dark rock floating on lava | R$ 6,90 | 1.99 | R$ 5,87 | 16/04/2027 |
+| `kx_skin_essencia` | Kravenox de Essência<br>Essence Kravenox | O corpo inteiro lapidado num cristal de Essência<br>His whole body cut from a single Essence crystal | R$ 6,90 | 1.99 | R$ 5,87 | 16/04/2027 |
+| `kx_skin_galaxia` | Kravenox Galáxia<br>Galaxy Kravenox | Um céu cheio de estrelas dentro dele<br>A sky full of stars inside him | R$ 6,90 | 1.99 | R$ 5,87 | 16/04/2027 |
+| `kx_skin_tinta` | Kravenox de Tinta<br>Ink Kravenox | Tinta fresca escorrendo pelo corpo<br>Fresh ink dripping down his body | R$ 6,90 | 1.99 | R$ 5,87 | 16/05/2027 |
+| `kx_skin_runas` | Kravenox de Runas<br>Runic Kravenox | Pedra escura gravada com letras antigas acesas<br>Dark stone carved with glowing ancient letters | R$ 6,90 | 1.99 | R$ 5,87 | 16/05/2027 |
+| `kx_skin_vitral` | Kravenox de Vitral<br>Stained Glass Kravenox | Vidro colorido preso por chumbo, com uma rosácea no peito<br>Stained glass held by lead, with a rose window on his chest | R$ 6,90 | 1.99 | R$ 5,87 | 16/05/2027 |
+| `kx_skin_reiouro` | Kravenox, o Primeiro Rei<br>Kravenox, the First King | A armadura dourada, a capa e a coroa do Primeiro Rei<br>The First King's golden armor, cape and crown | R$ 9,90 | 1.99 | R$ 8,42 | 15/06/2027 |
+| `kx_skin_reibranco` | Kravenox, o Último Rei<br>Kravenox, the Last King | Armadura branca e uma coroa de luz fria<br>White armor and a crown of cold light | R$ 9,90 | 1.99 | R$ 8,42 | 15/06/2027 |
+| `kx_skin_reiasas` | Kravenox, o Rei das Asas<br>Kravenox, the King of Wings | Armadura de corvo e asas negras<br>Raven armor and black wings | R$ 9,90 | 1.99 | R$ 8,42 | 15/06/2027 |
 
 ## Trajes da família
 
@@ -49,6 +63,7 @@ Todos são produtos **que se compram uma vez** (na Apple, *Non-Consumable*; na P
 | `kx_traje_erya_outono` | Erya do Outono<br>Autumn Erya | O vestido e as portas em tons de folha seca<br>Her dress and doors in the tones of fallen leaves | R$ 4,90 | 0.99 | R$ 4,17 | 25/12/2026 |
 | `kx_traje_lyra_ouro` | Lyra Dourada<br>Golden Lyra | Vestido de ouro velho e cristais de âmbar<br>A dress of old gold and amber crystals | R$ 4,90 | 0.99 | R$ 4,17 | 16/01/2027 |
 | `kx_traje_mae_noite` | A Mãe da Noite<br>Mother of Night | Um vestido feito de céu escuro, com as estrelas em volta<br>A dress made of dark sky, with the stars around her | R$ 4,90 | 0.99 | R$ 4,17 | 15/02/2027 |
+| `kx_traje_thornox_ossos` | Thornox da Coroa de Ossos<br>Thornox of the Bone Crown | Armadura negra e a coroa de ossos<br>Black armor and the crown of bones | R$ 4,90 | 0.99 | R$ 4,17 | 15/06/2027 |
 
 ## Mascotes
 
@@ -57,6 +72,8 @@ Todos são produtos **que se compram uma vez** (na Apple, *Non-Consumable*; na P
 | `kx_mascote_chama` | Chama Azul<br>Blue Flame | A chama das janelas da última cidade, numa lanterna de ferro<br>The flame from the last city's windows, in an iron lantern | R$ 3,90 | 0.99 | R$ 3,31 | 25/12/2026 |
 | `kx_mascote_mundinho` | Mundinho do Aster<br>Aster's Little World | Um mundo inteiro, do tamanho de uma maçã<br>A whole world, the size of an apple | R$ 3,90 | 0.99 | R$ 3,31 | 25/12/2026 |
 | `kx_mascote_semente` | Semente de Azul<br>Azul's Seed | A semente que a menina Azul escolheu plantar, já brotando<br>The seed the girl Azul chose to plant, already sprouting | R$ 3,90 | 0.99 | R$ 3,31 | 25/12/2026 |
+| `kx_mascote_livrovazio` | Livro Vazio<br>Empty Book | O livro do Primeiro Leitor, que bate as capas como asas<br>The First Reader's book, flapping its covers like wings | R$ 3,90 | 0.99 | R$ 3,31 | 16/05/2027 |
+| `kx_mascote_corvo` | Corvo do Rei das Asas<br>Raven of the King of Wings | Um corvo de olhos claros, que nunca pousa<br>A pale-eyed raven that never lands | R$ 3,90 | 0.99 | R$ 3,31 | 15/06/2027 |
 
 ## Caminhos
 
@@ -74,12 +91,23 @@ Todos são produtos **que se compram uma vez** (na Apple, *Non-Consumable*; na P
 | `kx_aura_gelo` | Aura do Gelo Azul<br>Blue Ice Aura | A luz em volta do Kravenox fica azul-gelo<br>The light around Kravenox turns ice blue | R$ 2,90 | 0.99 | R$ 2,46 | desde sempre |
 | `kx_aura_ouro` | Aura Dourada<br>Golden Aura | A luz em volta do Kravenox fica dourada<br>The light around Kravenox turns golden | R$ 2,90 | 0.99 | R$ 2,46 | desde sempre |
 | `kx_aura_vazio` | Aura do Vazio<br>Void Aura | A luz em volta do Kravenox fica roxa do Vazio<br>The light around Kravenox turns Void purple | R$ 2,90 | 0.99 | R$ 2,46 | desde sempre |
+| `kx_aura_cisma` | Aura do Cisma<br>Schism Aura | A luz em volta do Kravenox fica magenta do Cisma<br>The light around Kravenox turns Schism magenta | R$ 2,90 | 0.99 | R$ 2,46 | 17/03/2027 |
+| `kx_aura_aurora` | Aura da Aurora<br>Aurora Aura | A luz em volta do Kravenox fica verde-aurora<br>The light around Kravenox turns aurora green | R$ 2,90 | 0.99 | R$ 2,46 | 17/03/2027 |
+| `kx_aura_magma` | Aura de Magma<br>Magma Aura | A luz em volta do Kravenox fica cor de lava<br>The light around Kravenox turns lava-colored | R$ 2,90 | 0.99 | R$ 2,46 | 16/04/2027 |
+| `kx_aura_estrelas` | Aura das Estrelas<br>Star Aura | A luz em volta do Kravenox fica azul de estrela<br>The light around Kravenox turns starlight blue | R$ 2,90 | 0.99 | R$ 2,46 | 16/04/2027 |
+| `kx_aura_tinta` | Aura de Tinta<br>Ink Aura | A luz em volta do Kravenox fica azul de tinta<br>The light around Kravenox turns ink blue | R$ 2,90 | 0.99 | R$ 2,46 | 16/05/2027 |
+| `kx_aura_runas` | Aura das Runas<br>Rune Aura | A luz em volta do Kravenox fica verde das runas<br>The light around Kravenox turns rune green | R$ 2,90 | 0.99 | R$ 2,46 | 16/05/2027 |
+| `kx_aura_corte` | Aura da Corte<br>Aura of the Court | A luz em volta do Kravenox fica cor de coroa<br>The light around Kravenox turns the color of a crown | R$ 2,90 | 0.99 | R$ 2,46 | 15/06/2027 |
 
 ## Molduras
 
 | Produto | Nome (pt / en) | Descrição (pt / en) | Preço | US$ | Fica com você | Aparece em |
 |---|---|---|---|---|---|---|
 | `kx_moldura_brasa` | Moldura de Brasa<br>Ember Frame | Os quadros com poder ganham borda de brasa<br>Tiles with a power get an ember border | R$ 1,90 | 0.49 | R$ 1,61 | desde sempre |
+| `kx_moldura_cisma` | Moldura do Cisma<br>Schism Frame | Os quadros com poder ganham borda magenta<br>Tiles with powers get a magenta border | R$ 1,90 | 0.49 | R$ 1,61 | 17/03/2027 |
+| `kx_moldura_estrelas` | Moldura das Estrelas<br>Star Frame | Os quadros com poder ganham borda azul de estrela<br>Tiles with a power get a starlight blue border | R$ 1,90 | 0.49 | R$ 1,61 | 16/04/2027 |
+| `kx_moldura_vitral` | Moldura de Vitral<br>Stained Glass Frame | Os quadros com poder ganham borda de vitral<br>Tiles with powers get a stained glass border | R$ 1,90 | 0.49 | R$ 1,61 | 16/05/2027 |
+| `kx_moldura_corte` | Moldura da Corte<br>Frame of the Court | Os quadros com poder ganham borda de prata fria<br>Tiles with powers gain a cold silver border | R$ 1,90 | 0.49 | R$ 1,61 | 15/06/2027 |
 
 ## Conforto
 
@@ -95,5 +123,9 @@ Todos são produtos **que se compram uma vez** (na Apple, *Non-Consumable*; na P
 | 25/12/2026 | Rei dos Espinhos, Kravenox do Futuro, Thornox da Ausência, Seraphyne Carmesim, Erya do Outono, Chama Azul, Mundinho do Aster, Semente de Azul, Caminho de Ouro, Caminho da Essência, Caminho das Estrelas |
 | 16/01/2027 | Rei do Último Mundo, Lyra Dourada, Caminho de Ossos, Passe do Cisma, temporada 3, Passe Lendário, temporada 3 |
 | 15/02/2027 | Pacote da Família, O Silêncio, A Mãe da Noite, Passe do Cisma, temporada 4, Passe Lendário, temporada 4 |
+| 17/03/2027 | Kravenox Rubro (de volta), Kravenox de Obsidiana (de volta), Kravenox Aurora (de volta), Aura do Cisma (de volta), Aura da Aurora (de volta), Moldura do Cisma (de volta) |
+| 16/04/2027 | Kravenox de Magma (de volta), Kravenox de Essência (de volta), Kravenox Galáxia (de volta), Aura de Magma (de volta), Aura das Estrelas (de volta), Moldura das Estrelas (de volta) |
+| 16/05/2027 | Kravenox de Tinta (de volta), Kravenox de Runas (de volta), Kravenox de Vitral (de volta), Aura de Tinta (de volta), Aura das Runas (de volta), Moldura de Vitral (de volta), Livro Vazio (de volta) |
+| 15/06/2027 | Kravenox, o Primeiro Rei (de volta), Kravenox, o Último Rei (de volta), Kravenox, o Rei das Asas (de volta), Thornox da Coroa de Ossos (de volta), Corvo do Rei das Asas (de volta), Aura da Corte (de volta), Moldura da Corte (de volta) |
 
 A última temporada escrita termina em **16/03/2027**. Depois dela o Passe continua só com a trilha grátis, até entrar uma temporada nova.

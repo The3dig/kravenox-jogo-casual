@@ -43,7 +43,7 @@ empresa (CNPJ) antes de ligar as compras. Vale decidir isso antes do passo 2.
 2. Durante o teste, juntar as opiniões e corrigir.
 3. Pedir a publicação no Google.
 4. Abrir a conta da Apple e enviar para o TestFlight.
-5. Ligar as compras (Passe a R$ 14,90, pacote e confortos) numa atualização.
+5. Ligar as compras numa atualização. Tudo o que se vende, com os preços, está em `lojas/produtos.md`.
 
 ## Respostas dos formulários
 
@@ -136,6 +136,9 @@ aparecem e as compras são de mentira; o que for "comprado" fica separado e some
 A loja tem calendário: item com `"desde": "AAAA-MM-DD"` aparece sozinho no dia, vira o destaque da vitrine e fica 30 dias com a etiqueta
 NOVO. O que já está programado está no fim de `lojas/produtos.md`. O ritmo sugerido é por temporada (30 dias): um Passe, uma skin
 lendária, um traje e um caminho ou mascote novos. **A temporada 5, que começa em 17/03/2027, ainda não foi feita:** pedir em fevereiro.
+
+**Outras coisas que dá para vender depois, sempre sem dar vantagem:** cenários para a tela inicial (o trono, a biblioteca, a última cidade),
+efeitos de golpe com outra cor e outro som, a trilha sonora para ouvir fora do jogo, e skins de datas (aniversário do livro, Dia das Bruxas).
 
 **O livro dentro do jogo.** Quando o Rone terminar a revisão, dá para vender a leitura completa ali mesmo (os primeiros capítulos de graça),
 e o jogo passa a divulgar o livro. O jogo já tem uma tela de leitura.

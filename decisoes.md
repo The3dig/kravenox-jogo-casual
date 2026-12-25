@@ -1288,7 +1288,7 @@ era horrível, vou pedir pra aproveitar essa evolução no mmo".
 - **Era:** uma lista comprida com miniaturas escuras. As skins à venda eram o mesmo boneco com outra cor. O botão de comprar só abria um aviso.
   O Passe não tinha nada da família, e a temporada 4 (15/2 a 16/3/2027), época provável do lançamento, estava vazia.
 - **Passou a ser:**
-  - **Skins esculpidas em 3D**, que andam em 3D na luta com passo de verdade (perna, joelho e braço; a cabeça firme). As quatro de R$ 4,90
+  - **Skins esculpidas em 3D**, que andam em 3D na luta com passo de verdade (perna, joelho e braço, com a cabeça firme). As quatro de R$ 4,90
     (Gelo, Dourado, Vazio e Brasa) foram refeitas com material de verdade, e quem já tinha ganhou a versão nova. Quatro **lendárias** de R$ 9,90
     são o Kravenox de outros tempos, do livro. As antigas estão em `esculpir/antes/skins/`.
   - **Mascotes** (R$ 3,90), **caminhos** (R$ 3,90) e **trajes da família** (R$ 4,90). Os mascotes e os trajes do Thornox saíram do livro. Os trajes das
@@ -1299,10 +1299,23 @@ era horrível, vou pedir pra aproveitar essa evolução no mmo".
   - **Preços revistos:** aura de R$ 3,90 para 2,90 e moldura de 2,90 para 1,90 (perto de uma skin, não valiam). Pacotes com desconto conferido por teste.
   - **A Vigília de 24 horas saiu da venda e do Passe:** rendia mais fragmentos, e fragmento é força. Quem já tinha continua com ela.
 - **Continua vendendo sozinha:** itens com data aparecem no dia marcado, sem versão nova (`lojas/produtos.md` tem o calendário).
+- **O que foi do Passe volta, três meses depois da temporada:** o da trilha paga, avulso (skin R$ 6,90, lendária R$ 9,90); a skin da trilha grátis passa a
+  sair nos baús, de graça. Era: quem não jogou naquele mês ficava sem para sempre. Por quê: ninguém é pressionado pelo relógio, a loja tem novidade
+  marcada até junho de 2027 sem arte nova, e o Passe segue sendo o melhor negócio (o conteúdo pago de cada um custa bem mais avulso; o teste
+  confere). A explicação do Passe avisa disso antes da compra.
 - **Ninguém é enganado nem forçado:** sem contagem regressiva, sem oferta que some, sem sorteio pago. A ficha diz o que vem, mostra como fica na luta e
   avisa quando o companheiro do traje ainda não chegou. As contas da loja não estão ligadas: nada é cobrado hoje.
 - **Conferido:** `testes/loja.gd` joga a mesma luta com cada item ligado, e o resultado é idêntico.
 - **Ideia guardada:** vender a leitura do livro dentro do jogo, quando o Rone terminar a revisão.
+
+## 2026-12-25: as skins que se ganham jogando também foram esculpidas (versão 2026-12-25c)
+
+- **Era:** as 22 skins de conquista, evento, festa e Passe eram o mesmo boneco pintado de outra cor. Ao lado das novas, pareciam de outro jogo.
+- **Passou a ser:** cada uma tem material próprio: cristal lapidado, vidro de vulcão, prata lavrada, vitral de igreja, basalto boiando em lava, papel com a
+  primeira página do livro escrita no corpo. Andam em 3D na luta. Quem já tinha ganhou a versão nova.
+- **Cuidado que fica:** as letras gravadas são inventadas, para não copiar alfabeto nem símbolo que já existe. Desenho em forma de sol com raios
+  quebrados foi descartado por lembrar um emblema de ódio: não usar.
+- As versões antigas estão em `godot/ferramentas/esculpir/antes/skins/`.
 
 ## 2026-12-25: quem já está longe vê a história sem recomeçar (versão 2026-12-25c)
 

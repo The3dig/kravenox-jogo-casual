@@ -1733,7 +1733,6 @@
  "Trilha paga": "Paid track",
  "%s já na hora, para sempre.": "%s right away, forever.",
  "SÓ NO LENDÁRIO": "ONLY IN THE LEGENDARY",
- "%d skins e mais: auras, moldura, títulos e outros enfeites, um a cada poucos níveis.": "%d skins and more: auras, a frame, titles and other cosmetics, one every few levels.",
  "A TRILHA PAGA": "THE PAID TRACK",
  "Liberada até o fim da temporada. Tudo o que você pegar no Passe é seu para sempre.": "Unlocked until the end of the season. Everything you claim in the Pass is yours forever.",
  "Fragmentos e melhorias ficam na trilha grátis, iguais para todo mundo.": "Fragments and upgrades stay on the free track, the same for everyone.",
@@ -1763,5 +1762,11 @@
  "rocha escura boiando em lava": "dark rock floating on lava",
  "o corpo inteiro lapidado num cristal de Essência": "his whole body cut from a single Essence crystal",
  "papel velho, com a primeira página do livro escrita no corpo": "old paper, with the first page of the book written on his body",
- "vidro colorido preso por chumbo, com uma rosácea no peito": "stained glass held by lead, with a rose window on his chest"
+ "vidro colorido preso por chumbo, com uma rosácea no peito": "stained glass held by lead, with a rose window on his chest",
+ "%d skins e mais: auras, moldura, títulos e outros enfeites, um a cada poucos níveis. Avulsas, só três meses depois da temporada.": "%d skins and more: auras, a frame, titles and other cosmetics, one every few levels. Sold separately only three months after the season.",
+ "Volta %s": "Back %s",
+ "De temporadas passadas": "From past seasons",
+ "Volta nos baús, de graça, em %s.": "Returns in the chests, for free, on %s.",
+ "Volta à loja em %s.": "Returns to the shop on %s.",
+ "DE VOLTA": "IT'S BACK"
 }

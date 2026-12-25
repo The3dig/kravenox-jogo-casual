@@ -115,6 +115,7 @@ Branch de trabalho desde 9/11: `claude/new-session-7fm2ni` (saiu da
   toque; item em tela cheia: `ficha`. Compra: `comprar()` → `cobranca.gd` → `entregar()`. Hoje **nada é cobrado** (`COMPRAS_LIGADAS := false`): o app
   esconde o que é pago e o site mostra "Em breve". Teste do dono: 7 toques na versão. Teste automático: `testes/loja.gd`. Lista para as lojas:
   `python3 lojas/produtos.py` → `lojas/produtos.md`. **Regra: nada à venda dá vantagem; baú nunca é vendido.**
+- **Volta do Passe (25c):** `dia_da_volta()`; o pago volta avulso 90 dias depois da temporada, a skin grátis entra nos baús (`skins_do_bau()`).
 - **Item novo na loja:** uma linha em `LOJA_ITENS` (com `"desde"` para aparecer num dia), a arte (`esculpir/LEIAME.md`) e o inglês em `dados/en.json`.
 - **História em sequência (25c):** `assistir_historia()`, nas Crônicas; guarda onde parou em `prog["serie_cap"]`.
 - **Conversas do livro (25a):** antes de cada capítulo, uma conversa com falas do livro. Falas em

@@ -11,6 +11,7 @@ br = lambda d: '/'.join(reversed(d.split('-'))) if d else 'desde sempre'
 o = ['# Tudo o que o jogo vende', '', '> Gerado por `lojas/produtos.py` a partir do jogo. Não edite à mão: mude em `godot/scripts/jogo.gd` (`LOJA_ITENS`, `TEMPORADAS`) e rode de novo.', '',
      'Todos são produtos **que se compram uma vez** (na Apple, *Non-Consumable*; na Play, *produto único*): ficam para sempre e voltam pelo botão',
      '**Restaurar compras**. O **produto** é o código que se digita no cadastro, igual nas duas lojas. **Nada aqui deixa o Kravenox mais forte.**', '',
+     '**O que foi da trilha paga de uma temporada volta avulso 90 dias depois dela** (e a skin da trilha grátis passa a sair nos baús, de graça).', '',
      '"Fica com você" é o preço menos os 15% da loja, **antes de imposto**. O preço em dólar é só uma sugestão.', '']
 for t, nome in TIPO:
     l = [p for p in L if p['tipo'] == t and not (t == 'passe' and p['id'].endswith('_t1'))]
@@ -22,7 +23,7 @@ for t, nome in TIPO:
     o.append('')
 o += ['## Calendário: o que a loja mostra sozinha, sem precisar de versão nova', '', '| Dia | Chega |', '|---|---|']; dias = {}
 for p in L:
-    if p['desde'] and not p['id'].endswith('_t1'): dias.setdefault(p['desde'], []).append(p['nome_pt'])
+    if p['desde'] and not p['id'].endswith('_t1'): dias.setdefault(p['desde'], []).append(p['nome_pt'] + (' (de volta)' if p['volta'] else ''))
 for d in sorted(dias): o.append('| %s | %s |' % (br(d), ', '.join(dias[d])))
 fim = max(p['ate'] for p in L if p.get('ate')); o += ['', 'A última temporada escrita termina em **%s**. Depois dela o Passe continua só com a trilha grátis, até entrar uma temporada nova.' % br(fim), '']
 open(R + '/lojas/produtos.md', 'w').write('\n'.join(o)); print(len(L), 'produtos; última temporada até', br(fim))

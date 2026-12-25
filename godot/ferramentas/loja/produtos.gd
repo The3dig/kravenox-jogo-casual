@@ -5,7 +5,7 @@ func _initialize() -> void:
 	await process_frame
 	var l := []; var pr: Dictionary = j.produtos()
 	for id in pr:
-		var it: Dictionary = j.item_loja(id); var d := {"id": j.produto_de(id), "preco": pr[id][1], "tipo": it.get("tipo", "passe"), "desde": it.get("desde", ""), "tem": []}
+		var it: Dictionary = j.item_loja(id); var d := {"id": j.produto_de(id), "preco": pr[id][1], "tipo": it.get("tipo", "passe"), "desde": it.get("desde", "" if it.is_empty() or str(it["preco"]).begins_with("R$") else j.dia_da_volta(id)), "volta": not it.is_empty() and not str(it["preco"]).begins_with("R$"), "tem": []}
 		for x in j.conteudo_de(id):
 			if x != id and not j.item_loja(x).is_empty(): d["tem"].append(j.item_loja(x)["nome"])
 		if id.begins_with("passe"):
