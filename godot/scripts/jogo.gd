@@ -11154,7 +11154,10 @@ func enfeites() -> Dictionary:
 
 func tex_de(caminho: String) -> Texture2D:
 	if not tex_enfeite.has(caminho):
-		var img := (load(caminho) as Texture2D).get_image()
+		var arte := load(caminho) as Texture2D if ResourceLoader.exists(caminho) else null
+		if arte == null:
+			return null   # arte faltando: quem chama desenha de outro jeito
+		var img := arte.get_image()
 		if img.is_compressed():
 			img.decompress()
 		img.generate_mipmaps()
@@ -11168,6 +11171,8 @@ func passo_da_skin(sk: String, base: Vector2, u: float, quadro: int, virar: bool
 	if q.size() < 4:
 		return
 	var t := tex_de("res://assets/skins/%s/anda.png" % sk)
+	if t == null:
+		return
 	var w := t.get_width() / 9.0
 	var r := Rect2(q[0], q[1], q[2], q[3])
 	r = Rect2(r.position * u / 100.0, r.size * u / 100.0)
@@ -11190,6 +11195,8 @@ func passo_da_familia(id: String, n: int, base: Vector2, u: float, quadro: int, 
 	if q.size() < 5:
 		return false
 	var t := tex_de("res://assets/irmaos/corre/%s.png" % tira[0])
+	if t == null:
+		return false
 	var w := t.get_width() / 9.0
 	girar(base, 0.0, Vector2(-1.0 if virar else 1.0, 1.0))
 	draw_texture_rect_region(t, Rect2(q[0] * u / 100.0, q[1] * u / 100.0, q[2] * u / 100.0, q[3] * u / 100.0), Rect2(w * clampi(quadro, 0, 8), 0, w, t.get_height()), mod)

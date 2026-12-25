@@ -1324,3 +1324,35 @@ era horrível, vou pedir pra aproveitar essa evolução no mmo".
 - **Passou a ser:** nas Crônicas, "Ver a história desde o começo" passa as conversas de todos os capítulos vencidos, em sequência, com o nome de cada
   um na abertura. Dá para pular para a próxima, sair e continuar depois. Quem já jogava é convidado uma vez, ao abrir o jogo.
 - **Por quê:** o Rone perguntou: "vou ter que recomeçar pra ver a história, certo?".
+
+## 2026-12-25: a família corre com as próprias pernas (versão 2026-12-25e)
+
+- **Era:** os cinco companheiros deslizavam um pouco acima do chão (24e). Antes disso davam pulinhos (24d).
+- **Passou a ser:** cada um corre de verdade, no mesmo passo do Kravenox: o pé prende no chão e as pernas andam pelo tanto que o corpo
+  andou, em qualquer velocidade. São oito quadros de corrida e um parado, para os cinco, nas dez formas e nos seis trajes.
+- **Por quê:** o Rone, jogando a 25d: "o Kravenox correndo inclusive está estupendo, a tela sim, menos o Thornox que fica deslizando".
+  Ele tinha preferido deslizar porque a figura era uma imagem só; com o corpo em 3D andando, deslizar é que ficou falso.
+- **Como:** `godot/ferramentas/esculpir/familia_corre.py` usa a escultura e o esqueleto de cada um (os mesmos do MMO) e o passo de
+  `skins3d.py`. As esculturas de vestido ganharam uma meia escura por dentro, senão o sapato aparecia solto na corrida.
+
+## 2026-12-25: Crônicas em quadros e cartazes dos mundos (versão 2026-12-25e)
+
+- **Era:** a tela das Crônicas mostrava a ilustração antiga do mundo (480 x 200, feita antes das pinturas novas), um texto curto dentro de uma
+  caixa grande e quase vazia e três botões empilhados. Os cartões da tela Mundos usavam as mesmas ilustrações.
+- **Passou a ser:** cada capítulo é um quadro do storyboard: a pintura do mundo, quem aparece no capítulo em 3D, o título e a frase do livro.
+  Embaixo, uma tira com o quadro de cada capítulo vencido (os dois próximos aparecem trancados). Dá para arrastar a imagem para mudar de
+  capítulo, tocar nela para ver a conversa e rolar a tira. Cada mundo aberto ganhou um cartaz com quem aparece nele; o trancado mostra só a
+  paisagem, para não contar quem vem.
+- **Por quê:** o Rone: "gostei muito das storyboards, muito mesmo, só aquela tela que mandei print que achei muito ainda estilo antigo".
+- As 19 ilustrações antigas estão em `godot/ferramentas/esculpir/antes/mundos/`. As novas saem do próprio jogo:
+  `godot/ferramentas/loja/quadros.gd` fotografa e `quadros.py` monta.
+
+## 2026-12-25: personagem de teste no máximo, só para o dono (versão 2026-12-25e)
+
+- **O pedido do Rone:** "pega o meu char e deixa ele no lvl máximo, que aí consigo entrar em tudo e procurar erros" e "depois a gente deleta ele".
+- **Como é:** nos Ajustes, só na conta do dono, há "Personagem de teste (tudo no máximo)". Abre os 76 capítulos (também no Pesadelo), as dez
+  formas, a família na décima forma, o acampamento, os ecos, o grimório, a loja e os modos.
+- **O progresso de verdade não corre risco:** ele vai para um arquivo à parte antes de ligar (se não der para guardar, o teste não liga), e
+  continua na conta. Com o teste ligado, nada é mandado para a conta, para os rankings nem para a Ordem. "Apagar o personagem de teste" traz o
+  progresso de volta como estava. "Apagar progresso", com o teste ligado, faz a mesma coisa.
+- Se ele não estiver na conta, um código pessoal em "Código de presente" também liga. No repositório fica só a impressão digital.

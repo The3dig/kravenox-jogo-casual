@@ -40,6 +40,7 @@ def matrizes(ossos, R):
     return {n: mundo(n) for n in ossos}
 
 
+def oficina_meia(): m = Material('meia'); return m.liga(m.no('BsdfPrincipled', {'Base Color': cor('#1b1822'), 'Roughness': .85}).outputs[0])
 def prende(o, v):
     if 'repouso' not in o.data.attributes: a = o.data.attributes.new('repouso', 'FLOAT_VECTOR', 'POINT'); a.data.foreach_set('vector', np.asarray(v, F).ravel())
 def solta_posicao():
@@ -74,6 +75,9 @@ if __name__ == '__main__':
                 if len(f):
                     for b, w in pes_('tecido', p[f]).items(): W.setdefault(b, np.zeros(len(p), F))[f] = w
             so = np.maximum(sum(W.values()), 1e-9); PECAS.append((o, p, {b: w / so for b, w in W.items()}, 1.0 if abs(k - 1) > 1e-4 or e == 1 else e, n))
+        if 'sapatos' in ps:      # as esculturas de vestido só têm o sapato: na corrida ele aparecia solto. Uma meia grossa e escura liga os dois por dentro
+            for s in ('e', 'd'):
+                a, b = np.array(ossos['perna_' + s][0], float), np.array(ossos['pe_' + s][0], float); sv = np.asarray(ps['sapatos'][0]); l = sv[sv[:, 0] < 0] if s == 'e' else sv[sv[:, 0] >= 0]; pe = np.array((l[:, 0].mean(), np.quantile(l[:, 1], .80), l[:, 2].min() + .20)); m = raiz([tuple(a), tuple((a + b) / 2), tuple(b), tuple((b + pe) / 2), tuple(pe)], [.20, .17, .145, .125, .115], 0, 5, 0, 0, 0, 10, 20); o = oficina.objeto('meia_' + s, (np.asarray(m[0], F) * e, m[1], {}), oficina_meia()); v = np.asarray(m[0], F); w = np.clip((b[2] + .12 - v[:, 2]) / .24, 0, 1); PECAS.append((o, v, {'perna_' + s: 1 - w, 'pe_' + s: w}, e, 'meia'))
         solta_posicao(); getattr(H, ESTUDIO[q])(-46, (0, .4, 3.4))
     def posa(fase):
         M = matrizes(ossos, giros(q, fase)); novos = [(o, S3.move(p, W, M), k, n) for o, p, W, k, n in PECAS]; chao = min(v[:, 2].min() for _, v, _, n in novos if n in j['chao'])

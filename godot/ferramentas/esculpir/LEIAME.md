@@ -121,6 +121,9 @@ python3 gente_acabamento.py /tmp/f lira && python3 ../ajustar_imports.py        
 - `desenhos.py`: o que vai gravado na pele (vitral, letras inventadas, constelações, a página do livro, escamas). Sai em `desenhos/`; `desenho()` projeta no corpo.
 - `trajes_familia.py`: a escultura aprovada de cada companheira com outras cores (`TROCAS` diz que matiz vira qual). Os do Thornox saem de
   `skins3d.py --skin=thornox-ossos`.
+- `familia_corre.py`: a corrida de quem luta ao lado do Kravenox (cinco pessoas, dez formas, seis trajes), com a escultura e o esqueleto do kit e o mesmo
+  passo de `skins3d.py`. `familia_corre_acabamento.py PASTA` junta as tiras em `assets/irmaos/corre/` e grava a medida e o passo em `dados/enfeites.json`, chave
+  `corre`. Conferir com `testes/cronicas.gd -- --parte=corrida`.
 - `mascotes.py` e `caminhos.py`: um mascote ou um piso por função. Os pisos entram em `assets/lajes/mundo-31.png` a `34.png` por `lajes_folha.py`.
 - `skins3d_acabamento.py PASTA`: recorta tudo, põe o contorno de luz nos passos e grava em `assets/skins`, `trajes`, `mascotes` e `dados/enfeites.json`.
 
@@ -129,6 +132,8 @@ export KIT=/caminho/kravenox-jogar/kit-kravenox/herois/fonte
 $PY skins3d.py --skin=ouro --frente=/tmp/k/ouro.png --uf=45 --af=8                                          # rascunho, uns 20 s
 $PY skins3d.py --skin=ouro --frente=/tmp/k/ouro.png --anda=/tmp/k/ouro-a                                     # final, uns 3 min
 $PY trajes_familia.py --quem=lyra --traje=ouro --forma=6 --saida=/tmp/k/trajes/lyra-ouro.png
+$PY familia_corre.py --quem=thornox --forma=0 --saida=/tmp/k/corre/thornox-0 --passo=0.034 --larg=10 --alt=9.2 --cz=3.6      # uns 2 min
+python3 familia_corre_acabamento.py /tmp/k/corre
 $PY mascotes.py --quem=corvo --saida=/tmp/k/mascotes/corvo.png --tam=420
 python3 skins3d_acabamento.py /tmp/k && python3 ../ajustar_imports.py       # e importar de novo no Godot
 ```

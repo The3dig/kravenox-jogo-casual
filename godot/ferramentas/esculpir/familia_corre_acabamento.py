@@ -5,8 +5,9 @@
 import json, os, sys
 import numpy as np
 from scipy import ndimage
-P, SO = sys.argv[1], sys.argv[2:]; AQ = os.path.dirname(os.path.abspath(__file__)); G = AQ + '/../../'; sys.argv = ['x', '/nada']
+PEDIDO = sys.argv[1:]; AQ = os.path.dirname(os.path.abspath(__file__)); sys.argv = ['x', '/nada']
 fonte = open(AQ + '/skins3d_acabamento.py').read(); exec(fonte[fonte.index('import json'):fonte.index("def quer(n)")].replace('__file__', repr(AQ + '/x')))      # le, realca, imagem, limpo
+P, SO = PEDIDO[0], PEDIDO[1:]; G = AQ + '/../../'
 COR = {'thornox': 'ffc446', 'lyra': '78d2ff', 'seraphyne': 'ba78ff', 'erya': '60eca6', 'mae': 'ffb298'}
 FOLEGO = 1.45      # o Kravenox anda 4 pontos por quadro onde o pé varre 2,76: a corrida tem um pouco de voo. A família usa a mesma conta
 arq = G + 'dados/enfeites.json'; d = json.load(open(arq)); d.setdefault('corre', {}); os.makedirs(G + 'assets/irmaos/corre', exist_ok=True); total = 0
