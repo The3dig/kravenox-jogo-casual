@@ -224,10 +224,13 @@ func _process(_d: float) -> bool:
 		"kravenox": j.ir_para("kravenox")
 		"mundos": j.ir_para("mundos")
 		"historia":
-			j.prog["feitos"] = {}
-			j.prog["paginas"] = {}
-			j.comecar_capitulo(1); j.cena = {}
-			j.pagina["t"] = 9.0
+			# a conversa do capítulo 20 na fala "monstros também podem salvar pessoas", com as figuras já no lugar
+			for m in j.MELHORIAS: j.prog["melhorias"][m["id"]] = 2   # forma baixa: os cristais das altas tapam o garoto
+			j.comecar_capitulo(20); j.pagina = {}; j.escolha = {}; j.abrir_cena(20, true); j.cena["rever"] = false
+			for k in 4:
+				j.cena["i"] = k; j.cena["t"] = 0.0
+				for _f in 60: j.andar_cena(1.0 / 30.0)
+			j.cena["t"] = 99.0
 		"duelo":
 			j.duelo = {"codigo": "K7QX", "fase": "jogando", "nomes": ["Rone", "Luna"], "voce": 0, "op": {"torre": 46, "onda": 5, "mortes": 71}, "msg": "", "conta": 0.0, "semente": 77}
 			modo("duelo", 120.0, 13)
