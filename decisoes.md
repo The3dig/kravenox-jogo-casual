@@ -1279,3 +1279,34 @@ era horrível, vou pedir pra aproveitar essa evolução no mmo".
 - **Só o desenho mudou:** velocidade, alcance e força são os mesmos.
 - **No kit:** o clipe `andando` dos modelos 3D tem o mesmo balanço. O MMO já resolveu do lado dele, calculando o passo por cima
   do esqueleto (`mmo/3d/andar.js`); por isso os `.glb` não foram refeitos. O aviso está nos guias do kit.
+
+## 2026-12-25: a loja refeita para vender de verdade, sem dar vantagem (versão 2026-12-25c)
+
+- **Pedido do Rone:** "revisar a parte das vendas, tudo o que vai ser cobrado... acertar a loja, valores, passes, ver se o passe condiz com as
+  novidades, colocar novidades de skin", e depois: "pensa em que mais podem comprar... a intenção é ganhar uma renda a mais com uma coisa que
+  tô a vida inteira imaginando... ficar esperto pra depois, com atualização, continuar vendendo, mas não quero que tenha ganho real".
+- **Era:** uma lista comprida com miniaturas escuras. As skins à venda eram o mesmo boneco com outra cor. O botão de comprar só abria um aviso.
+  O Passe não tinha nada da família, e a temporada 4 (15/2 a 16/3/2027), época provável do lançamento, estava vazia.
+- **Passou a ser:**
+  - **Skins esculpidas em 3D**, que andam em 3D na luta com passo de verdade (perna, joelho e braço; a cabeça firme). As quatro de R$ 4,90
+    (Gelo, Dourado, Vazio e Brasa) foram refeitas com material de verdade, e quem já tinha ganhou a versão nova. Quatro **lendárias** de R$ 9,90
+    são o Kravenox de outros tempos, do livro. As antigas estão em `esculpir/antes/skins/`.
+  - **Mascotes** (R$ 3,90), **caminhos** (R$ 3,90) e **trajes da família** (R$ 4,90). Os mascotes e os trajes do Thornox saíram do livro. Os trajes das
+    outras são só outras cores da escultura aprovada: não valem como fato do livro.
+  - **Passe Lendário**, R$ 24,90: o Passe e, na hora, a skin lendária da temporada e mais um enfeite. Foi ideia do Rone em novembro ("se a pessoa pagar a
+    mais, tipo 24,99, recebe bem mais"). O Passe comum continua R$ 14,90.
+  - **Temporada 4, A Corte dos Reis**, inteira. A 2 ganhou um mascote na trilha grátis, para todo mundo provar, e a 3, o Livro Vazio.
+  - **Preços revistos:** aura de R$ 3,90 para 2,90 e moldura de 2,90 para 1,90 (perto de uma skin, não valiam). Pacotes com desconto conferido por teste.
+  - **A Vigília de 24 horas saiu da venda e do Passe:** rendia mais fragmentos, e fragmento é força. Quem já tinha continua com ela.
+- **Continua vendendo sozinha:** itens com data aparecem no dia marcado, sem versão nova (`lojas/produtos.md` tem o calendário).
+- **Ninguém é enganado nem forçado:** sem contagem regressiva, sem oferta que some, sem sorteio pago. A ficha diz o que vem, mostra como fica na luta e
+  avisa quando o companheiro do traje ainda não chegou. As contas da loja não estão ligadas: nada é cobrado hoje.
+- **Conferido:** `testes/loja.gd` joga a mesma luta com cada item ligado, e o resultado é idêntico.
+- **Ideia guardada:** vender a leitura do livro dentro do jogo, quando o Rone terminar a revisão.
+
+## 2026-12-25: quem já está longe vê a história sem recomeçar (versão 2026-12-25c)
+
+- **Era:** a conversa aparece antes de cada capítulo novo. Quem já tinha vencido só via abrindo capítulo por capítulo nas Crônicas.
+- **Passou a ser:** nas Crônicas, "Ver a história desde o começo" passa as conversas de todos os capítulos vencidos, em sequência, com o nome de cada
+  um na abertura. Dá para pular para a próxima, sair e continuar depois. Quem já jogava é convidado uma vez, ao abrir o jogo.
+- **Por quê:** o Rone perguntou: "vou ter que recomeçar pra ver a história, certo?".

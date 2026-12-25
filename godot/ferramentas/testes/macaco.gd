@@ -82,6 +82,14 @@ func troca_de_progresso() -> void:
 	if rng.randf() < 0.3: d["eco"] = ["rubro", "verde", "nenhum"][rng.randi() % 3]; d["baus"] = {"1": true, "2": true}
 	if rng.randf() < 0.2: d[["compras", "melhorias", "partida", "missoes", "evento", "paginas", "novidades"][rng.randi() % 7]] = [null, 5, "x", [], {"a": []}][rng.randi() % 5]
 	if rng.randf() < 0.3: d["conta"] = "zzmacaco1"; d["token"] = "t"
+	# 25/12: a loja nova, com coisas compradas, em uso e às vezes estragadas; o dono em modo de teste
+	if rng.randf() < 0.5: d["admin"] = true; d["teste_compras"] = rng.randf() < 0.7
+	for k in ["mascote", "caminho", "aura", "moldura"]:
+		var li: Array = j.LOJA_ITENS.filter(func(it): return it["tipo"] == k)
+		if rng.randf() < 0.5: d[k] = li[rng.randi() % li.size()]["id"]
+	if rng.randf() < 0.5: d["skin"] = j.SKINS_3D[rng.randi() % j.SKINS_3D.size()]
+	if rng.randf() < 0.5: d["trajes"] = {"thornox": ["ossos", "ausencia", ""][rng.randi() % 3], "lyra": "ouro"}
+	if rng.randf() < 0.25: d[["mascote", "caminho", "trajes", "compras_teste", "serie_cap", "convite_historia", "teste_compras", "skin"][rng.randi() % 8]] = [null, 5, "x", [], {"a": 1}, false, -3, 999][rng.randi() % 8]
 	if rng.randf() < 0.3: d[["cena_ate", "cenas", "cena_dica"][rng.randi() % 3]] = [null, 5, "x", [], {"a": 1}, false, -3, 999][rng.randi() % 8]
 	# 24/12: os irmãos, em formas variadas e às vezes com dados estragados
 	if rng.randf() < 0.7:
@@ -126,6 +134,14 @@ func achar(n: Node, tipo: String) -> Array:
 
 func ponto_de_botao() -> Vector2:
 	var b: Dictionary = {}
+	if not j.ficha.is_empty() and rng.randf() < 0.85:   # a ficha de um item da loja: compra, usa, tira ou volta
+		return j.ret_ficha("agir" if rng.randf() < 0.6 else "voltar").get_center()
+	if j.popup.has("ra") and rng.randf() < 0.5:         # janela com dois botões: aceita
+		return (j.popup["ra"] as Rect2).get_center()
+	if j.tela in ["loja", "colecao"] and rng.randf() < 0.7:
+		if j.tela == "loja" and rng.randf() < 0.15: return j.ret_aba_loja(rng.randi() % j.ABAS_LOJA.size()).get_center()
+		return Vector2(rng.randf_range(10, 470), rng.randf_range(j.topo_da_loja(), j.ALT - 90))
+	if j.tela == "passe" and rng.randf() < 0.3: return j.ret_comprar_passe(rng.randf() < 0.5).get_center()
 	if not j.cena.is_empty() and rng.randf() < 0.8:     # a conversa do livro: passa as falas ou pula
 		return j.ret_pular_cena().get_center() if rng.randf() < 0.1 else Vector2(rng.randf_range(0, 480), rng.randf_range(120, j.ALT))
 	if j.pausado:
@@ -155,7 +171,8 @@ func _process(_d: float) -> bool:
 		montar_perfil()
 	feitas += 1
 	var chave := "%s/%s/%s" % [j.tela, j.estado if j.tela == "jogo" else "", j.esp.get("id", "") if j.tela == "especial" else ""]
-	if not j.cena.is_empty(): chave += "conversa"
+	if not j.cena.is_empty(): chave += "conversa em série" if j.em_serie() else "conversa"
+	if not j.ficha.is_empty(): chave += "ficha:" + str(j.item_loja(j.ficha["id"]).get("tipo", "?"))
 	visitas[chave] = int(visitas.get(chave, 0)) + 1
 	# caixas de texto abertas: preenche e aperta um botão
 	var les := achar(j, "LineEdit")

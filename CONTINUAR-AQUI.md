@@ -40,7 +40,7 @@ conversa nova sem perder nada. Leia inteiro antes de mexer.
 ## O jogo hoje
 
 Tudo em `godot/scripts/jogo.gd` (um nó só, desenho em `_draw()`).
-Versão atual em Ajustes: **2026-12-25b** (site e apps), com as conversas do livro antes de cada capítulo, com os mundos de cara nova, a família de cinco e cinco mapas (ver `decisoes.md`) (códigos de beta tester por pessoa: godot/ferramentas/codigo_beta.py) (português e inglês: dicionário em godot/dados/en.json, função tx()) (Loja do Apoiador: 7 toques na versão em Ajustes liberam tudo para testar) (constante `VERSAO`).
+Versão atual em Ajustes: **2026-12-25c** (site e apps), com as conversas do livro antes de cada capítulo, com os mundos de cara nova, a família de cinco e cinco mapas (ver `decisoes.md`) (códigos de beta tester por pessoa: godot/ferramentas/codigo_beta.py) (português e inglês: dicionário em godot/dados/en.json, função tx()) (Loja do Apoiador: 7 toques na versão em Ajustes liberam tudo para testar) (constante `VERSAO`).
 Branch de trabalho desde 9/11: `claude/new-session-7fm2ni` (saiu da
 `claude/kravenox-ultima-fogueira`).
 
@@ -111,6 +111,12 @@ Branch de trabalho desde 9/11: `claude/new-session-7fm2ni` (saiu da
 - **Os personagens são os mesmos nos três jogos, sem refazer desenho** (Rone, 25/12). Antes de desenhar alguém, ver se já existe
   em `kravenox-jogar/kit-kravenox` (`evolucoes`, `herois`, `criaturas`, `personagens`). Se não existir: o livro primeiro, as cores
   do RPG 2D depois, e o desenho novo vai para o kit.
+- **Loja (25c):** catálogo em `LOJA_ITENS` e `TEMPORADAS` (`jogo.gd`); o que aparece em cada aba sai de `blocos_loja()`, usado pelo desenho e pelo
+  toque; item em tela cheia: `ficha`. Compra: `comprar()` → `cobranca.gd` → `entregar()`. Hoje **nada é cobrado** (`COMPRAS_LIGADAS := false`): o app
+  esconde o que é pago e o site mostra "Em breve". Teste do dono: 7 toques na versão. Teste automático: `testes/loja.gd`. Lista para as lojas:
+  `python3 lojas/produtos.py` → `lojas/produtos.md`. **Regra: nada à venda dá vantagem; baú nunca é vendido.**
+- **Item novo na loja:** uma linha em `LOJA_ITENS` (com `"desde"` para aparecer num dia), a arte (`esculpir/LEIAME.md`) e o inglês em `dados/en.json`.
+- **História em sequência (25c):** `assistir_historia()`, nas Crônicas; guarda onde parou em `prog["serie_cap"]`.
 - **Conversas do livro (25a):** antes de cada capítulo, uma conversa com falas do livro. Falas em
   `godot/ferramentas/historia/cenas.txt` → `python3 cenas.py --livro=PASTA` confere com o livro e grava
   `dados/cenas.json` e `cenas-en.json`. No `jogo.gd`: `CENA_GENTE` (quem tem rosto), `talvez_abrir_cena()`, `andar_cena()`,

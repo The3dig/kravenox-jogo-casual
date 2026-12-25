@@ -20,7 +20,7 @@ var OX := 57.0
 var OY := 200.0
 var LOJA_Y := 600.0      # onde começa o painel da loja: ALT - 220
 const NIVEL_MAX := 5
-const VERSAO := "2026-12-25b"   # aparece em Ajustes: diz qual versão está no aparelho
+const VERSAO := "2026-12-25c"   # aparece em Ajustes: diz qual versão está no aparelho
 const FASES := 4             # ondas por capítulo; a 4ª tem chefe
 const DANO_MONSTROS := 1.12
 const ABISMO_VIDA := 2.05   # 14/11: o Abismo estava fácil (ficou fora do reforço dos capítulos)
@@ -8405,8 +8405,12 @@ func ontem() -> String:
 # Ao chegar à tela inicial: presente de quem voltou depois de muito tempo e
 # o aviso de cada novidade liberada (uma por vez).
 # Uma vez por versão grande, quem já jogava vê a lista do que mudou.
-const NOTAS_VERSAO := "2026-12-25a"
+const NOTAS_VERSAO := "2026-12-25c"
 const NOTAS := [   # [versão em que entrou, ícone, texto], da mais nova para a mais velha
+	["2026-12-25c", "loja", "Loja nova, com skins esculpidas em 3D que andam de verdade na luta, mascotes, caminhos e trajes para a família"],
+	["2026-12-25c", "colecao", "Gelo, Dourado, Vazio e Brasa foram refeitos em 3D. Quem já tinha ganhou a versão nova"],
+	["2026-12-25c", "livro", "Veja a história desde o começo sem recomeçar o jogo: toque no rosto do Kravenox e em Crônicas"],
+	["2026-12-25c", "passe", "O primeiro mascote é de graça: a Estrela da Origem, no nível 15 do Passe"],
 	["2026-12-25a", "cronicas", "A história do livro entrou no jogo: uma conversa curta antes de cada capítulo, com as falas do livro"],
 	["2026-12-25a", "irmaos", "Mais de trinta personagens do livro ganharam rosto, do Arauto à menina Azul"],
 	["2026-12-25a", "livro", "Dá para pular, rever nas Crônicas e desligar nos Ajustes"],
@@ -10583,38 +10587,38 @@ const LOJA_ITENS := [
 	{"id": "skin_ouro", "nome": "Kravenox Dourado", "preco": "R$ 4,90", "tipo": "skin", "skin": "ouro", "cor": Color8(255, 205, 90), "desc": "ouro maciço, martelado e polido, com rubis"},
 	{"id": "skin_sombrio", "nome": "Kravenox do Vazio", "preco": "R$ 4,90", "tipo": "skin", "skin": "sombrio", "cor": Color8(170, 110, 255), "desc": "pedra negra rachada de luz roxa, com ametistas brotando"},
 	{"id": "skin_brasa", "nome": "Kravenox de Brasa", "preco": "R$ 4,90", "tipo": "skin", "skin": "brasa", "cor": Color8(255, 140, 50), "desc": "carvão aceso, com fogo no fundo das rachaduras"},
-	{"id": "skin_pioneiro", "nome": "Kravenox Pioneiro", "preco": "Beta", "tipo": "skin", "skin": "pioneiro", "cor": Color8(90, 255, 160), "desc": "exclusiva de quem testou o jogo antes de todo mundo", "exclusivo": true},
+	{"id": "skin_pioneiro", "nome": "Kravenox Pioneiro", "preco": "Beta", "tipo": "skin", "skin": "pioneiro", "cor": Color8(90, 255, 160), "desc": "jade com a insígnia de ouro de quem testou o jogo antes de todo mundo", "exclusivo": true},
 	# 15/11: skins que só saem jogando (conquistas e evento da semana)
-	{"id": "skin_lenda", "nome": "Kravenox Lendário", "preco": "Conquista", "tipo": "skin", "skin": "lenda", "cor": Color8(255, 130, 210), "desc": "para quem venceu os 76 capítulos", "exclusivo": true, "como": "Vença os 76 capítulos."},
-	{"id": "skin_pesadelo", "nome": "Kravenox do Pesadelo", "preco": "Conquista", "tipo": "skin", "skin": "pesadelo", "cor": Color8(255, 40, 40), "desc": "para quem venceu os 76 capítulos no Pesadelo", "exclusivo": true, "como": "Vença os 76 capítulos no Pesadelo."},
-	{"id": "skin_abissal", "nome": "Kravenox Abissal", "preco": "Conquista", "tipo": "skin", "skin": "abissal", "cor": Color8(0, 255, 255), "desc": "para quem fez 5 milhões de dano numa partida do Abismo", "exclusivo": true, "como": "Faça 5 milhões de dano numa partida do Abismo."},
-	{"id": "skin_soberano", "nome": "Kravenox Soberano", "preco": "Conquista", "tipo": "skin", "skin": "soberano", "cor": Color8(255, 248, 210), "desc": "para quem ficou em 1º lugar num ranking da semana", "exclusivo": true, "como": "Fique em 1º lugar num ranking semanal (online)."},
-	{"id": "skin_musgo", "nome": "Kravenox de Musgo", "preco": "Evento", "tipo": "skin", "skin": "musgo", "cor": Color8(180, 230, 100), "desc": "do evento Semana do Thornox", "exclusivo": true, "como": "Cumpra o evento Semana do Thornox."},
-	{"id": "skin_prata", "nome": "Kravenox de Prata", "preco": "Evento", "tipo": "skin", "skin": "prata", "cor": Color8(240, 245, 255), "desc": "do evento Semana da Caçada", "exclusivo": true, "como": "Cumpra o evento Semana da Caçada."},
-	{"id": "skin_estelar", "nome": "Kravenox Estelar", "preco": "Evento", "tipo": "skin", "skin": "estelar", "cor": Color8(150, 170, 255), "desc": "do evento Semana do Abismo", "exclusivo": true, "como": "Cumpra o evento Semana do Abismo."},
-	{"id": "skin_forja", "nome": "Kravenox da Forja", "preco": "Evento", "tipo": "skin", "skin": "forja", "cor": Color8(255, 140, 40), "desc": "do evento Semana da Forja", "exclusivo": true, "como": "Cumpra o evento Semana da Forja."},
+	{"id": "skin_lenda", "nome": "Kravenox Lendário", "preco": "Conquista", "tipo": "skin", "skin": "lenda", "cor": Color8(255, 130, 210), "desc": "cristal de vinho com veios de ouro, para quem venceu os 76 capítulos", "exclusivo": true, "como": "Vença os 76 capítulos."},
+	{"id": "skin_pesadelo", "nome": "Kravenox do Pesadelo", "preco": "Conquista", "tipo": "skin", "skin": "pesadelo", "cor": Color8(255, 40, 40), "desc": "chifres, fumaça e fogo nas rachaduras, para quem venceu os 76 capítulos no Pesadelo", "exclusivo": true, "como": "Vença os 76 capítulos no Pesadelo."},
+	{"id": "skin_abissal", "nome": "Kravenox Abissal", "preco": "Conquista", "tipo": "skin", "skin": "abissal", "cor": Color8(0, 255, 255), "desc": "um bicho do fundo do mar, com luz própria, para quem fez 5 milhões de dano numa partida do Abismo", "exclusivo": true, "como": "Faça 5 milhões de dano numa partida do Abismo."},
+	{"id": "skin_soberano", "nome": "Kravenox Soberano", "preco": "Conquista", "tipo": "skin", "skin": "soberano", "cor": Color8(255, 248, 210), "desc": "armadura e coroa de ouro, para quem ficou em 1º lugar num ranking da semana", "exclusivo": true, "como": "Fique em 1º lugar num ranking semanal (online)."},
+	{"id": "skin_musgo", "nome": "Kravenox de Musgo", "preco": "Evento", "tipo": "skin", "skin": "musgo", "cor": Color8(180, 230, 100), "desc": "pedra antiga coberta de musgo, do evento Semana do Thornox", "exclusivo": true, "como": "Cumpra o evento Semana do Thornox."},
+	{"id": "skin_prata", "nome": "Kravenox de Prata", "preco": "Evento", "tipo": "skin", "skin": "prata", "cor": Color8(240, 245, 255), "desc": "prata lavrada com a marca das garras, do evento Semana da Caçada", "exclusivo": true, "como": "Cumpra o evento Semana da Caçada."},
+	{"id": "skin_estelar", "nome": "Kravenox Estelar", "preco": "Evento", "tipo": "skin", "skin": "estelar", "cor": Color8(150, 170, 255), "desc": "a noite com as constelações acesas, do evento Semana do Abismo", "exclusivo": true, "como": "Cumpra o evento Semana do Abismo."},
+	{"id": "skin_forja", "nome": "Kravenox da Forja", "preco": "Evento", "tipo": "skin", "skin": "forja", "cor": Color8(255, 140, 40), "desc": "ferro saindo da forja, com as juntas em brasa, do evento Semana da Forja", "exclusivo": true, "como": "Cumpra o evento Semana da Forja."},
 	# 17/11: Passe do Cisma, temporada 1 (ganhos no passe, não se compram avulsos)
-	{"id": "skin_cisma", "nome": "Kravenox do Cisma", "preco": "Passe", "tipo": "skin", "skin": "cisma", "cor": Color8(230, 110, 190), "desc": "trilha grátis do Passe do Cisma, temporada 1", "exclusivo": true, "como": "Passe do Cisma (temporada 1), nível 20 da trilha grátis."},
-	{"id": "skin_rubro", "nome": "Kravenox Rubro", "preco": "Passe", "tipo": "skin", "skin": "rubro", "cor": Color8(240, 50, 70), "desc": "trilha paga do Passe do Cisma, temporada 1", "exclusivo": true, "como": "Passe do Cisma (temporada 1), nível 5 da trilha paga."},
-	{"id": "skin_obsidiana", "nome": "Kravenox de Obsidiana", "preco": "Passe", "tipo": "skin", "skin": "obsidiana", "cor": Color8(190, 120, 255), "desc": "trilha paga do Passe do Cisma, temporada 1", "exclusivo": true, "como": "Passe do Cisma (temporada 1), nível 12 da trilha paga."},
-	{"id": "skin_aurora", "nome": "Kravenox Aurora", "preco": "Passe", "tipo": "skin", "skin": "aurora", "cor": Color8(120, 240, 210), "desc": "trilha paga do Passe do Cisma, temporada 1", "exclusivo": true, "como": "Passe do Cisma (temporada 1), nível 20 da trilha paga."},
+	{"id": "skin_cisma", "nome": "Kravenox do Cisma", "preco": "Passe", "tipo": "skin", "skin": "cisma", "cor": Color8(230, 110, 190), "desc": "partido ao meio: metade sombra, metade luz", "exclusivo": true, "como": "Passe do Cisma (temporada 1), nível 20 da trilha grátis."},
+	{"id": "skin_rubro", "nome": "Kravenox Rubro", "preco": "Passe", "tipo": "skin", "skin": "rubro", "cor": Color8(240, 50, 70), "desc": "laca vermelha com escamas em fio de ouro", "exclusivo": true, "como": "Passe do Cisma (temporada 1), nível 5 da trilha paga."},
+	{"id": "skin_obsidiana", "nome": "Kravenox de Obsidiana", "preco": "Passe", "tipo": "skin", "skin": "obsidiana", "cor": Color8(190, 120, 255), "desc": "vidro de vulcão lascado, com o fio roxo e azul", "exclusivo": true, "como": "Passe do Cisma (temporada 1), nível 12 da trilha paga."},
+	{"id": "skin_aurora", "nome": "Kravenox Aurora", "preco": "Passe", "tipo": "skin", "skin": "aurora", "cor": Color8(120, 240, 210), "desc": "a noite gelada com a aurora correndo pelo corpo", "exclusivo": true, "como": "Passe do Cisma (temporada 1), nível 20 da trilha paga."},
 	{"id": "aura_cisma", "nome": "Aura do Cisma", "preco": "Passe", "tipo": "aura", "cor": Color8(230, 80, 200), "desc": "a luz em volta do Kravenox fica magenta do Cisma", "exclusivo": true, "como": "Passe do Cisma (temporada 1), nível 3 da trilha paga."},
 	{"id": "aura_aurora", "nome": "Aura da Aurora", "preco": "Passe", "tipo": "aura", "cor": Color8(120, 240, 210), "desc": "a luz em volta do Kravenox fica verde-aurora", "exclusivo": true, "como": "Passe do Cisma (temporada 1), nível 15 da trilha paga."},
 	{"id": "moldura_cisma", "nome": "Moldura do Cisma", "preco": "Passe", "tipo": "moldura", "cor": Color8(230, 80, 200), "desc": "os quadros com poder ganham borda magenta", "exclusivo": true, "como": "Passe do Cisma (temporada 1), nível 8 da trilha paga."},
 	# 22/12: Passe do Cisma, temporada 2
-	{"id": "skin_eclipse", "nome": "Kravenox do Eclipse", "preco": "Passe", "tipo": "skin", "skin": "eclipse", "cor": Color8(255, 200, 90), "desc": "trilha grátis do Passe do Cisma, temporada 2", "exclusivo": true, "como": "Passe do Cisma (temporada 2), nível 20 da trilha grátis."},
-	{"id": "skin_magma", "nome": "Kravenox de Magma", "preco": "Passe", "tipo": "skin", "skin": "magma", "cor": Color8(255, 110, 40), "desc": "rocha escura com lava correndo por dentro", "exclusivo": true, "como": "Passe do Cisma (temporada 2), nível 5 da trilha paga."},
-	{"id": "skin_essencia", "nome": "Kravenox de Essência", "preco": "Passe", "tipo": "skin", "skin": "essencia", "cor": Color8(190, 110, 255), "desc": "o corpo inteiro de cristal de Essência", "exclusivo": true, "como": "Passe do Cisma (temporada 2), nível 12 da trilha paga."},
+	{"id": "skin_eclipse", "nome": "Kravenox do Eclipse", "preco": "Passe", "tipo": "skin", "skin": "eclipse", "cor": Color8(255, 200, 90), "desc": "todo escuro, com a luz do sol vazando pela borda", "exclusivo": true, "como": "Passe do Cisma (temporada 2), nível 20 da trilha grátis."},
+	{"id": "skin_magma", "nome": "Kravenox de Magma", "preco": "Passe", "tipo": "skin", "skin": "magma", "cor": Color8(255, 110, 40), "desc": "rocha escura boiando em lava", "exclusivo": true, "como": "Passe do Cisma (temporada 2), nível 5 da trilha paga."},
+	{"id": "skin_essencia", "nome": "Kravenox de Essência", "preco": "Passe", "tipo": "skin", "skin": "essencia", "cor": Color8(190, 110, 255), "desc": "o corpo inteiro lapidado num cristal de Essência", "exclusivo": true, "como": "Passe do Cisma (temporada 2), nível 12 da trilha paga."},
 	{"id": "skin_galaxia", "nome": "Kravenox Galáxia", "preco": "Passe", "tipo": "skin", "skin": "galaxia", "cor": Color8(110, 150, 255), "desc": "um céu cheio de estrelas dentro dele", "exclusivo": true, "como": "Passe do Cisma (temporada 2), nível 20 da trilha paga."},
 	{"id": "aura_magma", "nome": "Aura de Magma", "preco": "Passe", "tipo": "aura", "cor": Color8(255, 110, 40), "desc": "a luz em volta do Kravenox fica cor de lava", "exclusivo": true, "como": "Passe do Cisma (temporada 2), nível 3 da trilha paga."},
 	{"id": "aura_estrelas", "nome": "Aura das Estrelas", "preco": "Passe", "tipo": "aura", "cor": Color8(120, 160, 255), "desc": "a luz em volta do Kravenox fica azul de estrela", "exclusivo": true, "como": "Passe do Cisma (temporada 2), nível 15 da trilha paga."},
 	{"id": "moldura_estrelas", "nome": "Moldura das Estrelas", "preco": "Passe", "tipo": "moldura", "cor": Color8(120, 160, 255), "desc": "os quadros com poder ganham borda azul de estrela", "exclusivo": true, "como": "Passe do Cisma (temporada 2), nível 8 da trilha paga."},
 	# 23/12: Passe do Cisma, temporada 3, A Biblioteca do Fim. Com "temp", o item só
 	# aparece na coleção e na loja quando a temporada dele começa (16/1/2027).
-	{"id": "skin_pergaminho", "nome": "Kravenox de Pergaminho", "preco": "Passe", "tipo": "skin", "skin": "pergaminho", "cor": Color8(236, 200, 140), "desc": "papel velho, com a história escrita no corpo", "exclusivo": true, "temp": 3, "como": "Passe do Cisma (temporada 3), nível 20 da trilha grátis."},
+	{"id": "skin_pergaminho", "nome": "Kravenox de Pergaminho", "preco": "Passe", "tipo": "skin", "skin": "pergaminho", "cor": Color8(236, 200, 140), "desc": "papel velho, com a primeira página do livro escrita no corpo", "exclusivo": true, "temp": 3, "como": "Passe do Cisma (temporada 3), nível 20 da trilha grátis."},
 	{"id": "skin_tinta", "nome": "Kravenox de Tinta", "preco": "Passe", "tipo": "skin", "skin": "tinta", "cor": Color8(90, 110, 255), "desc": "tinta fresca escorrendo pelo corpo", "exclusivo": true, "temp": 3, "como": "Passe do Cisma (temporada 3), nível 5 da trilha paga."},
 	{"id": "skin_runas", "nome": "Kravenox de Runas", "preco": "Passe", "tipo": "skin", "skin": "runas", "cor": Color8(90, 255, 225), "desc": "pedra escura gravada com letras antigas acesas", "exclusivo": true, "temp": 3, "como": "Passe do Cisma (temporada 3), nível 12 da trilha paga."},
-	{"id": "skin_vitral", "nome": "Kravenox de Vitral", "preco": "Passe", "tipo": "skin", "skin": "vitral", "cor": Color8(255, 190, 90), "desc": "pedaços de vidro colorido presos por chumbo", "exclusivo": true, "temp": 3, "como": "Passe do Cisma (temporada 3), nível 20 da trilha paga."},
+	{"id": "skin_vitral", "nome": "Kravenox de Vitral", "preco": "Passe", "tipo": "skin", "skin": "vitral", "cor": Color8(255, 190, 90), "desc": "vidro colorido preso por chumbo, com uma rosácea no peito", "exclusivo": true, "temp": 3, "como": "Passe do Cisma (temporada 3), nível 20 da trilha paga."},
 	{"id": "aura_tinta", "nome": "Aura de Tinta", "preco": "Passe", "tipo": "aura", "cor": Color8(80, 90, 255), "desc": "a luz em volta do Kravenox fica azul de tinta", "exclusivo": true, "temp": 3, "como": "Passe do Cisma (temporada 3), nível 3 da trilha paga."},
 	{"id": "aura_runas", "nome": "Aura das Runas", "preco": "Passe", "tipo": "aura", "cor": Color8(70, 255, 215), "desc": "a luz em volta do Kravenox fica verde das runas", "exclusivo": true, "temp": 3, "como": "Passe do Cisma (temporada 3), nível 15 da trilha paga."},
 	{"id": "moldura_vitral", "nome": "Moldura de Vitral", "preco": "Passe", "tipo": "moldura", "cor": Color8(255, 190, 90), "desc": "os quadros com poder ganham borda de vitral", "exclusivo": true, "temp": 3, "como": "Passe do Cisma (temporada 3), nível 8 da trilha paga."},
@@ -10657,8 +10661,9 @@ const LOJA_ITENS := [
 	{"id": "moldura_corte", "nome": "Moldura da Corte", "preco": "Passe", "tipo": "moldura", "cor": Color8(150, 210, 255), "desc": "os quadros com poder ganham borda de prata fria", "exclusivo": true, "temp": 4, "como": "Passe do Cisma (temporada 4), nível 8 da trilha paga."},
 ]
 # as esculpidas em 3D: na luta andam em 3D também (ferramentas/esculpir/skins3d.py)
-const SKINS_3D := ["gelo", "ouro", "sombrio", "brasa", "marmore", "espinhos", "futuro", "ossos", "silencio", "rubra", "reiouro", "reibranco", "reiasas"]
-const SKINS_COM_COROA := ["espinhos", "ossos", "rubra", "reiouro", "reibranco", "reiasas"]
+const SKINS_3D := ["gelo", "ouro", "sombrio", "brasa", "marmore", "espinhos", "futuro", "ossos", "silencio", "rubra", "reiouro", "reibranco", "reiasas",
+	"magma", "essencia", "obsidiana", "prata", "pioneiro", "rubro", "runas", "vitral", "aurora", "abissal", "musgo", "cisma", "forja", "soberano", "lenda", "natal", "eclipse", "pesadelo", "galaxia", "tinta", "estelar", "pergaminho"]
+const SKINS_COM_COROA := ["espinhos", "ossos", "rubra", "reiouro", "reibranco", "reiasas", "soberano", "pesadelo"]   # coroa ou chifre: sem gorro
 const CAMINHOS := {"caminho_ouro": [31, Color8(255, 214, 120)], "caminho_essencia": [32, Color8(196, 130, 255)], "caminho_ossos": [33, Color8(240, 226, 200)], "caminho_estrelas": [34, Color8(160, 196, 255)]}
 var toques_versao := 0
 
@@ -11328,7 +11333,7 @@ func desenhar_destaque(r: Rect2, ids: Array) -> void:
 		draw_rect(Rect2(r.position + Vector2(r.size.x * 0.46, 0), Vector2(r.size.x * 0.54, r.size.y)), Color(esc, 0.75 * (1 - a)))
 	var x := r.position.x + 20
 	escrever_esq(tx("LENDÁRIA") + (" · " + tx("NOVA") if novo_na_loja(it) else ""), Vector2(x, r.position.y + 34), 12, Color(cor.lightened(0.35), a), fonte_titulo)
-	var ln := linhas_do_texto(tx(it["nome"]), 226, 26)
+	var ln := linhas_do_texto(tx(it["nome"]), 176, 26)
 	for k in ln.size():
 		draw_string_outline(fonte_titulo, Vector2(x, r.position.y + 68 + k * 30), ln[k], HORIZONTAL_ALIGNMENT_LEFT, -1, 26, 6, Color(0, 0, 0, 0.8 * a))
 		draw_string(fonte_titulo, Vector2(x, r.position.y + 68 + k * 30), ln[k], HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color(1.0, 0.94, 0.80, a))
@@ -13978,7 +13983,7 @@ func texto_premio(pr: Dictionary) -> String:
 			return "+%d · %s" % [int(pr["frag"]), tx(it["nome"])]
 		if it["tipo"] != "skin":
 			return tx(it["nome"])
-		var curto := tx(it["nome"]).replace("Kravenox ", "").replace(" Kravenox", "")
+		var curto := nome_curto(it)
 		return curto + " skin" if idioma == "en" else "Skin " + curto
 	if pr.has("titulo"):
 		return tx(str(pr["titulo"])).get_slice(" (", 0)
@@ -14733,7 +14738,8 @@ func preparar_irmaos() -> void:
 	if int(prog["liberado"]) > int(IRMAOS[0]["cap"]):
 		irmaos_que_chegaram(0)
 		for a in prog.get("irmaos_aviso", []):
-			a.append(true)
+			if a is Array:
+				a.append(true)
 		var vistas: Dictionary = prog.get("novidades", {})
 		vistas["irmaos"] = true
 		prog["novidades"] = vistas

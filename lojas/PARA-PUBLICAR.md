@@ -15,6 +15,8 @@ As lojas mudam as regras: conferir de novo na hora de enviar.
 | Vídeo de divulgação de 32 segundos, em português e inglês | entregue ao Rone na conversa; para refazer, `godot/ferramentas/loja/` (`video.sh`, `legendas.js`, `monta-video.sh`) |
 | Página para excluir a conta (o Google exige uma na internet) | https://the3dig.github.io/kravenox-jogar/excluir-conta.html |
 | Excluir conta dentro do jogo (as duas exigem) | Online → Excluir conta |
+| **A loja do jogo**, com todos os itens, preços e textos | `lojas/produtos.md` (gerado do próprio jogo). Falta só ligar a cobrança, que depende das contas |
+| Botão **Restaurar compras** (a Apple exige) | Loja → Mais, quando a cobrança estiver ligada |
 
 ## O que só o Rone pode fazer
 
@@ -74,7 +76,11 @@ empresa (CNPJ) antes de ligar as compras. Vale decidir isso antes do passo 2.
 - **Nunca vender baú, nem moeda que abra baú.** A Lei 15.211/2025 (ECA
   Digital), em vigor desde 17/03/2026, proíbe caixa de recompensa paga em jogo
   que crianças e adolescentes possam acessar. As nossas são grátis, então pode.
-- **Nada à venda deixa mais forte** (decisão do Rone: nada de Pay to Win).
+- **Nada à venda deixa mais forte** (decisão do Rone: nada de Pay to Win). O teste `testes/loja.gd` joga a mesma luta com cada item ligado
+  e confere que o resultado é idêntico. A "Vigília de 24 horas" saiu da venda por isso: rendia mais fragmentos.
+- **O preço que vale é o da loja do celular**, na moeda da pessoa: o jogo mostra o que ela informar, e a nossa tabela é só a sugestão.
+- **Não mostrar preço do que não funciona:** no app, sem a cobrança ligada, o que é pago nem aparece. A Apple pede que tudo que se vende
+  esteja completo e funcionando na revisão (regra 2.1 b).
 - Compra dentro do app só pelo sistema da loja, que fica com uma parte. No
   Google, 15% do primeiro US$ 1 milhão por ano (conferir a tabela na hora).
 - **APK de teste mandado por fora da loja:** desde 30/09/2026 o Google exige
@@ -92,8 +98,7 @@ empresa (CNPJ) antes de ligar as compras. Vale decidir isso antes do passo 2.
    enviar à Play. Testado em 23/12/2026 com uma chave descartável: o arquivo é
    válido, funciona do Android 7 ao 16, atende a exigência de memória de 16 KB
    e o download na loja fica em cerca de 68 MB.
-4. Para as compras: criar os produtos na Play, instalar o plugin de cobrança e
-   mudar `COMPRAS_LIGADAS` para `true` em `godot/scripts/jogo.gd`.
+4. Para as compras, veja "Ligar a cobrança", abaixo.
 
 ## Quando a conta da Apple existir (parte técnica)
 
@@ -105,6 +110,35 @@ empresa (CNPJ) antes de ligar as compras. Vale decidir isso antes do passo 2.
    marcada. **Também não foi testado ainda.**
 4. O app é só para iPhone (funciona no iPad em modo iPhone), então não precisa
    de imagens de iPad.
+
+## Ligar a cobrança (as duas lojas)
+
+O jogo já está pronto: catálogo, preços, ficha de cada item, entrega, restauração, pagamento pendente e sem internet. Tudo isso é
+testado com um balcão de mentira em `godot/ferramentas/testes/loja.gd`. Falta a peça que conversa com cada loja, que só dá para testar com
+as contas abertas:
+
+1. **Cadastrar os produtos** de `lojas/produtos.md`, com os mesmos códigos (`kx_...`) nas duas lojas. Na Play, *produto único*; na Apple,
+   *Non-Consumable*. Os do Passe são um por temporada: dá para cadastrar os próximos com antecedência.
+2. **Instalar o plugin de cobrança.** O Google exige a Play Billing Library 8 ou mais nova desde 31/08/2026. Candidatos vistos em 25/12/2026,
+   a conferir na hora: `godot-iap` (as duas lojas com o mesmo código, StoreKit 2 e Billing 8) ou o plugin oficial do Godot para a Play.
+3. **Escrever o "balcão":** um objeto com `abrir(produtos)`, `comprar(produto)`, `restaurar()` e os quatro sinais explicados em
+   `godot/scripts/cobranca.gd`. No começo do jogo, chamar `abrir_cobranca(balcao)`.
+4. Mudar `COMPRAS_LIGADAS` para `true` em `godot/scripts/jogo.gd`.
+5. **Testar com as contas de teste** das lojas: comprar, cancelar, ficar sem internet no meio, pagamento pendente (o Pix pode demorar),
+   apagar o app e restaurar.
+6. Na ficha do app, mudar "Compras no app" para sim, e na Apple pedir o *Small Business Program* (é o que baixa a parte dela para 15%).
+
+**Ver a loja como o comprador vai ver, hoje:** entre com a conta do dono, vá em Ajustes e toque 7 vezes no número da versão. Os preços
+aparecem e as compras são de mentira; o que for "comprado" fica separado e some ao desligar.
+
+### Para continuar vendendo depois do lançamento
+
+A loja tem calendário: item com `"desde": "AAAA-MM-DD"` aparece sozinho no dia, vira o destaque da vitrine e fica 30 dias com a etiqueta
+NOVO. O que já está programado está no fim de `lojas/produtos.md`. O ritmo sugerido é por temporada (30 dias): um Passe, uma skin
+lendária, um traje e um caminho ou mascote novos. **A temporada 5, que começa em 17/03/2027, ainda não foi feita:** pedir em fevereiro.
+
+**O livro dentro do jogo.** Quando o Rone terminar a revisão, dá para vender a leitura completa ali mesmo (os primeiros capítulos de graça),
+e o jogo passa a divulgar o livro. O jogo já tem uma tela de leitura.
 
 ## Refazer as imagens
 
@@ -124,7 +158,10 @@ node godot/ferramentas/loja/prints.js FOTOS lojas/imagens
 - Google, exclusão de conta: https://support.google.com/googleplay/android-developer/answer/13327111
 - Google, imagens da loja: https://support.google.com/googleplay/android-developer/answer/9866151
 - Google, taxas: https://support.google.com/googleplay/android-developer/answer/112622
+- Google, versão mínima da biblioteca de cobrança: https://developer.android.com/google/play/billing/deprecation-faq
 - Google, desenvolvedor verificado: https://android-developers.googleblog.com/2026/06/android-developer-verification.html
+- Apple, regras de revisão (2.1, 3.1.1): https://developer.apple.com/app-store/review/guidelines/
+- Apple, preço de compra no app (uns 800 valores prontos; a lista em reais só aparece com a conta aberta): https://developer.apple.com/help/app-store-connect/manage-in-app-purchases/set-a-price-for-an-in-app-purchase
 - Apple, SDK do iOS 26 desde 28/04/2026: https://developer.apple.com/news/upcoming-requirements/
 - Apple, tamanhos das imagens: https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications
 - Apple, TestFlight: https://developer.apple.com/testflight/

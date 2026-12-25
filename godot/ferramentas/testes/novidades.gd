@@ -14,7 +14,7 @@ func toque(p: Vector2) -> void:
 		var e := InputEventMouseButton.new(); e.button_index = MOUSE_BUTTON_LEFT; e.position = j.get_global_transform_with_canvas() * p; e.pressed = ap
 		j._unhandled_input(e)
 func zera() -> void:
-	j.prog = {"liberado": 1, "feitos": {}, "fragmentos": 0, "melhorias": {}, "vistos": {}, "bonus": {}, "notas_vistas": j.NOTAS_VERSAO, "festa_vista": j.festa_ano(), "cine": j.CINE}
+	j.prog = {"liberado": 1, "feitos": {}, "fragmentos": 0, "melhorias": {}, "vistos": {}, "bonus": {}, "notas_vistas": j.NOTAS_VERSAO, "convite_historia": true, "festa_vista": j.festa_ano(), "cine": j.CINE}
 	j.popup = {}; j.pagina = {}; j.cena = {}; j.modo = "normal"; j.cap_sel = 0; j.cache_menu = {}; j.lento = {}; j.rol = {}; j.skin_ganha_t = 0.0; j.conta_pedida = true; j.ultrapassagem_vista = true; j.pausado = false; j.estado = "loja"
 func feitos(n: int) -> void:
 	for c in range(1, n + 1): j.prog["feitos"][str(c)] = true

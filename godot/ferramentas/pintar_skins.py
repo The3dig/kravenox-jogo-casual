@@ -8,6 +8,8 @@ Uso: python3 ferramentas/pintar_skins.py   (de dentro de godot/)
 from PIL import Image
 import colorsys, os
 
+# 25/12/2026: gelo, ouro, sombrio e brasa agora são esculpidas (esculpir/skins3d.py); ficam aqui só como registro
+ESCULPIDAS = ('gelo', 'ouro', 'sombrio', 'brasa')
 SKINS = {
     # nome: (cor do escuro, cor do claro, cor de destaque)
     "gelo": ((18, 40, 70), (190, 235, 255), (120, 240, 255)),
@@ -40,6 +42,8 @@ def mistura(a, b, t):
 
 
 for skin, (escuro, claro, destaque) in SKINS.items():
+    if skin in ESCULPIDAS:
+        continue
     pasta = "assets/skins/%s" % skin
     os.makedirs(pasta, exist_ok=True)
     for origem, nome in FONTES:

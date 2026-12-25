@@ -8,7 +8,8 @@ import numpy as np
 from PIL import Image, ImageFilter
 from scipy import ndimage
 P, SO = sys.argv[1], sys.argv[2:]; G = os.path.dirname(os.path.abspath(__file__)) + '/../../'; arq = G + 'dados/enfeites.json'; d = json.load(open(arq)) if os.path.exists(arq) else {}; [d.setdefault(k, {}) for k in ('skins', 'trajes')]
-LUZ = {'gelo': '9cecff', 'ouro': 'ffcf5a', 'sombrio': 'b468ff', 'brasa': 'ff6a24', 'marmore': 'ffd27a', 'espinhos': 'ff3426', 'futuro': 'ff5a48', 'ossos': 'c8c4e0', 'silencio': 'a8a8c8', 'reiouro': 'ffb43c', 'reibranco': '8ccfff', 'reiasas': '8c78ff', 'rubra': 'ff4a3a'}
+LUZ = {'gelo': '9cecff', 'ouro': 'ffcf5a', 'sombrio': 'b468ff', 'brasa': 'ff6a24', 'marmore': 'ffd27a', 'espinhos': 'ff3426', 'futuro': 'ff5a48', 'ossos': 'c8c4e0', 'silencio': 'a8a8c8', 'reiouro': 'ffb43c', 'reibranco': '8ccfff', 'reiasas': '8c78ff', 'rubra': 'ff4a3a',
+       'magma': 'ff6e28', 'essencia': 'be6eff', 'obsidiana': 'be78ff', 'prata': 'f0f5ff', 'pioneiro': '5affa0', 'rubro': 'f03246', 'runas': '5affe1', 'vitral': 'ffbe5a', 'aurora': '78f0d2', 'abissal': '00ffff', 'musgo': 'b4e664', 'cisma': 'e66ebe', 'forja': 'ff8c28', 'soberano': 'fff8d2', 'lenda': 'ff82d2', 'natal': 'ff5a5a', 'eclipse': 'ffc85a', 'pesadelo': 'ff2828', 'galaxia': '6e96ff', 'tinta': '5a6eff', 'estelar': '96aaff', 'pergaminho': 'ecc88c'}
 def le(f): a = np.asarray(Image.open(f)).astype(np.float32); return a / (65535 if a.max() > 255 else 255)
 def realca(a, c=1.06, s=1.08): x = np.clip((a[..., :3] - .5) * c + .5, 0, 1); g = (x @ np.array((.3, .59, .11), np.float32))[..., None]; return np.dstack([np.clip(g + (x - g) * s, 0, 1), a[..., 3]])
 def imagem(a): return Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8), 'RGBA')

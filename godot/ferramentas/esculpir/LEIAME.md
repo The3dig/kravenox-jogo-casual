@@ -113,3 +113,25 @@ python3 gente_acabamento.py /tmp/f lira && python3 ../ajustar_imports.py        
 - Para pôr mais alguém: uma função em `gente.py`, uma linha em `CENA_GENTE` (`scripts/jogo.gd`) e as falas em
   `../historia/cenas.txt`. O teste `testes/conversas.gd` acusa quem estiver sem rosto, sem medida ou sem nome em inglês.
 - Quem segura alguma coisa na mão direita aparece espelhado no jogo, para o objeto não sair da tela.
+
+## As coisas da loja (25/12/2026)
+
+- `skins3d.py`: as skins esculpidas do Kravenox. Uma função por skin (`gelo`, `ouro`, `reiouro`...), registrada em `SKINS`. Tira a foto de frente, na medida
+  exata de `assets/arte/kravenox.png` (100 pontos por unidade), e os nove quadros do andar (`posa()` calcula o passo por cima do esqueleto do kit).
+- `trajes_familia.py`: a escultura aprovada de cada companheira com outras cores (`TROCAS` diz que matiz vira qual). Os do Thornox saem de
+  `skins3d.py --skin=thornox-ossos`.
+- `mascotes.py` e `caminhos.py`: um mascote ou um piso por função. Os pisos entram em `assets/lajes/mundo-31.png` a `34.png` por `lajes_folha.py`.
+- `skins3d_acabamento.py PASTA`: recorta tudo, põe o contorno de luz nos passos e grava em `assets/skins`, `trajes`, `mascotes` e `dados/enfeites.json`.
+
+```
+export KIT=/caminho/kravenox-jogar/kit-kravenox/herois/fonte
+$PY skins3d.py --skin=ouro --frente=/tmp/k/ouro.png --uf=45 --af=8                                          # rascunho, uns 20 s
+$PY skins3d.py --skin=ouro --frente=/tmp/k/ouro.png --anda=/tmp/k/ouro-a                                     # final, uns 3 min
+$PY trajes_familia.py --quem=lyra --traje=ouro --forma=6 --saida=/tmp/k/trajes/lyra-ouro.png
+$PY mascotes.py --quem=corvo --saida=/tmp/k/mascotes/corvo.png --tam=420
+python3 skins3d_acabamento.py /tmp/k && python3 ../ajustar_imports.py       # e importar de novo no Godot
+```
+
+- Skin nova: a função aqui, o nome em `SKINS_3D` (e em `SKINS_COM_COROA`, se tiver coroa) e a linha em `LOJA_ITENS`, no `jogo.gd`. O teste `testes/loja.gd` acusa o
+  que faltar.
+- `pintar_skins.py` ainda faz as skins de pontos, menos `gelo`, `ouro`, `sombrio` e `brasa`, que agora são esculpidas.
