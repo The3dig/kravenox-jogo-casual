@@ -45,7 +45,7 @@ func base() -> void:
 	j.prog["modo_nv"] = {"horda": 6, "cacada": 4, "colosso": 3, "refugio": 5}
 func luta(cap: int, seg: float, semente: int, nivel: int) -> void:
 	seed(semente)
-	j.comecar_capitulo(cap)
+	j.comecar_capitulo(cap); j.cena = {}
 	j.pagina = {}
 	var ids := ["garras", "espinhos", "raio", "cristal", "esmagamento", "rasgo", "fonte", "escudo"]
 	for k in j.ANEL.size():

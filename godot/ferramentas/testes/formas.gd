@@ -25,7 +25,7 @@ func _initialize() -> void:
 			"janela": j.ir_para("formas"); j.t_tela = 5.0; j.clique_menu(j.ret_forma(int(arg("ver", "9"))).get_center())
 			"nova": j.ir_para("inicio"); j.popup = {"titulo": "NOVA FORMA!", "texto": "O corpo, a aura e a Fúria do Kravenox mudaram.", "forma": j.forma_atual()}
 			"luta":
-				j.comecar_capitulo(30); j.pagina = {}; var ids := ["garras", "espinhos", "raio", "cristal", "esmagamento", "rasgo", "fonte", "escudo"]
+				j.comecar_capitulo(30); j.cena = {}; j.pagina = {}; var ids := ["garras", "espinhos", "raio", "cristal", "esmagamento", "rasgo", "fonte", "escudo"]
 				for k in j.ANEL.size():
 					if j.terreno[k] != "maldita" and k % 4 != 3: j.quadros[k] = {"id": ids[k % 8], "nv": 1 + k % 4}
 				j.escolha = {}; j.iniciar_onda()

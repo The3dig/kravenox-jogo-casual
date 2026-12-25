@@ -48,7 +48,7 @@ func base() -> void:
 	j.prog["modo_nv"] = {"horda": 6, "cacada": 4, "colosso": 3, "refugio": 5}
 func luta(cap: int, seg: float, semente: int, nivel := 2, furia := false) -> void:
 	seed(semente)
-	j.comecar_capitulo(cap)
+	j.comecar_capitulo(cap); j.cena = {}
 	j.pagina = {}
 	var ids := ["garras", "espinhos", "raio", "cristal", "esmagamento", "rasgo", "fonte", "escudo"]
 	for k in j.ANEL.size():
@@ -226,7 +226,7 @@ func _process(_d: float) -> bool:
 		"historia":
 			j.prog["feitos"] = {}
 			j.prog["paginas"] = {}
-			j.comecar_capitulo(1)
+			j.comecar_capitulo(1); j.cena = {}
 			j.pagina["t"] = 9.0
 		"duelo":
 			j.duelo = {"codigo": "K7QX", "fase": "jogando", "nomes": ["Rone", "Luna"], "voce": 0, "op": {"torre": 46, "onda": 5, "mortes": 71}, "msg": "", "conta": 0.0, "semente": 77}

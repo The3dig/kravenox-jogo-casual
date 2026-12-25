@@ -36,7 +36,7 @@ func _initialize() -> void:
 		elif t.begins_with("ficha_"):
 			j.ir_para("bestiario"); j.t_tela = 9.0; j.rol["bestiario"] = maxf(0.0, (j.ORDEM_BESTIARIO.find(t.substr(6)) / 2 - 2) * 154.0); await process_frame; j.clique_menu(j.ret_bicho(j.ORDEM_BESTIARIO.find(t.substr(6))).get_center())
 		else:
-			j.comecar_capitulo(int(arg("cap", str(CAP.get(t, 40))))); j.pagina = {}; j.escolha = {}
+			j.comecar_capitulo(int(arg("cap", str(CAP.get(t, 40))))); j.cena = {}; j.pagina = {}; j.escolha = {}
 			var ids := ["garras", "espinhos", "raio", "cristal", "esmagamento", "rasgo", "fonte", "escudo"]
 			for k in j.ANEL.size():
 				if j.terreno[k] != "maldita" and k % 3 != 2: j.quadros[k] = {"id": ids[k % 8], "nv": 1 + k % 3}

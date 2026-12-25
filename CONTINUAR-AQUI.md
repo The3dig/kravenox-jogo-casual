@@ -108,6 +108,9 @@ Branch de trabalho desde 9/11: `claude/new-session-7fm2ni` (saiu da
   Para pôr mais alguém: figuras, uma linha em `IRMAOS`, uma laje, um cenário e uma música; a tela usa até 17
   imagens de uma vez, e o limite de `tex_irmao` é 24 (abaixo disso aparece um retângulo branco).
 - **O RPG 2D não entra aqui e não se mexe nele** (Rone, 24/12): é um jogo à parte.
+- **Os personagens são os mesmos nos três jogos, sem refazer desenho** (Rone, 25/12). Antes de desenhar alguém, ver se já existe
+  em `kravenox-jogar/kit-kravenox` (`evolucoes`, `herois`, `criaturas`, `personagens`). Se não existir: o livro primeiro, as cores
+  do RPG 2D depois, e o desenho novo vai para o kit.
 - **Conversas do livro (25a):** antes de cada capítulo, uma conversa com falas do livro. Falas em
   `godot/ferramentas/historia/cenas.txt` → `python3 cenas.py --livro=PASTA` confere com o livro e grava
   `dados/cenas.json` e `cenas-en.json`. No `jogo.gd`: `CENA_GENTE` (quem tem rosto), `talvez_abrir_cena()`, `andar_cena()`,

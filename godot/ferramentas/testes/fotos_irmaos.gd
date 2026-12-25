@@ -76,7 +76,7 @@ func _process(_d: float) -> bool:
 				if c[0] == "mapa":
 					j.comecar_irmaos(id)
 				else:
-					j.comecar_capitulo(int(c[3]))
+					j.comecar_capitulo(int(c[3])); j.cena = {}
 				j.essencia = 200
 				var q: int = j.quadros.size()
 				var ids := ["garras", "espinhos", "raio", "cristal", "esmagamento", "escudo"]

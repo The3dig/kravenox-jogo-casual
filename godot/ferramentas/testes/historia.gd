@@ -54,7 +54,7 @@ func _initialize() -> void:
 		j.formulario_respondido.emit({"acao": "cancelar", "valores": ["", ""]})
 	await foto("inicio_sem_conta", 20)
 	for c in [2, 3, 4, 5]:
-		j.popup = {}; j.comecar_capitulo(c)
+		j.popup = {}; j.comecar_capitulo(c); j.cena = {}
 		if not j.pagina.is_empty():
 			j.pagina["t"] = 9.0; await foto("pagina_cap%d" % c, 4); j.pagina = {}
 		await foto("cap%d_comeco" % c, 24)

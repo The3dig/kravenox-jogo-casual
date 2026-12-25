@@ -98,7 +98,7 @@ como penas e elos, dividem a mesma área da textura (`objeto['iguais']`, ver `ge
 
 Antes de cada capítulo, o Kravenox conversa com alguém do livro. Quem ainda não tinha desenho foi esculpido aqui.
 
-- `gente.py`: 34 personagens, um por função, com a frase do livro que descreve cada um. Usa o rosto, o cabelo e os panos
+- `gente.py`: 35 personagens (e mais duas aparências, a Origem humana e o Silêncio com o rosto de Kravenox), um por função, com a frase do livro que descreve cada um. Usa o rosto, o cabelo e os panos
   da Mãe, da Lyra e da Erya, que ficam em `kravenox-jogar/kit-kravenox/herois/fonte` (ramo `claude/new-session-7fm2ni`).
   O que o livro não diz (cor do cabelo, da roupa) segue os retratos do RPG 2D.
 - `gente_acabamento.py`: recorta, dá contraste, reduz e grava em `assets/cenas`, com a medida em `dados/gente.json`.

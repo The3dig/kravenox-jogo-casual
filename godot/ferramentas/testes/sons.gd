@@ -21,7 +21,7 @@ func _initialize() -> void:
 		ve("som %s carregado" % n, j.efeitos_som.has(n) and j.efeitos_som[n].all(func(s): return s is AudioStream and s.get_length() > 0.1), j.efeitos_som.get(n))
 	j.prog["liberado"] = 20; j.prog["melhorias"] = {}; j.prog["tutorial"] = true
 	for c in range(1, 20): j.prog["feitos"][str(c)] = true
-	j.comecar_capitulo(8); j.pagina = {}; j.escolha = {}; j.essencia = 500
+	j.comecar_capitulo(8); j.cena = {}; j.pagina = {}; j.escolha = {}; j.essencia = 500
 	for i in j.ANEL.size():
 		j.terreno[i] = ""
 		j.quadros[i] = null

@@ -66,24 +66,24 @@ func _process(_d: float) -> bool:
 		"baus": j.ir_para("inicio"); j.clique_menu(j.botoes_menu()["baus"].get_center())
 		"monstro": j.ir_para("bestiario"); j.clique_menu(j.ret_bicho(4).get_center())
 		"conquista_nova": j.ir_para("conquistas"); j.clique_menu(j.ret_conquista(0).get_center())
-		"pausa": j.comecar_capitulo(26); j.abrir_pausa()
+		"pausa": j.comecar_capitulo(26); j.cena = {}; j.abrir_pausa()
 		"encruzilhada":
-			j.comecar_capitulo(26); j.onda = 2
+			j.comecar_capitulo(26); j.cena = {}; j.onda = 2
 			j.estado = "loja"; j.oferecer_escolha()
-		"derrota": j.comecar_capitulo(26); j.onda = 3; j.estado = "derrota"; j.premio_fim = 9; j.t_fim = 5.0
-		"derrota_sem": j.comecar_capitulo(26); j.onda = 3; j.estado = "derrota"; j.premio_fim = 9; j.t_fim = 5.0; j.prog["fragmentos"] = 3
-		"vitoria": j.comecar_capitulo(26); j.onda = 4; j.estado = "vitoria"; j.premio_fim = 21; j.t_fim = 5.0; j.nova_cronica = true; j.bonus_res = "ok"; j.premio_bonus = 5; j.prog["estrelas"]["26"] = 7; j.estrelas_novas = 0
-		"skin": j.comecar_capitulo(26); j.onda = 4; j.estado = "vitoria"; j.premio_fim = 21; j.t_fim = 5.0; j.skin_ganha = "gelo"; j.skin_ganha_t = 3.5
+		"derrota": j.comecar_capitulo(26); j.cena = {}; j.onda = 3; j.estado = "derrota"; j.premio_fim = 9; j.t_fim = 5.0
+		"derrota_sem": j.comecar_capitulo(26); j.cena = {}; j.onda = 3; j.estado = "derrota"; j.premio_fim = 9; j.t_fim = 5.0; j.prog["fragmentos"] = 3
+		"vitoria": j.comecar_capitulo(26); j.cena = {}; j.onda = 4; j.estado = "vitoria"; j.premio_fim = 21; j.t_fim = 5.0; j.nova_cronica = true; j.bonus_res = "ok"; j.premio_bonus = 5; j.prog["estrelas"]["26"] = 7; j.estrelas_novas = 0
+		"skin": j.comecar_capitulo(26); j.cena = {}; j.onda = 4; j.estado = "vitoria"; j.premio_fim = 21; j.t_fim = 5.0; j.skin_ganha = "gelo"; j.skin_ganha_t = 3.5
 		"novo": j.prog["novidades"] = {"bencaos": true}; j.ir_para("inicio")
 		"notas": j.prog["notas_vistas"] = ""; j.ir_para("inicio")
 		"conta": j.ir_para("inicio"); j.prog["conta"] = ""; j.abrir_conta(true)
 		"conta2": j.ir_para("online"); j.abrir_conta()
 		"codigo": j.ir_para("ajustes"); j.copiar_progresso()
 		"perguntar": j.ir_para("ajustes"); j.colar_progresso()
-		"pagina": j.prog["feitos"] = {}; j.prog["paginas"] = {}; j.comecar_capitulo(1); j.pagina["t"] = 2.2
-		"pagina2": j.prog["feitos"].erase("25"); j.prog["paginas"] = {}; j.comecar_capitulo(25); j.pagina["t"] = 20.0
-		"fim_livro1": j.comecar_capitulo(35); j.prog["paginas"] = {}; j.prog["feitos"].erase("35"); j.fim_capitulo(true); j.estado = "vitoria"; j.pagina["t"] = 20.0
-		"fim_livro2": j.comecar_capitulo(76); j.prog["paginas"] = {}; j.prog["feitos"].erase("76"); j.fim_capitulo(true); j.estado = "vitoria"; j.pagina["t"] = 20.0
+		"pagina": j.prog["feitos"] = {}; j.prog["paginas"] = {}; j.comecar_capitulo(1); j.cena = {}; j.pagina["t"] = 2.2
+		"pagina2": j.prog["feitos"].erase("25"); j.prog["paginas"] = {}; j.comecar_capitulo(25); j.cena = {}; j.pagina["t"] = 20.0
+		"fim_livro1": j.comecar_capitulo(35); j.cena = {}; j.prog["paginas"] = {}; j.prog["feitos"].erase("35"); j.fim_capitulo(true); j.estado = "vitoria"; j.pagina["t"] = 20.0
+		"fim_livro2": j.comecar_capitulo(76); j.cena = {}; j.prog["paginas"] = {}; j.prog["feitos"].erase("76"); j.fim_capitulo(true); j.estado = "vitoria"; j.pagina["t"] = 20.0
 		"maestria":
 			for m in j.MELHORIAS: j.prog["melhorias"][m["id"]] = int(m["max"])
 			j.prog["melhorias"]["maestria"] = 7; j.prog["fragmentos"] = 800; j.cache_menu = {}; j.ir_para("melhorias")

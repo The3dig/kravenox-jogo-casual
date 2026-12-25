@@ -26,7 +26,7 @@ func _process(_d: float) -> bool:
 		j.popup = {}
 		j.prog.erase("partida")
 		var w := int(lista[i])
-		j.comecar_capitulo((w - 1) * 4 + int(arg("cap", "2")))
+		j.comecar_capitulo((w - 1) * 4 + int(arg("cap", "2"))); j.cena = {}
 		j.essencia = 200
 		var n: int = j.quadros.size()
 		var ids := ["garras", "espinhos", "raio", "cristal", "esmagamento"]

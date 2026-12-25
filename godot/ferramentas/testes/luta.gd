@@ -34,7 +34,7 @@ func _process(_d: float) -> bool:
 	j.prog.erase("partida")
 	for m in j.MELHORIAS:
 		j.prog["melhorias"][m["id"]] = int(m["max"]) / 3
-	j.comecar_capitulo(caps[i]); j.pagina = {}
+	j.comecar_capitulo(caps[i]); j.cena = {}; j.pagina = {}
 	var ids := ["garras", "espinhos", "raio", "cristal", "esmagamento", "rasgo", "fonte", "escudo"]
 	for k in j.ANEL.size():
 		if j.terreno[k] != "maldita" and k % 5 != 4:

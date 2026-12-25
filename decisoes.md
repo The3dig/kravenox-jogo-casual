@@ -1248,7 +1248,22 @@ era horrível, vou pedir pra aproveitar essa evolução no mmo".
   Ajustes ("Conversas do livro"), e quem pula três seguidas recebe esse aviso uma vez. No Pesadelo e nos outros modos não
   aparece. Nas Crônicas, o botão "Ver a conversa" mostra de novo.
 - **Convite para o RPG 2D:** nas Crônicas, "Viver a história inteira: jogue o RPG".
-- **34 personagens novos em 3D**, esculpidos por `ferramentas/esculpir/gente.py` com a descrição do livro; o que o livro não diz
+- **35 personagens novos em 3D**, esculpidos por `ferramentas/esculpir/gente.py` com a descrição do livro; o que o livro não diz
   segue os retratos do RPG. A lista do que é do livro e do que é escolha do desenho está em
   `kravenox/universo/personagens/elenco-das-conversas.md`.
 - **O companheiro aparece na forma que a pessoa já conquistou**, até a sétima: as asas das últimas cobririam quem está ao lado.
+
+## 2026-12-25: os personagens são os mesmos nos três jogos, sem refazer desenho (versão 2026-12-25a)
+
+- **Era:** os 35 personagens novos das conversas seguiam o livro, mas em cores que ele não diz (cabelo, roupa, olhos) alguns
+  tinham saído diferentes do RPG 2D: a Velha de capuz vinho, a Criança loira, a Senhora de vestido azul.
+- **Passou a ser:** o Rone lembrou que "os personagens têm que bater nos 3 jogos" e explicou: "vc fez já os desenhos pro mmo, é
+  só pra não fazer de novo". Então:
+  - o Kravenox, a família e os chefes usam **os desenhos que já existiam**, os mesmos do kit do MMO (`kit-kravenox`). Cheguei a
+    trocar as cores do Devorador e do Gigante para imitar o RPG e desfiz: ficaram como estavam;
+  - os 35 que ainda não existiam em lugar nenhum tiveram as cores acertadas pela tabela do RPG 2D, que é a base;
+  - eles vão para o kit (`kit-kravenox/personagens`), para o MMO usar os mesmos.
+- **Duas mudanças de aparência que estão no livro:** a Origem fica humana (Livro II, cap. 31; no jogo, a partir do 66) e o
+  Primeiro Silêncio ganha "o rosto de Kravenox" (Livro II, cap. 37; no jogo, a partir do 72). Lista: `CENA_MUDA`, em `jogo.gd`.
+- **Regra para os próximos:** antes de desenhar alguém, ver se já existe no kit; se não existir, livro primeiro, cores do RPG
+  depois, e o desenho novo vai para o kit.

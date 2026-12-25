@@ -41,7 +41,7 @@ func comeca() -> void:
 	for c in range(1, caps[ic]):
 		j.prog["feitos"][str(c)] = true
 	j.eco_conta = {}
-	j.comecar_capitulo(caps[ic])
+	j.comecar_capitulo(caps[ic]); j.cena = {}
 	onda_ant = -1
 	ini = j.essencia
 	print("ECO cap %d começa com %d de cristal · melhorias %s" % [caps[ic], ini, str(j.prog["melhorias"].values())])

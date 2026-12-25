@@ -22,7 +22,7 @@ func preparar(t: String) -> void:
 	j.prog.erase("partida")
 	match t:
 		"*jogo":
-			j.comecar_capitulo(22)
+			j.comecar_capitulo(22); j.cena = {}
 			j.essencia = 200
 			for k in [0, 1, 2, 4, 6]:
 				j.quadros[k] = {"id": ["garras", "espinhos", "raio", "cristal", "esmagamento"][[0, 1, 2, 4, 6].find(k)], "nv": 1 + k % 5}
@@ -36,17 +36,17 @@ func preparar(t: String) -> void:
 					j.iniciar_onda()
 			j.furia = 60.0
 		"*escolha":
-			j.comecar_capitulo(22)
+			j.comecar_capitulo(22); j.cena = {}
 			j.onda = 1
 			j.abrir_bencaos()
 		"*vitoria":
-			j.comecar_capitulo(22)
+			j.comecar_capitulo(22); j.cena = {}
 			j.estado = "vitoria"
 			j.bonus_res = "ok"
 			j.premio_bonus = 9
 			j.premio_fim = 24
 		"*derrota":
-			j.comecar_capitulo(22)
+			j.comecar_capitulo(22); j.cena = {}
 			j.onda = 3
 			j.estado = "derrota"
 		"*abismo":

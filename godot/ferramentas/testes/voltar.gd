@@ -24,7 +24,8 @@ func _initialize() -> void:
 	for modo in ["celular rápido", "celular lento"]:
 		lento = modo == "celular lento"
 		print("--- ", modo)
-		j.popup = {}; j.pausado = false; j.comecar_capitulo(1); j.pagina = {}
+		j.popup = {}; j.pausado = false; j.prog["cena_ate"] = 0; j.comecar_capitulo(1); j.pagina = {}; j.cena = {}; j.abrir_cena(1)
+		await toque(); ok("na conversa do livro: fecha só a conversa", j.tela == "jogo" and j.cena.is_empty() and not j.pausado, [j.tela, j.pausado])
 		await toque(); ok("na luta: abre a pausa", j.tela == "jogo" and j.pausado, j.tela)
 		await toque(); ok("na pausa: sai da luta", j.tela != "jogo", j.tela)
 		j.popup = {}; j.ir_para("mundos")

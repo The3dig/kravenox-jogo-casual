@@ -82,6 +82,7 @@ func troca_de_progresso() -> void:
 	if rng.randf() < 0.3: d["eco"] = ["rubro", "verde", "nenhum"][rng.randi() % 3]; d["baus"] = {"1": true, "2": true}
 	if rng.randf() < 0.2: d[["compras", "melhorias", "partida", "missoes", "evento", "paginas", "novidades"][rng.randi() % 7]] = [null, 5, "x", [], {"a": []}][rng.randi() % 5]
 	if rng.randf() < 0.3: d["conta"] = "zzmacaco1"; d["token"] = "t"
+	if rng.randf() < 0.3: d[["cena_ate", "cenas", "cena_dica"][rng.randi() % 3]] = [null, 5, "x", [], {"a": 1}, false, -3, 999][rng.randi() % 8]
 	# 24/12: os irmãos, em formas variadas e às vezes com dados estragados
 	if rng.randf() < 0.7:
 		d["irmao"] = ["lyra", "thornox", "seraphyne", "erya", "mae", "", "ninguem"][rng.randi() % 7]; d["irmaos"] = {}
@@ -125,6 +126,8 @@ func achar(n: Node, tipo: String) -> Array:
 
 func ponto_de_botao() -> Vector2:
 	var b: Dictionary = {}
+	if not j.cena.is_empty() and rng.randf() < 0.8:     # a conversa do livro: passa as falas ou pula
+		return j.ret_pular_cena().get_center() if rng.randf() < 0.1 else Vector2(rng.randf_range(0, 480), rng.randf_range(120, j.ALT))
 	if j.pausado:
 		var n := rng.randi() % 5
 		return j.ret_pausa(n).get_center() if n < 3 else j.ret_volume_pausa(n - 3).get_center() + Vector2(rng.randf_range(-100, 100), 0)
@@ -152,6 +155,7 @@ func _process(_d: float) -> bool:
 		montar_perfil()
 	feitas += 1
 	var chave := "%s/%s/%s" % [j.tela, j.estado if j.tela == "jogo" else "", j.esp.get("id", "") if j.tela == "especial" else ""]
+	if not j.cena.is_empty(): chave += "conversa"
 	visitas[chave] = int(visitas.get(chave, 0)) + 1
 	# caixas de texto abertas: preenche e aperta um botão
 	var les := achar(j, "LineEdit")
