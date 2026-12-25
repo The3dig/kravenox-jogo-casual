@@ -3066,6 +3066,8 @@ func fechar_popup() -> void:
 	if n > 0 and tela != "jogo" and tela != "especial":
 		voar_fragmentos(Vector2(LARG / 2 - 30, ALT / 2 - 20), n)
 	elif tela == "inicio":
+		if not robo and convidar_historia():
+			return   # logo depois do aviso de novidades
 		talvez_pedir_conta()
 		talvez_sugerir_instalar()
 
@@ -5461,12 +5463,17 @@ func arte_mundo(w: int) -> Texture2D:
 
 
 # ------------------------------------------------------------ recompensas da tela inicial
+var adiantado := 0.0   # segundos à frente do relógio: só os testes mexem, para ver a loja e o Passe de outros meses
+
+
 func hoje() -> String:
+	if adiantado != 0.0:
+		return Time.get_date_string_from_unix_time(int(agora()) + int(Time.get_time_zone_from_system().get("bias", 0)) * 60)
 	return Time.get_date_string_from_system()
 
 
 func agora() -> float:
-	return Time.get_unix_time_from_system()
+	return Time.get_unix_time_from_system() + adiantado
 
 
 func missoes_do_dia() -> Dictionary:
@@ -5699,6 +5706,9 @@ func clique_menu(p: Vector2) -> void:
 		fechar_popup()
 		if ac.size() == 2 and ra.has_point(p):
 			acao_popup(str(ac[1]))
+		return
+	if not ficha.is_empty():
+		clique_ficha(p)   # a ficha cobre a tela toda, até a barra de baixo
 		return
 	if skin_ganha_t > 0.3:
 		skin_ganha_t = 0.3   # tocar fecha a janela da skin nova
@@ -10670,7 +10680,12 @@ func compras_teste() -> Dictionary:
 
 
 func teste_da_loja() -> bool:
-	return bool(prog.get("teste_compras", false)) and (OS.is_debug_build() or bool(prog.get("admin", false)))
+	return liga(prog.get("teste_compras", false)) and (OS.is_debug_build() or liga(prog.get("admin", false)))
+
+
+# Lê um liga/desliga do progresso; qualquer coisa estragada conta como desligado
+func liga(v) -> bool:
+	return v is bool and v or (v is int or v is float) and v == 1
 
 
 func item_loja(id: String) -> Dictionary:
@@ -10902,6 +10917,7 @@ const ABAS_LOJA := [["vitrine", "Vitrine"], ["skins", "Skins"], ["familia", "Fam
 const TOPO_LOJA := 168.0
 const SKINS_DO_BAU := ["gelo", "ouro", "sombrio", "brasa"]   # também saem de graça nos baús das fases
 const SKIN_PADRAO := {"id": "", "nome": "Kravenox", "preco": "", "tipo": "skin", "skin": "", "cor": Color8(255, 60, 44), "desc": "como ele acordou"}
+var vende: bool = COMPRAS_LIGADAS
 var aba_loja := "vitrine"
 var ficha := {}        # o item aberto em tela cheia: {"id", "t"}
 var cache_loja := {}
@@ -10921,7 +10937,7 @@ func rol_da_loja() -> float:
 
 # Dinheiro de verdade: só com a loja do celular respondendo. No teste do dono, a compra é de mentira.
 func compras_ligadas() -> bool:
-	return teste_da_loja() or COMPRAS_LIGADAS and cobranca != null and cobranca.existe()
+	return teste_da_loja() or vende and cobranca != null and cobranca.existe()
 
 
 func a_venda(it: Dictionary) -> bool:
@@ -11606,7 +11622,7 @@ func abrir_cobranca(balcao: Object) -> void:
 
 
 func comprar(id: String) -> void:
-	if comprando != "" or not produtos().has(id):
+	if comprando != "" or not compras_ligadas() or not produtos().has(id):
 		return
 	if teste_da_loja():
 		popup = {"titulo": "COMPRA DE TESTE", "texto": tx("%s por %s. Quem compra de verdade vê aqui a janela da loja do celular. Neste teste nada é cobrado.") % [tx(produtos()[id][0]), produtos()[id][1]], "acao": ["Comprar", "teste:" + id]}
