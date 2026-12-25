@@ -1441,6 +1441,8 @@ func proxima_da_serie() -> void:
 	t_tela = 0.0
 	prog.erase("serie_cap")
 	salvar()
+	if l.is_empty():
+		return   # o progresso foi apagado com a conversa aberta
 	som("nivel")
 	popup = {"titulo": "A HISTÓRIA ATÉ AQUI", "texto": tx("Você viu tudo até o capítulo %d. Daqui para a frente, ela continua quando você jogar.") % l[-1] if l.size() < TOTAL_CAPITULOS else tx("Você viu a história inteira, do primeiro ao último capítulo.")}
 
@@ -5212,7 +5214,7 @@ func desenhar_kravenox(k: Vector2) -> void:
 	desenhar_rastro_skin(k)
 	if mostra_forma():
 		desenhar_costas(base, 0.112, forma_atual())
-	var sk3 := skin_atual() if skin_atual() in SKINS_3D else ""
+	var sk3 := tira_da_skin(skin_atual())
 	if sk3 != "":
 		# um quadro a cada 4 pontos andados: o pé não escorrega, em qualquer velocidade
 		if k_andando and passo3d_p != Vector2.INF:
@@ -6599,6 +6601,9 @@ func desenhar_inicio() -> void:
 	placa9("barra", Rect2(98, 20, 120, 36), 10)
 	escrever_esq("PODER", Vector2(108, 43), 11, Color8(255, 170, 120), fonte_titulo)
 	escrever_caber(str(poder()), Vector2(186, 38), 18, OURO, 52)
+	if em_teste():
+		caixa(Rect2(98, 60, 120, 22), Color(0.45, 0.04, 0.05, 0.95), 7, 1, Color8(255, 150, 120))
+		escrever("TESTE", Vector2(158, 71), 13, BRANCO, true, fonte_titulo)
 	pilula_fragmentos(LARG - 12, 19)
 	botao_icone(b["ajustes"], "engrenagem", "")
 	if aparece("loja"):
@@ -11165,6 +11170,13 @@ func tex_de(caminho: String) -> Texture2D:
 	return tex_enfeite[caminho]
 
 
+# De quem são os passos na luta: cada skin esculpida tem os seus, e sem skin valem os do Kravenox original (25/12: até então, quem
+# não tinha skin ainda via o boneco antigo, em pontos). "" = usa o desenho antigo.
+func tira_da_skin(sk: String) -> String:
+	var nome := sk if sk in SKINS_3D else "original"
+	return nome if enfeites()["skins"].has(nome) else ""
+
+
 # Um dos nove quadros da skin esculpida andando (8 = parado). u = pontos da tela por unidade da escultura
 func passo_da_skin(sk: String, base: Vector2, u: float, quadro: int, virar: bool, mod := Color.WHITE) -> void:
 	var q: Array = enfeites()["skins"].get(sk, {}).get("anda", [])
@@ -11896,8 +11908,8 @@ func como_volta(it: Dictionary) -> String:
 
 # O Kravenox como aparece na luta, com uma skin qualquer
 func boneco_na_luta(sk: String, base: Vector2, virar: bool, andado: float) -> void:
-	if sk in SKINS_3D:
-		passo_da_skin(sk, base, 12.0, int(fmod(andado / 4.0, 8.0)), virar)
+	if tira_da_skin(sk) != "":
+		passo_da_skin(tira_da_skin(sk), base, 12.0, int(fmod(andado / 4.0, 8.0)), virar)
 		return
 	var nome := "kravenox-passo-%d" % (int(andado / 14.0) % 4)
 	var t: Texture2D = tex[nome] if sk == "" else textura_skin(sk, nome)

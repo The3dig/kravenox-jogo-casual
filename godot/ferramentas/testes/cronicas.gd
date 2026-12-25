@@ -76,6 +76,7 @@ func telas() -> void:
 	arrasta(Vector2(240, y), Vector2(-900, y)); j.mexer_cronica(0.016, 11, 21); ve("tira não passa do fim", j.cron_fita <= 20 * (j.QUADRO.x + j.QUADRO_VAO)); arrasta(Vector2(240, y), Vector2(3000, y)); j.mexer_cronica(0.016, 11, 21); ve("nem do começo", j.cron_fita >= 0)
 	j.ir_para("inicio"); j.popup = {}; ve("sair solta a memória", j.tex_quadros == null and j.tex_cena.is_empty() and j.cron_visto == 0)
 	zera(2); j.ir_para("cronicas"); j.popup = {}; ve("um capítulo só: RPG no meio", absf(j.ret_rpg(1).get_center().x - j.LARG / 2) < 1); arrasta(Vector2(360, 300), Vector2(200, 310)); toca(j.botoes_menu()["cr_prox"].get_center()); ve("um capítulo só: não sai do lugar", j.cronicas() == [1]); zera(1); j.ir_para("cronicas"); toca(Vector2(240, 320)); arrasta(Vector2(360, 300), Vector2(200, 310)); ve("nenhum capítulo: nada acontece", j.cena.is_empty())
+	zera(5); j.assistir_historia(3); j.prog["feitos"] = {}; j.proxima_da_serie(); ve("progresso apagado com a conversa aberta", j.cena.is_empty() and j.popup.is_empty())
 func corrida() -> void:
 	var c: Dictionary = j.enfeites().get("corre", {}); var nomes := []
 	for h in j.IRMAOS:
@@ -94,7 +95,7 @@ func corrida() -> void:
 		ve("as pernas mexem %s" % x[0], difere == 7, difere)
 	zera(76); j.prog["irmaos"] = {}
 	for h in j.IRMAOS:
-		j.prog["irmao"] = h["id"]; j.prog["irmaos"][h["id"]] = {"f": 1, "m": 1, "v": 0, "c": 0, "p": 0, "s": 0}; j.comecar_capitulo(22); j.cena = {}; j.pagina = {}; j.popup = {}; j.iniciar_onda(); var andou := 0.0; var voltas := 0.0; var ant: float = j.irmao_quadro; var pulo := 0.0
+		j.prog["irmao"] = h["id"]; j.prog["irmaos"][h["id"]] = {"f": 1, "m": 1, "v": 0, "c": 0, "p": 0, "s": 0}; j.comecar_capitulo(22); j.cena = {}; j.pagina = {}; j.popup = {}; j.quadros[1] = {"id": "garras", "nv": 1}; j.iniciar_onda(); var andou := 0.0; var voltas := 0.0; var ant: float = j.irmao_quadro; var pulo := 0.0
 		for _q in 60 * 8:
 			j.hp = j.hp_max; j.fila = ["larva"]; j.t_spawn = 99.0; var p: Vector2 = j.irmao_p; j.atualizar(1.0 / 60.0); var d: float = j.irmao_p.distance_to(p); var dq := fposmod(j.irmao_quadro - ant, 8.0); ant = j.irmao_quadro; andou += d; voltas += dq
 			var passo: float = c["%s-0" % h["id"]][4] * float(h["u"]) / 100.0; pulo = maxf(pulo, absf(dq - fposmod(minf(d, 30.0) / passo, 8.0)))

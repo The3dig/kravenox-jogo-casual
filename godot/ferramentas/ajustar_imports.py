@@ -31,7 +31,7 @@ for f in glob.glob(P+'assets/lajes/mundo-*.import'): n+=muda(f,{'compress/mode':
 for f in glob.glob(P+'assets/skins/*/anda.png.import')+glob.glob(P+'assets/trajes/*.import')+glob.glob(P+'assets/mascotes/*.import'): n+=muda(f,{'compress/mode':'1','compress/lossy_quality':'0.72' if 'anda' in f else '0.8','mipmaps/generate':'false'})
 for f in glob.glob(P+'assets/irmaos/*.import'): n+=muda(f,{'compress/mode':'1','compress/lossy_quality':'0.78' if f.endswith('-p.png.import') else '0.72','mipmaps/generate':'true' if f.endswith('-p.png.import') else 'false','process/fix_alpha_border':'true'})
 # 25/12: a corrida da família, a tira das Crônicas e os cartazes dos mundos
-for f in glob.glob(P+'assets/irmaos/corre/*.import'): n+=muda(f,{'compress/mode':'1','compress/lossy_quality':'0.68','mipmaps/generate':'false'})
+for f in glob.glob(P+'assets/irmaos/corre/*.import'): n+=muda(f,{'compress/mode':'1','compress/lossy_quality':'0.6','mipmaps/generate':'false'})
 for f in glob.glob(P+'assets/cronicas/*.import')+glob.glob(P+'assets/mundos/cartaz-*.import'): n+=muda(f,{'compress/mode':'1','compress/lossy_quality':'0.8','mipmaps/generate':'false'})
 # 25/12: quem conversa com o Kravenox antes de cada capítulo
 for f in glob.glob(P+'assets/cenas/*.import'): n+=muda(f,{'compress/mode':'1','compress/lossy_quality':'0.74','mipmaps/generate':'false'})

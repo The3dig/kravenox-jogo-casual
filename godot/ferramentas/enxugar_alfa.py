@@ -6,7 +6,7 @@ from multiprocessing import Pool
 import numpy as np
 from PIL import Image
 A = os.path.dirname(os.path.abspath(__file__)) + '/../assets/'
-REGRAS = (('skins/*/anda.png', 16), ('irmaos/*-p.png', 8), ('trajes/*-p.png', 8), ('irmaos/*.png', 4), ('trajes/*.png', 4), ('mascotes/*.png', 4), ('cenas/*.png', 4), ('arte/*.png', 4), ('formas/*.png', 4))
+REGRAS = (('skins/*/anda.png', 16), ('irmaos/corre/*.png', 16), ('irmaos/*-p.png', 8), ('trajes/*-p.png', 8), ('irmaos/*.png', 4), ('trajes/*.png', 4), ('mascotes/*.png', 4), ('cenas/*.png', 4), ('arte/*.png', 4), ('formas/*.png', 4))
 
 
 def enxuga(fp):

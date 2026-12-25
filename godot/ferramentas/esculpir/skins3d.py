@@ -357,7 +357,13 @@ def rubra():
     L = [cristal(b, b + d * .30 * k + np.array((0, 0, 1.30 * k)), .155 * k, 6, i, .66, .72) for i, (b, d, h) in enumerate(P) for k in [(1.0 if i % 2 == 0 else .62)]]; v = corpo_kx()['corpo'][0]; L.append(cristal((0, -1.10, 2.60), (0, -1.42, 2.60), .26, 8, 3, .45, .85)); objeto('coroa_rubis', junta([(p[0], p[1], {'comp': np.asarray(p[2].get('comp', np.zeros(len(p[0]))), F)}) for p in L[:-1]]), m_cristal('#4a000c', '#ff2034', .65, .55, .22, .35)); objeto('coracao', (L[-1][0], L[-1][1], {'comp': np.full(len(L[-1][0]), .9, F)}), m_cristal('#6a0010', '#ff3040', 1.6, .6, .5, .2))
 
 
-SKINS = dict(gelo=gelo, ouro=ouro, sombrio=sombrio, brasa=brasa, marmore=marmore, espinhos=reiespinhos, futuro=kfuturo, ossos=reimundo, silencio=silenciorosto, reiouro=reiouro, reibranco=reibranco, reiasas=reiasas, rubra=rubra,
+def original():
+    """o Kravenox de sempre, sem skin: pele preta fosca de borracha velha, olhos vermelhos acesos. Só para a luta: a figura de frente continua a aprovada"""
+    m = Material('pele'); n1, n2, n3 = m.barulho(3.0, 7, .62, .4), m.barulho(26, 8, .7), m.barulho(90, 4, .6); x = pele_base(m, '#0a090b', '#1c1a1e', '#4c474e', '#020102'); x = m.mistura(m.conta('MULTIPLY', m.conta('POWER', beira(m, .35), 2.0), .22), x, cor('#6a5a62')); p = m.no('BsdfPrincipled', {'Base Color': x, 'Roughness': m.faixa(n2, .3, .7, .40, .62), 'Coat Weight': .12, 'Coat Roughness': .3, 'Normal': m.relevo(m.conta('ADD', n2, m.conta('MULTIPLY', n3, .5)), .26, .012)})
+    e = Material('espinho'); y = e.mistura(e.faixa(e.atributo('comp'), .2, 1.0), cor('#0a090b'), cor('#4a4248')); nu(m.liga(p.outputs[0]), m_luz('#ff0a03', 2.3), e.liga(e.no('BsdfPrincipled', {'Base Color': y, 'Roughness': .42, 'Coat Weight': .2}).outputs[0]), m_osso('#4a4446', '#b0a8a4')); luzes(1.12, ('#ff5a28', '#7c50ff'))
+
+
+SKINS = dict(original=original, gelo=gelo, ouro=ouro, sombrio=sombrio, brasa=brasa, marmore=marmore, espinhos=reiespinhos, futuro=kfuturo, ossos=reimundo, silencio=silenciorosto, reiouro=reiouro, reibranco=reibranco, reiasas=reiasas, rubra=rubra,
              eclipse=eclipse, magma=magma, essencia=essencia, galaxia=galaxia, pergaminho=pergaminho, tinta=tinta, runas=runas, vitral=vitral, lenda=lenda, pesadelo=pesadelo, abissal=abissal, soberano=soberano,
              pioneiro=pioneiro, natal=natal, cisma=cisma, rubro=rubro, obsidiana=obsidiana, aurora=aurora, musgo=musgo, prata=prata, estelar=estelar, forja=forja)
 
