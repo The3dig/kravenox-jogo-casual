@@ -1293,6 +1293,11 @@ const CENA_GENTE := {
 	"O Último Inimigo": ["arte", "inimigo", 0.94, Color8(206, 222, 255)], "Azul": ["arte", "azul", 0.90, Color8(130, 206, 255)],
 	"A Fonte": ["luz", "", 0.62, Color8(255, 226, 150)],
 }
+# quem muda de aparência no livro: [quem, a partir de que capítulo, figura]
+const CENA_MUDA := [
+	["O", 66, "origemh"],                       # Livro II, cap. 31: "Ela parecia humana. Completamente humana"
+	["O Primeiro Silêncio", 72, "silenciorosto"],   # Livro II, cap. 37: "agora tinha um rosto: o rosto de Kravenox"
+]
 const CENA_NOME := {"K": "Kravenox", "T": "Thornox", "L": "Lyra", "S": "Seraphyne", "E": "Erya", "M": "A Mãe", "P": "O Pai", "A": "Aster", "O": "A Origem"}
 const CENA_LETRAS := 44.0   # letras por segundo
 var cena := {}              # a conversa aberta
@@ -1401,6 +1406,14 @@ func fechar_cena() -> void:
 			aviso("Capítulo %d · %s" % [capitulo, CAPITULOS[capitulo - 1]], 3.0)
 
 
+func gente_cena(quem: String) -> Array:
+	var g: Array = CENA_GENTE[quem]
+	for m in CENA_MUDA:
+		if m[0] == quem and not cena.is_empty() and int(cena["cap"]) >= int(m[1]):
+			return [g[0], m[2], g[2], g[3]]
+	return g
+
+
 func texto_cena(i: int) -> String:
 	var en: Array = cenas_livro_en.get("falas", {}).get(str(cena["cap"]), []) if idioma == "en" else []
 	return str(en[i]) if i < en.size() else str(cena["falas"][i][1])
@@ -1445,7 +1458,7 @@ func andar_cena(dt: float) -> void:
 
 # Carrega a figura de quem ainda vai falar. true = carregou agora
 func adiantar_figura_cena(quem: String) -> bool:
-	var g: Array = CENA_GENTE[quem]
+	var g := gente_cena(quem)
 	match g[0]:
 		"irmao":
 			var nome := "%s-%d" % [g[1], forma_cena(g[1]) - 1]
@@ -1484,7 +1497,7 @@ func medida_gente(nome: String) -> Rect2:
 
 
 func figura_cena(quem: String, a: Dictionary, chao: float, alto: float) -> void:
-	var g: Array = CENA_GENTE[quem]
+	var g := gente_cena(quem)
 	var luz: float = a["luz"]
 	var alfa: float = a["a"]
 	if alfa < 0.02:

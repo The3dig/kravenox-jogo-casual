@@ -25,7 +25,7 @@ for x in 'coisa devorador reivazio caos primeiro larvamae semrosto gigante punho
     if os.path.exists(f): n+=muda(f,{'compress/mode':'1','compress/lossy_quality':'0.86','mipmaps/generate':'false'})
 for w in (20,21,22,23,24): n+=muda(P+'assets/fundos/mundo-%d.jpg.import'%w,{'compress/lossy_quality':'0.74'})
 # 24/12: as lajes de cada mundo e o clima
-for f in glob.glob(P+'assets/lajes/mundo-*.import'): n+=muda(f,{'compress/mode':'1','compress/lossy_quality':'0.80','mipmaps/generate':'false'})
+for f in glob.glob(P+'assets/lajes/mundo-*.import'): n+=muda(f,{'compress/mode':'1','compress/lossy_quality':'0.8','mipmaps/generate':'false'})
 # 24/12: as figuras dos irmãos (a pequena, da luta, com mipmaps)
 for f in glob.glob(P+'assets/irmaos/*.import'): n+=muda(f,{'compress/mode':'1','compress/lossy_quality':'0.78' if f.endswith('-p.png.import') else '0.72','mipmaps/generate':'true' if f.endswith('-p.png.import') else 'false','process/fix_alpha_border':'true'})
 # 25/12: quem conversa com o Kravenox antes de cada capítulo

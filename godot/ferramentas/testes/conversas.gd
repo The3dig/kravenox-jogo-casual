@@ -51,6 +51,9 @@ func _initialize() -> void:
 		if g[0] in ["arte", "solta"]: ve("figura: " + q, j.arte_cena(g[1]) != null and j.arte_cena(g[1]).get_width() > 150, g)
 		if g[0] == "arte": var r: Rect2 = j.medida_gente(g[1]); ve("medida: " + q, j.ret_gente.has(g[1]) and r.size.x > 120 and r.position.y < -350 and r.end.y > -140 and absf(r.get_center().x) < 90, r)
 		j.idioma = "en"; var n: String = j.nome_cena(q); j.idioma = "pt"; ve("nome em inglês: " + q, n != "" and (n != j.CENA_NOME.get(q, q) or q in ["K", "T", "L", "S", "E", "A", "Lira", "Arkan", "Liora", "Aveline", "Azul"]), n)
+	for m in j.CENA_MUDA:
+		usadas[m[2]] = true; ve("mudança de aparência: " + m[2], j.CENA_GENTE.has(m[0]) and j.arte_cena(m[2]).get_width() > 150 and j.ret_gente.has(m[2]))
+		j.abrir_cena(int(m[1]), true); ve(m[2] + " a partir do cap. %d" % m[1], j.gente_cena(m[0])[1] == m[2]); j.abrir_cena(int(m[1]) - 1, true); ve(m[2] + " antes não", j.gente_cena(m[0])[1] != m[2]); j.cena = {}
 	for f in DirAccess.get_files_at("res://assets/cenas"): if f.ends_with(".png.import"): ve("figura usada: " + f, usadas.has(f.trim_suffix(".png.import")), f)
 	# ---- abre uma vez, na ordem certa, e volta para a luta
 	for c in [1, 2, 5, 6, 21, 37, 60, 76]:
