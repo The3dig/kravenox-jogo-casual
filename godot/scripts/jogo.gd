@@ -20,7 +20,7 @@ var OX := 57.0
 var OY := 200.0
 var LOJA_Y := 600.0      # onde começa o painel da loja: ALT - 220
 const NIVEL_MAX := 5
-const VERSAO := "2026-12-25c"   # aparece em Ajustes: diz qual versão está no aparelho
+const VERSAO := "2026-12-25d"   # aparece em Ajustes: diz qual versão está no aparelho
 const FASES := 4             # ondas por capítulo; a 4ª tem chefe
 const DANO_MONSTROS := 1.12
 const ABISMO_VIDA := 2.05   # 14/11: o Abismo estava fácil (ficou fora do reforço dos capítulos)
@@ -7502,26 +7502,36 @@ func alt_kx(alt: float) -> float:
 
 
 # Imagens grandes: ficam só as quatro últimas na memória (lâminas e rachaduras de duas formas).
-func tex_forma(nome: String) -> Texture2D:
+func tex_forma(nome: String, sem_cor := false) -> Texture2D:
+	var arq := nome
+	if sem_cor:
+		nome += "-sem-cor"
 	if not tex_formas.has(nome):
 		while tex_formas.size() >= 4:
 			tex_formas.erase(tex_formas.keys()[0])
-		var img := (load("res://assets/formas/%s.png" % nome) as Texture2D).get_image()
+		var img := (load("res://assets/formas/%s.png" % arq) as Texture2D).get_image()
 		if img.is_compressed():
 			img.decompress()
+		if sem_cor:
+			img.adjust_bcs(1.35, 1.15, 0.0)   # quem desenha põe a cor da skin
 		img.generate_mipmaps()   # na luta ele aparece pequeno
 		tex_formas[nome] = ImageTexture.create_from_image(img)
 	return tex_formas[nome]
 
 
-# As lâminas (e as asas), que respiram devagar. e = tamanho (1 = 600 pontos de altura)
+# As lâminas (e as asas), que respiram devagar. e = tamanho (1 = 600 pontos de altura). Acompanham a cor da skin:
+# de prata na prata, de fogo no magma (antes eram sempre roxas e brigavam com ela)
 func desenhar_costas(base: Vector2, e: float, f: int, mod := Color.WHITE) -> void:
-	if not FORMA_RET.has(f):
+	var sk := skin_atual()
+	if not FORMA_RET.has(f) or sk == "reiasas":   # o Rei das Asas já tem as dele
 		return
+	var pinta := sk in SKINS_3D
+	if pinta:
+		mod = mod * Color(item_loja("skin_" + sk)["cor"]).lightened(0.15)
 	var q: Array = FORMA_RET[f]
 	var bate := sin(tempo * 1.7) * (0.012 + 0.004 * f)
 	girar(base - Vector2(0, 300 * e), 0.0, Vector2(1.0 + bate, 1.0 - bate * 0.6))
-	draw_texture_rect(tex_forma("forma-%d" % f), Rect2(q[0] * e, (q[1] + 300) * e, q[2] * e, q[3] * e), false, mod)
+	draw_texture_rect(tex_forma("forma-%d" % f, pinta), Rect2(q[0] * e, (q[1] + 300) * e, q[2] * e, q[3] * e), false, mod)
 	soltar_giro()
 
 

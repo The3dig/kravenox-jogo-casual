@@ -1315,6 +1315,7 @@ era horrível, vou pedir pra aproveitar essa evolução no mmo".
   primeira página do livro escrita no corpo. Andam em 3D na luta. Quem já tinha ganhou a versão nova.
 - **Cuidado que fica:** as letras gravadas são inventadas, para não copiar alfabeto nem símbolo que já existe. Desenho em forma de sol com raios
   quebrados foi descartado por lembrar um emblema de ódio: não usar.
+- **As lâminas da evolução acompanham a skin (25d):** eram sempre roxas e brigavam com a prata, o ouro e o vitral. Agora têm a cor dela.
 - As versões antigas estão em `godot/ferramentas/esculpir/antes/skins/`.
 
 ## 2026-12-25: quem já está longe vê a história sem recomeçar (versão 2026-12-25c)
