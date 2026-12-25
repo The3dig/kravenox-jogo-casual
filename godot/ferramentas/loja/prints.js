@@ -10,7 +10,7 @@ const T = {
   en: [['cartaz', "You don't fight<br>the villain.", 'You are the villain.'], ['batalha', 'Every tile<br>is a strike', 'Build the path. Kravenox does the rest.'], ['furia', 'Merge. Combine.<br>Unleash Fury.', 'Equal powers fuse until they turn legendary'], ['historia', 'The story<br>of the book', 'A scene before every chapter'], ['irmaos', 'Family fights<br>by your side', 'Ten forms and a map for each one'], ['chefe', 'Bosses straight<br>from the book', '19 worlds and 76 story chapters'], ['modos', 'A mode for<br>every mood', 'Horde, Colossus, Hunt, Refuge and Abyss'], ['skins', 'More than 20<br>looks', 'Looks only: never pay to win'], ['kravenox', 'Stronger<br>every run', 'Upgrades, forms, pacts and a camp'], ['duelo', 'Challenge<br>a friend', 'Live duels. Everything else plays offline.']],
 };
 const FUNDO = { cartaz: 'arte/cratera.png', batalha: 'fundos/mundo-15.jpg', furia: 'fundos/mundo-17.jpg', irmaos: 'fundos/mundo-24.jpg', chefe: 'fundos/mundo-12.jpg', modos: 'fundos/mundo-07.jpg', kravenox: 'fundos/mundo-09.jpg', skins: 'fundos/mundo-06.jpg', duelo: 'fundos/mundo-08.jpg', historia: 'fundos/mundo-14.jpg' };
-const SKINS = ['kravenox', 'gelo', 'ouro', 'brasa', 'sombrio', 'eclipse', 'lenda', 'estelar', 'natal'];      // só as que se ganham jogando (25/12)
+const SKINS = ['kravenox', 'gelo', 'eclipse', 'cisma', 'abissal', 'brasa', 'lenda', 'soberano', 'pesadelo'];      // só as que se ganham jogando (25/12)
 const arte = n => b64(n === 'kravenox' ? path.join(G, 'assets/arte/kravenox.png') : path.join(G, 'assets/skins', n, 'kravenox.png'));
 const pagina = (l, [id, t, sub], W, H) => {
   const u = W / 100, alta = H / W > 2, foto = n => b64(path.join(FOTOS, l, n + '.png')); let meio = '';

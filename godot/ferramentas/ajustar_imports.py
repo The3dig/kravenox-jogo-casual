@@ -10,7 +10,7 @@ def muda(f,pares):
 n=0
 for f in glob.glob(P+'assets/ui/*.import'): n+=muda(f,{'mipmaps/generate':'true','compress/mode':'0','process/fix_alpha_border':'true'})
 for f in glob.glob(P+'assets/fundos/*.import'): n+=muda(f,{'compress/mode':'1','compress/lossy_quality':'0.82','mipmaps/generate':'false'})
-for f in glob.glob(P+'assets/skins/*/kravenox.png.import')+[P+'assets/arte/kravenox.png.import']: n+=muda(f,{'compress/mode':'1','compress/lossy_quality':'0.9'})
+for f in glob.glob(P+'assets/skins/*/kravenox.png.import')+[P+'assets/arte/kravenox.png.import']: n+=muda(f,{'compress/mode':'1','compress/lossy_quality':'0.82' if 'skins' in f else '0.9'})
 for f in glob.glob(P+'assets/mundos/*.import')+glob.glob(P+'assets/jogos/*.import')+[P+'assets/arte/cratera.png.import']: n+=muda(f,{'compress/mode':'1','compress/lossy_quality':'0.88'})
 # 23/12: as peças grandes do kit em WebP com perdas bem leves (o pacote do site caiu mais de 1 MB)
 PESADAS='logo logo_en pedestal comecar laje laje_vazia assoalho aba_ativa abas portal portal_aberto piso gorro parede lateral tapete coluna porta porta_caida barra botao_ouro botao_vermelho botao_verde botao_azul botao_roxo botao_cinza botao_escuro cartao cartao_ouro cartao_roxo cartao_sangue painel fita borda_topo'.split()
@@ -28,7 +28,7 @@ for w in (20,21,22,23,24): n+=muda(P+'assets/fundos/mundo-%d.jpg.import'%w,{'com
 for f in glob.glob(P+'assets/lajes/mundo-*.import'): n+=muda(f,{'compress/mode':'1','compress/lossy_quality':'0.8','mipmaps/generate':'false'})
 # 24/12: as figuras dos irmãos (a pequena, da luta, com mipmaps)
 # 25/12: passos das skins esculpidas, trajes e mascotes da loja
-for f in glob.glob(P+'assets/skins/*/anda.png.import')+glob.glob(P+'assets/trajes/*.import')+glob.glob(P+'assets/mascotes/*.import'): n+=muda(f,{'compress/mode':'1','compress/lossy_quality':'0.8','mipmaps/generate':'false'})
+for f in glob.glob(P+'assets/skins/*/anda.png.import')+glob.glob(P+'assets/trajes/*.import')+glob.glob(P+'assets/mascotes/*.import'): n+=muda(f,{'compress/mode':'1','compress/lossy_quality':'0.72' if 'anda' in f else '0.8','mipmaps/generate':'false'})
 for f in glob.glob(P+'assets/irmaos/*.import'): n+=muda(f,{'compress/mode':'1','compress/lossy_quality':'0.78' if f.endswith('-p.png.import') else '0.72','mipmaps/generate':'true' if f.endswith('-p.png.import') else 'false','process/fix_alpha_border':'true'})
 # 25/12: quem conversa com o Kravenox antes de cada capítulo
 for f in glob.glob(P+'assets/cenas/*.import'): n+=muda(f,{'compress/mode':'1','compress/lossy_quality':'0.74','mipmaps/generate':'false'})

@@ -1740,7 +1740,6 @@
  "PASSE LENDÁRIO": "LEGENDARY PASS",
  "Este prêmio é da trilha paga: %s": "This reward is on the paid track: %s",
  "Loja nova, com skins esculpidas em 3D que andam de verdade na luta, mascotes, caminhos e trajes para a família": "New shop, with skins sculpted in 3D that truly walk in battle, pets, paths and outfits for the family",
- "Gelo, Dourado, Vazio e Brasa foram refeitos em 3D. Quem já tinha ganhou a versão nova": "Ice, Golden, Void and Ember were remade in 3D. If you already had them, you got the new version",
  "Veja a história desde o começo sem recomeçar o jogo: toque no rosto do Kravenox e em Crônicas": "Watch the story from the start without restarting the game: tap Kravenox's face, then Chronicles",
  "O primeiro mascote é de graça: a Estrela da Origem, no nível 15 do Passe": "The first pet is free: the Star of the Origin, at level 15 of the Pass",
  "A trilha paga da temporada: skins, auras, moldura, títulos e outros enfeites, e a velocidade 4× enquanto ela durar.": "The season's paid track: skins, auras, a frame, titles and other cosmetics, plus 4× speed while it lasts.",
@@ -1769,5 +1768,6 @@
  "Volta nos baús, de graça, em %s.": "Returns in the chests, for free, on %s.",
  "Volta à loja em %s.": "Returns to the shop on %s.",
  "DE VOLTA": "IT'S BACK",
- "Veio no Passe do Cisma, temporada %d.": "First came in the Schism Pass, season %d."
+ "Veio no Passe do Cisma, temporada %d.": "First came in the Schism Pass, season %d.",
+ "Todas as skins foram refeitas em 3D, uma por uma: cristal, prata, vitral, magma... Quem já tinha ganhou a versão nova": "Every skin was remade in 3D, one by one: crystal, silver, stained glass, magma... If you already had one, you got the new version"
 }

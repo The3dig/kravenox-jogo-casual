@@ -8408,7 +8408,7 @@ func ontem() -> String:
 const NOTAS_VERSAO := "2026-12-25c"
 const NOTAS := [   # [versão em que entrou, ícone, texto], da mais nova para a mais velha
 	["2026-12-25c", "loja", "Loja nova, com skins esculpidas em 3D que andam de verdade na luta, mascotes, caminhos e trajes para a família"],
-	["2026-12-25c", "colecao", "Gelo, Dourado, Vazio e Brasa foram refeitos em 3D. Quem já tinha ganhou a versão nova"],
+	["2026-12-25c", "colecao", "Todas as skins foram refeitas em 3D, uma por uma: cristal, prata, vitral, magma... Quem já tinha ganhou a versão nova"],
 	["2026-12-25c", "livro", "Veja a história desde o começo sem recomeçar o jogo: toque no rosto do Kravenox e em Crônicas"],
 	["2026-12-25c", "passe", "O primeiro mascote é de graça: a Estrela da Origem, no nível 15 do Passe"],
 	["2026-12-25a", "cronicas", "A história do livro entrou no jogo: uma conversa curta antes de cada capítulo, com as falas do livro"],
@@ -11336,6 +11336,8 @@ func nome_curto(it: Dictionary) -> String:
 		n = n.trim_prefix("Aura ").trim_prefix("do ").trim_prefix("da ").trim_prefix("de ").trim_prefix("das ").replace(" Aura", "")
 	elif it["tipo"] == "moldura":
 		n = n.trim_prefix("Moldura ").trim_prefix("do ").trim_prefix("da ").trim_prefix("de ").trim_prefix("das ").replace(" Frame", "")
+	if idioma == "en":
+		n = n.trim_prefix("of the ").trim_prefix("of ")
 	return n.substr(0, 1).to_upper() + n.substr(1)
 
 

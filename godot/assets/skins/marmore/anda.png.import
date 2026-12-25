@@ -17,7 +17,7 @@ dest_files=["res://.godot/imported/anda.png-80a0829571e8a55f79daf6da8e5c05e4.cte
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.8
+compress/lossy_quality=0.72
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
