@@ -5,7 +5,7 @@ import os, sys
 import numpy as np
 from PIL import Image, ImageFilter
 P = sys.argv[1]; S = sys.argv[2] if len(sys.argv) > 2 else os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../assets/lajes'); os.makedirs(S, exist_ok=True)
-for w in range(1, 25):
+for w in list(range(1, 25)) + [31, 32, 33, 34]:      # 31 a 34: os Caminhos da loja (caminhos.py)
     if not os.path.exists(f'{P}/{w:02d}-0.png'): continue      # refaz só as que estão na pasta
     q = Image.new('RGBA', (960, 320))
     for k in range(3):
