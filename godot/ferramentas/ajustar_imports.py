@@ -28,6 +28,8 @@ for w in (20,21,22,23,24): n+=muda(P+'assets/fundos/mundo-%d.jpg.import'%w,{'com
 for f in glob.glob(P+'assets/lajes/mundo-*.import'): n+=muda(f,{'compress/mode':'1','compress/lossy_quality':'0.80','mipmaps/generate':'false'})
 # 24/12: as figuras dos irmãos (a pequena, da luta, com mipmaps)
 for f in glob.glob(P+'assets/irmaos/*.import'): n+=muda(f,{'compress/mode':'1','compress/lossy_quality':'0.78' if f.endswith('-p.png.import') else '0.72','mipmaps/generate':'true' if f.endswith('-p.png.import') else 'false','process/fix_alpha_border':'true'})
+# 25/12: quem conversa com o Kravenox antes de cada capítulo
+for f in glob.glob(P+'assets/cenas/*.import'): n+=muda(f,{'compress/mode':'1','compress/lossy_quality':'0.74','mipmaps/generate':'false'})
 # 23/12: as formas do Kravenox
 for f in glob.glob(P+'assets/formas/*.import'): n+=muda(f,{'compress/mode':'1','compress/lossy_quality':'0.76','mipmaps/generate':'false'})
 # 23/12: imagens da abertura animada

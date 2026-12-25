@@ -1271,7 +1271,26 @@ const CENA_GENTE := {
 	"M": ["irmao", "mae", 0.97, Color8(244, 226, 255)],
 	"A Coisa que Dormia": ["chefe", "coisa", 1.12, Color8(255, 150, 90)], "O Devorador": ["chefe", "devorador", 1.05, Color8(196, 130, 255)],
 	"O Rei do Vazio": ["chefe", "reivazio", 1.15, Color8(176, 130, 255)], "Caos": ["chefe", "caos", 1.15, Color8(214, 160, 255)],
-	"O Primeiro Irmão": ["chefe", "primeiro", 1.06, Color8(255, 120, 130)],
+	"O Primeiro Irmão": ["chefe", "primeiro", 1.06, Color8(255, 120, 130)], "O Primeiro": ["solta", "gigante", 1.02, Color8(196, 140, 255)],
+	# feitos para as conversas (ferramentas/esculpir/gente.py), do jeito que o livro descreve cada um
+	"P": ["arte", "pai", 1.0, Color8(160, 226, 255)], "A": ["arte", "aster", 1.0, Color8(150, 186, 255)], "O": ["arte", "origem", 0.94, Color8(190, 200, 255)],
+	"Mulher das Raízes": ["arte", "raizes", 0.97, Color8(176, 226, 200)], "Lira": ["arte", "lira", 0.92, Color8(130, 255, 220)],
+	"Arauto": ["arte", "arauto", 1.10, Color8(255, 90, 100)], "Guardião Branco": ["arte", "guardiao", 1.0, Color8(255, 222, 150)],
+	"Um Homem": ["arte", "homem", 0.98, Color8(232, 190, 150)], "Garoto": ["arte", "garoto", 0.90, Color8(255, 190, 140)],
+	"Kravenox do Futuro": ["arte", "kfuturo", 1.02, Color8(255, 130, 110)], "O Rei dos Espinhos": ["arte", "reiespinhos", 1.04, Color8(255, 76, 66)],
+	"O Rei do Último Mundo": ["arte", "reimundo", 1.04, Color8(206, 210, 232)], "O Thornox Coroado": ["arte", "coroado", 1.04, Color8(150, 160, 236)],
+	"O Outro Thornox": ["arte", "outrothornox", 1.0, Color8(226, 232, 255)], "A Serpente": ["arte", "serpente", 1.12, Color8(120, 240, 214)],
+	"Arkan": ["arte", "arkan", 1.0, Color8(226, 234, 255)], "Carcereiro": ["arte", "carcereiro", 1.10, Color8(255, 96, 84)],
+	"O Último Rei": ["arte", "ultimorei", 1.04, Color8(190, 222, 255)], "O Rei das Asas": ["arte", "asas", 1.04, Color8(180, 164, 255)],
+	"A Rainha da Memória": ["arte", "rainha", 0.98, Color8(226, 232, 255)], "O Primeiro Rei": ["arte", "primeirorei", 1.04, Color8(255, 206, 110)],
+	"Habitante": ["arte", "habitante", 0.92, Color8(255, 210, 110)], "O Primeiro dos Antigos": ["arte", "antigo", 1.10, Color8(196, 208, 255)],
+	"Uma Criança": ["arte", "crianca", 0.86, Color8(170, 232, 200)], "A Velha": ["arte", "velha", 0.97, Color8(206, 236, 250)],
+	"O Pai de Armadura Branca": ["arte", "paibranco", 1.04, Color8(176, 190, 255)], "O Primeiro Leitor": ["arte", "leitor", 0.86, Color8(250, 240, 214)],
+	"Guarda": ["arte", "guarda", 0.98, Color8(150, 200, 255)], "O Primeiro Silêncio": ["arte", "silencio", 1.10, Color8(176, 188, 255)],
+	"O Bibliotecário": ["arte", "bibliotecario", 1.0, Color8(255, 208, 146)], "Liora": ["arte", "liora", 0.92, Color8(255, 196, 130)],
+	"Aveline": ["arte", "aveline", 0.97, Color8(255, 132, 116)], "A Senhora": ["arte", "senhora", 0.95, Color8(160, 214, 255)],
+	"O Último Inimigo": ["arte", "inimigo", 0.94, Color8(206, 222, 255)], "Azul": ["arte", "azul", 0.90, Color8(130, 206, 255)],
+	"A Fonte": ["luz", "", 0.62, Color8(255, 226, 150)],
 }
 const CENA_NOME := {"K": "Kravenox", "T": "Thornox", "L": "Lyra", "S": "Seraphyne", "E": "Erya", "M": "A Mãe", "P": "O Pai", "A": "Aster", "O": "A Origem"}
 const CENA_LETRAS := 44.0   # letras por segundo
@@ -1279,6 +1298,7 @@ var cena := {}              # a conversa aberta
 var cenas_livro := {}       # "capítulo" -> [[quem, fala], ...]
 var cenas_livro_en := {}    # {"falas": {"capítulo": [...]}, "nomes": {...}}
 var tex_cena := {}
+var ret_gente := {}         # medida de cada figura de assets/cenas, em centésimos de unidade, com os pés em (0, 0)
 
 
 func falas_da_cena(c: int) -> Array:
@@ -1291,13 +1311,20 @@ func falas_da_cena(c: int) -> Array:
 
 
 func cenas_ligadas() -> bool:
-	return prog.get("cenas", true) != false
+	var v = prog.get("cenas", true)
+	return not (v is bool and v == false)
+
+
+# Até que capítulo a pessoa já viu as conversas (progresso estragado conta como nenhum)
+func cena_vista() -> int:
+	var v = prog.get("cena_ate", 0)
+	return clampi(int(v), 0, TOTAL_CAPITULOS) if v is int or v is float else 0
 
 
 func talvez_abrir_cena() -> void:
 	if robo or not cenas_ligadas() or modo != "normal" or tipo_partida != "capitulo" or onda != 0 or estado != "loja":
 		return
-	if feito(capitulo) or capitulo <= int(prog.get("cena_ate", 0)):
+	if feito(capitulo) or capitulo <= cena_vista():
 		return
 	abrir_cena(capitulo)
 
@@ -1324,8 +1351,10 @@ func abrir_cena(c: int, rever := false) -> void:
 func por_ator(quem: String, ja := false) -> void:
 	var at: Dictionary = cena["atores"]
 	if not at.has(quem):
-		var x := 0.27 if quem == "K" else 0.745
+		var x := 0.27 if quem == "K" else 0.74
 		at[quem] = {"x": x if ja else x + (-0.16 if quem == "K" else 0.16), "e": 1.0, "luz": 0.0, "a": 1.0 if ja else 0.0, "s": 0.0}
+		if ja and quem != "K" and not at.has("K"):
+			at[quem]["x"] = 0.27
 	if quem != "K":
 		cena["ordem"].erase(quem)
 		cena["ordem"].append(quem)   # quem falou por último fica na frente
@@ -1355,7 +1384,7 @@ func fechar_cena() -> void:
 	som("gema")
 	if rever:
 		return
-	prog["cena_ate"] = maxi(int(prog.get("cena_ate", 0)), c)
+	prog["cena_ate"] = maxi(cena_vista(), c)
 	salvar()
 	if tela == "jogo" and estado == "loja":
 		aviso("Capítulo %d · %s" % [capitulo, CAPITULOS[capitulo - 1]], 3.0)
@@ -1386,8 +1415,11 @@ func andar_cena(dt: float) -> void:
 	for q in cena["atores"]:
 		var a: Dictionary = cena["atores"][q]
 		var lugar := ordem.size() - 1 - ordem.find(q)   # 0 = falou por último, 1 = o de antes
-		var x := 0.27 if q == "K" else (0.745 if lugar == 0 else (0.51 if lugar == 1 else 1.05))
+		var x := 0.27 if q == "K" else (0.74 if lugar == 0 else (0.51 if lugar == 1 else 1.05))
 		var atras: bool = q != "K" and lugar == 1   # a fileira de trás: mais alta, como numa foto de família
+		if atras and not cena["atores"].has("K"):
+			atras = false   # sem o Kravenox na conversa, quem falou antes ocupa o lado dele
+			x = 0.27
 		a["x"] = lerpf(a["x"], x, passo)
 		a["e"] = lerpf(a["e"], 0.88 if atras else 1.0, passo)
 		a["s"] = lerpf(a["s"], 1.0 if atras else 0.0, passo)
@@ -1413,7 +1445,7 @@ func adiantar_figura_cena(quem: String) -> bool:
 			if not tex.has(MONSTROS[g[1]]["img"]):
 				carregar(MONSTROS[g[1]]["img"])
 				return true
-		"arte":
+		"arte", "solta":
 			if not tex_cena.has(g[1]):
 				arte_cena(g[1])
 				return true
@@ -1427,8 +1459,17 @@ func forma_cena(id: String) -> int:
 
 func arte_cena(nome: String) -> Texture2D:
 	if not tex_cena.has(nome):
-		tex_cena[nome] = load("res://assets/cenas/%s.png" % nome)
+		var cam := "res://assets/cenas/%s.png" % nome
+		tex_cena[nome] = load(cam if ResourceLoader.exists(cam) else "res://assets/arte/%s.png" % nome)
 	return tex_cena[nome]
+
+
+func medida_gente(nome: String) -> Rect2:
+	if ret_gente.is_empty():
+		var d = JSON.parse_string(FileAccess.get_file_as_string("res://dados/gente.json"))
+		ret_gente = d if d is Dictionary else {"-": []}
+	var v: Array = ret_gente.get(nome, [])
+	return Rect2(v[0], v[1], v[2], v[3]) if v.size() == 4 else Rect2(-150, -600, 300, 600)
 
 
 func figura_cena(quem: String, a: Dictionary, chao: float, alto: float) -> void:
@@ -1450,9 +1491,23 @@ func figura_cena(quem: String, a: Dictionary, chao: float, alto: float) -> void:
 		"chefe":
 			desenhar_arte(MONSTROS[g[1]]["img"], base, h, true, m)
 		"arte":
+			var r := medida_gente(g[1])
+			# de quem está à direita, espelha: a arma e o livro ficam para dentro da tela (a Serpente já olha para a esquerda)
+			girar(base, 0.0, Vector2(-1.0 if float(a["x"]) > 0.4 and g[1] != "serpente" else 1.0, 1.0))
+			draw_texture_rect(arte_cena(g[1]), Rect2(r.position * h / 590.0, r.size * h / 590.0), false, m)
+			soltar_giro()
+		"solta":   # uma arte do jogo, com o pé embaixo
 			var t := arte_cena(g[1])
 			var tam := t.get_size() * h / t.get_height()
 			draw_texture_rect(t, Rect2(base - Vector2(tam.x / 2, tam.y), tam), false, m)
+		"luz":   # a Fonte: "uma luz pequena, fraca, mas viva"
+			var c := base - Vector2(0, alto * 0.62)
+			var bate := 1.0 + 0.10 * sin(tempo * 2.2) + 0.04 * sin(tempo * 5.3)
+			brilho_suave(c, h * 0.55 * bate, g[3], (0.35 + 0.65 * luz) * alfa)
+			brilho_suave(c, h * 0.22 * bate, Color(1, 1, 0.94), (0.8 + 1.2 * luz) * alfa)
+			for k in 9:
+				var an := tempo * (0.35 + 0.05 * (k % 3)) + k * TAU / 9
+				brilho_suave(c + Vector2(cos(an), sin(an) * 0.8) * h * (0.20 + 0.07 * sin(tempo * 1.7 + k * 2.0)), h * 0.035, g[3].lightened(0.4), (0.8 + 0.8 * luz) * alfa)
 
 
 func desenhar_cena() -> void:
