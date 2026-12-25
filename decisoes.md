@@ -1232,3 +1232,23 @@ era horrível, vou pedir pra aproveitar essa evolução no mmo".
 - **Em aberto, para o Rone pensar:** se o Quadros do Cisma ganha ou não essas cenas. As falas vêm do livro, não do RPG. O
   texto das 76, conferido com o livro e em inglês, está guardado em `godot/ferramentas/historia/`; o jogo não usa.
 - **Aprendido:** "Continuar" não vale como resposta a uma pergunta que muda o rumo. Antes de começar, confirmar.
+
+## 2026-12-25: a história do livro entra no jogo, em conversas (versão 2026-12-25a)
+
+- **Era:** o jogo tinha os 76 capítulos, mas quase não contava a história: um trecho do livro ao chegar em cada mundo e as
+  Crônicas, que pouca gente abre.
+- **Passou a ser:** antes de cada capítulo, uma conversa curta (4 a 8 falas) entre o Kravenox e quem aparece naquele capítulo
+  do livro, com a pintura do mundo atrás. Um toque mostra a frase, outro passa; **Pular** fecha.
+- **Por quê:** o Rone viu a imagem de exemplo e aprovou: "vc tá trazendo o livro e o 2d pra cá? Se for é genial", "seria
+  extraordinário", "fica à vontade, pode fazer tudo". O RPG 2D não foi tocado: continua um jogo à parte.
+- **O livro manda:** as 435 falas são frases do livro. `ferramentas/historia/cenas.py` compara cada uma com o texto do
+  capítulo e acusa a que não estiver lá ou estiver fora de ordem. Quem fala também foi conferido com o livro (o RPG tinha
+  trocado o dono de algumas falas).
+- **Não atrapalha quem quer jogar:** aparece uma vez só por capítulo; quem já venceu não vê de novo; dá para desligar nos
+  Ajustes ("Conversas do livro"), e quem pula três seguidas recebe esse aviso uma vez. No Pesadelo e nos outros modos não
+  aparece. Nas Crônicas, o botão "Ver a conversa" mostra de novo.
+- **Convite para o RPG 2D:** nas Crônicas, "Viver a história inteira: jogue o RPG".
+- **34 personagens novos em 3D**, esculpidos por `ferramentas/esculpir/gente.py` com a descrição do livro; o que o livro não diz
+  segue os retratos do RPG. A lista do que é do livro e do que é escolha do desenho está em
+  `kravenox/universo/personagens/elenco-das-conversas.md`.
+- **O companheiro aparece na forma que a pessoa já conquistou**, até a sétima: as asas das últimas cobririam quem está ao lado.

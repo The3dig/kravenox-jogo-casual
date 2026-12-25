@@ -17,7 +17,7 @@ dest_files=["res://.godot/imported/mundo-10.png-990cdfc3a3c1a21f304c823fa28ac16f
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.8
+compress/lossy_quality=0.80
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

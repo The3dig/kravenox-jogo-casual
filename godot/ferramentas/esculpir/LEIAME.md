@@ -93,3 +93,23 @@ nove monstros comuns, o Caos e o Primeiro Irmão com 2.500 a 3.500 triângulos e
 certo de cada peça solta (malha de volume sai com as faces para dentro, e osso fino ficava preto), e peças repetidas,
 como penas e elos, dividem a mesma área da textura (`objeto['iguais']`, ver `gemeas`). `kit_criaturas.copia` vira cada um para +Z e
 `leves_escala.py COMPLETAS LEVES` deixa o corpo do mesmo tamanho. Ficam em `kit-kravenox/criaturas/leves`.
+
+## As pessoas das conversas (25/12/2026)
+
+Antes de cada capítulo, o Kravenox conversa com alguém do livro. Quem ainda não tinha desenho foi esculpido aqui.
+
+- `gente.py`: 34 personagens, um por função, com a frase do livro que descreve cada um. Usa o rosto, o cabelo e os panos
+  da Mãe, da Lyra e da Erya, que ficam em `kravenox-jogar/kit-kravenox/herois/fonte` (ramo `claude/new-session-7fm2ni`).
+  O que o livro não diz (cor do cabelo, da roupa) segue os retratos do RPG 2D.
+- `gente_acabamento.py`: recorta, dá contraste, reduz e grava em `assets/cenas`, com a medida em `dados/gente.json`.
+
+```
+export KIT=/caminho/kravenox-jogar/kit-kravenox/herois/fonte
+$PY gente.py --quem=lira --saida=/tmp/g/lira.png --passo=0.04 --am=7 --u=60      # rascunho, uns 20 s (--rosto chega perto)
+$PY gente.py --quem=lira --saida=/tmp/f/lira.png --passo=0.026 --am=26 --u=112   # final, um a dois minutos
+python3 gente_acabamento.py /tmp/f lira && python3 ../ajustar_imports.py         # e importar de novo no Godot
+```
+
+- Para pôr mais alguém: uma função em `gente.py`, uma linha em `CENA_GENTE` (`scripts/jogo.gd`) e as falas em
+  `../historia/cenas.txt`. O teste `testes/conversas.gd` acusa quem estiver sem rosto, sem medida ou sem nome em inglês.
+- Quem segura alguma coisa na mão direita aparece espelhado no jogo, para o objeto não sair da tela.

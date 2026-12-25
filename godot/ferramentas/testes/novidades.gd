@@ -15,7 +15,7 @@ func toque(p: Vector2) -> void:
 		j._unhandled_input(e)
 func zera() -> void:
 	j.prog = {"liberado": 1, "feitos": {}, "fragmentos": 0, "melhorias": {}, "vistos": {}, "bonus": {}, "notas_vistas": j.NOTAS_VERSAO, "festa_vista": j.festa_ano(), "cine": j.CINE}
-	j.popup = {}; j.pagina = {}; j.modo = "normal"; j.cap_sel = 0; j.cache_menu = {}; j.lento = {}; j.rol = {}; j.skin_ganha_t = 0.0; j.conta_pedida = true; j.ultrapassagem_vista = true; j.pausado = false; j.estado = "loja"
+	j.popup = {}; j.pagina = {}; j.cena = {}; j.modo = "normal"; j.cap_sel = 0; j.cache_menu = {}; j.lento = {}; j.rol = {}; j.skin_ganha_t = 0.0; j.conta_pedida = true; j.ultrapassagem_vista = true; j.pausado = false; j.estado = "loja"
 func feitos(n: int) -> void:
 	for c in range(1, n + 1): j.prog["feitos"][str(c)] = true
 	j.prog["liberado"] = mini(76, n + 1)
@@ -37,10 +37,10 @@ func _initialize() -> void:
 	j.comecar_capitulo(1); ve("página não volta", j.pagina.is_empty())
 	# a primeira loja não é sorteada: dois ataques iguais e uma cura, e a essência dá para os três
 	for q in 12:
-		zera(); j.comecar_capitulo(1); j.pagina = {}
+		zera(); j.comecar_capitulo(1); j.pagina = {}; j.cena = {}
 		if j.loja != ["garras", "garras", "cristal"] or j.essencia != j.preco("garras") * 2 + j.preco("cristal"): ve("primeira loja do novato", false, [j.loja, j.essencia]); break
 	for q in 12:
-		zera(); j.comecar_capitulo(1); j.pagina = {}; j.quadros[0] = {"id": "garras", "nv": 1}; j.quadros[1] = {"id": "cristal", "nv": 1}; j.onda = 1; j.estado = "loja"; j.sortear_loja(); j.loja_do_tutorial()
+		zera(); j.comecar_capitulo(1); j.pagina = {}; j.cena = {}; j.quadros[0] = {"id": "garras", "nv": 1}; j.quadros[1] = {"id": "cristal", "nv": 1}; j.onda = 1; j.estado = "loja"; j.sortear_loja(); j.loja_do_tutorial()
 		if not (j.loja.has("garras") or j.loja.has("cristal")): ve("segunda loja tem o que fundir", false, j.loja); break
 	zera(); feitos(3); j.prog["tutorial"] = true; var iguais := 0
 	for q in 30: j.comecar_capitulo(1); iguais += 1 if j.loja == ["garras", "garras", "cristal"] else 0
@@ -77,7 +77,7 @@ func _initialize() -> void:
 	ve("voltar fecha a página sem sair da luta", j.pagina.is_empty() and j.tela == "jogo" and not j.pausado)
 	# C. fim dos livros
 	for par in [[35, "Livro I"], [76, "Livro II"]]:
-		zera(); feitos(par[0] - 1); j.comecar_capitulo(par[0]); j.pagina = {}; j.onda = 4; j.estado = "vitoria"; j.fim_capitulo(true)
+		zera(); feitos(par[0] - 1); j.comecar_capitulo(par[0]); j.pagina = {}; j.cena = {}; j.onda = 4; j.estado = "vitoria"; j.fim_capitulo(true)
 		ve("fim do " + par[1], not j.pagina.is_empty() and j.pagina["titulo"] == par[1], j.pagina)
 		j.pagina["t"] = 60.0; toque(Vector2(240, 400)); ve("fecha e mostra o fim", j.pagina.is_empty() and j.estado == "vitoria")
 		j.fim_capitulo(true); ve("só na primeira vez", j.pagina.is_empty())
@@ -137,7 +137,7 @@ func _initialize() -> void:
 	zera(); feitos(3); j.comecar_capitulo(3); j.estado = "derrota"; j.prog["fragmentos"] = 50; ve("sugere", j.sugere_melhorar()); toque(j.botoes()["mundos"].get_center()); ve("foi às Melhorias", j.tela == "melhorias", j.tela)
 	zera(); feitos(3); j.comecar_capitulo(3); j.estado = "derrota"; j.prog["fragmentos"] = 0; ve("não sugere", not j.sugere_melhorar()); toque(j.botoes()["mundos"].get_center()); ve("foi aos Mundos", j.tela == "mundos", j.tela)
 	# J. crônica nova abre pelo botão
-	zera(); feitos(5); j.comecar_capitulo(6); j.pagina = {}; j.estado = "vitoria"; j.bonus_res = ""; j.fim_capitulo(true); j.t_fim = 5.0; ve("convite da crônica", j.nova_cronica); toque(j.ret_cronica_nova().get_center()); ve("abre a crônica", j.tela == "cronicas" and j.cron_cap == 6, [j.tela, j.cron_cap])
+	zera(); feitos(5); j.comecar_capitulo(6); j.pagina = {}; j.cena = {}; j.estado = "vitoria"; j.bonus_res = ""; j.fim_capitulo(true); j.t_fim = 5.0; ve("convite da crônica", j.nova_cronica); toque(j.ret_cronica_nova().get_center()); ve("abre a crônica", j.tela == "cronicas" and j.cron_cap == 6, [j.tela, j.cron_cap])
 	# K. Vigília com relógio que esteve adiantado
 	zera(); j.prog["coleta_fora"] = j.agora() + 90000; ve("relógio adiantado", j.valor_fora() == 0 and float(j.prog["coleta_fora"]) <= j.agora() + 1); j.prog["coleta_fora"] = j.agora() - 7200; ve("depois volta a juntar", j.valor_fora() >= 2)
 	ve("dias do evento", j.dias_evento() >= 1 and j.dias_evento() <= 7 and j.dias_temporada() >= 1)
@@ -151,7 +151,7 @@ func _initialize() -> void:
 	zera(); feitos(3); j.prog["fragmentos"] = 200; j.ir_para("melhorias"); toque(j.botoes_menu()["melhoria0"].get_center()); ve("comprou e festejou", j.nivel_melhoria("vida") == 1 and not j.compra.is_empty() and j.popup.is_empty(), j.compra)
 	toque(j.botoes_menu()["melhoria0"].get_center()); ve("NOVA FORMA no nível 3", j.nivel_kravenox() == 3 and j.popup.get("titulo", "") == "NOVA FORMA!" and int(j.popup["forma"]) == 1, j.popup)
 	toque(Vector2(240, 400)); ve("fecha a forma", j.popup.is_empty()); toque(j.botoes_menu()["melhoria0"].get_center()); ve("sem forma nova, sem janela", j.popup.is_empty() and j.nivel_kravenox() == 4)
-	zera(); feitos(1); j.comecar_capitulo(1); j.pagina = {}; j.estado = "vitoria"; j.prog["fragmentos"] = 20; j.t_fim = 5.0; ve("vitória cedo mostra Melhorias", j.sugere_melhorar()); toque(j.botoes()["mundos"].get_center()); ve("e leva até lá", j.tela == "melhorias")
+	zera(); feitos(1); j.comecar_capitulo(1); j.pagina = {}; j.cena = {}; j.estado = "vitoria"; j.prog["fragmentos"] = 20; j.t_fim = 5.0; ve("vitória cedo mostra Melhorias", j.sugere_melhorar()); toque(j.botoes()["mundos"].get_center()); ve("e leva até lá", j.tela == "melhorias")
 	zera(); feitos(20); j.prog["melhorias"] = {"vida": 5}; j.comecar_capitulo(3); j.estado = "vitoria"; j.prog["fragmentos"] = 200; ve("depois volta a ser Mundos", not j.sugere_melhorar())
 	zera(); feitos(4); j.prog["novidades"] = {}; j.checar_novidades(); ve("avisa do Pesadelo", j.popup.get("lista", []).any(func(l): return l[2] == "PESADELO") or j.NOVIDADES.size() > 5, j.popup.get("lista", []).map(func(l): return l[2]))
 	zera(); feitos(30); j.prog["novidades"] = {}; var viu := false

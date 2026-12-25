@@ -34,7 +34,7 @@ Festa de fim de ano: presente do dia em dobro e a skin Kravenox Natalino até 6 
 roguelite,offline,vilão,estratégia,defesa,torre,horda,monstro,combo,fusão,deckbuilder,chefe,ação
 ```
 
-**Descrição completa (as duas, até 4000) · 1598 letras**
+**Descrição completa (as duas, até 4000) · 1744 letras**
 
 ```
 Você não enfrenta o vilão. Você é o vilão.
@@ -49,7 +49,8 @@ COMO SE JOGA
 • Encheu a Fúria? Solte e veja a tela tremer.
 
 O QUE TEM NO JOGO
-• 19 mundos e 76 capítulos, cada mundo com o seu caminho, o seu clima e uma página do livro do Kravenox.
+• 19 mundos e 76 capítulos, cada mundo com o seu caminho e o seu clima.
+• A história do livro: antes de cada capítulo, uma conversa curta com mais de quarenta personagens, do Arauto de quatro braços à menina Azul. Dá para pular e rever quando quiser.
 • A família luta ao seu lado: Thornox, Lyra, Seraphyne, Erya e a Mãe, cada um com um poder, dez formas e um mapa próprio.
 • Chefes de verdade: o Rei do Vazio, o Primeiro Devorador, a Coisa que Dormia.
 • Modo Pesadelo: os capítulos de volta, bem mais difíceis.
@@ -101,7 +102,7 @@ Holiday event: double daily gifts and the Christmas Kravenox skin until January 
 roguelite,offline,villain,strategy,tower,defense,horde,monster,combo,merge,deckbuilder,boss,action
 ```
 
-**Descrição completa (as duas, até 4000) · 1622 letras**
+**Descrição completa (as duas, até 4000) · 1778 letras**
 
 ```
 You don't fight the villain. You are the villain.
@@ -116,7 +117,8 @@ HOW TO PLAY
 • Is the Fury full? Unleash it and feel the screen shake.
 
 WHAT'S IN THE GAME
-• 19 worlds and 76 chapters, each world with its own path, weather and a page from the Kravenox book.
+• 19 worlds and 76 chapters, each world with its own path and weather.
+• The story of the book: before every chapter, a short dialogue with more than forty characters, from the four-armed Herald to the girl Azul. Skip it or watch it again whenever you like.
 • The family fights by your side: Thornox, Lyra, Seraphyne, Erya and Mother, each with a power, ten forms and a map of their own.
 • Real bosses: the King of the Void, the First Devourer, the Thing That Slept.
 • Nightmare mode: the chapters again, much harder.

@@ -20,7 +20,7 @@ var OX := 57.0
 var OY := 200.0
 var LOJA_Y := 600.0      # onde começa o painel da loja: ALT - 220
 const NIVEL_MAX := 5
-const VERSAO := "2026-12-24e"   # aparece em Ajustes: diz qual versão está no aparelho
+const VERSAO := "2026-12-25a"   # aparece em Ajustes: diz qual versão está no aparelho
 const FASES := 4             # ondas por capítulo; a 4ª tem chefe
 const DANO_MONSTROS := 1.12
 const ABISMO_VIDA := 2.05   # 14/11: o Abismo estava fácil (ficou fora do reforço dos capítulos)
@@ -1015,6 +1015,7 @@ func raiva_guardada() -> int:
 
 
 func fim_capitulo(venceu: bool) -> void:
+	cena = {}
 	estrelas_novas = 0
 	if tipo_partida == "irmaos":
 		fim_irmaos(venceu)
@@ -1297,6 +1298,7 @@ const CENA_LETRAS := 44.0   # letras por segundo
 var cena := {}              # a conversa aberta
 var cenas_livro := {}       # "capítulo" -> [[quem, fala], ...]
 var cenas_livro_en := {}    # {"falas": {"capítulo": [...]}, "nomes": {...}}
+var cenas_puladas := 0      # quantas conversas seguidas a pessoa pulou
 var tex_cena := {}
 var ret_gente := {}         # medida de cada figura de assets/cenas, em centésimos de unidade, com os pés em (0, 0)
 
@@ -1378,6 +1380,7 @@ func passar_cena() -> void:
 func fechar_cena() -> void:
 	var rever: bool = cena["rever"]
 	var c: int = cena["cap"]
+	var pulou: bool = int(cena["i"]) + 1 < (cena["falas"] as Array).size()
 	cena = {}
 	tex_cena.clear()
 	t_tela = 0.0
@@ -1385,9 +1388,17 @@ func fechar_cena() -> void:
 	if rever:
 		return
 	prog["cena_ate"] = maxi(cena_vista(), c)
+	# quem pula três seguidas fica sabendo, uma vez, que dá para desligar
+	cenas_puladas = cenas_puladas + 1 if pulou else 0
+	var contar_como_desliga: bool = cenas_puladas == 3 and not prog.has("cena_dica")
+	if contar_como_desliga:
+		prog["cena_dica"] = true
 	salvar()
 	if tela == "jogo" and estado == "loja":
-		aviso("Capítulo %d · %s" % [capitulo, CAPITULOS[capitulo - 1]], 3.0)
+		if contar_como_desliga:
+			aviso("Para desligar as conversas: Ajustes", 4.0)
+		else:
+			aviso("Capítulo %d · %s" % [capitulo, CAPITULOS[capitulo - 1]], 3.0)
 
 
 func texto_cena(i: int) -> String:
@@ -1812,6 +1823,7 @@ func toque_pausa(p: Vector2) -> void:
 
 func ir_para(t: String) -> void:
 	tela = t
+	cena = {}   # nenhuma conversa atravessa de uma tela para outra
 	t_tela = 0.0
 	pausado = false
 	rol_vel = 0.0
@@ -8214,8 +8226,11 @@ func ontem() -> String:
 # Ao chegar à tela inicial: presente de quem voltou depois de muito tempo e
 # o aviso de cada novidade liberada (uma por vez).
 # Uma vez por versão grande, quem já jogava vê a lista do que mudou.
-const NOTAS_VERSAO := "2026-12-24d"
+const NOTAS_VERSAO := "2026-12-25a"
 const NOTAS := [   # [versão em que entrou, ícone, texto], da mais nova para a mais velha
+	["2026-12-25a", "cronicas", "A história do livro entrou no jogo: uma conversa curta antes de cada capítulo, com as falas do livro"],
+	["2026-12-25a", "irmaos", "Mais de trinta personagens do livro ganharam rosto, do Arauto à menina Azul"],
+	["2026-12-25a", "livro", "Dá para pular, rever nas Crônicas e desligar nos Ajustes"],
 	["2026-12-24d", "esmagamento", "Os dez poderes têm símbolos novos, esculpidos em 3D"],
 	["2026-12-24d", "espinhos", "Golpes refeitos: os espinhos brotam e voam, o chão racha até onde o Esmagamento alcança, e o Rasgo corta em meia-lua"],
 	["2026-12-24d", "irmaos", "Quem luta com o Kravenox agora anda na trilha e cuida do outro lado do caminho"],

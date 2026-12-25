@@ -40,7 +40,7 @@ conversa nova sem perder nada. Leia inteiro antes de mexer.
 ## O jogo hoje
 
 Tudo em `godot/scripts/jogo.gd` (um nó só, desenho em `_draw()`).
-Versão atual em Ajustes: **2026-12-24e** (site e apps), com os mundos de cara nova, a família de cinco e cinco mapas (ver `decisoes.md`) (códigos de beta tester por pessoa: godot/ferramentas/codigo_beta.py) (português e inglês: dicionário em godot/dados/en.json, função tx()) (Loja do Apoiador: 7 toques na versão em Ajustes liberam tudo para testar) (constante `VERSAO`).
+Versão atual em Ajustes: **2026-12-25a** (site e apps), com as conversas do livro antes de cada capítulo, com os mundos de cara nova, a família de cinco e cinco mapas (ver `decisoes.md`) (códigos de beta tester por pessoa: godot/ferramentas/codigo_beta.py) (português e inglês: dicionário em godot/dados/en.json, função tx()) (Loja do Apoiador: 7 toques na versão em Ajustes liberam tudo para testar) (constante `VERSAO`).
 Branch de trabalho desde 9/11: `claude/new-session-7fm2ni` (saiu da
 `claude/kravenox-ultima-fogueira`).
 
@@ -107,8 +107,12 @@ Branch de trabalho desde 9/11: `claude/new-session-7fm2ni` (saiu da
   Lyra (10), Seraphyne (18), Erya (50) e a Mãe (55). Quem já tinha passado do 50 recebe as duas por `irmaos_ini2`.
   Para pôr mais alguém: figuras, uma linha em `IRMAOS`, uma laje, um cenário e uma música; a tela usa até 17
   imagens de uma vez, e o limite de `tex_irmao` é 24 (abaixo disso aparece um retângulo branco).
-- **O RPG 2D não entra aqui e não se mexe nele** (Rone, 24/12): é um jogo à parte. Uma cena curta antes de cada capítulo
-  do Quadros do Cisma é só uma ideia, esperando a resposta dele; o texto está em `godot/ferramentas/historia/`.
+- **O RPG 2D não entra aqui e não se mexe nele** (Rone, 24/12): é um jogo à parte.
+- **Conversas do livro (25a):** antes de cada capítulo, uma conversa com falas do livro. Falas em
+  `godot/ferramentas/historia/cenas.txt` → `python3 cenas.py --livro=PASTA` confere com o livro e grava
+  `dados/cenas.json` e `cenas-en.json`. No `jogo.gd`: `CENA_GENTE` (quem tem rosto), `talvez_abrir_cena()`, `andar_cena()`,
+  `desenhar_cena()`. Salva em `prog["cena_ate"]` (último capítulo visto) e `prog["cenas"]` (ligado). Rostos em `assets/cenas`,
+  feitos por `godot/ferramentas/esculpir/gente.py`; teste: `testes/conversas.gd`.
 - **Música:** trilhas do RPG (`godot/musica/*.ogg`: reino, abismo, batalha,
   chefe, espinhos, vitoria, gameover), com fade. Efeitos do Cratera do Cisma
   (`godot/sons/`).

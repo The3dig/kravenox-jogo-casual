@@ -66,6 +66,10 @@ func _initialize() -> void:
 	j.andar_cena(0.4); toca(Vector2(200, 700)); ve("primeiro toque mostra a frase inteira", float(j.cena["t"]) > 50.0 and int(j.cena["i"]) == 0); toca(Vector2(200, 700)); ve("segundo toque passa", int(j.cena["i"]) == 1)
 	toca(j.ret_pular_cena().get_center()); ve("Pular fecha", j.cena.is_empty() and int(j.prog["cena_ate"]) == 6); j.quadros[0] = {"id": "garras", "nv": 1}; j.iniciar_onda(); ve("a luta começa depois", j.estado == "onda")
 	zera(7); j.comecar_capitulo(7); j.voltou_em = -9999; j.voltou_quadro = -99; j.voltar_do_aparelho(); ve("voltar do celular fecha a conversa e não sai da luta", j.cena.is_empty() and j.tela == "jogo" and not j.pausado)
+	# ---- quem pula três seguidas fica sabendo, uma vez só, que dá para desligar
+	j.cenas_puladas = 0; j.prog.erase("cena_dica"); var avisos := []
+	for c in [10, 11, 12, 14, 15, 16]: zera(c); j.comecar_capitulo(c); j.andar_cena(0.5); toca(j.ret_pular_cena().get_center()); avisos.append("Ajustes" in j.msg)
+	ve("aviso de desligar só na terceira", avisos == [false, false, true, false, false, false], avisos); j.prog.erase("cena_dica"); j.cenas_puladas = 2; zera(18); j.comecar_capitulo(18); passa_ate_o_fim(); ve("quem lê até o fim zera a conta", j.cenas_puladas == 0 and not "Ajustes" in j.msg)
 	# ---- quando não abre
 	zera(10); j.prog["cenas"] = false; j.comecar_capitulo(10); ve("desligada não abre", j.cena.is_empty()); j.prog["cenas"] = true
 	zera(10); j.modo = "pesadelo"; j.comecar_capitulo(5); ve("Pesadelo não abre", j.cena.is_empty()); zera(10); j.comecar_capitulo(4); ve("capítulo já vencido não abre", j.cena.is_empty()); zera(10); j.robo = true; j.comecar_capitulo(10); ve("robô não abre", j.cena.is_empty()); j.robo = false
