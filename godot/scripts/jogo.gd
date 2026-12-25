@@ -833,7 +833,7 @@ func tamanho_save(d: Dictionary) -> int:
 # tipo errado sai, e o resto do progresso continua valendo.
 const TIPOS_SAVE := {"feitos": {}, "feitos_p": {}, "melhorias": {}, "vistos": {}, "bonus": {}, "baus": {}, "compras": {}, "total": {}, "conquistas": {},
 	"grimorio": {}, "obras": {}, "pactos": {}, "modos": {}, "abates": {}, "estrelas": {}, "estrelas_p": {}, "novidades": {}, "partida": {}, "missoes": {}, "passe": {},
-	"evento": {}, "festa": {}, "modo_nv": {}, "irmaos": {}, "irmaos_dia": {}, "irmaos_aviso": [], "perfil_env": {}, "poder_env": {}, "pacto_rec": {}, "paginas": {}, "pendentes_online": []}
+	"evento": {}, "festa": {}, "modo_nv": {}, "irmaos": {}, "irmaos_dia": {}, "irmaos_aviso": [], "perfil_env": {}, "poder_env": {}, "pacto_rec": {}, "paginas": {}, "cena_ate": 0, "cenas": true, "pendentes_online": []}
 
 
 func consertar_save(d: Dictionary) -> void:
@@ -1175,8 +1175,11 @@ func comecar_capitulo(c: int) -> void:
 	novo_jogo()
 	retomar_partida()
 	pagina = {}
+	cena = {}
 	if onda == 0 and (capitulo - 1) % CAPS_POR_MUNDO == 0 and modo == "normal" and not feito(capitulo):
 		abrir_pagina(tx("Mundo %d") % mundo_de(capitulo), MUNDO_NOMES[mundo_de(capitulo) - 1], "m%d" % mundo_de(capitulo))
+	if pagina.is_empty():
+		talvez_abrir_cena()
 
 
 # ------------------------------------------------------------ a página do livro (23/12)
@@ -1206,7 +1209,9 @@ func virar_pagina() -> void:
 	pagina = {}
 	som("gema")
 	if estado == "loja":
-		aviso("Capítulo %d · %s" % [capitulo, CAPITULOS[capitulo - 1]], 3.0)
+		talvez_abrir_cena()
+		if cena.is_empty():
+			aviso("Capítulo %d · %s" % [capitulo, CAPITULOS[capitulo - 1]], 3.0)
 
 
 const LETRAS_POR_S := 46.0
@@ -1252,6 +1257,264 @@ func desenhar_pagina() -> void:
 	if resta > 0 and t > 0.4:
 		escrever("toque para continuar", Vector2(LARG / 2, ALT - 40), 15, Color(0.86, 0.80, 0.70, 0.55 + 0.4 * sin(tempo * 4)), false)
 	draw_rect(TELA, Color(0, 0, 0, clampf(1.0 - t * 1.6, 0, 1)))
+
+
+# ------------------------------------------------------------ as conversas do livro (25/12)
+# Antes de cada capítulo, uma conversa curta com as falas do livro, como no RPG 2D. O Rone: "vc tá trazendo o livro e o
+# 2d pra cá? Se for é genial". Só na primeira vez que o capítulo é jogado; dá para pular, rever nas Crônicas e desligar
+# nos Ajustes. As falas nascem em ferramentas/historia/cenas.txt, e cenas.py confere cada uma com o livro.
+# quem fala -> [de onde vem a figura, qual, altura em relação ao Kravenox, cor]
+const CENA_GENTE := {
+	"K": ["kx", "", 1.0, Color8(255, 104, 92)],
+	"T": ["irmao", "thornox", 1.0, Color8(255, 216, 128)], "L": ["irmao", "lyra", 0.86, Color8(255, 232, 160)],
+	"S": ["irmao", "seraphyne", 0.97, Color8(196, 146, 255)], "E": ["irmao", "erya", 0.76, Color8(160, 236, 200)],
+	"M": ["irmao", "mae", 0.97, Color8(244, 226, 255)],
+	"A Coisa que Dormia": ["chefe", "coisa", 1.12, Color8(255, 150, 90)], "O Devorador": ["chefe", "devorador", 1.05, Color8(196, 130, 255)],
+	"O Rei do Vazio": ["chefe", "reivazio", 1.15, Color8(176, 130, 255)], "Caos": ["chefe", "caos", 1.15, Color8(214, 160, 255)],
+	"O Primeiro Irmão": ["chefe", "primeiro", 1.06, Color8(255, 120, 130)],
+}
+const CENA_NOME := {"K": "Kravenox", "T": "Thornox", "L": "Lyra", "S": "Seraphyne", "E": "Erya", "M": "A Mãe", "P": "O Pai", "A": "Aster", "O": "A Origem"}
+const CENA_LETRAS := 44.0   # letras por segundo
+var cena := {}              # a conversa aberta
+var cenas_livro := {}       # "capítulo" -> [[quem, fala], ...]
+var cenas_livro_en := {}    # {"falas": {"capítulo": [...]}, "nomes": {...}}
+var tex_cena := {}
+
+
+func falas_da_cena(c: int) -> Array:
+	if cenas_livro.is_empty():
+		var d = JSON.parse_string(FileAccess.get_file_as_string("res://dados/cenas.json"))
+		cenas_livro = d if d is Dictionary else {"-": []}
+		var en = JSON.parse_string(FileAccess.get_file_as_string("res://dados/cenas-en.json"))
+		cenas_livro_en = en if en is Dictionary else {}
+	return cenas_livro.get(str(c), [])
+
+
+func cenas_ligadas() -> bool:
+	return prog.get("cenas", true) != false
+
+
+func talvez_abrir_cena() -> void:
+	if robo or not cenas_ligadas() or modo != "normal" or tipo_partida != "capitulo" or onda != 0 or estado != "loja":
+		return
+	if feito(capitulo) or capitulo <= int(prog.get("cena_ate", 0)):
+		return
+	abrir_cena(capitulo)
+
+
+# rever = aberta pelas Crônicas
+func abrir_cena(c: int, rever := false) -> void:
+	var falas := falas_da_cena(c)
+	if falas.is_empty():
+		return
+	cena = {"cap": c, "i": 0, "t": 0.0, "tt": 0.0, "falas": falas, "rever": rever, "atores": {}, "ordem": []}
+	# o Kravenox já está lá, e também a pessoa com quem ele começa a falar
+	for f in falas:
+		if f[0] == "K":
+			por_ator("K", true)
+			break
+	if falas[0][0] in ["K", "n"]:
+		for f in falas:
+			if CENA_GENTE.has(f[0]) and f[0] != "K":
+				por_ator(f[0], true)
+				break
+	som("gema")
+
+
+func por_ator(quem: String, ja := false) -> void:
+	var at: Dictionary = cena["atores"]
+	if not at.has(quem):
+		var x := 0.27 if quem == "K" else 0.745
+		at[quem] = {"x": x if ja else x + (-0.16 if quem == "K" else 0.16), "e": 1.0, "luz": 0.0, "a": 1.0 if ja else 0.0, "s": 0.0}
+	if quem != "K":
+		cena["ordem"].erase(quem)
+		cena["ordem"].append(quem)   # quem falou por último fica na frente
+
+
+func passar_cena() -> void:
+	var f: Array = cena["falas"][cena["i"]]
+	if float(cena["tt"]) < 0.35:
+		return   # um toque que sobrou da tela anterior
+	if float(cena["t"]) * CENA_LETRAS < texto_cena(cena["i"]).length():
+		cena["t"] = 99.0   # o primeiro toque mostra a frase inteira
+		return
+	if int(cena["i"]) + 1 >= (cena["falas"] as Array).size():
+		fechar_cena()
+		return
+	cena["i"] = int(cena["i"]) + 1
+	cena["t"] = 0.0
+	som("toque")
+
+
+func fechar_cena() -> void:
+	var rever: bool = cena["rever"]
+	var c: int = cena["cap"]
+	cena = {}
+	tex_cena.clear()
+	t_tela = 0.0
+	som("gema")
+	if rever:
+		return
+	prog["cena_ate"] = maxi(int(prog.get("cena_ate", 0)), c)
+	salvar()
+	if tela == "jogo" and estado == "loja":
+		aviso("Capítulo %d · %s" % [capitulo, CAPITULOS[capitulo - 1]], 3.0)
+
+
+func texto_cena(i: int) -> String:
+	var en: Array = cenas_livro_en.get("falas", {}).get(str(cena["cap"]), []) if idioma == "en" else []
+	return str(en[i]) if i < en.size() else str(cena["falas"][i][1])
+
+
+func nome_cena(quem: String) -> String:
+	var n: String = CENA_NOME.get(quem, quem)
+	return str(cenas_livro_en.get("nomes", {}).get(n, n)) if idioma == "en" else n
+
+
+func ret_pular_cena() -> Rect2:
+	return Rect2(LARG - 106, 20, 94, 44)
+
+
+func andar_cena(dt: float) -> void:
+	cena["t"] = float(cena["t"]) + dt
+	cena["tt"] = float(cena["tt"]) + dt
+	var quem: String = cena["falas"][cena["i"]][0]
+	if CENA_GENTE.has(quem) and (not cena["atores"].has(quem) or (quem != "K" and cena["ordem"][-1] != quem)):
+		por_ator(quem)
+	var ordem: Array = cena["ordem"]
+	var passo := 1.0 - exp(-dt * 7.0)
+	for q in cena["atores"]:
+		var a: Dictionary = cena["atores"][q]
+		var lugar := ordem.size() - 1 - ordem.find(q)   # 0 = falou por último, 1 = o de antes
+		var x := 0.27 if q == "K" else (0.745 if lugar == 0 else (0.51 if lugar == 1 else 1.05))
+		var atras: bool = q != "K" and lugar == 1   # a fileira de trás: mais alta, como numa foto de família
+		a["x"] = lerpf(a["x"], x, passo)
+		a["e"] = lerpf(a["e"], 0.88 if atras else 1.0, passo)
+		a["s"] = lerpf(a["s"], 1.0 if atras else 0.0, passo)
+		a["a"] = lerpf(a["a"], 1.0 if q == "K" or lugar <= 1 else 0.0, passo)
+		a["luz"] = lerpf(a["luz"], 1.0 if q == quem else 0.0, passo)
+	# as figuras das próximas falas entram na memória enquanto esta é lida, uma por vez
+	if float(cena["t"]) > 0.4 and Engine.get_process_frames() % 6 == 0:
+		for f in cena["falas"].slice(int(cena["i"]) + 1):
+			if CENA_GENTE.has(f[0]) and adiantar_figura_cena(f[0]):
+				break
+
+
+# Carrega a figura de quem ainda vai falar. true = carregou agora
+func adiantar_figura_cena(quem: String) -> bool:
+	var g: Array = CENA_GENTE[quem]
+	match g[0]:
+		"irmao":
+			var nome := "%s-%d" % [g[1], forma_cena(g[1]) - 1]
+			if not tex_irmaos.has(nome):
+				tex_irmao(g[1], forma_cena(g[1]))
+				return true
+		"chefe":
+			if not tex.has(MONSTROS[g[1]]["img"]):
+				carregar(MONSTROS[g[1]]["img"])
+				return true
+		"arte":
+			if not tex_cena.has(g[1]):
+				arte_cena(g[1])
+				return true
+	return false
+
+
+# A forma que a pessoa já conquistou para o companheiro, sem passar da 7: as asas das últimas cobririam quem está do lado.
+func forma_cena(id: String) -> int:
+	return mini(forma_irmao(id), 7) if irmao_livre(irmao_def(id)) else 1
+
+
+func arte_cena(nome: String) -> Texture2D:
+	if not tex_cena.has(nome):
+		tex_cena[nome] = load("res://assets/cenas/%s.png" % nome)
+	return tex_cena[nome]
+
+
+func figura_cena(quem: String, a: Dictionary, chao: float, alto: float) -> void:
+	var g: Array = CENA_GENTE[quem]
+	var luz: float = a["luz"]
+	var alfa: float = a["a"]
+	if alfa < 0.02:
+		return
+	var m := Color(0.33, 0.30, 0.40).lerp(Color.WHITE, luz)
+	m.a = alfa
+	var h: float = alto * float(g[2]) * float(a["e"]) * (0.97 + 0.03 * luz)
+	var base := Vector2(LARG * float(a["x"]), chao - sin(tempo * 1.3 + float(a["x"]) * 9.0) * 2.5 - alto * (0.27 + (1.0 - minf(1.0, float(g[2]))) * 0.95) * float(a["s"]))
+	brilho_suave(base - Vector2(0, h * 0.60), h * 0.66, g[3], (0.16 + 0.74 * luz) * alfa)
+	match g[0]:
+		"kx":
+			desenhar_kx(base, h, m, mini(forma_atual(), 6) if mostra_forma() else 0)
+		"irmao":
+			figura_irmao(g[1], forma_cena(g[1]), base, h / 5.9, m)
+		"chefe":
+			desenhar_arte(MONSTROS[g[1]]["img"], base, h, true, m)
+		"arte":
+			var t := arte_cena(g[1])
+			var tam := t.get_size() * h / t.get_height()
+			draw_texture_rect(t, Rect2(base - Vector2(tam.x / 2, tam.y), tam), false, m)
+
+
+func desenhar_cena() -> void:
+	var i: int = cena["i"]
+	var tt: float = cena["tt"]
+	var quem: String = cena["falas"][i][0]
+	var pintura := fundo_do_mundo(mundo_de(cena["cap"]))
+	if TELA.size.x > TELA.size.y:
+		cobrir(arte_mundo(mundo_de(cena["cap"])), TELA, Color(0.62, 0.60, 0.68))
+		cobrir(pintura, Rect2(0, TELA.position.y, LARG, TELA.size.y), Color(0.86, 0.83, 0.92))
+	else:
+		var z := 1.06 + minf(tt, 40.0) * 0.002   # a pintura se aproxima devagar
+		cobrir(pintura, Rect2(TELA.get_center() - TELA.size * z / 2 - Vector2(0, TELA.size.y * 0.03), TELA.size * z), Color(0.86, 0.83, 0.92))
+	sombra_do_topo(180)
+	var y := ALT * 0.765
+	var alto := minf(ALT * 0.53, 540.0)
+	var nomes: Array = cena["atores"].keys()
+	nomes.sort_custom(func(a, b): return peso_ator(a, quem) < peso_ator(b, quem))
+	for q in nomes:
+		figura_cena(q, cena["atores"][q], y + 70.0, alto)
+	# a caixa da fala
+	degrade(Rect2(TELA.position.x, y - 90, TELA.size.x, 96), Color(0.03, 0.015, 0.05, 0.0), Color(0.03, 0.015, 0.05, 0.94))
+	draw_rect(Rect2(TELA.position.x, y + 6, TELA.size.x, TELA.end.y - y), Color(0.03, 0.015, 0.05, 0.94))
+	placa9("painel", Rect2(10, y + 8, LARG - 20, ALT - y - 24), 24, Color(0.92, 0.90, 0.98))
+	var cor: Color = CENA_GENTE[quem][3] if CENA_GENTE.has(quem) else Color8(214, 196, 236)
+	if quem != "n":
+		var nome := nome_cena(quem).to_upper()
+		var w := clampf(fonte_titulo.get_string_size(nome, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x + 46, 150.0, LARG - 60)
+		var rn := Rect2(24 if quem == "K" else LARG - 24 - w, y - 14, w, 42)
+		placa9("cartao_ouro", rn, 17)
+		escrever_caber(nome, rn.get_center(), 19, cor, w - 26, true, fonte_titulo)
+	var txt := texto_cena(i)
+	var tam := 25
+	var linhas := linhas_do_texto(txt, LARG - 76, tam)
+	while tam > 17 and linhas.size() > int((ALT - 58.0 - (y + 72.0)) / (tam * 1.3)) + 1:
+		tam -= 1
+		linhas = linhas_do_texto(txt, LARG - 76, tam)
+	var resta := int(float(cena["t"]) * CENA_LETRAS)
+	for k in linhas.size():
+		if resta <= 0:
+			break
+		var l: String = linhas[k]
+		draw_string(fonte, Vector2(38, y + 72 + k * tam * 1.3), l.substr(0, resta), HORIZONTAL_ALIGNMENT_LEFT, -1, tam, Color8(248, 241, 228) if quem != "n" else Color8(222, 210, 236))
+		resta -= l.length() + 1
+	# quantas falas são
+	var tot: int = cena["falas"].size()
+	for k in tot:
+		draw_circle(Vector2(LARG / 2 + (k - (tot - 1) / 2.0) * 17, ALT - 36), 4.2 if k == i else 3.0, Color8(255, 214, 128) if k <= i else Color(0.6, 0.55, 0.66, 0.55), true, -1.0, true)
+	if resta > 0:
+		icone_ui("seta", Vector2(LARG - 44, ALT - 44 + sin(tempo * 5) * 3), 26, Color(1, 1, 1, 0.9), PI / 2)
+	escrever_esq(tx("CAPÍTULO %d") % int(cena["cap"]), Vector2(18, 40), 15, Color8(222, 178, 110), fonte_titulo)
+	escrever_esq(encurtar(tx(CAPITULOS[int(cena["cap"]) - 1]), fonte, 20, LARG - 140), Vector2(18, 64), 20, BRANCO)
+	botao(ret_pular_cena(), "Pular" if not cena["rever"] else "Fechar", CINZA)
+	desenhar_cortinas()
+	draw_rect(TELA, Color(0, 0, 0, clampf(1.0 - tt * 2.4, 0, 1)))
+
+
+# quem é desenhado primeiro fica atrás; quem está falando, na frente de todos
+func peso_ator(q: String, quem: String) -> int:
+	if q == quem:
+		return 99
+	return 50 if q == "K" else (cena["ordem"] as Array).find(q)
 
 
 # ------------------------------------------------------------ continuar de onde parou
@@ -1367,7 +1630,9 @@ func voltar_do_aparelho() -> void:
 	if tem_formulario():
 		formulario_respondido.emit({"acao": "cancelar", "valores": []})   # voltar fecha a janela de texto
 		return
-	if tela == "jogo" and not pagina.is_empty():
+	if not cena.is_empty():
+		fechar_cena()
+	elif tela == "jogo" and not pagina.is_empty():
 		virar_pagina()
 	elif not popup.is_empty():
 		fechar_popup()
@@ -2504,11 +2769,13 @@ func _process(delta: float) -> void:
 		tempo += delta
 	if not pagina.is_empty():
 		pagina["t"] = float(pagina["t"]) + delta
+	if not cena.is_empty():
+		andar_cena(minf(delta, 0.05))
 	position = pos_tela + (Vector2(randf_range(-1, 1), randf_range(-1, 1)) * tremor * 7.0 if tremor > 0 else Vector2.ZERO)
 	atualizar_enfeites(delta)
 	# 22/12: nos menus parados, 30 quadros por segundo (gasta metade da bateria)
 	t_parado += delta
-	var vivo := tela in ["jogo", "especial", "abertura", "cine"] or t_parado < 2.5 or t_tela < 1.0 or not voos.is_empty()
+	var vivo := tela in ["jogo", "especial", "abertura", "cine"] or not cena.is_empty() or t_parado < 2.5 or t_tela < 1.0 or not voos.is_empty()
 	Engine.max_fps = 60 if vivo else 30
 	tocar_musica(musica_certa())
 	queue_redraw()
@@ -3024,6 +3291,13 @@ func _unhandled_input(ev: InputEvent) -> void:
 		return
 	if tela == "especial":
 		entrada_esp(ev)
+		return
+	if not cena.is_empty():
+		if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT and ev.pressed:
+			if ret_pular_cena().grow(8).has_point(make_input_local(ev).position):
+				fechar_cena()
+			else:
+				passar_cena()
 		return
 	if tela == "jogo" and not pagina.is_empty():
 		if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT and ev.pressed:
@@ -3689,6 +3963,10 @@ func pintar_fundo() -> void:
 
 
 func _draw() -> void:
+	if not cena.is_empty():
+		desenhar_cena()
+		transicao()
+		return
 	match tela:
 		"abertura":
 			desenhar_abertura()
@@ -5120,7 +5398,10 @@ func botoes_menu() -> Dictionary:
 		b["eco%d" % i] = Rect2(LARG - 146, 150 + i * 120 + 33, 112, 44)
 	b["cr_ant"] = Rect2(16, ALT - 160, 64, 56)
 	b["cr_prox"] = Rect2(LARG - 80, ALT - 160, 64, 56)
-	b["vibracao"] = Rect2(326, 222, 132, 40)
+	b["vibracao"] = Rect2(326, 205, 132, 36)
+	b["cenas"] = Rect2(326, 246, 132, 36)
+	b["cr_cena"] = Rect2(LARG / 2 - 112, ALT - 160, 224, 48)
+	b["cr_rpg"] = Rect2(LARG / 2 - 168, (TOPO_MUNDOS + 486.0 + ALT - 160.0) / 2.0 - 19, 336, 38)
 	var nomes := ["melhorias", "acampamento", "inicio", "modos", "mundos", "ajustes_aba"]
 	for i in 6:
 		b["aba_" + nomes[i]] = Rect2(i * 80, ALT - 82, 80, 82)
@@ -5129,9 +5410,9 @@ func botoes_menu() -> Dictionary:
 		b["melhoria%d" % i] = Rect2(346, TOPO_MUNDOS + 24 + i * vao_da_lista(n_mel, 85.0 if n_mel == 7 else 77.0), 112, 44)
 	for i in 4:
 		b["missao%d" % i] = Rect2(346, 142 + i * 106 + 24, 112, 46)
-	b["musica"] = Rect2(186, 132, 214, 30)
-	b["efeitos"] = Rect2(186, 176, 214, 30)
-	b["idioma"] = Rect2(326, 270, 132, 40)
+	b["musica"] = Rect2(186, 129, 214, 30)
+	b["efeitos"] = Rect2(186, 168, 214, 30)
+	b["idioma"] = Rect2(326, 287, 132, 36)
 	var esp_aj := minf(10.0, sobra * 0.05)
 	var y_aj := 362.0 + esp_aj
 	b["conta_aj"] = Rect2(22, y_aj, 214, 46)
@@ -5523,6 +5804,12 @@ func clique_menu(p: Vector2) -> void:
 				cron_cap = lista[maxi(0, k - 1)]
 			elif b["cr_prox"].has_point(p):
 				cron_cap = lista[mini(lista.size() - 1, k + 1)]
+			elif b["cr_cena"].has_point(p):
+				abrir_cena(lista[k], true)
+			elif b["cr_rpg"].has_point(p):
+				for jg in JOGOS_NOSSOS:
+					if str(jg["url"]).ends_with("/rpg/"):
+						abrir_link(jg["url"])
 		"bestiario":
 			for i in ORDEM_BESTIARIO.size():
 				var tipo: String = ORDEM_BESTIARIO[i]
@@ -5564,6 +5851,10 @@ func clique_menu(p: Vector2) -> void:
 					prog["teste_compras"] = not bool(prog.get("teste_compras", false))
 					salvar()
 					popup = {"titulo": "MODO DE TESTE DA LOJA", "texto": "Ligado: tudo da loja liberado para testar." if prog["teste_compras"] else "Desligado."}
+			elif b["cenas"].has_point(p):
+				prog["cenas"] = not cenas_ligadas()
+				salvar()
+				som("gema")
 			elif b["vibracao"].has_point(p):
 				vibracao_ligada = not vibracao_ligada
 				prog["vibracao"] = vibracao_ligada
@@ -6112,11 +6403,13 @@ func desenhar_ajustes() -> void:
 	desenhar_fundo(0.66)
 	cabecalho("AJUSTES")
 	var b := botoes_menu()
-	placa9("cartao", Rect2(10, 118, LARG - 20, 204), 17)
+	placa9("cartao", Rect2(10, 118, LARG - 20, 213), 17)
 	controle_volume("Música", b["musica"], vol_musica, "som" if vol_musica > 0 and not mudo else "mudo")
 	controle_volume("Efeitos", b["efeitos"], vol_efeitos, "som" if vol_efeitos > 0 and not mudo else "mudo")
 	escrever_esq("Vibração (app)", Vector2(28, b["vibracao"].get_center().y + 7), 18, BRANCO)
 	botao(b["vibracao"], "Ligado" if vibracao_ligada else "Desligado", VERDE if vibracao_ligada else CINZA, true, vibracao_ligada)
+	escrever_esq("Conversas do livro", Vector2(28, b["cenas"].get_center().y + 7), 18, BRANCO)
+	botao(b["cenas"], "Ligado" if cenas_ligadas() else "Desligado", VERDE if cenas_ligadas() else CINZA, true, cenas_ligadas())
 	escrever_esq("Idioma / Language", Vector2(28, b["idioma"].get_center().y + 7), 18, BRANCO)
 	botao(b["idioma"], "Português" if idioma == "pt" else "English", OURO, true, true)
 	titulo_secao("Conta e progresso", b["conta_aj"].position.y - 18)
@@ -8111,7 +8404,7 @@ func desenhar_cronicas() -> void:
 	var t := trecho(c)
 	if t == "":
 		t = "(o trecho deste capítulo ainda não foi guardado)"
-	var papel := Rect2(24, ri.end.y + 76, LARG - 48, 230)
+	var papel := Rect2(24, ri.end.y + 76, LARG - 48, 216)
 	caixa(papel, Color8(36, 30, 26), 10, 1, Color(OURO, 0.4), true, 6)
 	var alt_t := texto_quebrado("“" + t + "”", papel.position + Vector2(18, 14), papel.size.x - 36, 17, PAPEL_C, 9)
 	if idioma != "pt" and not trechos_en.has(str(c)):
@@ -8123,7 +8416,10 @@ func desenhar_cronicas() -> void:
 		var cc := r.get_center()
 		var s: float = lado[1]
 		icone_ui("seta", cc, 40, Color.WHITE if lado[2] else Color(0.35, 0.32, 0.4, 0.7), 0.0 if s > 0 else PI)
-	escrever("%d de %d" % [k + 1, lista.size()], Vector2(LARG / 2, ALT - 132), 14, CINZA)
+	botao_ic(b["cr_cena"], "Ver a conversa", OURO, "livro", true)
+	escrever("%d de %d" % [k + 1, lista.size()], Vector2(LARG / 2, ALT - 100), 13, CINZA)
+	# 25/12: quem gostou da história encontra o RPG 2D, que conta o livro inteiro
+	botao_ic(b["cr_rpg"], "Viver a história inteira: jogue o RPG", ROXO, "mundos")
 	desenhar_abas()
 
 

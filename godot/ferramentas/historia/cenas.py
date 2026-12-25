@@ -1,5 +1,4 @@
-# Confere cenas.txt com o livro e grava cenas.json e cenas-en.json nesta pasta. O jogo NÃO usa estas cenas: em 24/12/2026 o Rone
-# decidiu que o RPG 2D continua um jogo à parte. Ficam guardadas como material (falas do livro escolhidas, com quem fala, e em inglês).
+# Confere cenas.txt com o livro e grava godot/dados/cenas.json e cenas-en.json, as conversas que abrem cada capítulo.
 #   python3 cenas.py [--livro=PASTA]      PASTA tem l1.md e l2.md (livro-1-reino-quebrado.md e livro-2-o-reino-da-escolha.md, do
 #   repositório kravenox, ramo livros-originais). O livro não fica neste repositório, que é público: sem ele, só monta o json.
 import difflib, json, os, re, sys, unicodedata
@@ -34,5 +33,5 @@ if LIVRO:
                 else: onde = tx.find(k, onde)
 lim = [f'linha {f[6]}, cap. {c}: comprida ({len(f[1])})' for c, fs in cenas.items() for f in fs if len(f[1]) > 150]; falta = [c for c in range(1, 77) if str(c) not in cenas]
 print(f'{len(cenas)} cenas · {sum(map(len, cenas.values()))} falas · faltam {falta if len(falta) < 30 else len(falta)}'); print('\n'.join(erros + lim) or 'tudo confere')
-json.dump({c: [[f[0], f[1]] for f in fs] for c, fs in cenas.items()}, open(D + '/cenas.json', 'w'), ensure_ascii=False, separators=(',', ':'))
-json.dump({'falas': {c: [f[2] for f in fs] for c, fs in cenas.items()}, 'nomes': {f[3]: f[4] for fs in cenas.values() for f in fs if f[3]}}, open(D + '/cenas-en.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+json.dump({c: [[f[0], f[1]] for f in fs] for c, fs in cenas.items()}, open(D + '/../../dados/cenas.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+json.dump({'falas': {c: [f[2] for f in fs] for c, fs in cenas.items()}, 'nomes': {f[3]: f[4] for fs in cenas.values() for f in fs if f[3]}}, open(D + '/../../dados/cenas-en.json', 'w'), ensure_ascii=False, separators=(',', ':'))

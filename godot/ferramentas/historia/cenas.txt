@@ -1,8 +1,8 @@
-# Uma cena curta para cada capítulo (24/12/2026). Material guardado: o jogo não usa (ver decisoes.md). Quem manda é o livro: cada fala em português é tirada do capítulo.
+# As conversas que abrem cada capítulo (24 e 25/12/2026). Quem manda é o livro: cada fala em português é tirada do capítulo.
 # Formato:   quem | fala em português || English line
 #   quem: n (narração), K, T, L, S, E, M (Mãe), P (Pai), A (Aster), O (Origem) ou @Nome (Name)
 #   [..] junta dois pedaços da mesma fala que no livro têm um gesto no meio ([,] faz o mesmo com vírgula)
-# Depois de mudar: python3 cenas.py --livro=PASTA   (confere com o livro e grava cenas.json e cenas-en.json)
+# Depois de mudar: python3 cenas.py --livro=PASTA   (confere com o livro e grava dados/cenas.json e dados/cenas-en.json)
 
 # 1
 n | Do interior, uma silhueta espinhosa caiu de joelhos. || From within, a thorned silhouette fell to its knees.
