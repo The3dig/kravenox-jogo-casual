@@ -11626,7 +11626,7 @@ func desenhar_ficha() -> void:
 	elif it["tipo"] == "traje" and not irmao_livre(irmao_def(it["quem"])):
 		escrever_caber(tx("Dá para usar quando %s chegar: capítulo %d") % [tx(irmao_def(it["quem"])["nome"]), int(irmao_def(it["quem"])["cap"])], Vector2(LARG / 2, y2 + 4), 14, Color8(255, 220, 150), LARG - 50, false)
 	elif it.has("como") and not e_meu(it) and y2 + 14 < ret_ficha("agir").position.y:
-		escrever_caber(como_volta(it) if temporada_passou(it["id"]) and not voltou(it["id"]) else str(it["como"]), Vector2(LARG / 2, y2 + 4), 14, Color8(255, 220, 150), LARG - 50, false)
+		escrever_caber(como_volta(it) if temporada_passou(it["id"]) and not voltou(it["id"]) else tx("Veio no Passe do Cisma, temporada %d.") % int(veio_do_passe(it["id"])[0]) if a_venda(it) and voltou(it["id"]) else str(it["como"]), Vector2(LARG / 2, y2 + 4), 14, Color8(255, 220, 150), LARG - 50, false)
 	var est := estado_item(it)
 	if e_meu(it) and it["tipo"] in ["skin", "aura", "moldura", "mascote", "caminho", "traje"] and usando(it):
 		est = ["Tirar", CINZA, true]
