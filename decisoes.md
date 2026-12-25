@@ -1267,3 +1267,15 @@ era horrível, vou pedir pra aproveitar essa evolução no mmo".
   Primeiro Silêncio ganha "o rosto de Kravenox" (Livro II, cap. 37; no jogo, a partir do 72). Lista: `CENA_MUDA`, em `jogo.gd`.
 - **Regra para os próximos:** antes de desenhar alguém, ver se já existe no kit; se não existir, livro primeiro, cores do RPG
   depois, e o desenho novo vai para o kit.
+
+## 2026-12-25: os monstros que marcham não balançam mais como João bobo (versão 2026-12-25b)
+
+- **Era:** a Sentinela do Vazio, o Soldado de Pedra, a Coisa que Dormia, a Sentinela sem Rosto e o Thornox chefe andavam
+  tombando a figura inteira para um lado e para o outro, com pulinhos (a cabeça da Sentinela sem Rosto ia e vinha 10 pontos).
+- **Passou a ser:** andam firmes, inclinados para onde vão; o peso cai a cada pisada e levanta uma poeira do lado do pé que
+  pisou. Os chefes que flutuam (Caos, Rei do Vazio, Devorador, Primeiro Irmão) balançam bem menos: são pesados.
+- **Por quê:** o Rone reclamou do andar dos heróis no trailer do MMO, "igual João bobo", e disse lá que no Quadros do Cisma
+  acontecia o mesmo. É a mesma queixa dos pulinhos dos companheiros (24e). O Kravenox já trocava de passo sem balanço.
+- **Só o desenho mudou:** velocidade, alcance e força são os mesmos.
+- **No kit:** o clipe `andando` dos modelos 3D tem o mesmo balanço. O MMO já resolveu do lado dele, calculando o passo por cima
+  do esqueleto (`mmo/3d/andar.js`); por isso os `.glb` não foram refeitos. O aviso está nos guias do kit.

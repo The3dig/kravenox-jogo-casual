@@ -20,7 +20,7 @@ var OX := 57.0
 var OY := 200.0
 var LOJA_Y := 600.0      # onde começa o painel da loja: ALT - 220
 const NIVEL_MAX := 5
-const VERSAO := "2026-12-25a"   # aparece em Ajustes: diz qual versão está no aparelho
+const VERSAO := "2026-12-25b"   # aparece em Ajustes: diz qual versão está no aparelho
 const FASES := 4             # ondas por capítulo; a 4ª tem chefe
 const DANO_MONSTROS := 1.12
 const ABISMO_VIDA := 2.05   # 14/11: o Abismo estava fácil (ficou fora do reforço dos capítulos)
@@ -5100,14 +5100,21 @@ func desenhar_monstro(m: Dictionary, k: Vector2) -> void:
 			esmaga = Vector2(1.0 + 0.07 * s, 1.0 - 0.07 * s)
 		"flutua":
 			sobe = 10 + sin(t * 3) * 5
-			giro = sin(t * 2) * 0.08
+			giro = sin(t * 2) * (0.03 if m["chefe"] else 0.06)   # os grandes quase não balançam: pesam mais
 		"morde":
 			var s := maxf(0.0, sin(t * 6))
 			esmaga = Vector2(1.0 + 0.08 * s, 1.0 - 0.05 * s)
 			giro = -0.08 * s
 		"marcha":
-			giro = sin(t * 4) * 0.05
-			sobe = absf(sin(t * 4)) * 3
+			# Anda firme, inclinado para onde vai, e o peso cai a cada pisada. Antes a figura inteira tombava para um lado e
+			# para o outro, "igual João bobo" (Rone, 24/12)
+			var f := fmod(t * 1.25, 1.0)
+			var peso := exp(-5.0 * f)
+			giro = 0.04 if p.x < k.x else -0.04
+			esmaga = Vector2(1.0 + 0.022 * peso, 1.0 - 0.026 * peso)
+			var lado := 1.0 if fmod(t * 1.25, 2.0) < 1.0 else -1.0
+			for j in 3:   # a poeira do pé que pisou
+				draw_circle(base + Vector2(lado * alt * 0.15 + (j - 1) * alt * 0.07 * (0.6 + f), -alt * 0.035 * f), alt * (0.028 + 0.030 * f), Color(0.74, 0.70, 0.84, 0.20 * (1.0 - f)))
 	var virar := p.x > k.x   # as artes olham para a direita
 	if info["anda"] == "gira":
 		giro = t * 1.1
