@@ -1335,6 +1335,14 @@ era horrível, vou pedir pra aproveitar essa evolução no mmo".
 - **Como:** `godot/ferramentas/esculpir/familia_corre.py` usa a escultura e o esqueleto de cada um (os mesmos do MMO) e o passo de
   `skins3d.py`. As esculturas de vestido ganharam uma meia escura por dentro, senão o sapato aparecia solto na corrida.
 
+## 2026-12-25: o Kravenox sem skin também corre em 3D (versão 2026-12-25e)
+
+- **Era:** só quem usava uma skin esculpida via o Kravenox correr em 3D. Sem skin, a luta mostrava o boneco antigo, em pontos.
+- **Passou a ser:** o Kravenox de sempre, preto e de olhos vermelhos, corre com o mesmo passo e a mesma escultura das skins. A figura de frente
+  dele, na tela inicial e nas Formas, continua a que o Rone aprovou.
+- **Por quê:** com a família correndo de verdade, o boneco em pontos ao lado dela parecia de outro jogo.
+- **Como:** função `original` em `godot/ferramentas/esculpir/skins3d.py`; a tira está em `godot/assets/skins/original/anda.png`.
+
 ## 2026-12-25: Crônicas em quadros e cartazes dos mundos (versão 2026-12-25e)
 
 - **Era:** a tela das Crônicas mostrava a ilustração antiga do mundo (480 x 200, feita antes das pinturas novas), um texto curto dentro de uma

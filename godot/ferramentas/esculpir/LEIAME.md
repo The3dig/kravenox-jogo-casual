@@ -125,6 +125,8 @@ python3 gente_acabamento.py /tmp/f lira && python3 ../ajustar_imports.py        
   passo de `skins3d.py`. `familia_corre_acabamento.py PASTA` junta as tiras em `assets/irmaos/corre/` e grava a medida e o passo em `dados/enfeites.json`, chave
   `corre`. Conferir com `testes/cronicas.gd -- --parte=corrida`.
 - `mascotes.py` e `caminhos.py`: um mascote ou um piso por função. Os pisos entram em `assets/lajes/mundo-31.png` a `34.png` por `lajes_folha.py`.
+- A função `original` de `skins3d.py` é o Kravenox sem skin. Dela só se usa a corrida (`assets/skins/original/anda.png`): a figura de frente continua a
+  aprovada, `assets/arte/kravenox.png`.
 - `skins3d_acabamento.py PASTA`: recorta tudo, põe o contorno de luz nos passos e grava em `assets/skins`, `trajes`, `mascotes` e `dados/enfeites.json`.
 
 ```
