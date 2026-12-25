@@ -127,6 +127,7 @@ as contas abertas:
 5. **Testar com as contas de teste** das lojas: comprar, cancelar, ficar sem internet no meio, pagamento pendente (o Pix pode demorar),
    apagar o app e restaurar.
 6. Na ficha do app, mudar "Compras no app" para sim, e na Apple pedir o *Small Business Program* (é o que baixa a parte dela para 15%).
+7. Na política de privacidade, dizer que o pagamento é feito pela loja do celular e que o jogo não recebe os dados do cartão.
 
 **Ver a loja como o comprador vai ver, hoje:** entre com a conta do dono, vá em Ajustes e toque 7 vezes no número da versão. Os preços
 aparecem e as compras são de mentira; o que for "comprado" fica separado e some ao desligar.

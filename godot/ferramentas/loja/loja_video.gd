@@ -23,8 +23,10 @@ func grava(n := 1) -> void:
 	for _i in n:
 		await process_frame; await RenderingServer.frame_post_draw; q += 1; root.get_texture().get_image().save_jpg("%s/%04d.jpg" % [arg("saida", "/tmp"), q], 0.92)
 func letreiro(tam: int, y: float, c: Color, camada: CanvasLayer) -> Label:
-	var l := Label.new(); l.add_theme_font_override("font", load("res://fontes/cinzel.ttf") if tam > 20 else load("res://fontes/alegreya-sans-bold.ttf")); l.add_theme_font_size_override("font_size", tam); l.add_theme_color_override("font_color", c); l.add_theme_color_override("font_outline_color", Color(0.03, 0.01, 0.05)); l.add_theme_constant_override("outline_size", 8)
+	var l := Label.new(); l.add_theme_font_override("font", j.fonte_titulo if tam > 20 else j.fonte); l.add_theme_font_size_override("font_size", tam); l.add_theme_color_override("font_color", c); l.add_theme_color_override("font_outline_color", Color(0.03, 0.01, 0.05)); l.add_theme_constant_override("outline_size", 5)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.position = Vector2(0, y); l.size = Vector2(480, 40); camada.add_child(l); return l
+func borda(y: float, alt: float, de: float, ate: float, camada: CanvasLayer) -> void:   # escurece em cima (esconde a barra de vida cortada) e embaixo (o nome)
+	var g := Gradient.new(); g.set_color(0, Color(0.03, 0.02, 0.05, de)); g.set_color(1, Color(0.03, 0.02, 0.05, ate)); var tx := GradientTexture2D.new(); tx.gradient = g; tx.fill_to = Vector2(0, 1); var r := TextureRect.new(); r.texture = tx; r.stretch_mode = TextureRect.STRETCH_SCALE; r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; r.position = Vector2(0, y); r.size = Vector2(480, alt); camada.add_child(r)
 func rola(de: float, ate: float, n: int) -> void:
 	for k in n: j.rol_loja = lerpf(de, ate, smoothstep(0.0, 1.0, (k + 1.0) / n)); await grava()
 func _initialize() -> void:
@@ -46,7 +48,7 @@ func _initialize() -> void:
 		"ficha":
 			for id in arg("itens", "skin_espinhos").split(","): j.ir_para("loja"); j.popup = {}; j.abrir_ficha(id); await grava(int(float(arg("dura", "2.4")) * 30))
 		"luta":
-			var cam := CanvasLayer.new(); root.add_child(cam); placa = letreiro(27, 716, Color8(255, 214, 120), cam); sub = letreiro(17, 752, Color8(236, 228, 240), cam); var z := float(arg("zoom", "1.7")); var foco := Vector2.ZERO
+			var cam := CanvasLayer.new(); root.add_child(cam); borda(0, 80, 1.0, 1.0, cam); borda(80, 130, 1.0, 0.0, cam); borda(600, 100, 0.0, 0.9, cam); borda(700, 160, 0.9, 1.0, cam); placa = letreiro(27, 716, Color8(255, 214, 120), cam); sub = letreiro(17, 752, Color8(236, 228, 240), cam); var z := float(arg("zoom", "1.7")); var foco := Vector2.ZERO
 			for conj in arg("tenho", "").split(","):
 				j.prog["compras"] = {}; j.prog["skin"] = ""; j.prog["mascote"] = ""; j.prog["caminho"] = ""; j.prog["trajes"] = {}; j.prog["irmao"] = "ninguem"; var nomes := []; var sozinho := true
 				for x in conj.split("+"):
@@ -58,9 +60,10 @@ func _initialize() -> void:
 					if j.terreno[i] != "maldita" and i % 3 != 2: j.quadros[i] = {"id": ids[i % 7], "nv": 1 + i % 3}
 				j.onda = 1; j.iniciar_onda(); j.t_tela = 9.0
 				for _k in 40: j.atualizar(1.0 / 30.0)
-				foco = j.pos_kravenox()
+				var quem := func() -> Vector2: return j.pos_kravenox() if sozinho else j.irmao_p   # com traje, a câmera segue quem está de roupa nova
+				foco = quem.call()
 				for _k in int(float(arg("dura", "2.6")) * 30):
-					j.hp = j.hp_max; j.msg_t = 0.0; j.popup = {}; j.escolha = {}; j.atualizar(1.0 / 30.0); j.msg_t = 0.0; j.irmao_txt_t = 0.0; j.tempo += 1.0 / 30.0; foco = foco.lerp(j.pos_kravenox(), 0.12)
+					j.hp = j.hp_max; j.msg_t = 0.0; j.popup = {}; j.escolha = {}; j.atualizar(1.0 / 30.0); j.msg_t = 0.0; j.irmao_txt_t = 0.0; j.tempo += 1.0 / 30.0; foco = foco.lerp(quem.call(), 0.12)
 					var tela := Vector2(480, j.ALT); var c := Vector2(clampf(foco.x, tela.x / z / 2, tela.x - tela.x / z / 2), clampf(foco.y, tela.y / z / 2, tela.y - tela.y / z / 2)); j.scale = Vector2(z, z); j.position = tela / 2 - c * z; j.queue_redraw(); await grava()
 				j.scale = Vector2.ONE; j.position = Vector2.ZERO; j.set_process(true)
 	print(arg("parte", ""), " ", q, " quadros"); quit()
