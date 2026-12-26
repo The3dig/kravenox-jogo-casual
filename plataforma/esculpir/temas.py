@@ -35,6 +35,6 @@ T = {1: {},
       sois=[((.45, .70, -.75), 4.0, '#e0c8ff', 12), ((-.75, -.62, -.60), 5.6, '#8060ff', 6), ((.8, -.5, -.35), 2.8, '#ff3058', 8)]),
   16: dict(modo='terra', pedra=('#160f0f', '#4c3432', '#b48c7c'), mancha='#30184c', brasa='#ff7a28', forca=7.0, ess='#9030ff', ess_f=5.5, fossa='#5810c0', luz_fossa='#a040ff', vivo=('#10041c', '#b050ff', 6.0), topo=dict(pedra=2.8, cristal=.22, capim=.8, osso=.16, cogumelo=0), teto='espinho', mundo=('#44304c', .55),
       sois=[((.50, .70, -.65), 4.4, '#ffc8a0', 14), ((-.75, -.62, -.60), 5.6, '#9a50ff', 6), ((.8, -.5, -.30), 2.8, '#ff7a30', 8)])}
-PECAS = {2: dict(bloco=('#1c1b22', '#57535c'), telha=('#17131c', '#3c3444')), 3: dict(casca=('#0e0b0a', '#3c332a'), bloco=('#1a1a16', '#4c4a40')), 4: dict(bloco=('#241e18', '#6a5c48'))}
+PECAS = {2: dict(bloco=('#1c1b22', '#57535c'), telha=('#17131c', '#3c3444')), 3: dict(casca=('#0e0b0a', '#3c332a', '#8a7a64'), bloco=('#1a1a16', '#4c4a40')), 4: dict(bloco=('#241e18', '#6a5c48'))}
 def tema(n):
     n = int(n); d = {**BASE, **T.get(n, {})}; d['topo'] = {**BASE['topo'], **T.get(n, {}).get('topo', {})}; d['pecas'] = T.get(n, {}).get('pecas', PECAS.get(n, {})); return d

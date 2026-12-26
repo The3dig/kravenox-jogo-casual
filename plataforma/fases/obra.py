@@ -61,6 +61,9 @@ class Obra:
     def porta(s, dx, id=1, h=3, alt=0, teto=1): x = int(s.x0 + dx); z = s.z0 + alt; s.poe(x, z, x, z + h - 1, 'Q'); (teto and s.poe(x, z + h, x, next((q for q in range(z + h, s.H) if s.G[q][x] == '#'), s.H) - 1)); return s.e('porta', x, z, h=h, id=id)
     def cerco(s, dx, w, ondas): return s.e('cerco', int(s.x0 + dx) + .5, s.z0, x1=int(s.x0 + dx) + w + .5, ondas=ondas)
     def fuga(s, dx, l, v=5.0, txt='Corra!'): return s._p('fuga', dx, 0, x1=round(s.x0 + dx + l, 2), v=v, txt=txt)
+    def sobefuga(s, dx, h, v=3.0, txt='Suba!', alt=1.5): return s._p('fuga', dx, 0, y1=round(s.z0 + h, 2), gat=alt, v=v, txt=txt, cima=1, x1=round(s.x0 + 999, 2))
+    def veus(s, *L): [s.e('tabua', s.x0 + dx, s.z0 + alt, veu=1) for dx, alt in L]; return s      # chão que só aparece de perto
+    def lago(s, x0, x1, z0, z1): s.A.append([x0, x1, z0, z1]); return s
     def aviso(s, dx, n): return s._p('aviso', dx, 0, n=n)
     def agua(s, dx, w, z0, z1): s.A.append([s.x0 + dx, s.x0 + dx + w, z0, z1]); return s
     def mare(s, ate, v=1.4, dx=0, sobe=None, i=None): return s._p('mare', dx, 0, i=len(s.A) - 1 if i is None else i, ate=ate, v=v, **(dict(sobe=sobe) if sobe else {}))

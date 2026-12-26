@@ -36,5 +36,5 @@ function chama() { const a = ALIADOS[S.ali], p = J.p; if (!a || (J.carga || 0) <
 // a conversa com quem ele encontra; o que a pessoa dá vem em e.da
 function conversa(o, e, k) {
   const p = J.p; J.est = 'cena'; p.vx = 0; p.dir = Math.sign(o.x - p.x) || 1; p.g = null; anim(p, 'parado'); J.foco = { x: (o.x + p.x) / 2, y: o.y + 1.7 }; Mando.zera(); if (e.musica) Som.musica(e.musica);
-  Fala.comeca(e.fala, () => { J.foco = null; J.est = 'joga'; o.ja = 1; S.viu[k] = 1; if (e.some) o.vai = 1; if (e.junta) { o.foi = 1; junta(e.junta); diz(ALIADOS[e.junta].nome + ' luta ao seu lado', 3); } if (e.musica) Som.musica(J.fase.musica); guarda(); if (e.da) e.da(o); }, e.em);
+  Fala.comeca(e.fala, () => { J.foco = null; J.est = 'joga'; o.ja = 1; S.viu[k] = 1; if (e.some) o.vai = 1; if (e.sai && J.comp) { const c = J.comp; clarao(c.x, c.y + .8, 4, c.a.cor, .5); faiscas(c.x, c.y + .8, 18, 0, c.a.cor); J.comp = J.comp2 = null; } if (e.junta) { o.foi = 1; junta(e.junta); diz(ALIADOS[e.junta].nome + ' luta ao seu lado', 3); } if (e.musica) Som.musica(J.fase.musica); guarda(); if (e.da) e.da(o); }, e.em);
 }

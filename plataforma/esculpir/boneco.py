@@ -188,7 +188,7 @@ def cena(q, H, U, AM, lado):
     r = s.render; r.engine = 'CYCLES'; s.cycles.samples = AM; s.cycles.use_denoising = True; s.cycles.max_bounces = 4; s.cycles.transparent_max_bounces = 12; r.film_transparent = True; r.resolution_x, r.resolution_y = round(LU * U), round(AU * U); r.image_settings.file_format = 'PNG'; r.image_settings.color_mode = 'RGBA'; s.view_settings.view_transform = 'Khronos PBR Neutral'; s.view_settings.exposure = q.get('expo', .55)
     return dict(ex=round(.5 - q.get('cx', 0) / q['lu'], 4), ey=float(round((AU / 2 - cz * math.cos(b)) / AU, 4)), esc=None)
 if __name__ == '__main__':
-    n = arg('fig'); q = ficha()[n]; SAI = arg('saida'); os.makedirs(SAI, exist_ok=True); OB, T, H = carrega(q); PX = float(arg('px', q.get('px', 100))); U = PX * q['alt'] / (q['tam'] if q.get('uni') else H); fi = cena(q, H, U, int(arg('am', '10')), float(arg('lado', q.get('lado', -52)))); fi['esc'] = round(1 / PX, 6); tot = 0
+    n = arg('fig'); q = ficha()[n]; q['alt'] = float(arg('alt', q['alt'])); SAI = arg('saida'); os.makedirs(SAI, exist_ok=True); OB, T, H = carrega(q); PX = float(arg('px', q.get('px', 100))); U = PX * q['alt'] / (q['tam'] if q.get('uni') else H); fi = cena(q, H, U, int(arg('am', '10')), float(arg('lado', q.get('lado', -52)))); fi['esc'] = round(1 / PX, 6); tot = 0
     for k in (arg('so').split(',') if arg('so') else q['mov']):
         for i, g in enumerate(q['mov'][k][:int(arg('n', '99'))]): posa(OB, T, g, chao=not q.get('voa')); bpy.context.scene.render.filepath = f'{SAI}/{k}-{i:02d}.png'; bpy.ops.render.render(write_still=True); tot += 1
     json.dump(fi, open(SAI + '/_ficha.json', 'w')); print('BONECO', n, tot, 'quadros', bpy.context.scene.render.resolution_x, bpy.context.scene.render.resolution_y, fi)
