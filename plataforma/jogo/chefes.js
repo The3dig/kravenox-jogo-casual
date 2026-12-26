@@ -1,0 +1,71 @@
+'use strict';
+// Kravenox Plataforma · os chefes. Cada um é uma ficha em CHEFES com os estados dele; as peças comuns (rugir, correr, pular, golpear, voar) ficam em cima.
+const CHEFES = {};
+function vai(b, e) { b.e = e; b.tq = 0; b.aviso = 0; b.fraco = 1; b.uk = -1; b.fez = 0; }
+function novoChefe(c) { const f = CHEFES[c.quem || 'larvamae'], b = Object.assign({ t: c.quem || 'larvamae', f: c.quem || 'larvamae', chefe: true, pesado: true, x: c.x, y: c.y, y0: c.y, by: c.y, vx: 0, vy: 0, dir: -1, e: 'dorme', tq: 0, te: 0, claro: 0, morto: 0, q: 'parado', k: 0, aviso: 0, fraco: 1, d: BICHOS.larva, fila: [], fase: 1, tonto: 0, ritmo: 1 }, f.ini()); b.max = b.vida; b.ficha = f; J.bichos.push(b); J.chefe = b; return b; }
+const olha = b => { b.dir = Math.sign(J.p.x - b.x) || 1; }, entre = (v, a, b) => v >= a && v < b, passou = (b, t, dt) => b.tq >= t && b.tq - dt < t;
+// o próximo golpe sai da lista da fase em que ele está; a lista embaralha os combos
+function escolhe(b, menu) { if (!b.fila.length) { let m; do m = um(menu); while (menu.length > 1 && m === b.ultimo); b.ultimo = m; b.fila = m.slice(); } vai(b, b.fila.shift()); }
+// golpe do corpo dele: uma caixa na frente que fere enquanto dura
+function bate(b, dx, dy, w, h, dano) { const p = J.p, x = b.x + b.dir * dx, y = b.y + dy; if (noRet(p, x, y, w, h)) ferirKx(dano, Math.sign(p.x - b.x) || b.dir); }
+function zona(o) { J.zonas.push(Object.assign({ t: 0, av: .55, du: .45, dano: 16, w: 1, h: 1.6, tipo: 'espinho' }, o)); }
+function brilha(b, cor, dx = 0, dy = 1, e = 3) { clarao(b.x + b.dir * dx, b.y + dy, e, cor, .3); }
+// ---- estados que servem para vários
+const COMUM = {
+  dorme(b, dt) { b.q = 'parado'; b.k = b.te * 6 % 8; if (!b.voa) cai(b, dt); },
+  ruge(b, dt) { const f = b.ficha; b.q = f.ruge || 'ergue'; b.k = f.ruge ? b.tq * 10 % 3 : Math.min(2, b.tq * 7); b.vx = 0; if (!b.voa) cai(b, dt); if (passou(b, .3, dt)) { Som.toca('chefe', 1, f.tom || 1); treme(.6); vibra(200); clarao(b.x, b.y + b.h * .7, 7, f.cor || 0x9a50ff, .5); } if (b.tq > .3) J.tremor = Math.max(J.tremor, .12); if (b.tq > 1.35) vai(b, 'parado'); },
+  parado(b, dt) { const f = b.ficha; b.q = f.parado || 'parado'; b.k = b.te * 7 % (f.np || 6); if (b.voa) paira(b, dt); else { b.vx = 0; cai(b, dt); } olha(b); if (b.tq > (b.fase === 1 ? f.folga || .8 : (f.folga || .8) * .62)) escolhe(b, f.menu[Math.min(b.fase, f.menu.length) - 1]); },
+  tonta(b, dt) { const f = b.ficha; b.q = f.tonta || 'dano'; b.k = b.te * 6 % (f.nt || 1); b.vx *= Math.pow(.02, dt); if (b.voa) { b.y = mist(b.y, J.arena.y0 + .1, 1 - Math.pow(.05, dt)); } else cai(b, dt); b.fraco = 1.5; if (b.tq > (b.dt || (b.fase === 1 ? 2.2 : 1.6))) { b.dt = 0; vai(b, 'parado'); } }
+};
+function paira(b, dt, x, y) { const A = J.arena, p = J.p, ax = x === undefined ? lim(p.x - b.dir * 5.5, A.x0 + b.hw + .5, A.x1 - b.hw - .5) : x, ay = y === undefined ? A.y0 + (b.alto || 2.6) + Math.sin(b.te * 1.7) * .4 : y; b.x = mist(b.x, ax, 1 - Math.pow(.25, dt)); b.y = mist(b.y, ay, 1 - Math.pow(.08, dt)); }
+// corre na direção dele e bate na parede: fica tonto
+function investe(b, dt, v, q, n, tonto = 1) { const A = J.arena; b.q = q; b.k = b.te * 14 % n; b.vx = b.dir * v * b.ritmo * Math.min(1, b.tq * 5); const bat = b.voa ? moveX(b, b.vx * dt) : cai(b, dt); if (Math.random() < .5) poeira(b.x - b.dir * b.hw, b.y, 1, b.dir); if (bat || b.x < A.x0 + b.hw + .05 || b.x > A.x1 - b.hw - .05) { b.x = lim(b.x, A.x0 + b.hw + .06, A.x1 - b.hw - .06); if (tonto) { Som.toca('esmagamento'); treme(.6); vibra(90); lascas(b.x + b.dir * b.hw, b.y + 1.4, 18, TEMA.lasca, 1.2); vai(b, 'tonta'); } else vai(b, 'parado'); return true; } }
+// pula em cima dele e solta duas ondas no chão
+function preparaPulo(b, dt, q, k = 0, alto = 17.5) { b.q = q; b.k = k; b.aviso = b.tq / .55; olha(b); cai(b, dt); if (b.tq > .55 / b.ritmo) { vai(b, 'salta'); b.vy = alto; b.vx = lim((J.p.x - b.x) / (alto / 19), -12, 12); b.chao = false; Som.toca('onda', .7, 1.1); poeira(b.x, b.y, 12); } }
+function noPulo(b, dt, q, k1 = 1, k2 = 2, depois = 'pousa', ondas = 1) { const v = b.vx; cai(b, dt); if (!b.chao) b.vx = v; b.q = q; b.k = b.vy > 0 ? k1 : k2; if (b.chao && b.tq > .2) { b.vx = 0; vai(b, depois); Som.toca('esmagamento', 1, .85); treme(.75); vibra(120); poeira(b.x - 1.2, b.y, 10, 1); poeira(b.x + 1.2, b.y, 10, -1); if (ondas) for (const l of [-1, 1]) J.tiros.push({ x: b.x + l * (b.hw * .8), y: b.y, vx: l * 7.4 * b.ritmo, vy: 0, g: 0, t: 0, tipo: 'onda', l }); return true; } }
+function pousa(b, dt, q, k = 3) { b.q = q; b.k = k; cai(b, dt); if (b.tq > .5) vai(b, 'parado'); }
+// espinhos que andam pelo chão a partir dele
+function fileira(b, l, n, passo = 1.25, atraso = .13, o = {}) { for (let i = 0; i < n; i++) { const x = b.x + l * (b.hw + .6 + i * passo), A = J.arena; if (x < A.x0 + .3 || x > A.x1 - .3) break; zona({ x, y: A.y0, w: 1.0, h: 2.0, av: .35 + i * atraso, du: .4, ...o }); } }
+function atira(b, o) { J.tiros.push(Object.assign({ x: b.x + b.dir * b.hw, y: b.y + b.h * .6, vx: b.dir * 8, vy: 0, g: 0, t: 0, r: 0, tipo: 'bola', dano: 14, raio: .4, cor: b.ficha.cor || 0x9a50ff }, o)); }
+function mira(b, v, dy = .6, dx = 0) { const p = J.p, X = b.x + b.dir * b.hw, Y = b.y + b.h * .6, a = Math.atan2(p.y + dy - Y, p.x + dx - X); return { vx: Math.cos(a) * v, vy: Math.sin(a) * v }; }
+function atualizaChefe(b, dt) {
+  b.tq += dt; b.te += dt; if (b.morto) { b.morto += dt; b.vx = 0; if (b.voa) b.y = Math.max(J.arena.y0, b.y - dt * 2.2); else cai(b, dt); b.q = 'morre'; b.k = Math.min(9, b.morto * 3); return; } b.ritmo = b.fase === 1 ? 1 : b.ficha.pressa || 1.2; const e = b.ficha.est && b.ficha.est[b.e] || COMUM[b.e]; if (e) e(b, dt, J.p, J.arena); else vai(b, 'parado');
+}
+function chuva(n, tipo = 'pedra') { const A = J.arena; for (let i = 0; i < n; i++) J.tiros.push({ x: sorte(A.x0 + 1, A.x1 - 1), y: A.y1 + sorte(0, 3), vx: 0, vy: -1, g: 20, t: -sorte(0, .5), r: 0, tipo }); if (J.p) J.tiros.push({ x: J.p.x, y: A.y1 + 1, vx: 0, vy: -1, g: 20, t: -.2, r: 0, tipo }); }
+function dorChefe(b) {
+  // ferido, ele solta Essência: quem ataca se alimenta
+  b.sangue = (b.sangue || 0) + (b.antes === undefined ? 0 : b.antes - b.vida); b.antes = b.vida; while (b.sangue >= 5) { b.sangue -= 5; solta(b.x + sorte(-1, 1), b.y + b.h * .6, 1, 5); }
+  const cortes = b.ficha.cortes || [.5]; if (b.fase <= cortes.length && b.vida <= b.max * cortes[b.fase - 1]) { b.fase++; b.fila = []; vai(b, 'ruge'); solta(b.x, b.y + b.h * .7, 4, 5); if (b.ficha.virou) b.ficha.virou(b); }
+}
+function fimChefe(b) { pontos(3000); J.lento = 1.6; J.congela = .22; treme(1); vibra([60, 60, 200]); Som.musica(null); Som.toca('estouro', 1, .6); Som.toca('chefe', .7, .75); J.tiros.length = 0; J.zonas.length = 0; for (const q of J.bichos) if (!q.chefe && !q.morto) mataBicho(q, 1); J.est = 'venceu'; J.tq = 0; }
+
+// ---- fase 1: a Larva-Mãe
+CHEFES.larvamae = {
+  nome: 'Larva-Mãe', ini: () => ({ hw: 2.1, h: 2.4, vida: 44 }), est: {
+    dorme(b, dt, p, A) { const r2 = b.fase === 2 ? 1.22 : 1; b.q = 'parada'; b.k = (b.te * 5) % 10; },
+    ruge(b, dt, p, A) { const r2 = b.fase === 2 ? 1.22 : 1; b.q = 'ruge'; b.k = b.tq < .3 ? b.tq / .15 : 2 + (b.tq * 12) % 3; b.vx = 0; cai(b, dt); if (b.tq > .3 && b.tq - dt <= .3) { Som.toca('chefe'); treme(.6); vibra(200); } if (b.tq > .3) J.tremor = Math.max(J.tremor, .12); if (b.tq > 1.35) { vai(b, 'parado'); } },
+    parado(b, dt, p, A) { const r2 = b.fase === 2 ? 1.22 : 1; b.q = 'parada'; b.k = (b.te * 9) % 10; b.vx = 0; cai(b, dt); olha(b); if (b.tq > (b.fase === 2 ? .55 : .95)) { if (!b.fila.length) b.fila = b.fase === 1 ? um([['corre', 'cospe'], ['salta', 'corre'], ['cospe', 'salta', 'corre']]).slice() : um([['corre', 'corre', 'cospe'], ['salta', 'salta', 'corre'], ['cospe', 'corre', 'salta']]).slice(); const n = b.fila.shift(); vai(b, n === 'cospe' && J.bichos.filter(q => !q.morto && !q.chefe).length > 3 ? 'armaCorre' : n === 'corre' ? 'armaCorre' : n === 'salta' ? 'armaSalta' : 'cospe'); } },
+    armaCorre(b, dt, p, A) { const r2 = b.fase === 2 ? 1.22 : 1; b.q = 'arma'; b.k = Math.min(2, b.tq * 6); olha(b); b.aviso = b.tq / .75; cai(b, dt); if (b.tq > .75 / r2) { vai(b, 'corre'); Som.toca('onda', .8, .8); } },
+    corre(b, dt, p, A) { const r2 = b.fase === 2 ? 1.22 : 1; b.q = 'corre'; b.k = (b.te * 16) % 6; b.vx = b.dir * 11.5 * r2 * Math.min(1, b.tq * 5); const bat = cai(b, dt); if (Math.random() < .5) poeira(b.x - b.dir * 1.6, b.y, 1, b.dir); if (bat || b.x < A.x0 + b.hw + .05 || b.x > A.x1 - b.hw - .05) { b.x = lim(b.x, A.x0 + b.hw + .06, A.x1 - b.hw - .06); vai(b, 'tonta'); Som.toca('esmagamento'); treme(.6); vibra(90); lascas(b.x + b.dir * 2, b.y + 1.4, 18, 0x4a383c, 1.2); if (b.fase === 2) chuva(5); } },
+    tonta(b, dt, p, A) { const r2 = b.fase === 2 ? 1.22 : 1; b.q = 'tonta'; b.k = (b.te * 7) % 6; b.vx = -b.dir * Math.max(0, 3 - b.tq * 8); cai(b, dt); b.fraco = 1.5; if (b.tq > (b.fase === 2 ? 1.7 : 2.3)) vai(b, 'parado'); },
+    cospe(b, dt, p, A) { const r2 = b.fase === 2 ? 1.22 : 1; b.q = 'cospe'; b.vx = 0; cai(b, dt); olha(b); const n = b.fase === 2 ? 4 : 3, k = Math.floor((b.tq - .45) / .24); b.k = b.tq < .45 ? Math.min(1, b.tq * 4) : 2 + (Math.floor(b.tq * 8) % 2); b.aviso = b.tq < .45 ? b.tq / .45 : 0; if (k >= 0 && k < n && k !== b.uk) { b.uk = k; const dx = p.x - b.x + sorte(-2, 2), tv = .95; J.tiros.push({ x: b.x + b.dir * 2.1, y: b.y + 1.9, vx: dx / tv - b.dir * 2.1, vy: 9.5, g: 22, t: 0, r: 0, tipo: 'cria' }); Som.toca('corte3', .5, .55); } if (b.tq > .55 + n * .24 + .4) { b.uk = -1; vai(b, 'parado'); } },
+    armaSalta(b, dt, p, A) { const r2 = b.fase === 2 ? 1.22 : 1; b.q = 'salta'; b.k = 0; b.aviso = b.tq / .6; olha(b); cai(b, dt); if (b.tq > .6 / r2) { vai(b, 'salta'); b.vy = 17.5; b.vx = lim((p.x - b.x) / .92, -11, 11); b.chao = false; Som.toca('onda', .7, 1.1); poeira(b.x, b.y, 12); } },
+    salta(b, dt, p, A) { const r2 = b.fase === 2 ? 1.22 : 1; const v = b.vx; cai(b, dt); if (!b.chao) b.vx = v; b.q = 'salta'; b.k = b.vy > 0 ? 1 : 2; if (b.chao && b.tq > .2) { b.vx = 0; vai(b, 'cai'); Som.toca('esmagamento', 1, .85); treme(.75); vibra(120); poeira(b.x - 1.5, b.y, 10, 1); poeira(b.x + 1.5, b.y, 10, -1); for (const l of [-1, 1]) J.tiros.push({ x: b.x + l * 1.8, y: b.y, vx: l * 7.4 * r2, vy: 0, g: 0, t: 0, tipo: 'onda', l }); if (b.fase === 2) chuva(4); } },
+    cai(b, dt, p, A) { const r2 = b.fase === 2 ? 1.22 : 1; b.q = 'salta'; b.k = 3; cai(b, dt); if (b.tq > .55) vai(b, 'parado'); }
+  }
+};
+// ---- fase 2: a Sentinela sem Rosto
+CHEFES.semrosto = {
+  nome: 'Sentinela sem Rosto', ini: () => ({ hw: .8, h: 2.7, vida: 46 }), cor: 0x9a50ff, ruge: 'ergue', tonta: 'crava', folga: .7, pressa: 1.25, tom: .8,
+  menu: [[['anda', 'anda'], ['armaPulo', 'anda'], ['crava'], ['anda', 'crava']], [['anda', 'anda', 'armaPulo'], ['crava', 'anda'], ['armaPulo', 'crava'], ['estocada', 'anda']]],
+  est: {
+    tonta(b, dt) { b.q = 'crava'; b.k = 2; b.vx = 0; cai(b, dt); b.fraco = 1.5; if (b.tq > (b.fase === 1 ? 1.7 : 1.25)) vai(b, 'parado'); },
+    anda(b, dt, p) { olha(b); b.q = 'anda'; b.k = b.te * 9 % 8; b.vx = b.dir * 3.6 * b.ritmo; cai(b, dt); if (Math.abs(p.x - b.x) < 3.1 || b.tq > 2.2) vai(b, 'arma'); },
+    arma(b, dt) { b.q = 'arma'; b.k = Math.min(2, b.tq * 7); b.vx = 0; cai(b, dt); if (b.tq < .3) olha(b); b.aviso = b.tq / .5; if (b.tq > .5 / b.ritmo) { vai(b, 'corta'); Som.toca('corte3', 1, .7); } },
+    corta(b, dt) { b.q = 'golpe'; b.k = Math.min(3, b.tq * 16); b.vx = b.tq < .14 ? b.dir * 7 : 0; cai(b, dt); if (!b.fez) { b.fez = 1; fx({ tx: 'rasgo', x: b.x + b.dir * 1.9, y: b.y + 1.3, preso: b, dx: b.dir * 1.9, dy: 1.3, d: .22, e0: 3.6, e1: 4.6, r: -.1 * b.dir, vira: b.dir, cor: 0xb070ff, soma: .9, a: .95 }); } if (entre(b.tq, .04, .24)) bate(b, 1.9, 1.2, 3.0, 2.4, 18); if (b.tq > .5) { if (b.fase === 2 && !b.dobrou) { b.dobrou = 1; vai(b, 'arma'); } else { b.dobrou = 0; vai(b, 'parado'); } } },
+    armaPulo(b, dt) { preparaPulo(b, dt, 'salta', 0, 18); }, salta(b, dt) { noPulo(b, dt, 'salta', 1, 2); }, pousa(b, dt) { pousa(b, dt, 'salta', 3); },
+    // crava a espada: espinhos roxos correm pelo chão; a espada fica presa um instante
+    crava(b, dt) { b.vx = 0; cai(b, dt); if (b.tq < .6) { b.q = 'ergue'; b.k = Math.min(2, b.tq * 6); olha(b); b.aviso = b.tq / .6; } else { b.q = 'crava'; b.k = Math.min(2, (b.tq - .6) * 14); if (passou(b, .7, dt)) { b.aviso = 0; Som.toca('esmagamento', 1, .9); treme(.6); poeira(b.x + b.dir, b.y, 12); for (const l of [-1, 1]) fileira(b, l, 12, 1.25, .11, { cor: 0xa050ff }); } if (b.tq > 1.0) vai(b, 'tonta'); } },
+    estocada(b, dt, p, A) { if (b.tq < .55) { b.q = 'arma'; b.k = Math.min(2, b.tq * 6); b.vx = 0; olha(b); cai(b, dt); b.aviso = b.tq / .55; return; } b.aviso = 0; b.q = 'golpe'; b.k = 1; b.vx = b.dir * 15; const bat = cai(b, dt); bate(b, 1.4, 1.1, 2.4, 1.6, 20); if (Math.random() < .6) fx({ tx: 'brilho', x: b.x - b.dir * .6, y: b.y + sorte(.4, 2.2), d: .3, e0: .9, e1: .1, cor: 0x8a40ff, soma: 1, a: .7 }); if (bat || b.x < A.x0 + 1.1 || b.x > A.x1 - 1.1 || b.tq > 1.25) { b.x = lim(b.x, A.x0 + b.hw + .06, A.x1 - b.hw - .06); treme(.4); Som.toca('batida', 1, .7); vai(b, 'parado'); } }
+  }
+};

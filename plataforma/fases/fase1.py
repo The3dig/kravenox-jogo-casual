@@ -26,6 +26,8 @@ cava(118, 3, 142, 24); cava(118, 1, 142, 2, '~'); pedra(118, 3, 119, 10); pedra(
 pedra(128, 20, 129, 20); cava(143, 19, 148, 21); cava(143, 19, 143, 21, 'Q'); tem('rachada', 143, 19, h=3); tem('memoria', 147, 19, n=3); pedra(138, 17, 140, 17)
 # 8 · a antecâmara e a arena da Larva-Mãe
 cava(143, 13, 152, 17); tem('ponto', 146, 13); tem('moeda', 149, 14.4, n=3); cava(153, 11, 176, 22); pedra(153, 11, 153, 12); tem('portao', 153, 13, h=5, x1=177); tem('chefe', 170, 11, quem='larvamae')
+# pedras no ar da arena (o Rone pediu para onde fugir por cima): duas baixas, que um pulo alcança, e uma alta que passeia. A corrida e a onda passam por baixo; o salto dela alcança
+tem('lousa', 157.6, 13.7, dx=0, dz=.08, v=1.1); tem('lousa', 172.4, 13.7, dx=0, dz=.08, v=1.1); tem('lousa', 165, 16.1, dx=2.2, dz=0, v=.7)
 # 9 · a fenda: quando a Larva-Mãe cai, a parede da arena se abre; já na segunda forma, ele sobe com as garras na pedra até a luz fria de fora
 cava(177, 11, 178, 13, 'Q'); tem('rachada', 177, 11, h=3, so=1); tem('rachada', 178, 11, h=3, so=1); cava(179, 11, 182, 27); cava(183, 22, 190, 27); pedra(183, 26, 190, 27)
 for x, z in ((182.3, 13.6), (179.7, 15.6), (182.3, 17.6), (179.7, 19.6), (182.3, 21.4)): tem('moeda', x, z)

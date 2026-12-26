@@ -1,6 +1,6 @@
 'use strict';
 // Kravenox Plataforma · as palavras: formas, fases e loja. O texto das fases é do livro (Reino Quebrado, Livro I).
-const VERSAO = '2026-12-26 · prévia 1';
+const VERSAO = '2026-12-26 · prévia 2';
 // as formas são as primeiras das dez do kit (folha do Rone); cada uma traz um poder
 const FORMAS = ['Despertar Frágil', 'Essência Retornando', 'Espinhos Aflorados', 'Sede de Poder', 'Corrupção Crescente'], FORMA_N = ['Primeira forma', 'Segunda forma', 'Terceira forma', 'Quarta forma', 'Quinta forma'];
 const PODERES = { 1: ['Garras na pedra', 'Encoste na parede e pule'] }, FORMAS_PRONTAS = 1;      // até que forma já existe a folha de figuras
