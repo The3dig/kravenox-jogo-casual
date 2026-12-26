@@ -20,7 +20,7 @@ var OX := 57.0
 var OY := 200.0
 var LOJA_Y := 600.0      # onde começa o painel da loja: ALT - 220
 const NIVEL_MAX := 5
-const VERSAO := "2026-12-26a"   # aparece em Ajustes: diz qual versão está no aparelho
+const VERSAO := "2026-12-26b"   # aparece em Ajustes: diz qual versão está no aparelho
 const FASES := 4             # ondas por capítulo; a 4ª tem chefe
 const DANO_MONSTROS := 1.12
 const ABISMO_VIDA := 2.05   # 14/11: o Abismo estava fácil (ficou fora do reforço dos capítulos)
@@ -1110,7 +1110,12 @@ func desenhar_compra() -> void:
 		var a := k * TAU / 14 + 0.3 * (k % 3)
 		var p := c + Vector2(cos(a) * r.size.x * 0.5, sin(a) * 60) * (0.35 + 0.75 * sqrt(f))
 		brilho_suave(p, 7.0 * (1.0 - f) + 1.0, Color8(255, 220, 140), 2.4 * (1.0 - f))
-	escrever_caber(str(compra["txt"]), Vector2(c.x, r.position.y - 2 - 40 * f), 21, Color(1.0, 0.93, 0.72, clampf((1.0 - f) * 2.2, 0, 1)), 330, true, fonte_titulo)
+	# o texto fica inteiro na tela, mesmo quando a compra é num canto (antes "+3% de chance de crítico" saía pela direita)
+	var tt := tx(str(compra["txt"]))
+	var tam := 21
+	while tam > 12 and fonte_titulo.get_string_size(tt, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x > LARG - 60:
+		tam -= 1
+	escrever_dentro(tt, Vector2(c.x, maxf(TOPO_MUNDOS + 14, r.position.y - 2 - 40 * f)), tam, Color(1.0, 0.93, 0.72, clampf((1.0 - f) * 2.2, 0, 1)), true, fonte_titulo)
 
 
 func mudou_de_forma(antes: int) -> void:
@@ -1961,6 +1966,7 @@ func ir_para(t: String) -> void:
 		cron_visto = 0
 		cron_pega = false
 	tela = t
+	compra = {}   # o brilho de uma compra não atravessa para outra tela
 	if t != "modos":
 		tex_modos = {}
 	if t != "acampamento":
@@ -3061,6 +3067,8 @@ func medidas(alt: float) -> void:
 		rol[t] = 0.0
 	if tela == "jogo":
 		montar_caminho()
+	elif tela == "especial" and str(esp.get("id", "")) == "cacada" and int(esp.get("sala", 0)) > 0:
+		mobiliar_sala()   # a tela mudou de tamanho no meio da Caçada: as colunas e as estacas vão junto com o chão
 
 
 # Coisas só de enfeite que andam em qualquer tela.
@@ -8712,8 +8720,11 @@ func ontem() -> String:
 # Ao chegar à tela inicial: presente de quem voltou depois de muito tempo e
 # o aviso de cada novidade liberada (uma por vez).
 # Uma vez por versão grande, quem já jogava vê a lista do que mudou.
-const NOTAS_VERSAO := "2026-12-26a"
+const NOTAS_VERSAO := "2026-12-26b"
 const NOTAS := [   # [versão em que entrou, ícone, texto], da mais nova para a mais velha
+	["2026-12-26b", "acampamento", "O Acampamento virou um lugar de verdade: cada construção aparece na clareira e cresce em três tamanhos"],
+	["2026-12-26b", "modos", "Modos refeitos: salas esculpidas, a Horda vem em bandos, a Caçada tem saltos e reforços, e no Refúgio eles entram se a porta cair"],
+	["2026-12-26b", "ecos", "Ecos, ícones e avisos esculpidos, e cartazes novos em Modos e em Mais jogos"],
 	["2026-12-26a", "loja", "As auras ganharam vida: cada uma tem o seu círculo no chão, peças em volta e luzes que voam"],
 	["2026-12-26a", "passe", "Molduras esculpidas para os quadros com poder, e um corvo novo"],
 	["2026-12-25e", "irmaos", "Quem luta ao lado do Kravenox agora corre com as próprias pernas"],
@@ -9363,10 +9374,10 @@ func desenhar_ecos() -> void:
 # forte), Refúgio (fechar-se num quarto e construir até o amanhecer) e Caçada
 # (andar pela sala com o dedo; parado, o Kravenox ataca sozinho).
 const MODOS := [
-	{"id": "horda", "nome": "Horda", "desc": "Multidões atacam a torre. Ande com o controle virtual até elas e use Esmagar e Espinhos. Aguente 10 ondas.", "desde": 5},
+	{"id": "horda", "nome": "Horda", "desc": "Multidões cercam a torre. Vá até elas e use Esmagar e Espinhos. Aguente 10 ondas.", "desde": 5},
 	{"id": "colosso", "nome": "Colosso", "desc": "O Gigante do Vazio ataca sem parar. Arraste o Kravenox para desviar; o dano dele cresce com o tempo.", "desde": 10},
 	{"id": "refugio", "nome": "Refúgio", "desc": "Corra para o quarto e feche a porta. Construa torres e conserte a porta até o amanhecer.", "desde": 15},
-	{"id": "cacada", "nome": "Caçada", "desc": "Ande pela sala com o dedo; parado, o Kravenox ataca sozinho. Atravesse 10 salas.", "desde": 20},
+	{"id": "cacada", "nome": "Caçada", "desc": "Ande com o dedo; parado, o Kravenox ataca sozinho. Desvie dos saltos e atravesse 10 salas.", "desde": 20},
 ]
 const HABS := [
 	{"id": "multi", "nome": "Tiro Duplo", "desc": "+1 golpe por ataque", "icone": "espinhos"},
@@ -10228,6 +10239,12 @@ func avisar_botes() -> void:
 		brilho_suave(m["pos"], 44, VERMELHO, 0.8 + 0.8 * f)
 
 
+func mobiliar_sala() -> void:
+	var k := clampi(int(esp["sala"]) - 1, 0, 9)
+	esp["pilares"] = PILARES_SALA[k].map(na_sala)
+	esp["estacas"] = ESTACAS_SALA[k].map(na_sala)
+
+
 func proxima_sala() -> void:
 	esp["sala"] = int(esp["sala"]) + 1
 	esp["porta"] = false
@@ -10241,8 +10258,7 @@ func proxima_sala() -> void:
 	if hb("escudo") > 0:
 		escudo += 40.0 * hb("escudo")
 	var s: int = esp["sala"]
-	esp["pilares"] = PILARES_SALA[clampi(s - 1, 0, 9)].map(na_sala)
-	esp["estacas"] = ESTACAS_SALA[clampi(s - 1, 0, 9)].map(na_sala)
+	mobiliar_sala()
 	esp["furou"] = {}
 	var tipos := tipos_monstro()
 	for _i in (4 if s < 3 else 3) + s:
@@ -13285,7 +13301,7 @@ func desenhar_leitura() -> void:
 	var y0 := topo + 12 - rol_de("leitura")
 	for l in leitura_linhas:
 		var y: float = y0 + l[0]
-		if y < TOPO_MUNDOS or y > ALT - 84:
+		if y < TOPO_MUNDOS or y > ALT - 98:
 			continue
 		if l[4]:
 			escrever_esq(l[1], Vector2(30, y), l[2], l[3], fonte_titulo)
