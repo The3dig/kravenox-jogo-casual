@@ -18,7 +18,7 @@ const UI = {
   fonte(t, tipo = 'c', peso = 700) { this.x.font = tipo === 'c' ? `${peso} ${t}px Cinzel, Georgia, serif` : `700 ${t}px Alegreya, system-ui, sans-serif`; },
   txt(s, x, y, t, o = {}) {
     const c = this.x; this.fonte(t, o.f || 'c', o.peso || 700); c.textAlign = o.al || 'center'; c.textBaseline = o.bl || 'middle'; if (o.max) { let m = c.measureText(s).width; if (m > o.max) { t *= o.max / m; this.fonte(t, o.f || 'c', o.peso || 700); } }
-    c.globalAlpha = o.a === undefined ? 1 : o.a; if (o.som !== 0) { c.shadowColor = o.brilho || 'rgba(0,0,0,.9)'; c.shadowBlur = o.sb || 5; c.shadowOffsetY = 1.5; } c.fillStyle = o.c || '#f3e6d4'; c.fillText(s, x, y); c.shadowBlur = 0; c.shadowOffsetY = 0; c.shadowColor = 'transparent'; c.globalAlpha = 1;
+    c.globalAlpha = o.a === undefined ? 1 : o.a; if (this.leve && o.som !== 0) { c.lineJoin = 'round'; c.lineWidth = Math.max(3, t * .2); c.strokeStyle = 'rgba(10,3,6,.85)'; c.strokeText(s, x, y); } else if (o.som !== 0) { c.shadowColor = o.brilho || 'rgba(0,0,0,.9)'; c.shadowBlur = o.sb || 5; c.shadowOffsetY = 1.5; } c.fillStyle = o.c || '#f3e6d4'; c.fillText(s, x, y); c.shadowBlur = 0; c.shadowOffsetY = 0; c.shadowColor = 'transparent'; c.globalAlpha = 1;
   },
   linhas(s, w, t, f = 'a') { this.fonte(t, f); const L = []; for (const par of String(s).split('\n')) { let l = ''; for (const p of par.split(' ')) { const q = l ? l + ' ' + p : p; if (this.x.measureText(q).width > w && l) { L.push(l); l = p; } else l = q; } L.push(l); } return L; },
   bloco(s, x, y, w, t, o = {}) { const L = this.linhas(s, w, t, o.f || 'a'), e = o.e || t * 1.28; L.forEach((l, i) => this.txt(l, x, y + i * e, t, { f: 'a', bl: 'top', ...o })); return L.length * e; },
@@ -32,12 +32,13 @@ const UI = {
 
   // ---- o laço: só redesenha quando alguma coisa mudou
   desenha(dt) {
-    if (!this.x) return; const v = this.avisos, f = this.forma; if (v) { v.t += dt; if (v.t > v.d + .5) this.avisos = null; } if (f) { f.t += dt; if (f.t > f.d + .6) this.forma = null; }
-    const p = J.p, est = J.est, k = [est, this.W, this.H, this.ap, est === 'menu' || !p ? '' : [Math.round(p.vida), Math.round((J.vv || 0) * 200), Math.round(p.vmax), S.moedas, J.frags, p.lamina, Math.ceil(p.luz * 2), Math.ceil(p.maldito * 2), J.chefe ? Math.round(J.chefe.vida * 2) : -1, p.vida < p.vmax * .3 ? Math.floor(J.t * 4) : 0].join(), Mando.bot.pulo, Mando.bot.golpe, Mando.dedo ? [Mando.dedo.x | 0, Mando.dedo.y | 0].join() : '', est === 'cena' ? Fala.chave() : '', J.dica ? J.dica : '', S.mudo, this.foco, Mando.toque, Mando.controle].join('|');
+    if (!this.x) return; const v = this.avisos, f = this.forma;
+    const p = J.p, est = J.est, k = [est, this.W, this.H, this.ap, est === 'menu' || !p ? '' : [Math.round(p.vida), Math.round((J.vv || 0) * 200), Math.round(p.vmax), S.moedas, J.frags, p.lamina, J.memo, Math.ceil(p.luz * 2), Math.ceil(p.maldito * 2), J.chefe ? Math.round(J.chefe.vida * 2) : -1, p.vida < p.vmax * .3 ? Math.floor(J.t * 4) : 0].join(), Mando.bot.pulo, Mando.bot.golpe, Mando.dedo ? [Mando.dedo.x | 0, Mando.dedo.y | 0].join() : '', est === 'cena' ? Fala.chave() : '', J.dica ? J.dica : '', S.mudo, this.foco, Mando.toque, Mando.controle].join('|');
     if (k === this.ant && !this.suja && !v && !f) return; this.ant = k; this.suja = false; const c = this.x; c.setTransform(this.d, 0, 0, this.d, 0, 0); c.clearRect(0, 0, this.W, this.H); this.areas = [];
     if (this.pe && est !== 'menu') this.chao(); const t = this['tela_' + est]; if (t) t.call(this); else if (p) this.placar();
     if (est !== 'joga') this.aro(); if (this.forma) this.novaForma(); if (this.avisos) this.aviso();
   },
+  tempo(dt) { const v = this.avisos, f = this.forma; if (v) { v.t += dt; if (v.t > v.d + .5) { this.avisos = null; this.suja = true; } } if (f) { f.t += dt; if (f.t > f.d + .6) { this.forma = null; this.suja = true; } } },
   acha(x, y) { for (let i = this.areas.length - 1; i >= 0; i--) { const a = this.areas[i]; if (a.redonda ? Math.hypot(x - a.x - a.w / 2, y - a.y - a.h / 2) < a.redonda : x >= a.x && x <= a.x + a.w && y >= a.y && y <= a.y + a.h) return a; } return null; },
   // teclado e controle nos menus: as setas pulam para o item mais perto naquela direção
   itens() { return this.areas.filter(a => !a.segura && a.id !== 'fala' && a.id !== 'mudo' || a.id === 'mudo' && J.est === 'menu'); },
@@ -46,14 +47,16 @@ const UI = {
   // em pé, os comandos ficam numa bancada de pedra embaixo do jogo
   chao() { const c = this.x, y = this.hj, g = c.createLinearGradient(0, y, 0, this.H); g.addColorStop(0, '#2a1518'); g.addColorStop(.25, '#160a0f'); g.addColorStop(1, '#070305'); c.fillStyle = g; c.fillRect(0, y, this.W, this.H - y); c.fillStyle = '#7a5228'; c.fillRect(0, y, this.W, 2); c.fillStyle = '#f0c878'; c.fillRect(0, y, this.W, .8); this.poe('divisa', this.W / 2 - 130, y - 6, 260); },
 
-  placar() {
+  // jogando, a letra leva contorno em vez de sombra borrada, que pesa no celular
+  placar() { this.leve = true; this.placar_(); this.leve = false; },
+  placar_() {
     const p = J.p, s = this.s, x = 14 + s.l, y = 10 + s.t, c = this.x, k = lim(p.vida / p.vmax, 0, 1), fraco = k < .3, lb = Math.min(this.pe ? this.W * .46 : 230, 150 + (p.vmax - 100) * .8);
     this.barra(x + 44, y + 9, lb, 17, k, J.vv || k, p.maldito > 0 ? ['#e0a0ff', '#8a28d0', '#3c0c6a'] : fraco && Math.floor(J.t * 4) % 2 ? ['#ffd0a0', '#ff5a30', '#a01810'] : ['#ff8a68', '#d0241c', '#7c0c12']); this.poe('medalha', x - 2, y - 4, 54, 54); c.save(); c.beginPath(); c.arc(x + 25, y + 23, 19.5, 0, 7); c.clip(); this.poe('rosto', x + 1, y + 1, 48, 47); c.restore();
     this.poe('moeda', x + 52, y + 30, 21, 21); this.txt(String(S.moedas), x + 77, y + 41.5, 17, { f: 'a', al: 'left', c: '#ffe2a0' }); const xm = x + 88 + String(S.moedas).length * 9; this.poe('memoria', xm + 4, y + 30, 21, 21); this.txt(`${contaMem()}/3`, xm + 29, y + 41.5, 17, { f: 'a', al: 'left' });
     let xp = x + 52, yp = y + 58; const chip = (n, k, cor) => { this.poe(n, xp, yp, 26, 26); if (k !== null) { c.strokeStyle = '#000a'; c.lineWidth = 4; c.beginPath(); c.arc(xp + 13, yp + 13, 15, 0, 6.29); c.stroke(); c.strokeStyle = cor; c.lineWidth = 2.6; c.beginPath(); c.arc(xp + 13, yp + 13, 15, -Math.PI / 2, -Math.PI / 2 + 6.283 * lim(k, 0, 1)); c.stroke(); } xp += 38; };
     if (p.lamina) chip('ic_lamina', null); if (p.luz > 0) chip('ic_centelha', p.luz / 8, '#ffe080'); if (p.maldito > 0) chip('ic_maldicao', p.maldito / 9, '#c060ff');
     this.redondo('pausa', this.W - 34 - s.r, y + 22, 22, (a, b) => { c.fillStyle = '#ffe2a0'; c.fillRect(a - 6.5, b - 7.5, 4.6, 15); c.fillRect(a + 2, b - 7.5, 4.6, 15); });
-    if (J.chefe && this.chefe) { const w = Math.min(430, this.W * .74), xx = (this.W - w) / 2, yy = this.pe ? y + 98 : y + 12, u = lim(J.chefe.vida / J.chefe.max, 0, 1); this.txt(this.chefe, this.W / 2, yy, 18, { c: '#ffe2b0', brilho: '#ff3a1c', sb: 9 }); this.nivelChefe = u; this.barra(xx, yy + 13, w, 11, u, u, ['#e0a0ff', '#8a28d0', '#3c0c6a']); }
+    if (J.chefe && this.chefe) { const w = this.pe ? this.W * .74 : Math.min(430, this.W - 2 * (x + 44 + lb + 22)), xx = (this.W - w) / 2, yy = this.pe ? y + 98 : y + 12, u = lim(J.chefe.vida / J.chefe.max, 0, 1); this.txt(this.chefe, this.W / 2, yy, 18, { c: '#ffe2b0', brilho: '#ff3a1c', sb: 9 }); this.nivelChefe = u; this.barra(xx, yy + 13, w, 11, u, u, ['#e0a0ff', '#8a28d0', '#3c0c6a']); }
     if (J.est === 'joga') this.comandos();
   },
   comandos() {
