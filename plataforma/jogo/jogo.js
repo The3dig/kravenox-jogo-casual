@@ -81,7 +81,7 @@ async function liga() {
   try { const fo = [['Cinzel', 'arte/cinzel.woff2', '400 900'], ['Alegreya', 'arte/alegreya.woff2', '700']].map(([n, u, w]) => new FontFace(n, `url(${u})`, { weight: w }).load().then(f => document.fonts.add(f))); await Promise.race([Promise.all(fo), new Promise(r => setTimeout(r, 4000))]); } catch (e) { }
   document.addEventListener('visibilitychange', () => { if (document.hidden) { pausa(true); if (Som.ac) Som.ac.suspend().catch(() => { }); } else if (Som.ac) Som.ac.resume().catch(() => { }); });
   const t0 = performance.now(); while (!(UI.pronta() && F.titulo.ok && F.soberano.ok) && performance.now() - t0 < 12000) { $('#cargaB').style.transform = `scaleX(${.1 + .9 * UI.ARTE.filter(n => UI.im[n].ok).length / UI.ARTE.length})`; await new Promise(r => setTimeout(r, 50)); }
-  kxF(S.forma); folha('obj'); await abreFase(S.fase).catch(() => abreFase(1)).catch(() => { }); menu(); $('#carga').classList.add('foi'); requestAnimationFrame(quadro); if (J.fase) resto();
+  kxF(S.forma); folha('obj'); await abreFase(S.fase).catch(e => { console.error(e); return abreFase(1); }).catch(() => { }); menu(); $('#carga').classList.add('foi'); requestAnimationFrame(quadro); if (J.fase) resto();
 }
 // o app instalado se atualiza sozinho: a versão nova é baixada por trás e entra quando ele está no menu
 function instalado() {
