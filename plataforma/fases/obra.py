@@ -55,6 +55,8 @@ class Obra:
     def _p(s, t, a_, b_, **k): return s.e(t, s.x0 + a_, s.z0 + b_, **k)
     def pend(s, *L, l=4.2, a=1.0, v=1.9): [s._p('pendulo', dx, alt, l=l, a=a, v=v, f=round(i * 1.3, 2)) for i, (dx, alt) in enumerate(L)]; return s
     def feixe(s, dx, alt, ax=0, az=0, p=3.0, n=1.2, f=0.0, id=0): return s._p('feixe', dx, alt, dx=ax, dz=az, p=p, n=n, f=f, **(dict(id=id) if id else {}))
+    def labareda(s, dx, alt, h=3.4, p=3.0, n=1.2, f=0.0): return s._p('labareda', dx, alt, h=h, p=p, n=n, f=f)      # fogo que sobe e some
+    def pulso(s, *L, p=3.2): [s.e('tabua', s.x0 + dx, s.z0 + alt, pulso=p, lado=k) for dx, alt, k in L]; return s      # chão que existe só em metade das batidas
     def olho(s, dx, alt, cada=2.2, f=0.0, **k): return s._p('olho', dx, alt, cada=cada, f=f, **k)
     def pedras(s, dx, l, alt, cada=1.0): return s._p('pedras', dx, alt, l=l, cada=cada)
     def selo(s, dx, alt, id=1): return s._p('selo', dx, alt, id=id)

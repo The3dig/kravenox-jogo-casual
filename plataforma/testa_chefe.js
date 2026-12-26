@@ -1,6 +1,6 @@
 // node testa_chefe.js FASE [vezes] [forma] : um robô de reflexo humano (0,2 s) luta com o chefe da fase. Diz se dá para vencer, em quanto tempo, quanto apanha e em que golpe.
 const { ctx, J, Mando, abre, tique, rb, solido } = require('./robo.js'), N = +process.argv[2], V = +(process.argv[3] || 6), FO = process.argv[4] === undefined ? Math.max(0, N - 1) : +process.argv[4], S = ctx.S; let sm = 5; ctx.Math.random = () => (sm = (sm * 16807) % 2147483647) / 2147483647;
-const CALMO = ['parado', 'tonta', 'dorme', 'ruge', 'pousa', 'cai', 'cospe']; let ganhou = 0; const est = {};
+const CALMO = ['guarda', 'sabe', 'parado', 'tonta', 'dorme', 'ruge', 'pousa', 'cai', 'cospe']; let ganhou = 0; const est = {};
 for (let v = 0; v < V; v++) {
   S.forma = FO; S.viu = {}; const d = abre(N), c = d.coisas.find(q => q.t === 'chefe'), g = d.coisas.find(q => q.t === 'portao'); S.aliados = []; const p = J.p; p.x = g.x + 3.6; p.y = c.z; p.vida = p.vmax; let h = [], golpes = {}, va = p.vida, t = 0, at = 0, fim = '', vista = new Set();
   for (let i = 0; i < 120 * 200 && !fim; i++) {
@@ -12,7 +12,7 @@ for (let v = 0; v < V; v++) {
       else if (z) { if (z.tipo === 'espinho') { pula(); Mando.x = canto || Math.sign(p.x - z.x) || foge; } else Mando.x = canto || Math.sign(p.x - z.x) || foge; } else if (tiro) { if (Math.abs(tiro.vx) > 2) { pula(); } else Mando.x = Math.sign(p.x - tiro.x) || 1; }
       else if (!CALMO.includes(o.e) && ad < 5) { const vem = Math.sign(o.vx) === -Math.sign(dx) && Math.abs(o.vx) > 5; if (vem) { pula(); Mando.x = Math.sign(dx); } else Mando.x = canto ? (ad < 2.2 ? (pula(), canto) : 0) : foge; }
       else if (o.voa && o.y > p.y + 1.6) { Mando.x = Math.abs(dx) > .8 ? Math.sign(dx) : 0; if (ad < 2 && rb.agora > at) { pula(); Mando.novo.golpe = 1; at = rb.agora + .25; } else if (!p.chao) Mando.pulo = true; }
-      else { const bom = o.hw + .75; if (Math.abs(dx) > bom + .5) Mando.x = Math.sign(dx); else if (Math.abs(dx) < o.hw * .8) Mando.x = -Math.sign(dx) || 1; else if (rb.agora > at) { p.dir = Math.sign(dx); Mando.novo.golpe = 1; at = rb.agora + .24; } if (FO >= 2 && p.esp <= 0 && Math.abs(dx) < 5) { p.dir = Math.sign(dx); Mando.novo.poder = 1; } }
+      else { const bom = o.hw + .75; if (Math.abs(dx) > bom + .5) Mando.x = Math.sign(dx); else if (Math.abs(dx) < o.hw * .8) Mando.x = -Math.sign(dx) || 1; else if (rb.agora > at && o.e !== 'guarda' && o.e !== 'sabe') { p.dir = Math.sign(dx); Mando.novo.golpe = 1; at = rb.agora + .24; } if (FO >= 2 && p.esp <= 0 && Math.abs(dx) < 5) { p.dir = Math.sign(dx); Mando.novo.poder = 1; } }
       if (canto && !Mando.x && !z) Mando.x = canto; }
     tique(); if (p.vida < va - 3 && b) { const k = b.e + (J.tiros.length ? '' : ''); golpes[k] = (golpes[k] || 0) + 1; est[k] = (est[k] || 0) + 1; } va = p.vida; if (J.est === 'morreu') fim = 'morreu'; if (J.est === 'venceu') fim = 'venceu';
   }

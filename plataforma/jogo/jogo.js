@@ -27,7 +27,7 @@ function menu() { J.est = 'menu'; J.t = 0; J.pano = 1; J.certo = 0; J.dica = 0; 
 function pausa(v) { if (v && J.est === 'joga') { J.est = 'pausa'; Mando.zera(); guarda(); } else if (!v && J.est === 'pausa') J.est = 'joga'; }
 function mostraMemoria(n) { J.est = 'lendo'; J.memo = n; J.leu = performance.now(); Mando.zera(); }
 function fimDaFase() {
-  J.est = 'fim'; const n = J.fase.n, k = S.tempos[n]; if (!k || J.tempo < k) S.tempos[n] = J.tempo; pontos(Math.max(0, 6000 - Math.floor(J.tempo) * 10)); const novo = J.pts > S.recorde; if (novo) S.recorde = J.pts; S.ponto = null; S.pegas = []; J.pegas = new Set(); J.prox = FASES[n + 1] ? n + 1 : 0; if (J.prox) S.fase = Math.max(S.fase, J.prox); guarda(); if (J.prox) fetch(`fases/${J.prox}.json`).then(r => r.json()).then(d => d.pedacos.slice(0, 4).forEach(([x, z]) => fetch(`fases/${J.prox}/${x}_${z}.webp`).catch(() => { }))).catch(() => { });
+  J.est = 'fim'; UI.avisos = null; const n = J.fase.n, k = S.tempos[n]; if (!k || J.tempo < k) S.tempos[n] = J.tempo; pontos(Math.max(0, 6000 - Math.floor(J.tempo) * 10)); const novo = J.pts > S.recorde; if (novo) S.recorde = J.pts; S.ponto = null; S.pegas = []; J.pegas = new Set(); J.prox = FASES[n + 1] ? n + 1 : 0; if (J.prox) S.fase = Math.max(S.fase, J.prox); guarda(); if (J.prox) fetch(`fases/${J.prox}.json`).then(r => r.json()).then(d => d.pedacos.slice(0, 4).forEach(([x, z]) => fetch(`fases/${J.prox}/${x}_${z}.webp`).catch(() => { }))).catch(() => { });
   J.res = { tempo: `${Math.floor(J.tempo / 60)}:${String(Math.floor(J.tempo % 60)).padStart(2, '0')}`, moedas: J.frags, mem: `${contaMem()} de 3`, mortes: J.mortes, pontos: J.pts, novo }; Mando.zera(); Som.toca('nivel');
 }
 function abreMapa() { J.volta = J.est; J.est = 'mapa'; Mando.zera(); poeTela(); }
