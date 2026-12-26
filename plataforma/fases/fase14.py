@@ -1,7 +1,7 @@
 # Fase 14 · Primeira Cidade (livro, cap. 27 a 30): o portão no fim do Reino, o oceano negro e a Serpente, a cidade vazia com comida quente, ruas que se movem, os três sinos, o Pai na torre, e o primeiro Devorador.
 from obra import *
 o = Obra(14, 'Primeira Cidade', 336, 60, '27 a 30', z=12)
-o.poe(0, 0, 1, 59); o.x = 2
+o.poe(0, 0, 1, 59); o.x = 2; o.fundo = 13
 o.chao(20, 'inicio@3.5 moeda@7x3 encontro:serpente@16', 'arco@3/h=7 coluna@8/h=5/quebrada=1 torre@12/w=3.2/h=8'); x0 = o.x
 # o oceano: a barca anda sozinha
 o.fosso(26, 'moeda@4,2.6x3 moeda@10,3.6x3 moeda@16,2.8x3 moeda@22,3.6x3 servo@9,6 servo@19,7').lousa(6.4, .2, 4.2, 0, .8).lousa(19.6, .2, 4.2, 0, .8); o.pedra(12, 1, 2, 1)

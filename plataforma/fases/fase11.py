@@ -1,7 +1,7 @@
 # Fase 11 · Ponte dos Céus (livro, cap. 20 e 21): Valdora cai, um garoto com espada de madeira, a torre, o vento que levanta quem plana, os servos do Primeiro e a ponte que rui bloco por bloco.
 from obra import *
 o = Obra(11, 'Ponte dos Céus', 320, 56, '20 e 21', z=16)
-o.poe(0, 0, 1, 55); o.x = 2
+o.poe(0, 0, 1, 55); o.x = 2; o.fundo = 13
 o.chao(24, 'inicio@3.5 moeda@7x3 encontro:garoto@13 sentinela@20', 'casa@5/w=4.4/h=3/luz=0 cerca@9/l=3 casa@18/w=4.6/h=3.4/luz=0 entulho@22')
 # a torre antiga
 o.chao(16, 'ponto@2.4 moeda@6,3.8 moeda@10,6 moeda@6,8.4 memoria:1@3.4,11.2 servo@9,9', 'torre@8/w=7/h=14').tab((5.6, 2.6), (10.4, 5.0), (5.6, 7.4), (3.4, 10.2), (10.4, 9.8)); o.sobe(12); o.chao(12, 'cristal@3 ponto@9', 'arco@6/h=6').selo(6, .1, 1).porta(11, 1, 4)

@@ -1,7 +1,7 @@
 # Fase 12 · Fortaleza dos Guardiões (livro, cap. 21 e 22): torres negras de luz azul, feixes por toda parte, selos que abrem as portas, as imagens do passado e o homem que Kravenox seria.
 from obra import *
 o = Obra(12, 'Fortaleza dos Guardiões', 304, 48, '21 e 22', z=14)
-o.poe(0, 0, 1, 47); o.x = 2
+o.poe(0, 0, 1, 47); o.x = 2; o.fundo = 13
 o.chao(18, 'inicio@3.5 moeda@7x3 soldado@14', 'torre@3/w=3/h=9 estandarte@8/h=3 torre@15/w=3.4/h=10'); o.chao(12, 'moeda@4x2 moeda@9x2', 'coluna@2/h=6 coluna@10/h=6', t=8).feixe(3.5, 7.8, 0, -7.8, 2.6, 1.1); o.feixe(8.4, 7.8, 0, -7.8, 2.6, 1.1, 1.3)
 o.chao(14, 'soldado@9 sentinela@5 cristal@12.4', 'estandarte@4/h=3 estandarte@10/h=3', t=8).olho(13.6, 5.4, 2.4)
 # a sala dos três andares: um selo em cada um

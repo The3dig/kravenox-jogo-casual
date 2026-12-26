@@ -4,7 +4,7 @@
 import json, os, re, random
 AQ = os.path.dirname(os.path.abspath(__file__)); VOA = dict(eco=2.4, fragmento=2.2, servo=3.4); ARG = dict(ovo='d', memoria='n', encontro='id', cristal='g')
 class Obra:
-    def __init__(s, n, nome, W, H=30, cap=1, z=6, tema=None): s.n, s.nome, s.W, s.H, s.cap, s.z, s.x, s.x0, s.z0 = n, nome, W, H, cap, z, 0, 0, z; s.G = [['.'] * W for _ in range(H)]; s.A, s.V, s.S = [], [], []; s.E, s.D, s.L, s.R = [], [], [], random.Random(n * 77); s.t = s.cume = 0; s.plano = []
+    def __init__(s, n, nome, W, H=30, cap=1, z=6, tema=None): s.n, s.nome, s.W, s.H, s.cap, s.z, s.x, s.x0, s.z0 = n, nome, W, H, cap, z, 0, 0, z; s.G = [['.'] * W for _ in range(H)]; s.A, s.V, s.S = [], [], []; s.E, s.D, s.L, s.R = [], [], [], random.Random(n * 77); s.t = s.cume = s.fundo = 0; s.plano = []
     def poe(s, x0, z0, x1, z1, c='#'):
         for z in range(max(0, z0), min(s.H - 1, z1) + 1):
             for x in range(max(0, x0), min(s.W - 1, x1) + 1): s.G[z][x] = c
@@ -30,7 +30,7 @@ class Obra:
         return s
     # ---- trechos
     def chao(s, n, c='', d='', **k): s._base(n, **k); s.poe(s.x0, 0, s.x - 1, s.z - 1); s.plano.append((s.x0, s.x, s.z)); return s.coisas(c).dec(d)
-    def fosso(s, n, c='', d='', **k): s._base(n, **k); s.poe(s.x0, 0, s.x - 1, 0); s.poe(s.x0, 1, s.x - 1, 2, '~'); return s.coisas(c).dec(d)
+    def fosso(s, n, c='', d='', **k): s._base(n, **k); f = max(0, s.z - s.fundo) if s.fundo else 0; s.poe(s.x0, 0, s.x - 1, f); s.poe(s.x0, f + 1, s.x - 1, f + 2, '~'); return s.coisas(c).dec(d)
     def pontas(s, n, c='', d='', **k): s._base(n, **k); s.poe(s.x0, 0, s.x - 1, s.z - 2); s.poe(s.x0, s.z - 1, s.x - 1, s.z - 1, '^'); return s.coisas(c).dec(d)
     def sobe(s, d): s.z += d; return s
     def desce(s, d): s.z -= d; return s
@@ -79,6 +79,17 @@ class Obra:
             while x < b - 1:
                 if de < x < ate and not any(abs(q[1][0] - x) < (3.4 if q[0] in ('casa', 'torre', 'campanario') else 1.6) for q in s.D): i = s.R.choices(pecas, [p for p, _ in pecas])[0][1]; u, v = s.x0, s.z0; s.x0, s.z0 = x, z; nome, *k = i.split('/'); s.dec('/'.join([nome + '@0'] + k)); s.x0, s.z0 = u, v
                 x += s.R.uniform(*passo)
+        return s
+    def tampa(s, alto=16, raio=14):
+        # céu que ninguém vê não precisa ser esculpido: fecha tudo o que fica bem acima do ponto mais alto de cada lugar
+        T = []
+        for x in range(s.W):
+            z = max((q for q in range(1, s.H) if s.G[q][x] == '.' and s.G[q - 1][x] != '.' and q < s.H - 6), default=0); T.append(z)
+        for e in s.E:
+            if 0 <= int(e['x']) < s.W and e['t'] not in ('vento',): T[int(e['x'])] = max(T[int(e['x'])], int(e['z']))
+        for x in range(s.W):
+            m = max(T[max(0, x - raio):x + raio + 1]) + alto
+            for z in range(m, s.H): s.G[z][x] = '#'
         return s
     def fim(s):
         s.poe(s.x, 0, s.W - 1, s.H - 1); assert s.x <= s.W, (s.x, s.W); s.W = min(s.W, (s.x + 15) // 16 * 16 if s.x + 1 < s.W else s.W); s.G = [l[:s.W] for l in s.G]

@@ -18,5 +18,5 @@ o.chao(9, 'sentinela@5 cristal:1@7.6 moeda@3', 'raizona@4/l=3', t=10); o.pontas(
 o.chao(13, 'ponto@3 memoria:3@10,6.6 moeda@5x3 cristal@11.6', 'arco@6/h=8 raizona@10/l=3', t=12).tab((6.6, 2.6), (9.8, 5.2))
 o.arena(30, 'primeiro', 15, cx=15, plats=(('tabua', 4, 2.6), ('tabua', 10, 4.6), ('tabua', 20, 4.6), ('tabua', 26, 2.6), ('tabua', 5, 7.2), ('tabua', 25, 7.2)), d='arvorec@15/h=13 cristalzao@3/h=4 cristalzao@27/h=4')
 o.saida(14, 'moeda@4x3', 'arvorec@7/h=7')
-o.enfeita([(3, 'raizona/l=2'), (3, 'cristalzao/h=2.4'), (2, 'coluna/h=4/quebrada=1'), (1, 'entulho')], (3.4, 6.4)); o.fim()
+o.enfeita([(3, 'raizona/l=2'), (3, 'cristalzao/h=2.4'), (2, 'coluna/h=4/quebrada=1'), (1, 'entulho')], (3.4, 6.4)); o.tampa().fim()
 if __name__ == '__main__': o.mostra(); print(o.x, len(o.E), len(o.D))

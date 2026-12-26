@@ -1,7 +1,7 @@
 # Fase 16 · A Invasão (livro, cap. 34 e 35): a passagem entre os mundos, as mãos negras, quem é atingido some; a Fonte, o silêncio dentro da Essência com seus pedaços de mundo, e o Rei do Vazio.
 from obra import *
 o = Obra(16, 'A Invasão', 336, 56, '34 e 35', z=14)
-o.poe(0, 0, 1, 55); o.x = 2
+o.poe(0, 0, 1, 55); o.x = 2; o.fundo = 13
 # a passagem: a invasão em ondas
 o.chao(16, 'inicio@3.5 moeda@7x3 mao@12', 'torre@4/w=3.4/h=8/falha=.4 entulho@9 estandarte@13/h=3'); o.chao(26, 'moeda@4x3 cristal@24', 'casa@5/w=4.4/h=3.2/luz=0 entulho@12 torre@20/w=3.2/h=8/falha=.4').cerco(2, 19, 'soldado*3, servo*2 eco*2, arauto soldado').tab((8, 2.6), (15, 2.6), (11.5, 5.0))
 o.chao(10, 'ponto@2.4 encontro:apagam@7', 'coluna@4/h=5/quebrada=1'); o.sobe(2).chao(14, 'mao@3 mao@6.4 mao@9.6 servo@8,4 moeda@4x2 moeda@10x2', 'costelas@5/l=4/h=2.4 estandarte@11/h=3'); o.pontas(4, 'moeda@2,2.6x3~'); o.chao(8, 'soldado@4 cristal@6.6', 'entulho@3')

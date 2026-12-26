@@ -1,7 +1,7 @@
 # Fase 15 · Torre Negra (livro, cap. 31 a 33): a planície da colheita, o acordo com o Carcereiro, três correntes para quebrar, a torre que não tem fim, o núcleo com milhares de rostos, a queda, e o Rei dos Espinhos.
 from obra import *
 o = Obra(15, 'Torre Negra', 320, 100, '31 a 33', z=10)
-o.poe(0, 0, 1, 99); o.x = 2
+o.poe(0, 0, 1, 99); o.x = 2; o.fundo = 13
 # a planície negra: atacar as sombras
 o.chao(16, 'inicio@3.5 moeda@7x3 raiz@13', 'cranio@3 estandarte@7/h=3 costelas@11/l=4/h=2.4'); o.chao(22, 'moeda@4x3 cristal@20', 'costelas@5/l=4/h=2.6 estandarte@12/h=3 cranio@17').cerco(2, 17, 'soldado*2 servo, arauto servo*2').tab((8, 2.6), (14, 2.6))
 o.chao(14, 'ponto@2.4 encontro:acordo@9', 'torre@4/w=3/h=9 torre@12/w=3/h=10')
@@ -24,5 +24,5 @@ o.chao(10, 'ponto@4 cristal@7.6 moeda@2', 'cranio@6')
 o.desce(3).chao(12, 'sentinela@8 memoria:3@10.6,7.6' if 0 else 'arauto@8 memoria:3@10.4,7.8 moeda@3x3', 'costelas@4/l=4/h=2.6 torre@10/w=3/h=9').tab((4.6, 2.6), (9.6, 4.4), (10, 6.8))
 o.arena(29, 'reiespinhos', 15, plats=(('tabua', 5, 2.6), ('tabua', 14.5, 3.4), ('tabua', 24, 2.6), ('tabua', 9.6, 5.8), ('tabua', 19.4, 5.8), ('tabua', 14.5, 8.0)), d='trono@14.5/h=6.5 estandarte@4/h=4 estandarte@25/h=4 cranio@9 cranio@20')
 o.saida(14, 'moeda@4x3', 'entulho@4 costelas@8/l=4/h=2.6')
-o.enfeita([(3, 'estandarte/h=3'), (3, 'cranio'), (2, 'costelas/l=2.4/h=1.8'), (1, 'coluna/h=5'), (1, 'entulho')], (3.4, 6.6)); o.fim()
+o.enfeita([(3, 'estandarte/h=3'), (3, 'cranio'), (2, 'costelas/l=2.4/h=1.8'), (1, 'coluna/h=5'), (1, 'entulho')], (3.4, 6.6)); o.tampa().fim()
 if __name__ == '__main__': o.mostra(); print(o.x, len(o.E), len(o.D))
