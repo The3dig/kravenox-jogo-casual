@@ -128,7 +128,7 @@ function atualizaZonas(dt) {
 function atualizaBichos(dt) {
   for (const b of J.bichos) {
     b.claro = Math.max(0, b.claro - dt * 7); if (b.chefe) { atualizaChefe(b, dt); if (!b.morto) { if (!b.dor) { b.dor = dorChefe; b.antes = b.vida; } if (b.e !== 'dorme' && b.e !== 'tonta' && b.e !== 'ruge' && !b.etereo && b.ficha.toque !== 0 && toca(J.p, { x: b.x, y: b.y + .15, hw: b.hw * .82, h: b.h * .78 })) ferirKx(b.e === 'corre' || b.e === 'salta' ? 20 : 12, Math.sign(J.p.x - b.x) || 1); } continue; }
-    if (b.morto) { b.morto += dt; b.x += (b.vdir || 0) * dt * 3 * Math.max(0, 1 - b.morto * 4); continue; } if (Math.abs(b.x - J.cam.x) > J.cam.larg * .5 + 9 || Math.abs(b.y - J.cam.y) > J.cam.alt * .5 + 9) continue;
+    if (b.morto) { b.morto += dt; b.x += (b.vdir || 0) * dt * 3 * Math.max(0, 1 - b.morto * 4); continue; } if (Math.abs(b.x - J.cam.x) > J.cam.larg * .5 + 9 || Math.abs(b.y - J.cam.y) > J.cam.alt * .5 + 9) continue; if (tela && J.quer.includes(b.f || b.d.f) && !folha(b.f || b.d.f).ok) continue;      // bicho que ainda não chegou da internet não anda nem fere
     b.te += dt; b.tonto -= dt; if (b.preso > 0) { b.preso -= dt; b.vx = 0; if (!b.voa) cai(b, dt); if (Math.random() < dt * 8) fx({ tx: 'brilho', x: b.x + sorte(-.5, .5), y: b.y + sorte(0, b.h), d: .5, e0: .2, e1: .02, cor: 0xe0c0ff, soma: 1 }); continue; } b.d.faz(b, dt); if (b.tonto > 0 && (b.d.f === 'larva' || b.d.f === 'longa')) { b.q = 'dano'; b.k = b.tonto > .14 ? 0 : 1; } else if (b.t === 'larva') b.q = 'anda'; if (essencia(Math.floor(b.x), Math.floor(b.y + .2)) && !b.voa) { faiscas(b.x, b.y + .3, 8, 0, 0xff5a20); mataBicho(b, 0); continue; } if (b.y < -3) b.morto = 9; if (J.p.luz > 0 && toca(J.p, b)) { ferirBicho(b, 9, Math.sign(b.x - J.p.x) || 1, J.p); continue; } if (b.tonto <= 0 && b.alvo !== 0 && b.d.dano && toca(J.p, b)) ferirKx(b.d.dano, Math.sign(J.p.x - b.x) || 1);
   } J.bichos = J.bichos.filter(b => b.chefe || !b.morto || b.morto < .4);
 }
@@ -173,7 +173,7 @@ function atualizaCoisas(dt) {
   }
   // a Essência solta voa para ele: é assim que ele se alimenta
   for (const o of J.orbes) { o.t += dt; if (o.t < 0) { o.x += o.vx * dt; o.y += o.vy * dt; o.vx *= Math.pow(.02, dt); o.vy *= Math.pow(.02, dt); continue; } const dx = p.x - o.x, dy = p.y + .7 - o.y, d = Math.hypot(dx, dy) || 1, v = 5 + o.t * 26; o.vx = mist(o.vx, dx / d * v, lim(dt * 9, 0, 1)); o.vy = mist(o.vy, dy / d * v, lim(dt * 9, 0, 1)); o.x += o.vx * dt; o.y += o.vy * dt; if (d < .5) { o.foi = 1; if (o.ouro) { ganha(1); continue; } if (!p.morto) p.vida = Math.min(p.vmax, p.vida + o.v); S.ess += 1; clarao(p.x, p.y + .7, 1.1, 0xd070ff, .16, .6); Som.toca('gema', .35, .8, .04); } } J.orbes = J.orbes.filter(o => !o.foi);
-  const g = J.portao; if (g) { g.f = lim(g.f + (g.fecha ? 4 : -1.2) * dt, 0, 1); } if (!J.chefe && J.lugarChefe && J.est === 'joga' && g && p.x > g.x + 3.2) entraArena();
+  const g = J.portao; if (g) { g.f = lim(g.f + (g.fecha ? 4 : -1.2) * dt, 0, 1); } if (!J.chefe && J.lugarChefe && J.est === 'joga' && g && p.x > g.x + 3.2 && chefePronto()) entraArena();
   if (J.arena && g && g.fecha) p.x = lim(p.x, g.x + 1 + p.hw, J.arena.x1 - p.hw); if (J.saida && J.venceu && p.x > J.saida.x - 1 && p.y > J.saida.y - 1 && J.est === 'joga') { J.est = 'saindo'; J.tq = 0; Som.toca('cura', .8, .7); }
 }
 // a arena fecha; quem espera lá dentro fala (o texto é do livro), ruge e a luta começa
