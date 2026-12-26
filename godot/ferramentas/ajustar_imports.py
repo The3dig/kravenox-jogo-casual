@@ -27,6 +27,8 @@ for w in (20,21,22,23,24): n+=muda(P+'assets/fundos/mundo-%d.jpg.import'%w,{'com
 # 24/12: as lajes de cada mundo e o clima
 for f in glob.glob(P+'assets/lajes/mundo-*.import'): n+=muda(f,{'compress/mode':'1','compress/lossy_quality':'0.8','mipmaps/generate':'false'})
 # 24/12: as figuras dos irmãos (a pequena, da luta, com mipmaps)
+# 26/12: auras e molduras da loja
+for f in glob.glob(P+'assets/auras/*.import')+glob.glob(P+'assets/molduras/*.import'): n+=muda(f,{'compress/mode':'1','compress/lossy_quality':'0.82','mipmaps/generate':'false'})
 # 25/12: passos das skins esculpidas, trajes e mascotes da loja
 for f in glob.glob(P+'assets/skins/*/anda.png.import')+glob.glob(P+'assets/trajes/*.import')+glob.glob(P+'assets/mascotes/*.import'): n+=muda(f,{'compress/mode':'1','compress/lossy_quality':'0.72' if 'anda' in f else '0.8','mipmaps/generate':'false'})
 for f in glob.glob(P+'assets/irmaos/*.import'): n+=muda(f,{'compress/mode':'1','compress/lossy_quality':'0.78' if f.endswith('-p.png.import') else '0.72','mipmaps/generate':'true' if f.endswith('-p.png.import') else 'false','process/fix_alpha_border':'true'})

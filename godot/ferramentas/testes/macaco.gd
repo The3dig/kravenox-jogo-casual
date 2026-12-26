@@ -48,6 +48,11 @@ func montar_perfil() -> void:
 			j.prog["fragmentos"] = 400
 			for m in j.MELHORIAS:
 				j.prog["melhorias"][m["id"]] = int(m["max"]) / 3
+		"teste":
+			j.prog["liberado"] = 9
+			for c in range(1, 9): j.prog["feitos"][str(c)] = true
+			j.prog["fragmentos"] = 73; j.prog["conta"] = "zzmacaco1"; j.prog["token"] = "t"
+			j.ligar_teste()
 		"fim":
 			j.prog["liberado"] = 76
 			for c in range(1, 77):
@@ -65,6 +70,9 @@ func montar_perfil() -> void:
 
 # Como se o progresso chegasse da conta, de um código ou da recuperação, no meio de qualquer tela.
 func troca_de_progresso() -> void:
+	if perfil == "teste":      # o personagem no máximo do dono: se o macaco apagou, liga de novo
+		if not j.em_teste(): j.ligar_teste(); trocas += 1
+		return
 	var d := {"liberado": 1, "feitos": {}, "fragmentos": rng.randi() % 3000, "melhorias": {}, "vistos": {}, "bonus": {}, "tutorial": true}
 	var ate: int = [0, 1, 3, 5, 20, 40, 76][rng.randi() % 7]
 	for c in range(1, ate + 1): d["feitos"][str(c)] = true

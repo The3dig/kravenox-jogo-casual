@@ -20,7 +20,7 @@ var OX := 57.0
 var OY := 200.0
 var LOJA_Y := 600.0      # onde começa o painel da loja: ALT - 220
 const NIVEL_MAX := 5
-const VERSAO := "2026-12-25e"   # aparece em Ajustes: diz qual versão está no aparelho
+const VERSAO := "2026-12-26a"   # aparece em Ajustes: diz qual versão está no aparelho
 const FASES := 4             # ondas por capítulo; a 4ª tem chefe
 const DANO_MONSTROS := 1.12
 const ABISMO_VIDA := 2.05   # 14/11: o Abismo estava fácil (ficou fora do reforço dos capítulos)
@@ -4075,6 +4075,14 @@ func escrever(t: String, centro: Vector2, tam: int, cor: Color, sombreado := tru
 	draw_string(f, p, t, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, cor)
 
 
+# Como escrever, mas nunca cortado na beirada. O que nasce fora da tela (monstro que ainda não entrou) fica fora mesmo
+func escrever_dentro(t: String, centro: Vector2, tam: int, cor: Color, sombreado := true, f: Font = null) -> void:
+	if centro.x > 0.0 and centro.x < LARG:
+		var meia := (fonte if f == null else f).get_string_size(tx(t), HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x / 2.0 + 5.0
+		centro.x = clampf(centro.x, meia, maxf(meia, LARG - meia))
+	escrever(t, centro, tam, cor, sombreado, f)
+
+
 func escrever_esq(t: String, p: Vector2, tam: int, cor: Color, f: Font = null) -> void:
 	t = tx(t)
 	if f == null:
@@ -4716,9 +4724,9 @@ func desenhar_quadro(i: int) -> void:
 		draw_line(r.position + Vector2(r.size.x / 2, 6), r.end - Vector2(r.size.x / 2, 6), Color(OURO, 0.18), 3)
 		caixa(Rect2(r.end - Vector2(30, r.size.y - 4), Vector2(26, 18)), Color(0.1, 0.07, 0.02, 0.9), 5, 1, OURO)
 		escrever("×2", r.end - Vector2(17, r.size.y - 13), 12, OURO, false)
-	var mol := cor_moldura()
-	if mol.a > 0 and q != null:
-		caixa(r.grow(2), Color(0, 0, 0, 0), 7, 2, Color(mol, 0.85 + 0.15 * sin(tempo * 3 + i)), false)
+	var mol := moldura_atual()
+	if mol != "" and q != null:
+		desenhar_moldura(mol, r.grow(1))
 	var lend: bool = q != null and q.get("lend", false)
 	if lend:
 		brilho_suave(r.get_center(), 62, OURO, 0.7 + 0.3 * sin(tempo * 3))
@@ -5173,7 +5181,7 @@ func desenhar_efeitos() -> void:
 		cor.a = minf(1.0, t["vida"] * 2)
 		var tam: int = t.get("tam", 18)
 		var pop := 1.0 + 0.6 * clampf((t["vida"] - 0.65) / 0.15, 0, 1) if tam > 20 else 1.0
-		escrever(t["txt"], t["p"], int(tam * pop), cor)
+		escrever_dentro(t["txt"], t["p"], int(tam * pop), cor)
 
 
 # Barra de vida dos chefes, com a caveira, o nome e a parte que acabou de sair.
@@ -5212,6 +5220,9 @@ func desenhar_kravenox(k: Vector2) -> void:
 			draw_line(ini, ini + Vector2(-k_dir * tam, 0), Color(laranja, 0.55), 3, true)
 	brilho_suave(k + Vector2(0, -4), 48, cor_forma(), 0.4 + (0.6 * (0.5 + 0.5 * sin(tempo * 8)) if furia >= 100.0 else 0.0))
 	desenhar_rastro_skin(k)
+	var aura := aura_atual()
+	if aura != "":
+		desenhar_aura(aura, base - Vector2(0, 3), 78, false)
 	if mostra_forma():
 		desenhar_costas(base, 0.112, forma_atual())
 	var sk3 := tira_da_skin(skin_atual())
@@ -5223,6 +5234,8 @@ func desenhar_kravenox(k: Vector2) -> void:
 		passo_da_skin(sk3, base, 12.0, int(passo3d) if k_andando else 8, k_dir < 0)
 	else:
 		desenhar_arte(nome, base, 68, k_dir < 0)
+	if aura != "":
+		desenhar_aura(aura, base - Vector2(0, 3), 78, true)
 	var masc := mascote_atual()
 	if masc != "":
 		# flutua atrás do ombro, um pouco atrasado, como quem segue
@@ -5243,7 +5256,7 @@ func desenhar_kravenox(k: Vector2) -> void:
 		draw_circle(pe, 2.5, Color(1, 1, 1, 0.9))
 	if combo >= 3 and estado == "onda":
 		var tc := "COMBO x%d" % combo
-		escrever(tc, k + Vector2(0, -74), 15 + mini(combo, 12), OURO.lerp(VERMELHO, minf(1.0, combo / 15.0)), true, fonte_titulo)
+		escrever_dentro(tc, k + Vector2(0, -74), 15 + mini(combo, 12), OURO.lerp(VERMELHO, minf(1.0, combo / 15.0)), true, fonte_titulo)
 	if k_flash > 0:
 		if sk3 != "":
 			passo_da_skin(sk3, base, 12.0, int(passo3d) if k_andando else 8, k_dir < 0, Color(3.0, 0.5, 0.5, clampf(k_flash * 4, 0, 0.8)))
@@ -6227,6 +6240,18 @@ func progresso_maximo(de: Dictionary) -> Dictionary:
 		d["modo_nv"][md] = maxi(10, int(d["modo_nv"].get(md, 1)))
 	if str(d.get("irmao", "")) == "":
 		d["irmao"] = "thornox"
+	# os contadores chegam à maior meta de cada conquista, e com eles o Passe e o evento da semana também terminam
+	if not d.get("total", null) is Dictionary:
+		d["total"] = {}
+	for q in CONQUISTAS:
+		d["total"][q["tipo"]] = maxi(int(q["meta"]), int(d["total"].get(q["tipo"], 0)))
+	d["total"]["vitorias"] = maxi(400, int(d["total"].get("vitorias", 0)))
+	d["passe"] = {"t": temporada_idx(), "base": {}, "g": [], "p": []}
+	for k in [id_do_passe(), id_do_passe(true)]:
+		if not d["compras"].has(k):
+			d["compras"][k] = "teste"
+	d["evento"] = {"semana": semana_idx(), "base": 0, "feito": false, "visto": false}
+	d["irmaos_aviso"] = []
 	d["fragmentos"] = 99999
 	d["eco_estelar"] = true
 	d["soberano"] = true
@@ -6583,7 +6608,11 @@ func desenhar_inicio() -> void:
 		var bi := base + Vector2(112, -16 + sin(tempo * 1.2 + 1.0) * 2)
 		brilho_suave(bi + Vector2(0, -60), 78, ir_h["cor"], 0.55)
 		figura_da_familia(ir_h["id"], forma_irmao(ir_h["id"]), bi, alto * 0.112 * float(ir_h["u"]) / 11.0, Color(0.94, 0.94, 0.97), true)
+	if aura_atual() != "":
+		desenhar_aura(aura_atual(), base + Vector2(0, -6), alto, false)
 	desenhar_kx(pe, alto)
+	if aura_atual() != "":
+		desenhar_aura(aura_atual(), base + Vector2(0, -6), alto, true)
 	if mascote_atual() != "":
 		desenhar_mascote(mascote_atual(), pe + Vector2(-140, -alto * 0.70 + sin(tempo * 1.6) * 5), 74)
 	if festa():
@@ -7878,14 +7907,18 @@ func desenhar_kravenox_tela() -> void:
 	# poder e forma
 	escrever("PODER", Vector2(LARG / 2, 136), 13, Color8(255, 170, 120), true, fonte_titulo)
 	escrever(str(poder()), Vector2(LARG / 2, 166), 34, OURO, true)
-	escrever(FORMAS_KX[f][1].to_upper(), Vector2(LARG / 2, 202), 16, cf.lightened(0.55), true, fonte_titulo)
 	# o Kravenox com a aura da forma
 	var b := botoes_menu()
 	var base := Vector2(LARG / 2, b["kx_carta0"].position.y - 118)
 	brasas(base, 14)
 	pedestal(base + Vector2(0, 12), 210)
 	brilho_suave(base + Vector2(0, -95), 150, cf, 0.7 + 0.15 * sin(tempo * 2))
-	desenhar_kx(base + Vector2(0, -10 - sin(tempo * 1.4) * 3), minf(196.0 + (ALT - ALT_BASE) * 0.6, 270.0))
+	var alto_kx := minf(196.0 + (ALT - ALT_BASE) * 0.6, 270.0)
+	if aura_atual() != "":
+		desenhar_aura(aura_atual(), base + Vector2(0, -4), alto_kx, false)
+	desenhar_kx(base + Vector2(0, -10 - sin(tempo * 1.4) * 3), alto_kx)
+	if aura_atual() != "":
+		desenhar_aura(aura_atual(), base + Vector2(0, -4), alto_kx, true)
 	botao_icone(b["kx_formas"], "formas", "Formas")
 	botao_icone(b["kx_conquistas"], "conquistas", "Conquistas", conquistas_prontas() > 0)
 	botao_icone(b["kx_bestiario"], "bestiario", "Bestiário")
@@ -7933,7 +7966,7 @@ func desenhar_kravenox_tela() -> void:
 			botao(bb, "MÁX", CINZA, false)
 		else:
 			botao_preco(bb, custo_melhoria(m))
-	cabecalho("KRAVENOX")
+	cabecalho("KRAVENOX", tx("Forma %d") % (f + 1) + " · " + tx(FORMAS_KX[f][1]))   # aqui, e não em cima da figura: as asas das últimas formas cobriam o nome
 	desenhar_abas()
 	desenhar_compra()
 	desenhar_popup()
@@ -8615,8 +8648,10 @@ func ontem() -> String:
 # Ao chegar à tela inicial: presente de quem voltou depois de muito tempo e
 # o aviso de cada novidade liberada (uma por vez).
 # Uma vez por versão grande, quem já jogava vê a lista do que mudou.
-const NOTAS_VERSAO := "2026-12-25e"
+const NOTAS_VERSAO := "2026-12-26a"
 const NOTAS := [   # [versão em que entrou, ícone, texto], da mais nova para a mais velha
+	["2026-12-26a", "loja", "As auras ganharam vida: cada uma tem o seu círculo no chão, peças em volta e luzes que voam"],
+	["2026-12-26a", "passe", "Molduras esculpidas para os quadros com poder, e um corvo novo"],
 	["2026-12-25e", "irmaos", "Quem luta ao lado do Kravenox agora corre com as próprias pernas"],
 	["2026-12-25e", "cronicas", "Crônicas em quadros: cada capítulo vencido vira uma cena com quem aparece nele, e os mundos ganharam cartazes novos"],
 	["2026-12-25c", "loja", "Loja nova, com skins esculpidas em 3D que andam de verdade na luta, mascotes, caminhos e trajes para a família"],
@@ -10938,9 +10973,9 @@ const LOJA_ITENS := [
 	{"id": "skin_ossos", "nome": "Rei do Último Mundo", "preco": "R$ 9,90", "tipo": "skin", "skin": "ossos", "raro": true, "mundo": 14, "desde": "2027-01-16", "cor": Color8(214, 208, 232), "desc": "armadura e coroa feitas com os ossos de mundos mortos"},
 	{"id": "skin_silencio", "nome": "O Silêncio", "preco": "R$ 9,90", "tipo": "skin", "skin": "silencio", "raro": true, "mundo": 18, "desde": "2027-02-15", "cor": Color8(178, 178, 208), "desc": "todo feito de escuro, desfazendo-se em fumaça"},
 	{"id": "skin_rubra", "nome": "Kravenox da Coroa Rubra", "preco": "Pacote", "tipo": "skin", "skin": "rubra", "raro": true, "mundo": 1, "desde": "2026-12-25", "cor": Color8(255, 74, 58), "desc": "coroa de rubis e um coração de fogo no peito", "exclusivo": true, "como": "Vem no Pacote do Apoiador."},
-	{"id": "aura_gelo", "nome": "Aura do Gelo Azul", "preco": "R$ 2,90", "tipo": "aura", "cor": Color8(120, 200, 255), "desc": "a luz em volta do Kravenox fica azul-gelo"},
-	{"id": "aura_ouro", "nome": "Aura Dourada", "preco": "R$ 2,90", "tipo": "aura", "cor": Color8(255, 205, 90), "desc": "a luz em volta do Kravenox fica dourada"},
-	{"id": "aura_vazio", "nome": "Aura do Vazio", "preco": "R$ 2,90", "tipo": "aura", "cor": Color8(150, 60, 255), "desc": "a luz em volta do Kravenox fica roxa do Vazio"},
+	{"id": "aura_gelo", "nome": "Aura do Gelo Azul", "preco": "R$ 2,90", "tipo": "aura", "cor": Color8(120, 200, 255), "desc": "um floco de neve girando no chão, cristais em volta e neve caindo"},
+	{"id": "aura_ouro", "nome": "Aura Dourada", "preco": "R$ 2,90", "tipo": "aura", "cor": Color8(255, 205, 90), "desc": "um círculo de ouro gravado, pontas douradas e moedas no ar"},
+	{"id": "aura_vazio", "nome": "Aura do Vazio", "preco": "R$ 2,90", "tipo": "aura", "cor": Color8(150, 60, 255), "desc": "um redemoinho do Vazio no chão e chamas escuras em volta"},
 	{"id": "skin_gelo", "nome": "Kravenox de Gelo", "preco": "R$ 4,90", "tipo": "skin", "skin": "gelo", "cor": Color8(120, 200, 255), "desc": "gelo de verdade, com pingentes e cristais nos ombros"},
 	{"id": "skin_ouro", "nome": "Kravenox Dourado", "preco": "R$ 4,90", "tipo": "skin", "skin": "ouro", "cor": Color8(255, 205, 90), "desc": "ouro maciço, martelado e polido, com rubis"},
 	{"id": "skin_sombrio", "nome": "Kravenox do Vazio", "preco": "R$ 4,90", "tipo": "skin", "skin": "sombrio", "cor": Color8(170, 110, 255), "desc": "pedra negra rachada de luz roxa, com ametistas brotando"},
@@ -10960,34 +10995,34 @@ const LOJA_ITENS := [
 	{"id": "skin_rubro", "nome": "Kravenox Rubro", "preco": "Passe", "tipo": "skin", "skin": "rubro", "cor": Color8(240, 50, 70), "desc": "laca vermelha com escamas em fio de ouro", "exclusivo": true, "como": "Passe do Cisma (temporada 1), nível 5 da trilha paga."},
 	{"id": "skin_obsidiana", "nome": "Kravenox de Obsidiana", "preco": "Passe", "tipo": "skin", "skin": "obsidiana", "cor": Color8(190, 120, 255), "desc": "vidro de vulcão lascado, com o fio roxo e azul", "exclusivo": true, "como": "Passe do Cisma (temporada 1), nível 12 da trilha paga."},
 	{"id": "skin_aurora", "nome": "Kravenox Aurora", "preco": "Passe", "tipo": "skin", "skin": "aurora", "cor": Color8(120, 240, 210), "desc": "a noite gelada com a aurora correndo pelo corpo", "exclusivo": true, "como": "Passe do Cisma (temporada 1), nível 20 da trilha paga."},
-	{"id": "aura_cisma", "nome": "Aura do Cisma", "preco": "Passe", "tipo": "aura", "cor": Color8(230, 80, 200), "desc": "a luz em volta do Kravenox fica magenta do Cisma", "exclusivo": true, "como": "Passe do Cisma (temporada 1), nível 3 da trilha paga."},
-	{"id": "aura_aurora", "nome": "Aura da Aurora", "preco": "Passe", "tipo": "aura", "cor": Color8(120, 240, 210), "desc": "a luz em volta do Kravenox fica verde-aurora", "exclusivo": true, "como": "Passe do Cisma (temporada 1), nível 15 da trilha paga."},
-	{"id": "moldura_cisma", "nome": "Moldura do Cisma", "preco": "Passe", "tipo": "moldura", "cor": Color8(230, 80, 200), "desc": "os quadros com poder ganham borda magenta", "exclusivo": true, "como": "Passe do Cisma (temporada 1), nível 8 da trilha paga."},
+	{"id": "aura_cisma", "nome": "Aura do Cisma", "preco": "Passe", "tipo": "aura", "cor": Color8(230, 80, 200), "desc": "o chão rachado em magenta e cacos do Cisma girando", "exclusivo": true, "como": "Passe do Cisma (temporada 1), nível 3 da trilha paga."},
+	{"id": "aura_aurora", "nome": "Aura da Aurora", "preco": "Passe", "tipo": "aura", "cor": Color8(120, 240, 210), "desc": "cortinas de aurora dançando em volta dele", "exclusivo": true, "como": "Passe do Cisma (temporada 1), nível 15 da trilha paga."},
+	{"id": "moldura_cisma", "nome": "Moldura do Cisma", "preco": "Passe", "tipo": "moldura", "cor": Color8(230, 80, 200), "desc": "os quadros com poder ganham borda rachada, com cristais do Cisma", "exclusivo": true, "como": "Passe do Cisma (temporada 1), nível 8 da trilha paga."},
 	# 22/12: Passe do Cisma, temporada 2
 	{"id": "skin_eclipse", "nome": "Kravenox do Eclipse", "preco": "Passe", "tipo": "skin", "skin": "eclipse", "cor": Color8(255, 200, 90), "desc": "todo escuro, com a luz do sol vazando pela borda", "exclusivo": true, "como": "Passe do Cisma (temporada 2), nível 20 da trilha grátis."},
 	{"id": "skin_magma", "nome": "Kravenox de Magma", "preco": "Passe", "tipo": "skin", "skin": "magma", "cor": Color8(255, 110, 40), "desc": "rocha escura boiando em lava", "exclusivo": true, "como": "Passe do Cisma (temporada 2), nível 5 da trilha paga."},
 	{"id": "skin_essencia", "nome": "Kravenox de Essência", "preco": "Passe", "tipo": "skin", "skin": "essencia", "cor": Color8(190, 110, 255), "desc": "o corpo inteiro lapidado num cristal de Essência", "exclusivo": true, "como": "Passe do Cisma (temporada 2), nível 12 da trilha paga."},
 	{"id": "skin_galaxia", "nome": "Kravenox Galáxia", "preco": "Passe", "tipo": "skin", "skin": "galaxia", "cor": Color8(110, 150, 255), "desc": "um céu cheio de estrelas dentro dele", "exclusivo": true, "como": "Passe do Cisma (temporada 2), nível 20 da trilha paga."},
-	{"id": "aura_magma", "nome": "Aura de Magma", "preco": "Passe", "tipo": "aura", "cor": Color8(255, 110, 40), "desc": "a luz em volta do Kravenox fica cor de lava", "exclusivo": true, "como": "Passe do Cisma (temporada 2), nível 3 da trilha paga."},
-	{"id": "aura_estrelas", "nome": "Aura das Estrelas", "preco": "Passe", "tipo": "aura", "cor": Color8(120, 160, 255), "desc": "a luz em volta do Kravenox fica azul de estrela", "exclusivo": true, "como": "Passe do Cisma (temporada 2), nível 15 da trilha paga."},
-	{"id": "moldura_estrelas", "nome": "Moldura das Estrelas", "preco": "Passe", "tipo": "moldura", "cor": Color8(120, 160, 255), "desc": "os quadros com poder ganham borda azul de estrela", "exclusivo": true, "como": "Passe do Cisma (temporada 2), nível 8 da trilha paga."},
+	{"id": "aura_magma", "nome": "Aura de Magma", "preco": "Passe", "tipo": "aura", "cor": Color8(255, 110, 40), "desc": "um anel de rocha em brasa, com faíscas e fogo", "exclusivo": true, "como": "Passe do Cisma (temporada 2), nível 3 da trilha paga."},
+	{"id": "aura_estrelas", "nome": "Aura das Estrelas", "preco": "Passe", "tipo": "aura", "cor": Color8(120, 160, 255), "desc": "uma constelação no chão e estrelas em órbita", "exclusivo": true, "como": "Passe do Cisma (temporada 2), nível 15 da trilha paga."},
+	{"id": "moldura_estrelas", "nome": "Moldura das Estrelas", "preco": "Passe", "tipo": "moldura", "cor": Color8(120, 160, 255), "desc": "os quadros com poder ganham borda de céu, com estrelas nos cantos", "exclusivo": true, "como": "Passe do Cisma (temporada 2), nível 8 da trilha paga."},
 	# 23/12: Passe do Cisma, temporada 3, A Biblioteca do Fim. Com "temp", o item só
 	# aparece na coleção e na loja quando a temporada dele começa (16/1/2027).
 	{"id": "skin_pergaminho", "nome": "Kravenox de Pergaminho", "preco": "Passe", "tipo": "skin", "skin": "pergaminho", "cor": Color8(236, 200, 140), "desc": "papel velho, com a primeira página do livro escrita no corpo", "exclusivo": true, "temp": 3, "como": "Passe do Cisma (temporada 3), nível 20 da trilha grátis."},
 	{"id": "skin_tinta", "nome": "Kravenox de Tinta", "preco": "Passe", "tipo": "skin", "skin": "tinta", "cor": Color8(90, 110, 255), "desc": "tinta fresca escorrendo pelo corpo", "exclusivo": true, "temp": 3, "como": "Passe do Cisma (temporada 3), nível 5 da trilha paga."},
 	{"id": "skin_runas", "nome": "Kravenox de Runas", "preco": "Passe", "tipo": "skin", "skin": "runas", "cor": Color8(90, 255, 225), "desc": "pedra escura gravada com letras antigas acesas", "exclusivo": true, "temp": 3, "como": "Passe do Cisma (temporada 3), nível 12 da trilha paga."},
 	{"id": "skin_vitral", "nome": "Kravenox de Vitral", "preco": "Passe", "tipo": "skin", "skin": "vitral", "cor": Color8(255, 190, 90), "desc": "vidro colorido preso por chumbo, com uma rosácea no peito", "exclusivo": true, "temp": 3, "como": "Passe do Cisma (temporada 3), nível 20 da trilha paga."},
-	{"id": "aura_tinta", "nome": "Aura de Tinta", "preco": "Passe", "tipo": "aura", "cor": Color8(80, 90, 255), "desc": "a luz em volta do Kravenox fica azul de tinta", "exclusivo": true, "temp": 3, "como": "Passe do Cisma (temporada 3), nível 3 da trilha paga."},
-	{"id": "aura_runas", "nome": "Aura das Runas", "preco": "Passe", "tipo": "aura", "cor": Color8(70, 255, 215), "desc": "a luz em volta do Kravenox fica verde das runas", "exclusivo": true, "temp": 3, "como": "Passe do Cisma (temporada 3), nível 15 da trilha paga."},
-	{"id": "moldura_vitral", "nome": "Moldura de Vitral", "preco": "Passe", "tipo": "moldura", "cor": Color8(255, 190, 90), "desc": "os quadros com poder ganham borda de vitral", "exclusivo": true, "temp": 3, "como": "Passe do Cisma (temporada 3), nível 8 da trilha paga."},
+	{"id": "aura_tinta", "nome": "Aura de Tinta", "preco": "Passe", "tipo": "aura", "cor": Color8(80, 90, 255), "desc": "tinta viva que sobe do chão em gotas", "exclusivo": true, "temp": 3, "como": "Passe do Cisma (temporada 3), nível 3 da trilha paga."},
+	{"id": "aura_runas", "nome": "Aura das Runas", "preco": "Passe", "tipo": "aura", "cor": Color8(70, 255, 215), "desc": "um círculo de runas, com pedras acesas em volta", "exclusivo": true, "temp": 3, "como": "Passe do Cisma (temporada 3), nível 15 da trilha paga."},
+	{"id": "moldura_vitral", "nome": "Moldura de Vitral", "preco": "Passe", "tipo": "moldura", "cor": Color8(255, 190, 90), "desc": "os quadros com poder ganham borda de vitral colorido", "exclusivo": true, "temp": 3, "como": "Passe do Cisma (temporada 3), nível 8 da trilha paga."},
 	{"id": "skin_natal", "nome": "Kravenox Natalino", "preco": "Festa", "tipo": "skin", "skin": "natal", "cor": Color8(255, 90, 90), "desc": "listras de bengala doce, da Festa de fim de ano", "exclusivo": true, "como": "Abra o Presente do dia em 3 dias da Festa de fim de ano (20/12 a 6/1)."},
 	# 24/12: ganhas na primeira vitória em cada mapa dos irmãos
-	{"id": "aura_sol", "nome": "Aura do Sol", "preco": "Conquista", "tipo": "aura", "cor": Color8(255, 214, 110), "desc": "a luz em volta do Kravenox fica cor de sol", "exclusivo": true, "como": "Vença o mapa A Primeira Cidade."},
-	{"id": "aura_fonte", "nome": "Aura da Fonte", "preco": "Conquista", "tipo": "aura", "cor": Color8(120, 214, 255), "desc": "a luz em volta do Kravenox fica azul da Fonte", "exclusivo": true, "como": "Vença o mapa A Árvore Branca."},
-	{"id": "aura_eclipse", "nome": "Aura do Eclipse", "preco": "Conquista", "tipo": "aura", "cor": Color8(196, 130, 255), "desc": "a luz em volta do Kravenox fica violeta de eclipse", "exclusivo": true, "como": "Vença o mapa O Eclipse."},
-	{"id": "aura_marca", "nome": "Aura da Quinta Marca", "preco": "Conquista", "tipo": "aura", "cor": Color8(120, 240, 176), "desc": "a luz em volta do Kravenox fica verde da escolha", "exclusivo": true, "como": "Vença o mapa As Mil Portas."},
-	{"id": "aura_manha", "nome": "Aura da Manhã", "preco": "Conquista", "tipo": "aura", "cor": Color8(255, 190, 164), "desc": "a luz em volta do Kravenox fica cor de manhã", "exclusivo": true, "como": "Vença o mapa O Entre."},
-	{"id": "moldura_brasa", "nome": "Moldura de Brasa", "preco": "R$ 1,90", "tipo": "moldura", "cor": Color8(255, 90, 40), "desc": "os quadros com poder ganham borda de brasa"},
+	{"id": "aura_sol", "nome": "Aura do Sol", "preco": "Conquista", "tipo": "aura", "cor": Color8(255, 214, 110), "desc": "o sol da Primeira Cidade aceso debaixo dele", "exclusivo": true, "como": "Vença o mapa A Primeira Cidade."},
+	{"id": "aura_fonte", "nome": "Aura da Fonte", "preco": "Conquista", "tipo": "aura", "cor": Color8(120, 214, 255), "desc": "a água da Fonte em ondas, jatos e bolhas", "exclusivo": true, "como": "Vença o mapa A Árvore Branca."},
+	{"id": "aura_eclipse", "nome": "Aura do Eclipse", "preco": "Conquista", "tipo": "aura", "cor": Color8(196, 130, 255), "desc": "um eclipse debaixo dos pés e luas em volta", "exclusivo": true, "como": "Vença o mapa O Eclipse."},
+	{"id": "aura_marca", "nome": "Aura da Quinta Marca", "preco": "Conquista", "tipo": "aura", "cor": Color8(120, 240, 176), "desc": "as quatro marcas em volta e, no centro, a quinta: ele", "exclusivo": true, "como": "Vença o mapa As Mil Portas."},
+	{"id": "aura_manha", "nome": "Aura da Manhã", "preco": "Conquista", "tipo": "aura", "cor": Color8(255, 190, 164), "desc": "pétalas e fachos da primeira manhã", "exclusivo": true, "como": "Vença o mapa O Entre."},
+	{"id": "moldura_brasa", "nome": "Moldura de Brasa", "preco": "R$ 1,90", "tipo": "moldura", "cor": Color8(255, 90, 40), "desc": "os quadros com poder ganham borda de rocha em brasa"},
 	{"id": "vel4", "nome": "Velocidade 4×", "preco": "R$ 4,90", "tipo": "conforto", "cor": Color8(214, 178, 106), "desc": "o botão de velocidade ganha o 4×, para sempre"},
 	# a "Vigília de 24 horas" saiu da venda em 25/12: rendia mais fragmentos, e fragmento é força. Nada à venda dá vantagem.
 	# ---- a família
@@ -11015,8 +11050,8 @@ const LOJA_ITENS := [
 	{"id": "skin_reiasas", "nome": "Kravenox, o Rei das Asas", "preco": "Passe", "tipo": "skin", "skin": "reiasas", "raro": true, "mundo": 10, "cor": Color8(150, 130, 255), "desc": "armadura de corvo e asas negras", "exclusivo": true, "temp": 4, "como": "Passe do Cisma (temporada 4), nível 20 da trilha paga."},
 	{"id": "traje_thornox_ossos", "nome": "Thornox da Coroa de Ossos", "preco": "Passe", "tipo": "traje", "quem": "thornox", "traje": "ossos", "mundo": 10, "cor": Color8(150, 160, 236), "desc": "armadura negra e a coroa de ossos", "exclusivo": true, "temp": 4, "como": "Passe do Cisma (temporada 4), nível 14 da trilha paga."},
 	{"id": "mascote_corvo", "nome": "Corvo do Rei das Asas", "preco": "Passe", "tipo": "mascote", "cor": Color8(150, 130, 255), "desc": "um corvo de olhos claros, que nunca pousa", "exclusivo": true, "temp": 4, "como": "Passe do Cisma (temporada 4), nível 17 da trilha paga."},
-	{"id": "aura_corte", "nome": "Aura da Corte", "preco": "Passe", "tipo": "aura", "cor": Color8(255, 196, 96), "desc": "a luz em volta do Kravenox fica cor de coroa", "exclusivo": true, "temp": 4, "como": "Passe do Cisma (temporada 4), nível 3 da trilha paga."},
-	{"id": "moldura_corte", "nome": "Moldura da Corte", "preco": "Passe", "tipo": "moldura", "cor": Color8(150, 210, 255), "desc": "os quadros com poder ganham borda de prata fria", "exclusivo": true, "temp": 4, "como": "Passe do Cisma (temporada 4), nível 8 da trilha paga."},
+	{"id": "aura_corte", "nome": "Aura da Corte", "preco": "Passe", "tipo": "aura", "cor": Color8(255, 196, 96), "desc": "um círculo de coroa, com safiras e pontas de ouro", "exclusivo": true, "temp": 4, "como": "Passe do Cisma (temporada 4), nível 3 da trilha paga."},
+	{"id": "moldura_corte", "nome": "Moldura da Corte", "preco": "Passe", "tipo": "moldura", "cor": Color8(150, 210, 255), "desc": "os quadros com poder ganham borda de prata, com safiras", "exclusivo": true, "temp": 4, "como": "Passe do Cisma (temporada 4), nível 8 da trilha paga."},
 ]
 # as esculpidas em 3D: na luta andam em 3D também (ferramentas/esculpir/skins3d.py)
 const SKINS_3D := ["gelo", "ouro", "sombrio", "brasa", "marmore", "espinhos", "futuro", "ossos", "silencio", "rubra", "reiouro", "reibranco", "reiasas",
@@ -11065,6 +11100,112 @@ func cor_aura() -> Color:
 	if a != "" and a != "coroa" and tem(a):
 		return item_loja(a)["cor"]
 	return Color(0, 0, 0, 0)
+
+
+# As auras (26/12/2026). Até então a aura só trocava a cor de um brilho fraco atrás dele, e quase não se via: pouco para o que a loja vende.
+# Agora cada uma tem um círculo que gira no chão, peças em pé em volta (as de trás passam por trás dele) e coisas que voam. A arte é uma imagem de
+# 384 x 256 por aura (assets/auras): o círculo em 0,0 com 256; a peça em pé em 256,0 com 128; as que voam em 256,128 e 320,128 com 64.
+# pe = [quantas, altura]; voo = [como, quantas, tamanho]; gira = voltas do círculo. Medidas em partes da altura do Kravenox.
+const AURAS := {
+	"gelo": {"pe": [7, 0.27], "voo": ["cai", 9, 0.105], "gira": 0.22},
+	"ouro": {"pe": [8, 0.23], "voo": ["sobe", 8, 0.100], "gira": 0.30},
+	"vazio": {"pe": [6, 0.34], "voo": ["orbita", 7, 0.100], "gira": -1.10},
+	"cisma": {"pe": [7, 0.27], "voo": ["orbita", 8, 0.115], "gira": 0.26},
+	"aurora": {"pe": [8, 0.58], "voo": ["sobe", 7, 0.085], "gira": 0.20},
+	"magma": {"pe": [7, 0.26], "voo": ["sobe", 9, 0.100], "gira": 0.14},
+	"estrelas": {"pe": [5, 0.25], "voo": ["orbita", 9, 0.095], "gira": 0.24},
+	"tinta": {"pe": [6, 0.25], "voo": ["sobe", 8, 0.095], "gira": -0.20},
+	"runas": {"pe": [6, 0.28], "voo": ["orbita", 7, 0.105], "gira": 0.30},
+	"sol": {"pe": [9, 0.25], "voo": ["sobe", 8, 0.095], "gira": 0.34},
+	"fonte": {"pe": [6, 0.29], "voo": ["sobe", 9, 0.090], "gira": 0.12},
+	"eclipse": {"pe": [7, 0.30], "voo": ["orbita", 6, 0.110], "gira": -0.30},
+	"marca": {"pe": [8, 0.24], "voo": ["orbita", 7, 0.105], "gira": 0.24},
+	"manha": {"pe": [8, 0.46], "voo": ["cai", 9, 0.105], "gira": 0.18},
+	"corte": {"pe": [8, 0.23], "voo": ["orbita", 7, 0.100], "gira": 0.24},
+	"coroa": {"pe": [9, 0.25], "voo": ["sobe", 8, 0.095], "gira": -0.24},
+}
+const AURA_CHATA := 0.36   # quanto o círculo achata, visto de quem olha de frente
+
+
+func aura_atual() -> String:
+	var a := str(prog.get("aura", ""))
+	if a == "coroa":
+		return "coroa" if tem("apoiador") else ""
+	return a.trim_prefix("aura_") if a != "" and tem(a) else ""
+
+
+# Chamar duas vezes: antes do Kravenox (frente = false) e depois dele (frente = true). base = os pés; alto = a altura dele.
+func desenhar_aura(id: String, base: Vector2, alto: float, frente: bool, forca := 1.0, so_circulo := false) -> void:
+	var d: Dictionary = AURAS.get(id, {})
+	if d.is_empty():
+		return
+	var t := tex_de("res://assets/auras/%s.png" % id)
+	if t == null:
+		return
+	var raio := alto * 0.50
+	if not frente:
+		brilho_suave(base - Vector2(0, alto * 0.40), alto * 0.66, cor_da_aura(id), 0.75 * forca)
+		var g: float = tempo * float(d["gira"])
+		var lado := raio * 2.32
+		draw_set_transform_matrix(base_tr * Transform2D(Vector2(cos(g), sin(g) * AURA_CHATA), Vector2(-sin(g), cos(g) * AURA_CHATA), base))
+		draw_texture_rect_region(t, Rect2(-lado / 2, -lado / 2, lado, lado), Rect2(0, 0, 256, 256), Color(1, 1, 1, forca * (0.88 + 0.12 * sin(tempo * 2.2))))
+		soltar_giro()
+	if so_circulo:
+		return
+	var n := int(d["pe"][0])
+	var anda: float = tempo * 0.22 * signf(float(d["gira"]))
+	for i in n:
+		var a := TAU * i / n + anda
+		if (sin(a) >= 0.0) != frente:
+			continue
+		var p := base + Vector2(cos(a), sin(a) * AURA_CHATA) * raio * 0.94
+		var h: float = alto * float(d["pe"][1]) * (0.84 + 0.16 * sin(a)) * (1.0 + 0.05 * sin(tempo * 2.6 + i * 1.9))
+		draw_texture_rect_region(t, Rect2(p.x - h / 2, p.y - h * 0.95, h, h), Rect2(256, 0, 128, 128), Color(1, 1, 1, forca * (0.90 if frente else 0.80)))
+	var voo: Array = d["voo"]
+	for i in int(voo[1]):
+		var sorte := fposmod(i * 0.618034, 1.0)
+		var p := Vector2.ZERO
+		var claro := 1.0
+		var giro := 0.0
+		if voo[0] == "orbita":
+			var a := TAU * i / int(voo[1]) - tempo * (0.55 + 0.25 * sorte)
+			if (sin(a) >= 0.0) != frente:
+				continue
+			p = base + Vector2(cos(a) * raio * 0.98, sin(a) * raio * AURA_CHATA - alto * (0.24 + 0.52 * sorte) + sin(tempo * 1.7 + i * 2.0) * alto * 0.03)
+			claro = 0.95 if frente else 0.70
+			giro = 0.25 * sin(tempo * 1.3 + i)
+		else:
+			var f := fposmod(tempo * (0.24 + 0.12 * sorte) + sorte, 1.0)
+			var a := i * 2.39996 + 0.35 * sin(tempo * 0.7 + i)
+			if (sin(a) >= 0.0) != frente:
+				continue
+			p = base + Vector2(cos(a) * raio * 0.92, sin(a) * raio * AURA_CHATA - alto * 1.02 * ((1.0 - f) if voo[0] == "cai" else f))
+			claro = minf(1.0, sin(PI * f) * 1.7)
+			giro = (tempo * 1.1 + i) if voo[0] == "cai" else 0.18 * sin(tempo * 2.0 + i)
+		var l: float = alto * float(voo[2]) * (0.80 + 0.40 * sorte)
+		girar(p, giro)
+		draw_texture_rect_region(t, Rect2(-l / 2, -l / 2, l, l), Rect2(320 if i % 3 == 2 else 256, 128, 64, 64), Color(1, 1, 1, claro * forca))
+		soltar_giro()
+
+
+func cor_da_aura(id: String) -> Color:
+	return Color8(255, 70, 50) if id == "coroa" else item_loja("aura_" + id).get("cor", OURO)
+
+
+# As molduras: a borda esculpida (176 x 176, com o quadro no miolo de 149). id = "" quando nenhuma está em uso
+func moldura_atual() -> String:
+	var m := str(prog.get("moldura", ""))
+	if m == "ouro":
+		return "ouro" if tem("apoiador") else ""
+	return m.trim_prefix("moldura_") if m != "" and tem(m) and item_loja(m).get("tipo", "") == "moldura" else ""
+
+
+func desenhar_moldura(id: String, r: Rect2, claro := 1.0) -> void:
+	var t := tex_de("res://assets/molduras/%s.png" % id)
+	if t == null:
+		return
+	var l := r.size * (176.0 / 149.0)
+	draw_texture_rect(t, Rect2(r.get_center() - l / 2, l), false, Color(1, 1, 1, claro))
 
 
 func cor_moldura() -> Color:
@@ -11300,11 +11441,15 @@ func abrir_bau_loja() -> void:
 		ganhar(6 + w, "BAÚ DO DIA")
 
 
-func icone_moldura(c: Vector2, lado: float, cor: Color) -> void:
+func icone_moldura(c: Vector2, lado: float, cor: Color, id := "") -> void:
 	var m := Vector2(lado, lado)
 	brilho_suave(c, lado * 0.8, cor, 0.9)
 	draw_texture_rect(textura_laje(false), Rect2(c - m / 2, m), false)
-	caixa(Rect2(c - m / 2 + Vector2(1, 1), m - Vector2(2, 2)), Color(0, 0, 0, 0), 5, 3, cor, false)
+	if id != "" and tex_de("res://assets/molduras/%s.png" % id) != null:
+		icone("garras", c + Vector2(0, -lado * 0.02), lado / 96.0)
+		desenhar_moldura(id, Rect2(c - m / 2, m).grow(1))
+	else:
+		caixa(Rect2(c - m / 2 + Vector2(1, 1), m - Vector2(2, 2)), Color(0, 0, 0, 0), 5, 3, cor, false)
 
 
 # ============================================================ a loja (refeita em 25/12)
@@ -11675,10 +11820,13 @@ func arte_do_item(it: Dictionary, c: Vector2, lado: float) -> void:
 		"caminho":
 			draw_texture_rect_region(tex_do_caminho(it["id"]), Rect2(c - Vector2(lado, lado) * 0.60, Vector2(lado, lado) * 1.20), Rect2(0, 0, 320, 320))
 		"aura":
-			brilho_suave(c, lado * 0.72, it["cor"], 1.9 + 0.3 * sin(tempo * 3))
-			desenhar_arte_skin("", c + Vector2(0, lado * 0.44), lado * 0.84, true)
+			var id_a: String = str(it["id"]).trim_prefix("aura_")
+			var pe_a := c + Vector2(0, lado * 0.36)
+			desenhar_aura(id_a, pe_a, lado * 0.80, false)
+			desenhar_arte_skin("", pe_a, lado * 0.76, true)
+			desenhar_aura(id_a, pe_a, lado * 0.80, true)
 		"moldura":
-			icone_moldura(c, lado * 0.66, it["cor"])
+			icone_moldura(c, lado * 0.62, it["cor"], str(it["id"]).trim_prefix("moldura_"))
 			icone_ui("garras", c, lado * 0.40)
 		"conforto":
 			brilho_suave(c, lado * 0.6, OURO, 0.8)
@@ -11932,7 +12080,7 @@ func previa_na_luta(it: Dictionary, r: Rect2) -> void:
 		draw_texture_rect_region(cam, Rect2(c - Vector2(160, 160) * u, Vector2(320, 320) * u), Rect2((i * 7 % 3) * 320, 0, 320, 320))
 		if it["tipo"] == "moldura" and i % 2 == 1:
 			icone(["garras", "raio", "espinhos"][i / 2], c + Vector2(0, -4), 0.8)
-			caixa(Rect2(c - Vector2(w, w) * 0.48, Vector2(w, w) * 0.96), Color(0, 0, 0, 0), 7, 3, Color(it["cor"], 0.9), false)
+			desenhar_moldura(str(it["id"]).trim_prefix("moldura_"), Rect2(c - Vector2(w, w) * 0.49, Vector2(w, w) * 0.98))
 	var vao := r.size.x - 90
 	var g := fmod(tempo * 62.0, vao * 2)
 	var vira := g > vao
@@ -11943,7 +12091,12 @@ func previa_na_luta(it: Dictionary, r: Rect2) -> void:
 		return
 	sombra_chao(p + Vector2(0, 30), 30)
 	brilho_suave(p + Vector2(0, -4), 48, it["cor"] if it["tipo"] == "aura" else cor_forma(), 0.55)
+	var au: String = str(it["id"]).trim_prefix("aura_") if it["tipo"] == "aura" else aura_atual()
+	if au != "":
+		desenhar_aura(au, p + Vector2(0, 27), 78, false)
 	boneco_na_luta(it["skin"] if it["tipo"] == "skin" else skin_atual(), p + Vector2(0, 30), vira, g)
+	if au != "":
+		desenhar_aura(au, p + Vector2(0, 27), 78, true)
 	if it["tipo"] == "mascote":
 		desenhar_mascote(it["id"], p + Vector2(37 if vira else -37, -46 + sin(tempo * 2.3) * 5), 38)
 
@@ -11976,9 +12129,12 @@ func desenhar_ficha() -> void:
 	match it["tipo"]:
 		"skin", "aura":
 			pedestal(base + Vector2(0, 10), alto * 0.92)
-			if it["tipo"] == "aura":
-				brilho_suave(base - Vector2(0, alto * 0.45), alto * 0.62, cor, 1.5 + 0.3 * sin(tempo * 3))
-			desenhar_arte_skin(it["skin"] if it["tipo"] == "skin" else skin_atual(), base + Vector2(0, -8 - 2.5 * sin(tempo * 1.4) + 20 * (1 - entra)), alto * (0.94 + 0.06 * entra), true)
+			var id_a: String = str(it["id"]).trim_prefix("aura_") if it["tipo"] == "aura" else ""
+			if id_a != "":
+				desenhar_aura(id_a, base + Vector2(0, -8), alto * 0.92, false, entra)
+			desenhar_arte_skin(it["skin"] if it["tipo"] == "skin" else skin_atual(), base + Vector2(0, -8 - 2.5 * sin(tempo * 1.4) + 20 * (1 - entra)), alto * (0.94 + 0.06 * entra) * (0.92 if id_a != "" else 1.0), true)
+			if id_a != "":
+				desenhar_aura(id_a, base + Vector2(0, -8), alto * 0.92, true, entra)
 		"traje":
 			pedestal(base + Vector2(0, 10), alto * 0.92)
 			desenhar_traje("%s-%s" % [it["quem"], it["traje"]], base + Vector2(0, -6), alto * 1.02 / 6.33)
@@ -12013,7 +12169,8 @@ func desenhar_ficha() -> void:
 		y += 134
 	else:
 		y += 26
-	var alt_d := texto_quebrado(it["desc"].substr(0, 1).to_upper() + it["desc"].substr(1) if idioma == "pt" else it["desc"], Vector2(34, y), LARG - 68, 16, Color8(236, 228, 240), 3, true)
+	var desc := tx(it["desc"])
+	var alt_d := texto_quebrado(desc.substr(0, 1).to_upper() + desc.substr(1), Vector2(34, y), LARG - 68, 16, Color8(236, 228, 240), 3, true)
 	var y2 := y + alt_d + 18
 	var ds := desconto_do_pacote(it) if it["tipo"] == "pacote" else 0
 	if ds > 0 and not tem(it["id"]):
