@@ -2,3 +2,6 @@ __pycache__/
 godot/.godot/
 godot/build/
 servidor-duelo/.wrangler/
+plataforma/build/
+plataforma/fases/__pycache__/
+plataforma/esculpir/__pycache__/
