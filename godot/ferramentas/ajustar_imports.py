@@ -17,7 +17,6 @@ PESADAS='logo logo_en pedestal comecar laje laje_vazia assoalho aba_ativa abas p
 for x in PESADAS:
     f=P+'assets/ui/%s.png.import'%x
     if os.path.exists(f): n+=muda(f,{'compress/mode':'1','compress/lossy_quality':'0.93'})
-n+=muda(P+'assets/ui/arena.png.import',{'compress/mode':'1','compress/lossy_quality':'0.85'})
 for f in glob.glob(P+'assets/ui/fx_*.import')+[P+'assets/ui/ic_%s.png.import'%x for x in ('garras','espinhos','raio','esmagamento','rasgo','cristal','passo','corrida','escudo','fonte')]: n+=muda(f,{'compress/mode':'1','compress/lossy_quality':'0.9'})      # os símbolos em 3D e os golpes: sem perda pesariam o triplo
 # 23/12: criaturas esculpidas em 3D: WebP com perdas bem leves (a arte tem muito detalhe e ficaria pesada)
 for x in 'coisa devorador reivazio caos primeiro larvamae semrosto gigante punho larva sentinela esfera verme raiz eco fragmento soldado servo thornox thornox-2 thornox-3 thornox-4'.split():
@@ -29,6 +28,9 @@ for f in glob.glob(P+'assets/lajes/mundo-*.import'): n+=muda(f,{'compress/mode':
 # 24/12: as figuras dos irmãos (a pequena, da luta, com mipmaps)
 # 26/12: auras e molduras da loja
 for f in glob.glob(P+'assets/auras/*.import')+glob.glob(P+'assets/molduras/*.import'): n+=muda(f,{'compress/mode':'1','compress/lossy_quality':'0.82','mipmaps/generate':'true'})
+# 26/12: ícones da interface e Ecos esculpidos; salas dos modos (os chãos grandes sem os tamanhos menores)
+for f in glob.glob(P+'assets/ui/ic_*.import')+glob.glob(P+'assets/ecos/*.import')+[P+'assets/ui/gorro.png.import']: n+=muda(f,{'compress/mode':'1','compress/lossy_quality':'0.88','mipmaps/generate':'true'})
+for f in glob.glob(P+'assets/salas/*.import'): n+=muda(f,{'compress/mode':'1','compress/lossy_quality':'0.84','mipmaps/generate':'false' if os.path.basename(f).split('.')[0] in ('horda','clareira','masmorra','cripta','templo','quarto','campo','ceu') else 'true'})
 # 25/12: passos das skins esculpidas, trajes e mascotes da loja
 for f in glob.glob(P+'assets/skins/*/anda.png.import')+glob.glob(P+'assets/trajes/*.import')+glob.glob(P+'assets/mascotes/*.import'): n+=muda(f,{'compress/mode':'1','compress/lossy_quality':'0.72' if 'anda' in f else '0.8','mipmaps/generate':'false'})
 for f in glob.glob(P+'assets/irmaos/*.import'): n+=muda(f,{'compress/mode':'1','compress/lossy_quality':'0.78' if f.endswith('-p.png.import') else '0.72','mipmaps/generate':'true' if f.endswith('-p.png.import') else 'false','process/fix_alpha_border':'true'})

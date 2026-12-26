@@ -85,8 +85,11 @@ func pensar(dt: float) -> void:
 				if d.length() < 60:
 					fuga += x["v"].orthogonal().normalized() * 40
 			fuga += (j.SALA.get_center() - j.k_vis) * 0.12 if fuga != Vector2.ZERO else Vector2.ZERO
+			var alvo_c = perto(j.k_vis)
 			if fuga.length() > 6:
 				andar(fuga.normalized())
+			elif alvo_c != null and j.tapado(j.k_vis, alvo_c["pos"]):
+				andar((alvo_c["pos"] - j.k_vis).normalized().rotated(0.9 if int(t) % 4 < 2 else -0.9))   # dá a volta na coluna
 			else:
 				j.esp["joy_ini"] = null
 		"colosso":

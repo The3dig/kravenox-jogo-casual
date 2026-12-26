@@ -743,7 +743,7 @@ func preparar_artes(tipos: Array) -> void:
 # Os ícones e as molduras das telas entram durante a barra da abertura, um por
 # quadro: assim nenhuma tela engasga na primeira vez que abre.
 var fila_ui := []
-const UI_DOS_MODOS := ["arena", "piso", "assoalho", "tapete", "parede", "porta", "porta_caida", "portal", "portal_aberto", "coluna", "lateral", "logo", "logo_en"]
+const UI_DOS_MODOS := ["coluna", "lateral", "logo", "logo_en"]
 
 
 func preparar_interface() -> void:
@@ -3042,13 +3042,13 @@ func medidas(alt: float) -> void:
 	ALT = alt
 	LOJA_Y = ALT - 220.0
 	var sobra := ALT - ALT_BASE
-	SALA = Rect2(24, 150, 432, 540 + sobra)
-	QUARTO = Rect2(90, 300 + sobra * 0.5, 300, 250)
+	SALA = Rect2(24, 192, 432, 780.0 - FIADA * ceilf((240.0 - sobra) / FIADA - 0.001))
+	QUARTO = Rect2(54, 286 + sobra * 0.42, 372, 318)
 	PORTA_C = Vector2(240, QUARTO.position.y)
 	REF_SLOTS = []
 	for l in 2:
 		for c in 3:
-			REF_SLOTS.append(Vector2(150 + c * 90, QUARTO.position.y + 80 + l * 80))
+			REF_SLOTS.append(Vector2(120 + c * 120, QUARTO.position.y + 84 + l * 98))
 	cache_botoes = {}
 	cache_menu = {}
 	for t in rol:
@@ -5257,13 +5257,7 @@ func desenhar_kravenox(k: Vector2) -> void:
 	var e := eco_atual()
 	if not e.is_empty():
 		var pe := pos_eco()
-		if eco_estelar():
-			for j in 4:
-				var a := tempo * 3 + j * TAU / 4
-				draw_line(pe + Vector2.from_angle(a) * 7, pe + Vector2.from_angle(a) * 13, Color(1, 1, 1, 0.8), 1.5, true)
-		brilho_suave(pe, 22, e["cor"], 1.2)
-		draw_circle(pe, 5, e["cor"].lightened(0.3))
-		draw_circle(pe, 2.5, Color(1, 1, 1, 0.9))
+		desenhar_eco(str(e["id"]), pe, 31, 1.1)
 	if combo >= 3 and estado == "onda":
 		var tc := "COMBO x%d" % combo
 		escrever_dentro(tc, k + Vector2(0, -74), 15 + mini(combo, 12), OURO.lerp(VERMELHO, minf(1.0, combo / 15.0)), true, fonte_titulo)
@@ -7532,7 +7526,7 @@ func ret_bicho(i: int) -> Rect2:
 	return Rect2(12 + (i % 2) * 230, TOPO_MUNDOS + 6 + (i / 2) * 154 - rol_de("bestiario"), 226, 148)
 
 
-const ICONE_MELHORIA := {"vida": "coracao", "essencia": "essencia", "forca": "espada", "passo": "passo", "sorte": "dado", "defesa": "escudinho", "critico": "estrela",
+const ICONE_MELHORIA := {"vida": "coracao", "essencia": "essencia", "forca": "espada", "passo": "passo", "sorte": "olhovazio", "defesa": "peledepedra", "critico": "olhosdebrasa",
 	"fogueira": "fogueira", "poco": "fonte", "forja": "esmagamento", "vigia": "torre", "altar": "ecos", "biblioteca": "livro"}
 
 
@@ -7694,22 +7688,26 @@ func desenhar_arrasto() -> void:
 
 # A torre da fase bônus, no meio do caminho: pedra escura com o cristal roxo.
 func desenhar_torre() -> void:
-	var base := CENTRO + Vector2(0, 34)
+	var base := CENTRO + Vector2(0, 12)
 	var caiu := torre_hp <= 0
-	sombra_chao(base, 46)
-	if caiu:
-		for k in 5:
-			icone_ui("esmagamento", base + Vector2(-26 + k * 13, -10 - (k % 2) * 7), 26, Color(0.75, 0.7, 0.8))
-		return
 	var fr := clampf(torre_hp / maxf(1.0, torre_max), 0, 1)
-	var bate := Color(1.0, 0.5, 0.45) if torre_flash > 0 else Color.WHITE.lerp(Color(0.78, 0.62, 0.62), 1.0 - fr)
+	var bate := Color(1.0, 0.5, 0.45) if torre_flash > 0 else (Color(0.42, 0.38, 0.44) if caiu else Color.WHITE)
 	var treme := Vector2(randf_range(-2, 2), 0) if torre_flash > 0 else Vector2.ZERO
-	brilho_suave(base + Vector2(0, -62), 80, ROXO, 0.6)
-	icone_ui("torre", base + treme + Vector2(0, -52), 108, bate)
+	var lado := 164.0
+	sombra_chao(base, 58)
+	peca("torre0" if fr > 0.66 else ("torre1" if fr > 0.28 else "torre2"), base + treme, lado, bate, 0.88)
+	if caiu:
+		for k in 4:
+			brilho_suave(base + Vector2(-30 + k * 20, -40 - fposmod(tempo * 26 + k * 17, 60)), 34, Color8(60, 50, 66), 1.2)
+		return
+	if fr <= 0.28:
+		for k in 3:
+			brilho_suave(base + Vector2(-22 + k * 22, -88 + (k % 2) * 40), 30 + 6 * sin(tempo * 13 + k * 2), Color8(255, 110, 40), 1.3)
 	var sobe := sin(tempo * 2.4) * 3
-	brilho_suave(base + Vector2(0, -122 + sobe), 42, ROXO, 1.1 + 0.3 * sin(tempo * 3))
-	icone_ui("essencia", base + Vector2(0, -122 + sobe), 38)
-	barra_cheia(Rect2(base + Vector2(-42, -160), Vector2(84, 13)), fr, Color8(196, 120, 255), Color8(90, 34, 160))
+	var alto := base + Vector2(0, -lado * 0.86 + sobe)
+	brilho_suave(alto, 50, ROXO.lerp(VERMELHO, clampf(1.2 - fr * 1.8, 0, 1)), 1.2 + 0.3 * sin(tempo * 3))
+	icone_ui("essencia", alto, 44)
+	barra_cheia(Rect2(base + Vector2(-44, -lado * 0.88 - 38), Vector2(88, 13)), fr, Color8(196, 120, 255), Color8(90, 34, 160))
 
 
 # ============================================================ a tela do Kravenox
@@ -9095,6 +9093,25 @@ func desenhar_fita(lista: Array, k: int, mostra: int) -> void:
 const ICONE_ECO := {"rubro": "espada", "verde": "coracao", "dourado": "essencia", "azul": "escudinho"}
 
 
+# Os Ecos eram bolinhas brancas. Agora cada um tem um corpo (assets/ecos): garras no Rubro, folhas no Verde, coroa no Dourado, placas de escudo no Azul.
+# Quem tem o Eco Estelar vê a estrela por trás dele.
+func desenhar_eco(id: String, c: Vector2, lado: float, luz := 1.0) -> void:
+	var cor := Color8(255, 210, 90)
+	for x in ECOS:
+		if x["id"] == id:
+			cor = x["cor"]
+	brilho_suave(c, lado * 0.85, cor, luz)
+	if eco_estelar() or id == "estelar":
+		girar(c, -tempo * 0.7)
+		draw_texture_rect(tex_de("res://assets/ecos/estelar.png"), Rect2(-lado * 0.86, -lado * 0.86, lado * 1.72, lado * 1.72), false, Color(1, 1, 1, 0.85))
+		soltar_giro()
+		if id == "estelar":
+			return
+	girar(c, tempo * (1.6 if id == "rubro" else 0.6), Vector2.ONE * (1.0 + 0.05 * sin(tempo * 4)))
+	draw_texture_rect(tex_de("res://assets/ecos/%s.png" % id), Rect2(-lado / 2, -lado / 2, lado, lado), false)
+	soltar_giro()
+
+
 # Uma luz viva: miolo branco, halo da cor e três fagulhas girando em volta.
 func luz_do_eco(c: Vector2, cor: Color, f := 1.0, fase := 0.0) -> void:
 	brilho_suave(c, 24 * f, cor, 1.7)
@@ -9119,8 +9136,8 @@ func desenhar_ecos() -> void:
 		var c := r.position + Vector2(56, 55)
 		draw_texture_rect(ui("botao_redondo"), Rect2(c - Vector2(42, 42), Vector2(84, 84)), false)
 		if tem:
-			luz_do_eco(c + Vector2(cos(tempo * 2 + i) * 5, sin(tempo * 2 + i) * 3 - 2), e["cor"], 1.5, i)
-			icone_ui(ICONE_ECO[e["id"]], c + Vector2(26, 24), 26)
+			desenhar_eco(e["id"], c + Vector2(0, sin(tempo * 2 + i) * 3 - 2), 62, 1.4)
+			icone_ui(ICONE_ECO[e["id"]], c + Vector2(29, 26), 25)
 		else:
 			icone_ui("cadeado", c, 34, Color(0.6, 0.57, 0.66))
 		escrever_esq(e["nome"], r.position + Vector2(110, 40), 17, OURO if tem else CINZA, fonte_titulo)
@@ -9152,7 +9169,7 @@ const HABS := [
 	{"id": "raio", "nome": "Raio em Cadeia", "desc": "a cada 3 s um raio pula entre monstros", "icone": "raio"},
 	{"id": "anel", "nome": "Anel de Espinhos", "desc": "a cada 3 s solta espinhos em roda", "icone": "espinhos"},
 	{"id": "muralha", "nome": "Muralha", "desc": "a torre ganha +25% de vida e é consertada", "icone": "escudo", "modo": "horda"},
-	{"id": "vida", "nome": "Cristal de Vida", "desc": "+25% de vida máxima e cura tudo", "icone": "cristal", "modo": "cacada"},
+	{"id": "vida", "nome": "Cristal de Vida", "desc": "+25% de vida máxima e cura tudo", "icone": "cristal"},
 	{"id": "escudo", "nome": "Escudo de Espinhos", "desc": "+40 de escudo a cada sala", "icone": "escudo", "modo": "cacada"},
 ]
 const REF_OBRAS := [
@@ -9161,10 +9178,28 @@ const REF_OBRAS := [
 	{"id": "cristal", "nome": "Cristal", "curta": "conserta", "custo": 25},
 	{"id": "fonte", "nome": "Fonte", "curta": "essência", "custo": 15},
 ]
-var SALA := Rect2(24, 150, 432, 540)
-var QUARTO := Rect2(90, 300, 300, 250)
-var REF_SLOTS := [Vector2(150, 380), Vector2(240, 380), Vector2(330, 380), Vector2(150, 460), Vector2(240, 460), Vector2(330, 460)]
-var PORTA_C := Vector2(240, 300)
+const FIADA := 48.0   # altura de uma fiada do chão da Caçada, na tela
+var SALA := Rect2(24, 192, 432, 540)
+var QUARTO := Rect2(54, 286, 372, 318)
+var REF_SLOTS := [Vector2(120, 370), Vector2(240, 370), Vector2(360, 370), Vector2(120, 468), Vector2(240, 468), Vector2(360, 468)]
+var PORTA_C := Vector2(240, 286)
+
+
+# ============================================================ as salas dos modos (26/12)
+# O Rone: "entre nos módulos novos e fale se estão bons de verdade". Não estavam: chão, paredes, torre e portas eram desenhos lisos, e metade da tela ficava
+# preta. Agora são esculpidos (ferramentas/esculpir/salas3d.py) e ficam em assets/salas. Só o modo aberto fica na memória.
+var tex_salas := {}
+
+
+func sala_tex(nome: String) -> Texture2D:
+	if not tex_salas.has(nome):
+		tex_salas[nome] = load("res://assets/salas/%s.webp" % nome)
+	return tex_salas[nome]
+
+
+func peca(nome: String, c: Vector2, lado: float, mod := Color.WHITE, pe := 0.5) -> void:
+	# uma peça quadrada: c = o ponto do chão, pe = a que altura do quadro ele fica (0 = alto, 1 = pé)
+	draw_texture_rect(sala_tex(nome), Rect2(c - Vector2(lado / 2, lado * pe), Vector2(lado, lado)), false, mod)
 var esp := {}
 var tiros_m := []   # tiros dos monstros (Caçada)
 
@@ -9267,8 +9302,8 @@ func borda(lado: String) -> Vector2:
 # simples venciam 100% das partidas. Agora vencer abre o nível seguinte: monstros
 # mais fortes e prêmio maior, sem fim. Dá para voltar a um nível mais fácil.
 const MODOS_COM_NIVEL := ["horda", "colosso", "refugio", "cacada"]
-const NIVEL_VIDA := {"horda": 1.34, "cacada": 1.30, "colosso": 1.0, "refugio": 1.34}
-const NIVEL_DANO := {"horda": 1.18, "cacada": 1.16, "colosso": 1.22, "refugio": 1.18}
+const NIVEL_VIDA := {"horda": 1.28, "cacada": 1.30, "colosso": 1.0, "refugio": 1.34}
+const NIVEL_DANO := {"horda": 1.14, "cacada": 1.16, "colosso": 1.22, "refugio": 1.18}
 var modo_aberto := ""     # o modo com a janela aberta, na aba Modos
 var modo_nivel := {}      # nível escolhido em cada modo
 
@@ -9315,6 +9350,7 @@ func comecar_modo(id: String) -> void:
 	lento_t = 0.0
 	tremor = 0.0
 	msg_t = 0.0
+	tex_salas = {}
 	esp = {"id": id, "t": 0.0, "fim": "", "habs": [], "onda": 0, "fila": [], "t_spawn": 1.5, "t_tiro": 0.6,
 		"t_extra": 3.0, "pausa": 1.0, "premio": 0, "pontos": 0, "limpa": true, "acc": 0.0,
 		"nv": nivel_do_modo(id) if id in MODOS_COM_NIVEL else 1}
@@ -9435,7 +9471,12 @@ func disparar(de: Vector2) -> void:
 	var vivos := monstros.filter(func(m): return m["hp"] > 0)
 	if vivos.is_empty():
 		return
-	vivos.sort_custom(func(a, b): return a["pos"].distance_to(de) < b["pos"].distance_to(de))
+	if esp.get("pilares", []).is_empty():
+		vivos.sort_custom(func(a, b): return a["pos"].distance_to(de) < b["pos"].distance_to(de))
+	else:
+		for m in vivos:
+			m["longe"] = m["pos"].distance_to(de) + (1000.0 if tapado(de, m["pos"]) else 0.0)
+		vivos.sort_custom(func(a, b): return a["longe"] < b["longe"])
 	var n := 1 + hb("multi")
 	som("corte")
 	for i in n:
@@ -9473,6 +9514,10 @@ func atualizar_tiros(dt: float) -> void:
 	for t in tiros:
 		t["p"] += t["v"] * dt
 		t["vida"] -= dt
+		if bate_pilar(t["p"]):
+			t["vida"] = 0.0
+			anel(t["p"], 3, 16, 0.18, Color8(200, 190, 220))
+			continue
 		for m in monstros:
 			if m["hp"] <= 0 or ja_acertou(t, m):
 				continue
@@ -9498,6 +9543,9 @@ func atualizar_tiros_m(dt: float) -> void:
 	for t in tiros_m:
 		t["p"] += t["v"] * dt
 		t["vida"] -= dt
+		if bate_pilar(t["p"]):
+			t["vida"] = 0.0
+			continue
 		if t["p"].distance_to(k_vis + Vector2(0, -6)) < 22:
 			ferir_kx(t["dano"])
 			t["vida"] = 0.0
@@ -9642,7 +9690,9 @@ func atualizar_horda(dt: float) -> void:
 			if w >= 10 and not e_duelo:
 				terminar_modo(true)
 				return
-			torre_hp = minf(torre_max, torre_hp + torre_max * 0.15)
+			torre_hp = minf(torre_max, torre_hp + torre_max * 0.12)
+			if not e_duelo and w > 0:
+				hp = minf(hp_max, hp + hp_max * 0.15)
 			if e_duelo:
 				# no duelo o poder vem sozinho (o mesmo para os dois, pela semente)
 				if w > 0 and w % 2 == 0:
@@ -9671,12 +9721,14 @@ func atualizar_horda(dt: float) -> void:
 				if w % 5 == 0:
 					fila.insert(8, ["larvamae", "semrosto", "thornox"][(w / 5 - 1) % 3])
 			else:
-				for _i in 18 + 8 * w:
+				# 26/12: horda de verdade. Chegam em bandos, mais fracos e em maior número, e um em cada três vai atrás do Kravenox
+				# (antes a vida dele nunca caía, e os primeiros níveis eram um passeio)
+				for _i in 30 + 13 * w:
 					fila.append(tipos.pick_random())
 				if w == 5:
-					fila.insert(10, "larvamae")
+					fila.insert(12, "larvamae")
 				if w == 10:
-					fila.insert(10, "thornox")
+					fila.insert(12, "thornox")
 			esp["fila"] = fila
 			esp["t_spawn"] = 0.3
 			var nomes := {"cima": "de cima", "baixo": "de baixo", "esq": "da esquerda", "dir": "da direita"}
@@ -9695,8 +9747,17 @@ func atualizar_horda(dt: float) -> void:
 			var md := nasce(tipo, borda(esp["lados"].pick_random()), (1.0 if not MONSTROS[tipo].get("chefe", false) else 1.2) * 0.8 * pow(1.16, w - 1))
 			md["dano"] *= 1.0 + 0.12 * (w - 1)
 		else:
-			nasce(tipo, borda(esp["lados"].pick_random()), (1.0 if not MONSTROS[tipo].get("chefe", false) else 1.2) * (1.0 + 0.12 * w))
+			esp["fila"].push_front(tipo)
+			esp["t_spawn"] = maxf(0.75, 1.7 - w * 0.09)
+			if monstros.size() < 70:
+				soltar_bando(w)
+	espalhar_monstros()
+	contar_seguidos(dt)
 	for m in monstros:
+		if m.get("caca", false):
+			if mover_monstro(m, k_vis, dt):
+				ferir_kx(m["dano"] * 0.8)
+			continue
 		if mover_monstro(m, CENTRO + Vector2(0, -10), dt, 46.0):
 			torre_hp -= m["dano"]
 			torre_flash = 0.15
@@ -9747,28 +9808,159 @@ func atualizar_horda(dt: float) -> void:
 		terminar_modo(false)
 
 
+# Um bando sai junto do mesmo lado; os mais rápidos na frente.
+func soltar_bando(w: int) -> void:
+	var lado: String = esp["lados"].pick_random()
+	var meio := borda(lado)
+	var longe := 1.0 + 0.011 * maxi(0, nv_esp() - 8)   # quem está mais adiante no livro bate muito mais forte: a horda acompanha
+	for _i in mini(7 + int(w * 1.3), esp["fila"].size()):
+		var tipo: String = esp["fila"].pop_front()
+		var chefe: bool = MONSTROS[tipo].get("chefe", false)
+		var p := meio
+		if lado in ["cima", "baixo"]:
+			p.x = clampf(meio.x + randf_range(-110, 110), 12, LARG - 12)
+			p.y += randf_range(0, 70) * (-1 if lado == "cima" else 1)
+		else:
+			p.y = clampf(meio.y + randf_range(-110, 110), 140, ALT - 120)
+			p.x += randf_range(0, 70) * (-1 if lado == "esq" else 1)
+		var m := nasce(tipo, p, (1.3 if chefe else 1.05) * (1.0 + 0.13 * w) * longe)
+		m["dano"] *= 1.35 * longe
+		if not chefe:
+			m["vel"] *= randf_range(1.08, 1.40)
+			m["caca"] = randf() < 0.45
+
+
+# Os monstros não andam um dentro do outro: cada um olha só os vizinhos da lista, para não pesar.
+func espalhar_monstros() -> void:
+	var n := monstros.size()
+	for i in n:
+		var a: Dictionary = monstros[i]
+		for k in range(1, mini(5, n)):
+			var b: Dictionary = monstros[(i + k * 3) % n]
+			var d: Vector2 = a["pos"] - b["pos"]
+			var l := d.length()
+			if l > 0.5 and l < 24.0:
+				var em := d / l * (24.0 - l) * 0.22
+				a["pos"] += em * (0.2 if a["chefe"] else 1.0)
+				b["pos"] -= em * (0.2 if b["chefe"] else 1.0)
+
+
+# Espantar muitos em seguida dá um número que cresce; em 40, 100, 180 e 280 os dois golpes ficam prontos na hora.
+const MARCOS_SEGUIDOS := [40, 100, 180, 280, 400]
+
+
+func contar_seguidos(dt: float) -> void:
+	var novas := mortes - int(esp.get("mortes_c", mortes))
+	esp["mortes_c"] = mortes
+	if novas > 0:
+		esp["seq"] = int(esp.get("seq", 0)) + novas
+		esp["t_seq"] = 1.7
+		var mk := int(esp.get("marco", 0))
+		if mk < MARCOS_SEGUIDOS.size() and int(esp["seq"]) >= MARCOS_SEGUIDOS[mk]:
+			esp["marco"] = mk + 1
+			for g in esp["cd"]:
+				esp["cd"][g] = 0.0
+			som("fusao")
+			texto_voa(k_vis + Vector2(0, -104), tx("Golpes prontos!"), OURO, 21)
+	elif esp.get("seq", 0) > 0:
+		esp["t_seq"] = float(esp["t_seq"]) - dt
+		if esp["t_seq"] <= 0:
+			esp["seq"] = 0
+			esp["marco"] = 0
+
+
 # ------------------------------------------------------------ Caçada
+# 26/12: as salas deixaram de ser todas iguais. São três lugares (masmorra, cripta e templo), com colunas que param tiros e monstros e estacas que sobem do chão
+# e ferem quem estiver em cima, inclusive os monstros. Posições em partes da sala.
+const PILARES_SALA := [[], [Vector2(0.27, 0.42), Vector2(0.73, 0.42)], [Vector2(0.5, 0.40), Vector2(0.20, 0.62), Vector2(0.80, 0.62)],
+	[Vector2(0.24, 0.33), Vector2(0.76, 0.33), Vector2(0.24, 0.62), Vector2(0.76, 0.62)], [Vector2(0.17, 0.52), Vector2(0.83, 0.52)],
+	[Vector2(0.5, 0.33), Vector2(0.5, 0.60)], [Vector2(0.30, 0.36), Vector2(0.62, 0.50), Vector2(0.28, 0.66)], [Vector2(0.20, 0.44), Vector2(0.5, 0.52), Vector2(0.80, 0.44)],
+	[Vector2(0.32, 0.30), Vector2(0.68, 0.30), Vector2(0.20, 0.56), Vector2(0.80, 0.56), Vector2(0.5, 0.68)], [Vector2(0.18, 0.40), Vector2(0.82, 0.40)]]
+const ESTACAS_SALA := [[], [], [Vector2(0.5, 0.60)], [Vector2(0.5, 0.47)], [], [Vector2(0.24, 0.47), Vector2(0.76, 0.47)], [Vector2(0.52, 0.30), Vector2(0.72, 0.68)],
+	[Vector2(0.35, 0.34), Vector2(0.65, 0.34), Vector2(0.5, 0.70)], [Vector2(0.5, 0.42), Vector2(0.34, 0.72), Vector2(0.66, 0.72)], [Vector2(0.5, 0.56)]]
+const MIOLO_PILAR := 17.0    # a parte da coluna que para tiros (a mesma conta diz quem está escondido)
+const CICLO_ESTACAS := 2.8   # 1,7 s baixas, 0,45 de aviso, o resto em pé
+
+
+func tema_sala(s: int) -> String:
+	return "masmorra" if s <= 3 else ("cripta" if s <= 6 else "templo")
+
+
+func na_sala(v: Vector2) -> Vector2:
+	return SALA.position + v * SALA.size
+
+
+func fase_estaca(i: int) -> float:
+	return fposmod(float(esp["t"]) + i * 0.9, CICLO_ESTACAS)
+
+
+# Empurra para fora de uma coluna (a base é mais larga que funda, como as figuras).
+func fora_dos_pilares(p: Vector2, r: float, rumo := 0.0) -> Vector2:
+	for c in esp.get("pilares", []):
+		var d: Vector2 = p - c
+		d.y *= 1.45
+		var l := d.length()
+		if l < 24.0 + r:
+			d = d / l if l > 0.01 else Vector2.DOWN
+			if absf(d.x) < 0.02:
+				# bem de frente ele escorrega para o lado (o lado para onde está indo), em vez de ficar empurrando a coluna
+				d = Vector2(0.05 * (signf(rumo) if absf(rumo) > 0.01 else (1.0 if p.x >= c.x else -1.0)), d.y).normalized()
+			p = c + Vector2(d.x, d.y / 1.45) * (24.0 + r)
+	return p
+
+
+func bate_pilar(p: Vector2) -> bool:
+	for c in esp.get("pilares", []):
+		if p.distance_to(c + Vector2(0, -14)) < MIOLO_PILAR:
+			return true
+	return false
+
+
+func tapado(a: Vector2, b: Vector2) -> bool:
+	for c in esp.get("pilares", []):
+		if Geometry2D.get_closest_point_to_segment(c + Vector2(0, -14), a, b).distance_to(c + Vector2(0, -14)) < MIOLO_PILAR + 2.0:
+			return true
+	return false
+
+
+# Quem tem uma coluna no caminho mira ao lado dela, sempre pelo mesmo lado, até enxergar o Kravenox.
+func desviar(m: Dictionary, alvo: Vector2) -> Vector2:
+	for c in esp.get("pilares", []):
+		var b: Vector2 = c + Vector2(0, -14)
+		var p: Vector2 = m["pos"]
+		if Geometry2D.get_closest_point_to_segment(b, p, alvo).distance_to(b) < 32.0 and p.distance_to(alvo) > 40.0:
+			var n := (alvo - p).normalized().orthogonal()
+			if not m.has("lado_p"):
+				m["lado_p"] = 1.0 if n.dot(p - b) >= 0.0 else -1.0
+			return b + n * float(m["lado_p"]) * 54.0
+	m.erase("lado_p")
+	return alvo
+
+
 func proxima_sala() -> void:
 	esp["sala"] = int(esp["sala"]) + 1
 	esp["porta"] = false
 	esp["limpa"] = false
 	esp["joy_ini"] = null
-	k_vis = Vector2(240, 640)
+	k_vis = Vector2(240, SALA.end.y - 50)
 	tiros_m.clear()
 	tiros.clear()
 	if hb("escudo") > 0:
 		escudo += 40.0 * hb("escudo")
 	var s: int = esp["sala"]
+	esp["pilares"] = PILARES_SALA[clampi(s - 1, 0, 9)].map(na_sala)
+	esp["estacas"] = ESTACAS_SALA[clampi(s - 1, 0, 9)].map(na_sala)
+	esp["furou"] = {}
 	var tipos := tipos_monstro()
 	for _i in 4 + s:
-		var p := Vector2(randf_range(60, 420), randf_range(190, 470))
+		var p := fora_dos_pilares(SALA.position + Vector2(randf_range(36, 396), randf_range(44, 40 + SALA.size.y * 0.50)), 18.0)
 		var mc := nasce(tipos.pick_random(), p, 2.0 * (1.0 + 0.18 * s))
 		mc["dano"] *= 1.5
 		anel(p, 6, 34, 0.4, ROXO)
 	if s == 5:
-		nasce("larvamae", Vector2(240, 250), 1.4)
+		nasce("larvamae", Vector2(240, SALA.position.y + 100), 1.4)
 	if s == 10:
-		nasce("thornox", Vector2(240, 250), 1.6)
+		nasce("thornox", Vector2(240, SALA.position.y + 100), 1.6)
 	esp["t_tiro"] = 0.8
 	aviso("Sala %d de 10" % s, 2.0)
 
@@ -9778,8 +9970,10 @@ func atualizar_cacada(dt: float) -> void:
 	if esp.get("joy_ini") != null:
 		mov = ((esp["joy"] - esp["joy_ini"]) / 50.0).limit_length(1.0)
 	andar_kx(mov * 195.0 * (1.0 + 0.06 * nivel_melhoria("passo")) if mov.length() > 0.15 else Vector2.ZERO, dt)
+	k_vis = fora_dos_pilares(k_vis + Vector2(0, 20), 12.0, mov.x) - Vector2(0, 20)
 	k_vis.x = clampf(k_vis.x, SALA.position.x + 22, SALA.end.x - 22)
 	k_vis.y = clampf(k_vis.y, SALA.position.y + 26, SALA.end.y - 24)
+	espetar()
 	if mov.length() > 0.15:
 		esp["t_tiro"] = minf(esp["t_tiro"], 0.12)   # ataca logo que parar
 	else:
@@ -9797,8 +9991,10 @@ func atualizar_cacada(dt: float) -> void:
 				m["tonto"] -= dt
 				continue
 			var d: Vector2 = k_vis - m["pos"]
-			if d.length() > 230:
-				m["pos"] += d.normalized() * m["vel"] * dt
+			if d.length() > 230 or tapado(m["pos"], k_vis):   # atrás de uma coluna ela não atira: dá a volta até enxergar
+				var ae := desviar(m, k_vis)
+				m["rumo"] = ae.x - m["pos"].x
+				m["pos"] += (ae - m["pos"]).normalized() * m["vel"] * dt
 			elif d.length() < 150:
 				m["pos"] -= d.normalized() * m["vel"] * 0.7 * dt
 			m["t_poder"] -= dt
@@ -9813,8 +10009,13 @@ func atualizar_cacada(dt: float) -> void:
 				m["t_poder"] = 3.0
 				for j in 10:
 					tiros_m.append({"p": m["pos"], "v": Vector2.from_angle(j * TAU / 10 + tempo) * 170, "dano": m["dano"] * 0.6, "vida": 3.5})
-		elif mover_monstro(m, k_vis, dt):
-			ferir_kx(m["dano"])
+		else:
+			var av := desviar(m, k_vis)
+			m["rumo"] = av.x - m["pos"].x
+			if mover_monstro(m, av, dt, 34.0 if av == k_vis else 4.0) and av == k_vis:
+				ferir_kx(m["dano"])
+		if not m["chefe"]:
+			m["pos"] = fora_dos_pilares(m["pos"] + Vector2(0, 14), 10.0, float(m.get("rumo", 0.0))) - Vector2(0, 14)
 		m["pos"].x = clampf(m["pos"].x, SALA.position.x + 16, SALA.end.x - 16)
 		m["pos"].y = clampf(m["pos"].y, SALA.position.y + 20, SALA.end.y - 16)
 	if monstros.is_empty() and not esp["limpa"]:
@@ -9826,9 +10027,32 @@ func atualizar_cacada(dt: float) -> void:
 		tiros_m.clear()
 		abrir_habs()
 		esp["porta"] = true
-		aviso("A porta abriu! Ande até ela", 3.0)
+		if esp["sala"] == 5:
+			# depois do chefe do meio, um respiro
+			hp = minf(hp_max, hp + hp_max * 0.4)
+			aviso("A Larva-Mãe caiu: você recuperou o fôlego!", 3.0)
+		else:
+			aviso("A porta abriu! Ande até ela", 3.0)
 	if esp["porta"] and k_vis.y < SALA.position.y + 56 and absf(k_vis.x - 240) < 50:
 		proxima_sala()
+
+
+# As estacas ferem uma vez por subida.
+func espetar() -> void:
+	for i in esp.get("estacas", []).size():
+		var c: Vector2 = esp["estacas"][i]
+		var volta := int((float(esp["t"]) + i * 0.9) / CICLO_ESTACAS)
+		if fase_estaca(i) < 2.15 or esp["furou"].get(i, -1) == volta:
+			continue
+		esp["furou"][i] = volta
+		var perto := absf(k_vis.x - c.x) < 120 and absf(k_vis.y - c.y) < 160
+		if perto:
+			som("corte")
+		if absf(k_vis.x - c.x) < 30 and absf(k_vis.y + 20 - c.y) < 26:
+			ferir_kx(hp_max * 0.07)
+		for m in monstros:
+			if absf(m["pos"].x - c.x) < 32 and absf(m["pos"].y + 14 - c.y) < 28:
+				ferir(m, m["hp_max"] * (0.05 if m["chefe"] else 0.30))
 
 
 # ------------------------------------------------------------ Colosso
@@ -9920,7 +10144,7 @@ func atualizar_refugio(dt: float) -> void:
 		terminar_modo(true)
 		return
 	esp["pontos"] = int(t)
-	var casa := Vector2(240, QUARTO.end.y - 28)
+	var casa := Vector2(240, QUARTO.end.y - 58)
 	var d := casa - k_vis
 	if d.length() > 3:
 		k_vis += d.normalized() * minf(d.length(), 300.0 * dt)
@@ -9938,8 +10162,8 @@ func atualizar_refugio(dt: float) -> void:
 	# monstros chegam por cima e pelos lados, até a porta
 	esp["t_spawn"] -= dt
 	if esp["t_spawn"] <= 0:
-		esp["t_spawn"] = maxf(0.3, 1.5 - t * 0.0095)
-		nasce(tipos_monstro().pick_random(), borda(["cima", "cima", "esq_alto", "dir_alto"].pick_random()), 1.4 * (1.0 + t / 40.0), 1)
+		esp["t_spawn"] = maxf(0.52, 1.5 - t * 0.0080)
+		nasce(tipos_monstro().pick_random(), borda(["cima", "cima", "esq_alto", "dir_alto"].pick_random()), 1.65 * (1.0 + t / 40.0), 1)
 	if t >= 75 and not esp.get("chefe1", false):
 		esp["chefe1"] = true
 		nasce("larvamae", borda("cima"), 1.4, 10)
@@ -9958,9 +10182,12 @@ func atualizar_refugio(dt: float) -> void:
 				texto_voa(PORTA_C + Vector2(0, -30), "-%d" % int(m["dano"]), VERMELHO)
 		else:
 			# a porta caiu: entram pela porta e vão atrás do Kravenox
-			var alvo := k_vis if m["pos"].y > PORTA_C.y + 10 else PORTA_C + Vector2(0, 20)
-			if mover_monstro(m, alvo, dt) and alvo == k_vis:
-				ferir_kx(m["dano"])
+			var dentro: bool = m["pos"].y > PORTA_C.y + 8
+			if dentro:
+				if mover_monstro(m, k_vis, dt):
+					ferir_kx(m["dano"] * 0.7)
+			else:
+				mover_monstro(m, PORTA_C + Vector2(clampf(m["pos"].x - PORTA_C.x, -30, 30), 26), dt, 6.0)
 	if not quebrada and esp["porta"] <= 0:
 		esp["porta"] = 0.0
 		esp["quebrada"] = true
@@ -9972,15 +10199,16 @@ func atualizar_refugio(dt: float) -> void:
 	# o Kravenox se defende quando eles entram
 	esp["t_garra"] -= dt
 	if esp["t_garra"] <= 0:
-		esp["t_garra"] = 0.8
+		esp["t_garra"] = 0.6
 		var perto := false
 		for m in monstros:
-			if m["pos"].distance_to(k_vis) < 100:
+			if m["pos"].distance_to(k_vis) < 104:
 				perto = true
-				ferir(m, dano_base_esp() * 1.2)
+				ferir(m, dano_base_esp() * 1.5)
 		if perto:
-			efeitos.append({"t": "garra", "p": k_vis, "r": 100.0, "vida": 0.3})
+			efeitos.append({"t": "garra", "p": k_vis, "r": 104.0, "vida": 0.3})
 			som("corte")
+	espalhar_monstros()
 	# as obras
 	for i in REF_SLOTS.size():
 		var s = esp["slots"][i]
@@ -10036,7 +10264,7 @@ func clique_refugio(p: Vector2) -> void:
 					aviso("Essência insuficiente")
 			return
 	for i in REF_SLOTS.size():
-		if p.distance_to(REF_SLOTS[i]) < 38:
+		if p.distance_to(REF_SLOTS[i] + Vector2(0, -8)) < 48:
 			var s = esp["slots"][i]
 			if s == null:
 				var c := custo_ref(esp["sel"], 0)
@@ -10206,23 +10434,33 @@ func nome_modo(id: String) -> String:
 	return id
 
 
-# Horda e Duelo: praça de pedra com runas em volta da torre (23/12). As runas
+# De que lado vem o próximo bando: setas na beirada, no intervalo e no começo da onda.
+func avisar_lados() -> void:
+	if esp.get("lados", []).is_empty() or esp["fila"].is_empty():
+		return
+	var f := 0.55 + 0.45 * sin(tempo * 7.0)
+	for l in esp["lados"]:
+		var p: Vector2 = {"cima": Vector2(240, 158), "baixo": Vector2(240, ALT - 128), "esq": Vector2(26, CENTRO.y), "dir": Vector2(LARG - 26, CENTRO.y)}[l]
+		var g: float = {"cima": PI / 2, "baixo": -PI / 2, "esq": 0.0, "dir": PI}[l]
+		brilho_suave(p, 46, VERMELHO, 0.9 * f)
+		icone_ui("seta", p + Vector2.from_angle(g) * 5.0 * f, 27, Color(1.0, 0.45, 0.35, 0.55 + 0.45 * f), g)
+
+
+# Horda e Duelo: praça de pedra com runas em volta da torre (23/12; esculpida em 26/12). As runas
 # acendem quando a torre apanha e ficam vermelhas quando ela está perto de cair.
 func desenhar_arena() -> void:
-	var c := CENTRO + Vector2(0, 26)
-	var r := Rect2(c - Vector2(258, 215), Vector2(516, 430))
-	draw_texture_rect(ui("arena"), r, false)
+	var c := CENTRO
+	draw_texture_rect(sala_tex("horda"), Rect2(c - Vector2(280, 620), Vector2(560, 1240)), false)
 	var fr := clampf(torre_hp / maxf(1.0, torre_max), 0, 1)
 	var luz := ROXO.lerp(VERMELHO, clampf(1.2 - fr * 1.6, 0, 1))
 	brilho_suave(c, 215, luz, 0.35 + 0.12 * sin(tempo * 2.0) + (0.5 if torre_flash > 0 else 0.0))
 	for p in [Vector2(-196, -128), Vector2(196, -128), Vector2(-196, 150), Vector2(196, 150)]:
-		sombra_chao(c + p + Vector2(0, 16), 16)
 		tocha(c + p)
 
 
 func desenhar_esp() -> void:
-	desenhar_fundo(0.32 if esp["id"] in ["horda", "duelo"] else 0.45)
 	var id: String = esp["id"]
+	desenhar_fundo(0.32 if id in ["horda", "duelo"] else 0.62)
 	match id:
 		"horda", "duelo":
 			desenhar_arena()
@@ -10243,14 +10481,21 @@ func desenhar_esp() -> void:
 		itens.append([m["pos"].y, m])
 	itens.append([k_vis.y, null])
 	if id == "horda" or id == "duelo":
-		itens.append([CENTRO.y + 20, "torre"])
+		itens.append([CENTRO.y + 8, "torre"])
+	for c in esp.get("pilares", []):
+		itens.append([c.y - 14, c])
 	itens.sort_custom(func(a, b): return a[0] < b[0])
 	for it in itens:
 		if it[1] == null:
 			desenhar_kravenox(k_vis)
 		elif it[1] is String:
 			desenhar_torre()
+		elif it[1] is Vector2:
+			sombra_chao(it[1], 32)
+			peca("pilar_" + tema_sala(int(esp["sala"])), it[1], 112, Color.WHITE, 0.88)
 		else:
+			if it[1].get("caca", false):
+				brilho_suave(it[1]["pos"] + Vector2(0, 8), 30, VERMELHO, 0.8)   # este vem atrás do Kravenox, e não da torre
 			desenhar_monstro(it[1], k_vis)
 	for t in tiros_m:
 		brilho_suave(t["p"], 16, ROXO, 1.2)
@@ -10271,6 +10516,12 @@ func desenhar_esp() -> void:
 		var fr := clampf(float(op.get("torre", 0)) / 100.0, 0, 1)
 		degrade(Rect2(r.position + Vector2(3, 3), Vector2((r.size.x - 6) * fr, r.size.y - 6)), Color8(150, 60, 70), Color8(80, 20, 30))
 		escrever(tx("%s · torre %d%% · onda %d") % [nome_op(), int(op.get("torre", 0)), int(op.get("onda", 0))], r.get_center(), 14, BRANCO, true)
+	if id == "horda" and esp["fim"] == "":
+		avisar_lados()
+		var sq := int(esp.get("seq", 0))
+		if sq >= 6:
+			var fq := clampf(sq / 60.0, 0, 1)
+			escrever_dentro("×%d" % sq, k_vis + Vector2(0, -82), int(17 + 15 * fq), OURO.lerp(VERMELHO, fq), true, fonte_titulo)
 	if (id == "horda" or id == "duelo") and esp["fim"] == "":
 		for g in GOLPES_HORDA:
 			var r := botao_golpe(g)
@@ -10377,49 +10628,34 @@ func desenhar_topo_esp() -> void:
 
 
 func desenhar_sala() -> void:
-	# o chão de pedra da sala, com o tapete gasto no meio e as tochas nos cantos
-	draw_rect(SALA, Color(0.04, 0.03, 0.07, 0.62))
-	chao_de_pedra(SALA, Color(0.62, 0.56, 0.74, 0.55))
-	var meio := SALA.get_center()
-	for k in 3:
-		girar(meio, 0.0, Vector2(1, 0.5))
-		draw_arc(Vector2.ZERO, 150 - k * 34, 0, TAU, 64, Color(Color8(170, 60, 70), 0.20 + 0.05 * sin(tempo * 1.5 + k)), 3, true)
-		soltar_giro()
-	parede(Rect2(SALA.position - Vector2(16, 22), Vector2(SALA.size.x + 32, 26)), true)
-	parede(Rect2(SALA.position + Vector2(-16, SALA.size.y - 2), Vector2(SALA.size.x + 32, 18)), false)
-	parede(Rect2(SALA.position + Vector2(-16, 0), Vector2(16, SALA.size.y)), false)
-	parede(Rect2(SALA.position + Vector2(SALA.size.x, 0), Vector2(16, SALA.size.y)), false)
-	for x in [SALA.position.x + 74, SALA.end.x - 74]:
-		tocha(Vector2(x, SALA.position.y - 6))
-	var c := Vector2(240, SALA.position.y - 4)
+	# a sala inteira é uma imagem de 480 x 880, feita para a tela mais comprida. Nas curtas saem fiadas inteiras do meio, e a emenda cai numa junta do chão
+	var t := sala_tex(tema_sala(int(esp["sala"])))
+	var e := t.get_width() / 480.0
+	var tira := 780.0 - SALA.size.y
+	var y0 := SALA.position.y - 60.0
+	draw_texture_rect_region(t, Rect2(0, y0, 480, 390), Rect2(0, 0, 480 * e, 390 * e))
+	draw_texture_rect_region(t, Rect2(0, y0 + 390, 480, 490 - tira), Rect2(0, (390 + tira) * e, 480 * e, (490 - tira) * e))
+	for x in [98.0, 382.0]:
+		var f := 1.0 + 0.10 * sin(tempo * 11 + x) + 0.06 * sin(tempo * 23 + x)
+		icone_ui("tocha", Vector2(x, SALA.position.y - 14), 40)
+		brilho_suave(Vector2(x, SALA.position.y - 26), 96 * f, Color8(255, 140, 50), 0.7)
+	for i in esp.get("estacas", []).size():
+		var fs := fase_estaca(i)
+		var ce: Vector2 = esp["estacas"][i]
+		if fs > 1.7 and fs < 2.15:
+			ce += Vector2(sin(tempo * 60.0) * 1.2, 0)
+			brilho_suave(ce, 52, VERMELHO, 1.4)
+		peca("estacas1" if fs >= 2.15 else "estacas0", ce, 66)
+	var c := Vector2(240, SALA.position.y + 8)
 	var aberta: bool = esp.get("porta", false)
+	peca("portao1" if aberta else "portao0", c, 142, Color.WHITE, 0.90)
 	if aberta:
-		brilho_suave(c + Vector2(0, 14), 80, OURO, 1.2 + 0.3 * sin(tempo * 5))
-	draw_texture_rect(ui("portal_aberto" if aberta else "portal"), Rect2(c - Vector2(46, 44), Vector2(92, 74)), false)
-	if aberta:
-		icone_ui("seta", c + Vector2(0, 46 + sin(tempo * 6) * 4), 28, Color.WHITE, -PI / 2)
+		brilho_suave(c + Vector2(0, -26), 96, OURO, 1.2 + 0.3 * sin(tempo * 5))
+		icone_ui("seta", c + Vector2(0, 40 + sin(tempo * 6) * 4), 30, Color.WHITE, -PI / 2)
 	if esp["fim"] == "" and escolha.is_empty() and int(esp["sala"]) == 1 and esp["t"] < 6:
-		faixa_dica("Arraste o dedo para andar · parado, ele ataca", SALA.end.y + 42)
-
-
-# Ladrilhos de pedra (assets/ui/piso.png), repetidos dentro do retângulo.
-func chao_de_pedra(r: Rect2, mod: Color) -> void:
-	var t := ui("piso")
-	var lado := 96.0
-	var y := r.position.y
-	while y < r.end.y:
-		var x := r.position.x
-		while x < r.end.x:
-			var s := Vector2(minf(lado, r.end.x - x), minf(lado, r.end.y - y))
-			draw_texture_rect_region(t, Rect2(Vector2(x, y), s), Rect2(Vector2.ZERO, t.get_size() * s / lado), mod)
-			x += lado
-		y += lado
-
-
-func parede(r: Rect2, frente: bool) -> void:
-	placa9("parede", r, 8)
-	if frente:
-		degrade(Rect2(r.position + Vector2(0, r.size.y), Vector2(r.size.x, 22)), Color(0, 0, 0, 0.55), Color(0, 0, 0, 0))
+		faixa_dica("Arraste o dedo para andar · parado, ele ataca", SALA.end.y - 30)
+	elif esp["fim"] == "" and escolha.is_empty() and int(esp["sala"]) == 3 and float(esp.get("t_sala", 0.0)) < 5.0:
+		faixa_dica("As estacas ferem os monstros também", SALA.end.y - 30)
 
 
 func tocha(p: Vector2) -> void:
@@ -10441,45 +10677,44 @@ func faixa_dica(t: String, y: float) -> void:
 
 func desenhar_quarto() -> void:
 	var q := QUARTO
-	brilho_suave(q.get_center(), 250, Color8(255, 150, 70), 0.55)
-	draw_rect(q, Color8(38, 26, 22))
-	var t := ui("assoalho")
-	for y in 3:
-		for x in 3:
-			draw_texture_rect(t, Rect2(q.position + Vector2(x * 100, y * 84), Vector2(100, 84 if y < 2 else q.size.y - 168)), false)
-	degrade(Rect2(q.position, Vector2(q.size.x, 46)), Color(0, 0, 0, 0.6), Color(0, 0, 0, 0))
-	# as paredes e a porta
-	parede(Rect2(q.position + Vector2(-14, -24), Vector2(129, 30)), true)
-	parede(Rect2(q.position + Vector2(185, -24), Vector2(129, 30)), true)
-	parede(Rect2(q.position + Vector2(-14, 0), Vector2(16, q.size.y + 8)), false)
-	parede(Rect2(q.position + Vector2(q.size.x - 2, 0), Vector2(16, q.size.y + 8)), false)
-	parede(Rect2(q.position + Vector2(-14, q.size.y - 2), Vector2(q.size.x + 28, 20)), false)
-	for x in [q.position.x + 28, q.end.x - 28]:
-		tocha(Vector2(x, q.position.y - 14))
+	var dia := clampf((float(esp["t"]) - 95.0) / 55.0, 0, 1)   # a noite clareia até o amanhecer
+	draw_texture_rect(sala_tex("clareira"), Rect2(-29, q.position.y - 530, 538, 1210), false, Color(0.72, 0.80, 1.05).lerp(Color(1.35, 1.08, 0.88), dia))
+	if dia > 0:
+		degrade(Rect2(TELA.position.x, TELA.position.y, TELA.size.x, q.position.y - TELA.position.y), Color(1.0, 0.62, 0.30, 0.42 * dia), Color(1.0, 0.5, 0.3, 0.0))
+	draw_texture_rect(sala_tex("quarto"), Rect2(0, q.position.y - 74, 480, 460), false)
+	brilho_suave(q.get_center(), 250, Color8(255, 150, 70), 0.28 + 0.04 * sin(tempo * 7))
+	for x in [q.position.x + 62, q.end.x - 62]:
+		var f := 1.0 + 0.10 * sin(tempo * 11 + x) + 0.06 * sin(tempo * 23 + x)
+		icone_ui("tocha", Vector2(x, q.position.y - 14), 38)
+		brilho_suave(Vector2(x, q.position.y - 25), 84 * f, Color8(255, 140, 50), 0.7)
 	var fr := clampf(esp["porta"] / esp["porta_max"], 0, 1)
-	var rp := Rect2(PORTA_C.x - 38, q.position.y - 38, 76, 48)
+	var treme := Vector2(randf_range(-2, 2), randf_range(-1, 2)) if torre_flash > 0 else Vector2.ZERO
 	if esp["quebrada"]:
-		draw_texture_rect(ui("porta_caida"), rp, false)
+		peca("porta2", PORTA_C + Vector2(0, 2), 126, Color.WHITE)
 	else:
-		draw_texture_rect(ui("porta"), rp, false, Color.WHITE.lerp(Color(0.75, 0.38, 0.34), 1.0 - fr) if torre_flash <= 0 else Color(1.0, 0.45, 0.4))
-	barra_cheia(Rect2(PORTA_C.x - 44, q.position.y - 58, 88, 14), fr, Color8(255, 196, 110), Color8(150, 80, 30))
-	escrever("Nv %d" % int(esp["porta_nv"]), Vector2(PORTA_C.x, q.position.y - 68), 12, Color8(255, 220, 160))
-	# o tapete onde o Kravenox descansa
-	draw_texture_rect(ui("tapete"), Rect2(Vector2(184, q.end.y - 50), Vector2(112, 44)), false)
+		peca("porta1" if fr < 0.5 else "porta0", PORTA_C + Vector2(0, -16) + treme, 126, Color.WHITE if torre_flash <= 0 else Color(1.0, 0.5, 0.42))
+	barra_cheia(Rect2(PORTA_C.x - 48, q.position.y - 72, 96, 14), fr, Color8(255, 196, 110), Color8(150, 80, 30))
+	escrever("Nv %d" % int(esp["porta_nv"]), Vector2(PORTA_C.x, q.position.y - 83), 13, Color8(255, 220, 160))
 	for i in REF_SLOTS.size():
 		var c: Vector2 = REF_SLOTS[i]
 		var s = esp["slots"][i]
-		draw_texture_rect(ui("botao_redondo"), Rect2(c - Vector2(37, 37), Vector2(74, 74)), false, Color.WHITE if s != null else Color(1, 1, 1, 0.55))
+		sombra_chao(c + Vector2(0, 12), 46)
 		if s == null:
 			var pode := essencia >= custo_ref(esp["sel"], 0)
-			icone_ui(esp["sel"], c, 34, Color(1, 1, 1, 0.20 + (0.12 * sin(tempo * 4) if pode else 0.0)))
-			escrever("+", c, 22, Color(OURO, 0.9 if pode else 0.35), true)
+			peca("pedestal", c + Vector2(0, 6), 92, Color(1, 1, 1, 0.92))
+			if pode:
+				brilho_suave(c, 46, OURO, 0.5 + 0.35 * sin(tempo * 4))
+			icone_ui(esp["sel"], c + Vector2(0, -6), 36, Color(1, 1, 1, 0.26 + (0.14 * sin(tempo * 4) if pode else 0.0)))
+			escrever("+", c + Vector2(0, -6), 25, Color(OURO, 0.95 if pode else 0.35), true)
 		else:
-			icone(s["id"], c + Vector2(0, -4), 0.68)
+			var it_cor: Color = ITENS[s["id"]]["cor"]
+			peca("pedestal", c + Vector2(0, 6), 92)
+			brilho_suave(c + Vector2(0, -4), 52, it_cor, 0.8)
+			icone(s["id"], c + Vector2(0, -16 + sin(tempo * 2.2 + i) * 2.5), 0.80)
 			for k in int(s["nv"]):
-				var pp: Vector2 = c + Vector2((k - (int(s["nv"]) - 1) / 2.0) * 10, 24)
-				draw_colored_polygon(PackedVector2Array([pp + Vector2(0, -5), pp + Vector2(4.4, 0), pp + Vector2(0, 5), pp + Vector2(-4.4, 0)]), TINTA)
-				draw_colored_polygon(PackedVector2Array([pp + Vector2(0, -3.6), pp + Vector2(3, 0), pp + Vector2(0, 3.6), pp + Vector2(-3, 0)]), OURO)
+				var pp: Vector2 = c + Vector2((k - (int(s["nv"]) - 1) / 2.0) * 12, 26)
+				draw_colored_polygon(PackedVector2Array([pp + Vector2(0, -6), pp + Vector2(5.4, 0), pp + Vector2(0, 6), pp + Vector2(-5.4, 0)]), TINTA)
+				draw_colored_polygon(PackedVector2Array([pp + Vector2(0, -4.4), pp + Vector2(3.8, 0), pp + Vector2(0, 4.4), pp + Vector2(-3.8, 0)]), OURO)
 
 
 func desenhar_painel_refugio() -> void:
@@ -10496,13 +10731,13 @@ func desenhar_painel_refugio() -> void:
 			icone(REF_OBRAS[i]["id"], c, 0.62)
 			escrever_caber(REF_OBRAS[i]["nome"], r.position + Vector2(r.size.x / 2, 56), 13, BRANCO, 78)
 		else:
-			draw_texture_rect(ui("porta"), Rect2(c - Vector2(24, 15), Vector2(48, 30)), false)
+			peca("porta0", c, 56)
 			escrever_caber("Reforçar", r.position + Vector2(r.size.x / 2, 56), 13, BRANCO, 78)
 		icone_ui("essencia", r.position + Vector2(29, 73), 18)
 		escrever_esq(str(custo), r.position + Vector2(40, 79), 16, BRANCO if pode else Color8(255, 110, 100))
 	if esp["t"] < 9 and esp["fim"] == "":
-		faixa_dica("Escolha a obra embaixo e toque num círculo do quarto", QUARTO.end.y + 48)
-		faixa_dica("Tocar numa obra pronta melhora ela", QUARTO.end.y + 84)
+		faixa_dica("Escolha a obra embaixo e toque numa base do quarto", QUARTO.end.y + 34)
+		faixa_dica("Tocar numa obra pronta melhora ela", QUARTO.end.y + 70)
 
 
 # ------------------------------------------------------------ Colosso: visual (20/11)
@@ -10538,6 +10773,7 @@ func fx_colosso(p: Vector2, v: Vector2, vida: float, cor: Color, tam: float, gra
 func impacto_colosso(a: Dictionary) -> void:
 	match a["tipo"]:
 		"circ":
+			esmagar_chao(Vector2(a["x"], 664), a["r"] * 1.1)
 			for _i in 26:
 				var ang := randf_range(PI, TAU)
 				fx_colosso(Vector2(a["x"], 660), Vector2(cos(ang) * randf_range(60, 260), sin(ang) * randf_range(80, 320)),
@@ -10588,20 +10824,32 @@ func raio_zigue(a: Vector2, b: Vector2, partes: int, amp: float, semente: int) -
 	return pts
 
 
+# Um desenho visto de cima, deitado no chão e girando.
+func decalque(nome: String, c: Vector2, raio: float, giro: float, mod := Color.WHITE, chato := 0.34) -> void:
+	draw_set_transform_matrix(base_tr * Transform2D(Vector2(cos(giro), sin(giro) * chato), Vector2(-sin(giro), cos(giro) * chato), c))
+	draw_texture_rect(sala_tex(nome), Rect2(-raio, -raio, raio * 2, raio * 2), false, mod)
+	soltar_giro()
+
+
+func anel_no_chao(c: Vector2, raio: float, cor: Color, grosso: float) -> void:
+	girar(c, 0.0, Vector2(1, 0.34))
+	draw_arc(Vector2.ZERO, raio, 0, TAU, 44, cor, grosso, true)
+	soltar_giro()
+
+
 func desenhar_colosso() -> void:
 	var boss: Dictionary = esp["boss"]
 	var t: float = esp["t"]
 	var vida := clampf(boss["hp"] / boss["hp_max"], 0, 1)
 	var furia := vida < 0.33
-	# céu de tempestade
-	degrade(Rect2(0, 0, LARG, 330), Color8(8, 4, 16), Color8(34, 12, 46))
-	degrade(Rect2(0, 330, LARG, 280), Color8(34, 12, 46), Color8(90, 22, 50) if not furia else Color8(120, 20, 30))
-	var lua := Vector2(352, 222)
-	brilho_suave(lua, 150, Color8(200, 160, 255), 0.5)
-	draw_circle(lua, 58, Color8(214, 196, 236))
-	draw_circle(lua + Vector2(14, -8), 50, Color8(196, 176, 222))
-	draw_circle(lua + Vector2(-18, 16), 9, Color8(176, 156, 206))
-	draw_circle(lua + Vector2(10, 26), 6, Color8(176, 156, 206))
+	# céu de tempestade (a faixa de cima, nas telas compridas, é a mesma imagem espelhada)
+	var cor_ceu := Color(1.18, 0.86, 0.84) if furia else Color.WHITE
+	var ce := sala_tex("ceu")
+	draw_texture_rect(ce, Rect2(-60, 0, 600, 780), false, cor_ceu)
+	draw_set_transform_matrix(base_tr * Transform2D(Vector2(1, 0), Vector2(0, -1), Vector2.ZERO))
+	draw_texture_rect_region(ce, Rect2(-60, 0, 600, 200), Rect2(0, 0, ce.get_width(), ce.get_width() / 3.0), cor_ceu)
+	soltar_giro()
+	brilho_suave(Vector2(352, 222), 150, Color8(200, 160, 255), 0.25 + 0.06 * sin(tempo * 0.8))
 	# relâmpago no fundo
 	if esp.get("relampago", 0.0) > 0:
 		var ra: Vector2 = esp.get("raio_ceu", Vector2(100, 0))
@@ -10610,12 +10858,6 @@ func desenhar_colosso() -> void:
 		var zz := raio_zigue(ra, ra + Vector2(randf_range(-60, 60), 420), 9, 26, int(ra.x))
 		draw_polyline(zz, Color(0.75, 0.6, 1, 0.35 * al), 6, true)
 		draw_polyline(zz, Color(1, 1, 1, 0.8 * al), 1.6, true)
-	# ruínas ao longe
-	var ruina := PackedVector2Array([Vector2(0, 600), Vector2(0, 520), Vector2(22, 520), Vector2(22, 470), Vector2(40, 462), Vector2(48, 500),
-		Vector2(78, 505), Vector2(84, 430), Vector2(96, 418), Vector2(106, 432), Vector2(110, 520), Vector2(150, 530), Vector2(170, 545),
-		Vector2(310, 545), Vector2(330, 512), Vector2(352, 512), Vector2(356, 450), Vector2(372, 436), Vector2(386, 452), Vector2(390, 515),
-		Vector2(420, 508), Vector2(430, 470), Vector2(446, 466), Vector2(452, 520), Vector2(480, 525), Vector2(480, 600)])
-	draw_colored_polygon(ruina, Color8(20, 10, 26))
 	# o gigante
 	var g := pos_gigante()
 	brilho_suave(g + Vector2(0, -COL_ALT * 0.55), 300, Color8(255, 40, 70) if furia else Color8(140, 70, 255), 0.55 + 0.15 * sin(tempo * 2))
@@ -10676,55 +10918,39 @@ func desenhar_colosso() -> void:
 	for k in 7:
 		var fx := fmod(k * 83.0 + t * (8 + k * 2), LARG + 160) - 80
 		brilho_suave(Vector2(fx, 586 + (k % 3) * 8), 120, Color8(70, 40, 90), 0.75)
-	# chão de pedra em perspectiva
-	degrade(Rect2(0, 598, LARG, 132), Color8(46, 30, 58), Color8(18, 10, 26))
-	degrade(Rect2(0, 730, LARG, maxf(60.0, TELA.end.y - 700.0)), Color8(18, 10, 26), Color8(6, 3, 10))
-	var fuga := Vector2(240, 430)
-	for k in range(-6, 7):
-		var xb := 240 + k * 90.0
-		var xt := fuga.x + (xb - fuga.x) * (598 - fuga.y) / (730 - fuga.y)
-		draw_line(Vector2(xt, 598), Vector2(xb, 730), Color(0, 0, 0, 0.35), 1.5)
-	for y in [612.0, 632.0, 660.0, 698.0]:
-		draw_line(Vector2(0, y), Vector2(LARG, y), Color(0, 0, 0, 0.3), 1.5)
-	draw_line(Vector2(0, 598), Vector2(LARG, 598), Color(Color8(190, 120, 255), 0.5), 2)
+	# o campo de pedra, em perspectiva baixa
+	draw_rect(Rect2(TELA.position.x, 606, TELA.size.x, maxf(460.0, TELA.end.y - 600.0)), Color8(16, 9, 22))
+	draw_texture_rect(sala_tex("campo"), Rect2(-60, 598, 600, 440), false, Color(1.15, 0.90, 0.92) if furia else Color.WHITE)
+	degrade(Rect2(TELA.position.x, 860, TELA.size.x, 200), Color(0.03, 0.015, 0.05, 0.0), Color(0.03, 0.015, 0.05, 0.92))
 	# avisos dos ataques no chão
 	for a in esp["ataques"]:
 		var f: float = clampf(1.0 - a["t"] / a["max"], 0, 1)
 		if a["t"] <= 0:
 			continue
 		var pisca := 0.5 + 0.5 * sin(tempo * (10 + 20 * f))
+		var c := Vector2(a["x"], 664)
 		match a["tipo"]:
 			"circ":
-				girar(Vector2(a["x"], 662), 0.0, Vector2(1, 0.32))
-				draw_circle(Vector2.ZERO, a["r"], Color(1, 0.1, 0.15, 0.12 + 0.25 * f))
-				draw_arc(Vector2.ZERO, a["r"], 0, TAU, 40, Color(1, 0.3, 0.3, 0.6 + 0.4 * pisca), 3, true)
-				draw_arc(Vector2.ZERO, a["r"] * f, 0, TAU, 40, Color(1, 0.75, 0.5, 0.9), 2, true)
-				for k in 6:
-					var an := k * TAU / 6 + tempo
-					draw_line(Vector2.from_angle(an) * a["r"] * 0.55, Vector2.from_angle(an) * a["r"] * 0.85, Color(1, 0.4, 0.4, 0.7), 3)
-				soltar_giro()
+				brilho_suave(c, a["r"] * 1.1, Color8(255, 60, 30), 0.7 * f)
+				decalque("impacto_a", c, a["r"] * 1.06, 0.4 * f, Color(1, 1, 1, 0.45 + 0.55 * f))
+				anel_no_chao(c, a["r"] * (1.45 - 0.45 * f), Color(1, 0.8, 0.5, 0.25 + 0.65 * f), 3.0)
 			"col":
-				var x0: float = a["x"] - a["w"] / 2
-				draw_rect(Rect2(x0, 598, a["w"], 132), Color(0.8, 0.3, 1, 0.1 + 0.2 * f))
-				for xx in [x0, x0 + a["w"]]:
-					draw_line(Vector2(xx, 150), Vector2(xx, 730), Color(0.9, 0.5, 1, (0.25 + 0.5 * f) * pisca), 2)
-				for k in 3:
-					var yy := 620 + k * 30 - fmod(tempo * 60, 30)
-					draw_polyline(PackedVector2Array([Vector2(a["x"] - 16, yy + 10), Vector2(a["x"], yy), Vector2(a["x"] + 16, yy + 10)]), Color(1, 0.6, 1, 0.7), 3)
+				brilho_suave(c, a["w"] * 0.8, Color8(170, 80, 255), 0.9 * f)
+				decalque("impacto_a", c, a["w"] * 0.56, -0.5 * f, Color(0.62, 0.42, 1.9, 0.45 + 0.55 * f))
+				for xx in [a["x"] - a["w"] / 2, a["x"] + a["w"] / 2]:
+					degrade(Rect2(xx - 1.5, 150, 3, 514), Color(0.8, 0.5, 1, 0.0), Color(0.9, 0.6, 1, (0.35 + 0.55 * f) * (0.6 + 0.4 * pisca)))
+				for k in 5:
+					var yy := 664.0 - fposmod(tempo * 260 + k * 103, 514.0)
+					brilho_suave(Vector2(a["x"] + sin(k * 2.4 + tempo * 3) * a["w"] * 0.34, yy), 16, Color8(210, 150, 255), 1.2 * f)
 			"lin":
-				var gap0: float = a["x"] - a["w"] / 2
-				var gap1: float = a["x"] + a["w"] / 2
-				draw_rect(Rect2(0, 598, gap0, 132), Color(1, 0.15, 0.3, 0.1 + 0.28 * f))
-				draw_rect(Rect2(gap1, 598, LARG - gap1, 132), Color(1, 0.15, 0.3, 0.1 + 0.28 * f))
-				for k in 8:
-					var xr := fmod(k * 61.0, LARG)
-					if xr > gap0 - 10 and xr < gap1 + 10:
+				for k in 11:
+					var xr := -16.0 + k * 51.0
+					if absf(xr - a["x"]) < a["w"] / 2 + 12:
 						continue
-					draw_polyline(PackedVector2Array([Vector2(xr, 610), Vector2(xr + 10, 630 + 20 * f), Vector2(xr - 6, 660 + 40 * f)]), Color(1, 0.5, 0.4, 0.7 * f), 2)
-				draw_rect(Rect2(gap0, 598, a["w"], 132), Color(0.3, 1, 0.7, 0.10 + 0.08 * pisca))
-				draw_line(Vector2(gap0, 598), Vector2(gap0, 730), Color(0.4, 1, 0.7, 0.8), 2)
-				draw_line(Vector2(gap1, 598), Vector2(gap1, 730), Color(0.4, 1, 0.7, 0.8), 2)
-				escrever("AQUI!", Vector2(a["x"], 616), 14, Color8(140, 255, 190), true, fonte_titulo)
+					decalque("impacto_a", Vector2(xr, 664 + (k % 2) * 16), 34, k * 1.3, Color(1.2, 0.5, 1.0, 0.35 + 0.65 * f))
+				brilho_suave(c, a["w"] * 0.72, Color8(80, 255, 180), 0.6 + 0.3 * pisca)
+				decalque("impacto_b", c, a["w"] * 0.56, tempo * 0.9, Color(1, 1, 1, 0.70 + 0.30 * pisca))
+				escrever("AQUI!", c + Vector2(0, -52 - 4 * pisca), 17, Color8(150, 255, 200), true, fonte_titulo)
 	if t < 6:
 		faixa_dica("Arraste para os lados para desviar dos ataques", 760)
 
@@ -10746,32 +10972,36 @@ func desenhar_colosso_frente() -> void:
 				elif a["t"] > 0 and f > 0.3:
 					var ff := (f - 0.3) / 0.7
 					var mp := Vector2(a["x"] - 120 * (1 - ff), lerpf(-40, 650, ff))
-					var cauda := mp + Vector2(-60, -110)
-					draw_line(mp, cauda, Color(1, 0.5, 0.2, 0.35), 18, true)
-					draw_line(mp, cauda.lerp(mp, 0.4), Color(1, 0.85, 0.5, 0.7), 7, true)
-					brilho_suave(mp, 40, Color8(255, 130, 60), 1.2)
-					draw_circle(mp, 12, Color8(80, 50, 60))
-					draw_circle(mp + Vector2(-3, -3), 6, Color8(255, 170, 90))
-				if a["t"] <= 0:
-					girar(Vector2(a["x"], 662), 0.0, Vector2(1, 0.32))
-					draw_arc(Vector2.ZERO, a["r"] * (0.6 + depois * 1.2), 0, TAU, 40, Color(1, 0.85, 0.7, 1.0 - depois), 8 * (1 - depois) + 1, true)
-					draw_circle(Vector2.ZERO, a["r"] * 0.8, Color(1, 0.6, 0.4, 0.35 * (1 - depois)))
+					brilho_suave(mp, 70, Color8(255, 130, 60), 1.0)
+					girar(mp, 0.35)
+					draw_texture_rect(sala_tex("meteoro"), Rect2(-0.645 * 150, -0.808 * 150, 150, 150), false)
 					soltar_giro()
+				if a["t"] <= 0:
+					anel_no_chao(Vector2(a["x"], 664), a["r"] * (0.6 + depois * 1.3), Color(1, 0.85, 0.7, 1.0 - depois), 9 * (1 - depois) + 1)
+					brilho_suave(Vector2(a["x"], 650), a["r"] * 1.5, Color8(255, 150, 80), 1.6 * (1 - depois))
 			"col":
 				if a["t"] <= 0:
 					var wv: float = a["w"] * (1.0 - depois * 0.7)
 					brilho_suave(Vector2(a["x"], 450), wv * 2.2, Color8(190, 110, 255), 1.4 * (1 - depois))
-					draw_rect(Rect2(a["x"] - wv / 2, 0, wv, 730), Color(0.85, 0.6, 1, 0.55 * (1 - depois)))
-					draw_rect(Rect2(a["x"] - wv / 6, 0, wv / 3, 730), Color(1, 1, 1, 0.9 * (1 - depois)))
+					var ff := sala_tex("feixe")
+					var hv := wv * 2.25
+					var yv := 676.0 - hv + fposmod(tempo * 900.0, hv)
+					while yv > -240.0:
+						var corta := clampf((yv + hv - 676.0) / hv, 0.0, 1.0)   # a ponta não passa do chão
+						draw_texture_rect_region(ff, Rect2(a["x"] - wv / 2, yv, wv, hv * (1.0 - corta)), Rect2(0, 0, ff.get_width(), ff.get_height() * (1.0 - corta)), Color(1.2, 1.1, 1.3, 1.0 - depois))
+						yv -= hv
+					draw_rect(Rect2(a["x"] - wv / 8, -200, wv / 4, 870), Color(1, 1, 1, 0.75 * (1 - depois)))
+					brilho_suave(Vector2(a["x"], 664), wv * 1.6, Color8(220, 170, 255), 1.8 * (1 - depois))
 			"lin":
 				if a["t"] <= 0:
-					var alt := 90.0 * (1 - depois)
-					for xx in range(0, int(LARG), 14):
-						if absf(xx - a["x"]) < a["w"] / 2:
+					var sobe := clampf(depois * 5.0, 0, 1) * (1.0 - clampf((depois - 0.6) / 0.4, 0, 1) * 0.5)
+					for k in 12:
+						var xx := -14.0 + k * 46.0
+						if absf(xx - a["x"]) < a["w"] / 2 + 4:
 							continue
-						var hh := alt * (0.6 + 0.4 * sin(xx * 0.7 + tempo * 20))
-						draw_colored_polygon(PackedVector2Array([Vector2(xx, 690), Vector2(xx + 7, 690 - hh), Vector2(xx + 14, 690)]),
-							Color(1, 0.35 + 0.3 * sin(xx), 0.7, 0.85 * (1 - depois)))
+						var hh := (92.0 + 26.0 * sin(k * 2.7)) * sobe
+						if hh > 6.0:
+							draw_texture_rect(sala_tex("cristais"), Rect2(xx - 42, 690 + (k % 2) * 10 - hh * 0.96, 84, hh), false, Color(1, 1, 1, 1.0 - clampf((depois - 0.55) / 0.45, 0, 1)))
 	# raio do Kravenox no núcleo
 	for r in esp["raios"]:
 		var al: float = r["vida"] / 0.18
@@ -11316,7 +11546,7 @@ func tex_de(caminho: String) -> Texture2D:
 		var arte := load(caminho) as Texture2D if ResourceLoader.exists(caminho) else null
 		if arte == null:
 			return null   # arte faltando: quem chama desenha de outro jeito
-		if caminho.begins_with("res://assets/auras/") or caminho.begins_with("res://assets/molduras/"):
+		if caminho.begins_with("res://assets/auras/") or caminho.begins_with("res://assets/molduras/") or caminho.begins_with("res://assets/ecos/"):
 			tex_enfeite[caminho] = arte   # estas já vêm com os tamanhos menores prontos: a aba da loja abre sem engasgo
 			return arte
 		var img := arte.get_image()
