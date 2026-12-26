@@ -19,7 +19,7 @@ o.chamine(11, 20, 'moeda@2.4,4 moeda@8.6,6.6 moeda@2.4,9.2 moeda@8.6,11.8 moeda@
 # o núcleo
 o.chao(24, 'ponto@2.4 encontro:nucleo@13 cristal:1@21 moeda@6x3', 'cristalzao@13/h=9 estandarte@5/h=4 estandarte@20/h=4', t=13)
 # a torre cai
-o.chao(3).fuga(1, 56, 5.1, 'A torre está caindo. Corra!'); o.fosso(9, 'moeda@4.5,2x4').lajes(0, 0, 9); o.desce(3).chao(7, 'moeda@3.5x3', 'entulho@3').pedras(1, 5, 9, 1.0); o.pontas(3, 'moeda@1.5,2.6x2'); o.desce(3).chao(8, 'soldado@6', 'coluna@4/h=5/quebrada=1').pedras(1, 6, 9, 1.0); o.fosso(12, 'moeda@3,2.4x3 moeda@9,2.6x3').lajes(0, 0, 4).lajes(6.6, .6, 5); o.desce(4).chao(7, 'moeda@3.5x3', 'entulho@4').pedras(1, 5, 9, 1.0); o.fosso(8, 'moeda@4,2x3 memoria:2@4,6').lajes(0, 0, 8)
+o.chao(3).fuga(1, 56, 5.1, 'A torre está caindo. Corra!'); o.fosso(9, 'moeda@4.5,2x4').lajes(0, 0, 9); o.desce(3).chao(7, 'moeda@3.5x3', 'entulho@3').pedras(1, 5, 9, 1.0); o.pontas(3, 'moeda@1.5,2.6x2'); o.desce(3).chao(8, 'soldado@6', 'coluna@4/h=5/quebrada=1').pedras(1, 6, 9, 1.0); o.fosso(12, 'moeda@3,2.4x3 moeda@9,2.6x3').lajes(0, 0, 4).lajes(6.6, .6, 5); o.desce(4).chao(7, 'moeda@3.5x3', 'entulho@4').pedras(1, 5, 9, 1.0); o.fosso(8, 'moeda@4,2x3 memoria:2@4,4.2').lajes(0, 0, 8).tab((4, 2.7))
 o.chao(10, 'ponto@4 cristal@7.6 moeda@2', 'cranio@6')
 o.desce(3).chao(12, 'sentinela@8 memoria:3@10.6,7.6' if 0 else 'arauto@8 memoria:3@10.4,7.8 moeda@3x3', 'costelas@4/l=4/h=2.6 torre@10/w=3/h=9').tab((4.6, 2.6), (9.6, 4.4), (10, 6.8))
 o.arena(29, 'reiespinhos', 15, plats=(('tabua', 5, 2.6), ('tabua', 14.5, 3.4), ('tabua', 24, 2.6), ('tabua', 9.6, 5.8), ('tabua', 19.4, 5.8), ('tabua', 14.5, 8.0)), d='trono@14.5/h=6.5 estandarte@4/h=4 estandarte@25/h=4 cranio@9 cranio@20')

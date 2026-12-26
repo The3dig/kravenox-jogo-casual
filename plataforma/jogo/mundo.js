@@ -178,7 +178,7 @@ function atualizaCoisas(dt) {
 }
 // a arena fecha; quem espera lá dentro fala (o texto é do livro), ruge e a luta começa
 function entraArena() {
-  const c = J.lugarChefe, g = J.portao, f = J.fase; if (f.sozinho) for (const q of ['comp', 'comp2']) if (J[q]) { clarao(J[q].x, J[q].y + .8, 3, J[q].a.cor, .4); J[q] = null; } J.arena = { x0: g.x + 1, x1: g.x1 || J.W - 1, y0: c.z, y1: c.z + 11 }; g.fecha = true; Som.toca('esmagamento', .8); treme(.4); const b = novoChefe({ x: c.x, y: c.z, quem: c.quem }); vai(b, 'dorme'); olha(b); J.est = 'cena'; Som.musica(f.musicaChefe || 'chefe'); kxF(J.p.nivel + 1);
+  const c = J.lugarChefe, g = J.portao, f = J.fase; if (f.sozinho) for (const q of ['comp', 'comp2']) if (J[q]) { clarao(J[q].x, J[q].y + .8, 3, J[q].a.cor, .4); J[q] = null; } J.arena = { x0: g.x + 1, x1: g.x1 || J.W - 1, y0: c.z, y1: c.z + 11 }; g.fecha = true; Som.toca('esmagamento', .8); treme(.4); const b = novoChefe({ x: c.x, y: c.z, quem: c.quem }); vai(b, 'dorme'); olha(b); J.est = 'cena'; Som.musica(f.musicaChefe || 'chefe'); if (f.forma > J.p.nivel) kxF(f.forma);
   const luta = () => { if (J.chefe !== b) return; J.est = 'cena'; vai(b, 'ruge'); UI.chefe = b.ficha.nome; setTimeout(() => { if (J.chefe === b && J.est === 'cena') J.est = 'joga'; }, 1500); }, k = 'c' + f.n;
   setTimeout(() => { if (J.chefe !== b) return; if (f.antes && !S.viu[k]) { S.viu[k] = 1; J.foco = { x: (J.p.x + b.x) / 2, y: c.z + 2.6 }; Fala.comeca(f.antes, () => { J.foco = null; luta(); }); } else luta(); }, 700);
 }
