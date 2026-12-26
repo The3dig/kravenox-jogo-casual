@@ -9694,7 +9694,7 @@ func disparar(de: Vector2) -> void:
 			dir = dir.rotated(0.22 * (i - vivos.size() + 1) * (1 if i % 2 == 0 else -1))
 		k_dir = 1 if dir.x >= 0 else -1
 		tiros.append({"p": de, "v": dir * 480, "dano": dano_base_esp(), "fura": hb("fura"), "vida": 1.6,
-			"cor": Color8(230, 40, 70), "r": 7.0, "acertos": [], "golpe": {}, "explode": hb("explode") > 0})
+			"cor": Color8(230, 40, 70), "r": 4.0, "tipo": "espinho", "acertos": [], "golpe": {}, "explode": hb("explode") > 0})
 
 
 func extras_esp(de: Vector2, dt: float) -> void:
@@ -10145,10 +10145,96 @@ func desviar(m: Dictionary, alvo: Vector2) -> Vector2:
 	return alvo
 
 
+# O bote (26/12): a Caçada era andar em roda e atirar. Agora quem enxerga o Kravenox de perto se agacha, brilha em vermelho por
+# meio segundo e salta em linha reta. Sair da frente basta; com uma coluna no caminho, ele bate nela e fica tonto.
+const BOTE_AVISO := 0.55
+const DANO_CACADA := 2.3
+
+
+func bote(m: Dictionary, dt: float) -> bool:
+	if float(m["tonto"]) > 0.0:
+		m["prep"] = 0.0
+		m["arr"] = 0.0
+		return false
+	if float(m.get("arr", 0.0)) > 0.0:
+		m["arr"] -= dt
+		m["anim"] += dt * 2.5
+		m["flash"] -= dt
+		m["pos"] += m["dir_b"] * (165.0 + float(m["vel"]) * 2.2) * dt
+		var solto := fora_dos_pilares(m["pos"] + Vector2(0, 14), 10.0) - Vector2(0, 14)
+		if solto.distance_to(m["pos"]) > 1.5:
+			m["pos"] = solto
+			m["arr"] = 0.0
+			m["tonto"] = 1.6
+			anel(m["pos"], 4, 34, 0.35, Color8(255, 220, 120))
+			som("esmagamento")
+		elif m["pos"].distance_to(k_vis) < 30.0:
+			m["arr"] = 0.0
+			ferir_kx(float(m["dano"]) * 1.25)
+		if m["arr"] <= 0.0:
+			m["espera_b"] = randf_range(2.4, 4.6)
+		return true
+	if float(m.get("prep", 0.0)) > 0.0:
+		m["prep"] -= dt
+		m["flash"] -= dt
+		if m["prep"] <= 0.0:
+			m["arr"] = 0.44
+		return true
+	m["espera_b"] = float(m.get("espera_b", randf_range(1.0, 3.6))) - dt
+	if int(esp["sala"]) < 2 or m["espera_b"] > 0.0:
+		return false
+	var d: Vector2 = k_vis - m["pos"]
+	if d.length() < 56.0 or d.length() > 180.0 or tapado(m["pos"], k_vis):
+		return false
+	var juntos := 0
+	for x in monstros:
+		if float(x.get("prep", 0.0)) > 0.0 or float(x.get("arr", 0.0)) > 0.0:
+			juntos += 1
+	if juntos >= 1 + int(esp["sala"]) / 3:
+		return false
+	m["prep"] = BOTE_AVISO
+	m["dir_b"] = d.normalized()
+	return true
+
+
+# Quando sobram poucos, chegam reforços pelo portão (da sala 3 em diante, uma vez por sala).
+func reforcos() -> void:
+	var s: int = esp["sala"]
+	if s < 3 or s >= 10 or bool(esp.get("reforco", false)) or monstros.size() > 2 or monstros.is_empty():
+		return
+	esp["reforco"] = true
+	aviso("Reforços!", 1.4)
+	som("chefe")
+	for i in 2 + s / 3:
+		var p := Vector2(240 + (i - (1 + s / 3) / 2.0) * 46.0, SALA.position.y + 46 + 12 * (i % 2))
+		var mc := nasce(tipos_monstro().pick_random(), p, 2.0 * (1.0 + 0.18 * s))
+		mc["dano"] *= DANO_CACADA
+		mc["vel"] *= 1.12
+		anel(p, 6, 40, 0.45, VERMELHO)
+
+
+# No chão, por onde o bote vai passar.
+func avisar_botes() -> void:
+	for m in monstros:
+		var pr := float(m.get("prep", 0.0))
+		if pr <= 0.0:
+			continue
+		var f := 1.0 - pr / BOTE_AVISO
+		var a: Vector2 = m["pos"] + Vector2(0, 16)
+		var dir: Vector2 = m["dir_b"]
+		var lado := dir.orthogonal() * 15.0
+		var fim := a + dir * (40.0 + 95.0 * f)
+		draw_polygon(PackedVector2Array([a - lado, fim - lado, fim + dir * 20.0, fim + lado, a + lado]),
+			PackedColorArray([Color(1, 0.10, 0.06, 0.10), Color(1, 0.12, 0.06, 0.50), Color(1, 0.35, 0.16, 0.75), Color(1, 0.12, 0.06, 0.50), Color(1, 0.10, 0.06, 0.10)]))
+		brilho_suave(m["pos"], 44, VERMELHO, 0.8 + 0.8 * f)
+
+
 func proxima_sala() -> void:
 	esp["sala"] = int(esp["sala"]) + 1
 	esp["porta"] = false
 	esp["limpa"] = false
+	esp["t_sala"] = 0.0
+	esp["reforco"] = false
 	esp["joy_ini"] = null
 	k_vis = Vector2(240, SALA.end.y - 50)
 	tiros_m.clear()
@@ -10160,10 +10246,11 @@ func proxima_sala() -> void:
 	esp["estacas"] = ESTACAS_SALA[clampi(s - 1, 0, 9)].map(na_sala)
 	esp["furou"] = {}
 	var tipos := tipos_monstro()
-	for _i in 4 + s:
+	for _i in (4 if s < 3 else 3) + s:
 		var p := fora_dos_pilares(SALA.position + Vector2(randf_range(36, 396), randf_range(44, 40 + SALA.size.y * 0.50)), 18.0)
 		var mc := nasce(tipos.pick_random(), p, 2.0 * (1.0 + 0.18 * s))
-		mc["dano"] *= 1.5
+		mc["dano"] *= DANO_CACADA
+		mc["vel"] *= 1.12
 		anel(p, 6, 34, 0.4, ROXO)
 	if s == 5:
 		nasce("larvamae", Vector2(240, SALA.position.y + 100), 1.4)
@@ -10174,6 +10261,7 @@ func proxima_sala() -> void:
 
 
 func atualizar_cacada(dt: float) -> void:
+	esp["t_sala"] = float(esp.get("t_sala", 0.0)) + dt
 	var mov := Vector2.ZERO
 	if esp.get("joy_ini") != null:
 		mov = ((esp["joy"] - esp["joy_ini"]) / 50.0).limit_length(1.0)
@@ -10217,7 +10305,7 @@ func atualizar_cacada(dt: float) -> void:
 				m["t_poder"] = 3.0
 				for j in 10:
 					tiros_m.append({"p": m["pos"], "v": Vector2.from_angle(j * TAU / 10 + tempo) * 170, "dano": m["dano"] * 0.6, "vida": 3.5})
-		else:
+		elif not bote(m, dt):
 			var av := desviar(m, k_vis)
 			m["rumo"] = av.x - m["pos"].x
 			if mover_monstro(m, av, dt, 34.0 if av == k_vis else 4.0) and av == k_vis:
@@ -10226,6 +10314,7 @@ func atualizar_cacada(dt: float) -> void:
 			m["pos"] = fora_dos_pilares(m["pos"] + Vector2(0, 14), 10.0, float(m.get("rumo", 0.0))) - Vector2(0, 14)
 		m["pos"].x = clampf(m["pos"].x, SALA.position.x + 16, SALA.end.x - 16)
 		m["pos"].y = clampf(m["pos"].y, SALA.position.y + 20, SALA.end.y - 16)
+	reforcos()
 	if monstros.is_empty() and not esp["limpa"]:
 		esp["limpa"] = true
 		esp["pontos"] = esp["sala"]
@@ -10706,9 +10795,12 @@ func desenhar_esp() -> void:
 				brilho_suave(it[1]["pos"] + Vector2(0, 8), 30, VERMELHO, 0.8)   # este vem atrás do Kravenox, e não da torre
 			desenhar_monstro(it[1], k_vis)
 	for t in tiros_m:
-		brilho_suave(t["p"], 16, ROXO, 1.2)
-		draw_circle(t["p"], 6, Color8(200, 120, 255))
-		draw_circle(t["p"], 3, Color(1, 1, 1, 0.9))
+		# os tiros dos monstros: um caco de Essência com rastro (eram bolinhas)
+		var dt_: Vector2 = t["v"].normalized()
+		var lt := dt_.orthogonal() * 6.0
+		draw_polygon(PackedVector2Array([t["p"] - lt, t["p"] + lt, t["p"] - dt_ * 34.0]), PackedColorArray([Color(0.72, 0.30, 1.0, 0.75), Color(0.72, 0.30, 1.0, 0.75), Color(0.45, 0.10, 0.9, 0.0)]))
+		brilho_suave(t["p"], 22, Color8(210, 90, 255), 1.3)
+		icone_ui("essencia", t["p"], 27, Color.WHITE, dt_.angle() + PI / 2)
 	desenhar_efeitos()
 	if id == "colosso":
 		desenhar_colosso_frente()
@@ -10854,6 +10946,7 @@ func desenhar_sala() -> void:
 			ce += Vector2(sin(tempo * 60.0) * 1.2, 0)
 			brilho_suave(ce, 52, VERMELHO, 1.4)
 		peca("estacas1" if fs >= 2.15 else "estacas0", ce, 66)
+	avisar_botes()
 	var c := Vector2(240, SALA.position.y + 8)
 	var aberta: bool = esp.get("porta", false)
 	peca("portao1" if aberta else "portao0", c, 142, Color.WHITE, 0.90)
@@ -10861,9 +10954,11 @@ func desenhar_sala() -> void:
 		brilho_suave(c + Vector2(0, -26), 96, OURO, 1.2 + 0.3 * sin(tempo * 5))
 		icone_ui("seta", c + Vector2(0, 40 + sin(tempo * 6) * 4), 30, Color.WHITE, -PI / 2)
 	if esp["fim"] == "" and escolha.is_empty() and int(esp["sala"]) == 1 and esp["t"] < 6:
-		faixa_dica("Arraste o dedo para andar · parado, ele ataca", SALA.end.y - 30)
+		faixa_dica("Arraste o dedo para andar · parado, ele ataca", SALA.end.y - 142)
+	elif esp["fim"] == "" and escolha.is_empty() and int(esp["sala"]) == 2 and float(esp.get("t_sala", 0.0)) < 5.0:
+		faixa_dica("Brilhou em vermelho? Ele vai saltar: saia da frente!", SALA.end.y - 142)
 	elif esp["fim"] == "" and escolha.is_empty() and int(esp["sala"]) == 3 and float(esp.get("t_sala", 0.0)) < 5.0:
-		faixa_dica("As estacas ferem os monstros também", SALA.end.y - 30)
+		faixa_dica("As estacas ferem os monstros também", SALA.end.y - 142)
 
 
 func tocha(p: Vector2) -> void:
