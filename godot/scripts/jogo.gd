@@ -1960,6 +1960,9 @@ func ir_para(t: String) -> void:
 		cron_visto = 0
 		cron_pega = false
 	tela = t
+	if t != "modos":
+		tex_modos = {}
+	tex_salas = {}
 	cena = {}   # nenhuma conversa atravessa de uma tela para outra
 	ficha = {}
 	if t != "loja" and t != "colecao" and tex_enfeite.size() > 6:
@@ -10678,9 +10681,9 @@ func faixa_dica(t: String, y: float) -> void:
 func desenhar_quarto() -> void:
 	var q := QUARTO
 	var dia := clampf((float(esp["t"]) - 95.0) / 55.0, 0, 1)   # a noite clareia até o amanhecer
-	draw_texture_rect(sala_tex("clareira"), Rect2(-29, q.position.y - 530, 538, 1210), false, Color(0.72, 0.80, 1.05).lerp(Color(1.35, 1.08, 0.88), dia))
+	draw_texture_rect(sala_tex("clareira"), Rect2(-29, q.position.y - 530, 538, 1210), false, Color(0.72, 0.80, 1.05).lerp(Color(1.75, 1.28, 0.98), dia))
 	if dia > 0:
-		degrade(Rect2(TELA.position.x, TELA.position.y, TELA.size.x, q.position.y - TELA.position.y), Color(1.0, 0.62, 0.30, 0.42 * dia), Color(1.0, 0.5, 0.3, 0.0))
+		degrade(Rect2(TELA.position.x, TELA.position.y, TELA.size.x, q.position.y - TELA.position.y), Color(1.0, 0.66, 0.34, 0.62 * dia), Color(1.0, 0.5, 0.3, 0.05 * dia))
 	draw_texture_rect(sala_tex("quarto"), Rect2(0, q.position.y - 74, 480, 460), false)
 	brilho_suave(q.get_center(), 250, Color8(255, 150, 70), 0.28 + 0.04 * sin(tempo * 7))
 	for x in [q.position.x + 62, q.end.x - 62]:
@@ -10701,14 +10704,14 @@ func desenhar_quarto() -> void:
 		sombra_chao(c + Vector2(0, 12), 46)
 		if s == null:
 			var pode := essencia >= custo_ref(esp["sel"], 0)
-			peca("pedestal", c + Vector2(0, 6), 92, Color(1, 1, 1, 0.92))
+			peca("pedestal", c + Vector2(0, 6), 92, Color(0.74, 0.70, 0.72))
 			if pode:
 				brilho_suave(c, 46, OURO, 0.5 + 0.35 * sin(tempo * 4))
 			icone_ui(esp["sel"], c + Vector2(0, -6), 36, Color(1, 1, 1, 0.26 + (0.14 * sin(tempo * 4) if pode else 0.0)))
 			escrever("+", c + Vector2(0, -6), 25, Color(OURO, 0.95 if pode else 0.35), true)
 		else:
 			var it_cor: Color = ITENS[s["id"]]["cor"]
-			peca("pedestal", c + Vector2(0, 6), 92)
+			peca("pedestal", c + Vector2(0, 6), 92, Color(0.86, 0.81, 0.82))
 			brilho_suave(c + Vector2(0, -4), 52, it_cor, 0.8)
 			icone(s["id"], c + Vector2(0, -16 + sin(tempo * 2.2 + i) * 2.5), 0.80)
 			for k in int(s["nv"]):
@@ -10950,7 +10953,7 @@ func desenhar_colosso() -> void:
 					decalque("impacto_a", Vector2(xr, 664 + (k % 2) * 16), 34, k * 1.3, Color(1.2, 0.5, 1.0, 0.35 + 0.65 * f))
 				brilho_suave(c, a["w"] * 0.72, Color8(80, 255, 180), 0.6 + 0.3 * pisca)
 				decalque("impacto_b", c, a["w"] * 0.56, tempo * 0.9, Color(1, 1, 1, 0.70 + 0.30 * pisca))
-				escrever("AQUI!", c + Vector2(0, -52 - 4 * pisca), 17, Color8(150, 255, 200), true, fonte_titulo)
+				escrever("AQUI!", c + Vector2(0, -104 - 5 * pisca), 19, Color8(150, 255, 200), true, fonte_titulo)
 	if t < 6:
 		faixa_dica("Arraste para os lados para desviar dos ataques", 760)
 
@@ -11089,7 +11092,15 @@ func desenhar_fim_esp() -> void:
 	botao(botoes()["mundos"], "Modos", AZUL)
 
 
-const MODO_ALTO := 100.0
+const MODO_ALTO := 122.0
+var tex_modos := {}
+
+
+# O cartaz de cada modo (assets/modos, montado com a arte do jogo por ferramentas/loja/cartazes_modos.py). A parte da esquerda é escura: é onde vai o texto.
+func cartaz_do_modo(id: String) -> Texture2D:
+	if not tex_modos.has(id):
+		tex_modos[id] = load("res://assets/modos/%s.jpg" % id)
+	return tex_modos[id]
 
 
 func desenhar_modos() -> void:
@@ -11102,20 +11113,23 @@ func desenhar_modos() -> void:
 			continue
 		var ok := int(prog["liberado"]) >= int(m["desde"])
 		var ap := ok and apertado(r)
-		placa9("cartao", r.grow(-1.5) if ap else r, 17, Color.WHITE if ok and not ap else Color(0.62, 0.60, 0.68))
-		var c := r.position + Vector2(44, r.size.y / 2)
-		draw_texture_rect(ui("botao_redondo"), Rect2(c - Vector2(36, 36), Vector2(72, 72)), false)
-		icone_modo(m["id"], c, ok)
-		escrever_esq(m["nome"], r.position + Vector2(88, 25), 16, Color8(250, 214, 140) if ok else CINZA, fonte_titulo)
+		if ap:
+			r = r.grow(-1.5)
+		caixa(r, Color(0.06, 0.05, 0.08, 0.95), 12, 1, Color(OURO, 0.75) if ok else Color(PEDRA_BORDA, 0.8), true, 6)
+		var ri := r.grow(-5)
+		draw_texture_rect(cartaz_do_modo(m["id"]), ri, false, (Color.WHITE if not ap else Color(0.8, 0.8, 0.8)) if ok else Color(0.30, 0.28, 0.35))
+		draw_polygon(PackedVector2Array([ri.position, ri.position + Vector2(ri.size.x * 0.66, 0), Vector2(ri.position.x + ri.size.x * 0.66, ri.end.y), Vector2(ri.position.x, ri.end.y)]),
+			PackedColorArray([Color(0.03, 0.02, 0.05, 0.86), Color(0.03, 0.02, 0.05, 0.0), Color(0.03, 0.02, 0.05, 0.0), Color(0.03, 0.02, 0.05, 0.86)]))
+		escrever_esq(m["nome"], ri.position + Vector2(13, 27), 19, Color8(255, 222, 150) if ok else CINZA, fonte_titulo)
 		if ok:
-			texto_quebrado(m["desc"], r.position + Vector2(88, 30), r.size.x - 104, 13, Color8(224, 216, 232), 2)
+			texto_quebrado(m["desc"], ri.position + Vector2(13, 34), ri.size.x * 0.55, 13, Color8(236, 230, 242), 4)
 			var tr := tx(texto_rec(m["id"]))
 			if m["id"] in MODOS_COM_NIVEL:
 				tr = tx("Nível %d") % nivel_max_modo(m["id"]) + "  ·  " + tr
-			escrever_esq(tr, r.position + Vector2(88, 80), 12, Color8(200, 170, 255))
+			escrever_esq(tr, Vector2(ri.position.x + 13, ri.end.y - 9), 13, Color8(214, 188, 255))
 		else:
-			icone_ui("cadeado", r.position + Vector2(r.size.x - 34, r.size.y / 2), 28)
-			escrever_esq("Vença o capítulo %d para liberar" % (int(m["desde"]) - 1), r.position + Vector2(88, 52), 14, CINZA)
+			icone_ui("cadeado", Vector2(ri.end.x - 40, ri.get_center().y), 42)
+			escrever_esq("Vença o capítulo %d para liberar" % (int(m["desde"]) - 1), ri.position + Vector2(13, 56), 14, CINZA)
 	seta_de_mais()
 	cabecalho("MODOS", "Jeitos diferentes de jogar. Todos dão fragmentos.")
 	desenhar_abas()
@@ -11141,11 +11155,11 @@ func desenhar_janela_modo() -> void:
 	placa9("painel", r, 24)
 	placa9("fita", Rect2(LARG / 2 - 160, r.position.y - 26, 320, 54), 18)
 	letreiro(tx(m["nome"]).to_upper(), Vector2(LARG / 2, r.position.y), 24, 260)
-	var c := Vector2(LARG / 2, r.position.y + 78)
-	draw_texture_rect(ui("botao_redondo"), Rect2(c - Vector2(46, 46), Vector2(92, 92)), false)
-	brilho_suave(c, 50, OURO, 0.5)
-	icone_ui(modo_aberto, c, 60)
-	texto_quebrado(m["desc"], Vector2(r.position.x + 28, r.position.y + 130), r.size.x - 56, 15, Color8(232, 224, 238), 3, true)
+	var rc := Rect2(r.position.x + 14, r.position.y + 32, r.size.x - 28, (r.size.x - 28) * 232.0 / 912.0)
+	draw_texture_rect(cartaz_do_modo(modo_aberto), rc, false)
+	caixa(rc, Color(0, 0, 0, 0), 4, 1, Color(OURO, 0.7), false)
+	icone_ui(modo_aberto, rc.position + Vector2(56, rc.size.y / 2), 66)
+	texto_quebrado(m["desc"], Vector2(r.position.x + 28, r.position.y + 138), r.size.x - 56, 15, Color8(232, 224, 238), 3, true)
 	# escolha do nível
 	var nv := nivel_do_modo(modo_aberto)
 	var mx := nivel_max_modo(modo_aberto)

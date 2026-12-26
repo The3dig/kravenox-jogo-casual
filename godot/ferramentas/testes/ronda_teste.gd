@@ -30,7 +30,7 @@ func _initialize() -> void:
 	j.prog["conta"] = "Rone"; j.prog["token"] = "x"; j.prog["nome_duelo"] = "Rone"; j.prog["liberado"] = 9; j.prog["fragmentos"] = 73; j.prog["notas_vistas"] = j.NOTAS_VERSAO
 	var nv := {}
 	for x in j.NOVIDADES: nv[x["id"]] = true
-	j.prog["novidades"] = nv; j.ir_para("inicio"); j.ligar_teste(); print("TESTE LIGADO: ", j.em_teste()); limpa()
+	j.prog["novidades"] = nv; j.ir_para("inicio"); j.ligar_teste(); print("TESTE LIGADO: ", j.em_teste()); await process_frame; await process_frame; limpa()
 	var parte := arg("parte", "telas")
 	if parte == "telas":
 		for t in arg("telas", "inicio,mundos,melhorias,acampamento,modos,ajustes,kravenox,formas,irmaos,colecao,bestiario,missoes,conquistas,pactos,grimorio,ecos,cronicas,loja,passe,evento,online,ranking,ordem,duelo,jogos,beta,sugestoes").split(","):
@@ -89,6 +89,8 @@ func _initialize() -> void:
 		for m in ["mascote_corvo", "mascote_chama"]:
 			limpa(); j.prog["mascote"] = m; j.modo = "normal"; j.comecar_capitulo(30 if m == "mascote_corvo" else 12); limpa(); monta(4); j.onda = 1; j.iniciar_onda(); limpa(); await anda(5.0); await foto("luta-" + m)
 			j.ir_para("inicio"); j.t_tela = 9.0; limpa(); await foto("inicio-" + m)
+	elif parte == "modojan":
+		for x in ["horda", "colosso", "refugio", "cacada"]: limpa(); j.ir_para("modos"); j.t_tela = 9.0; limpa(); j.modo_aberto = x; await foto("janela-" + x)
 	elif parte == "familia":
 		for h in j.IRMAOS: limpa(); j.comecar_irmaos(h["id"]); limpa(); monta(5); j.onda = 3; j.iniciar_onda(); limpa(); await anda(8.0); await foto("mapa-" + h["id"]); j.ir_para("irmaos"); limpa()
 	elif parte == "fins":

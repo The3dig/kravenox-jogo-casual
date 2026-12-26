@@ -28,16 +28,16 @@ def silhueta(pts, esp=.09, ch=.05, y=0.0, res=5):
 def fotos(lado=-20, cima=10, k=1.2, b='#cfdcf6', b2='#ffd9a0', **q): v_(k, b=b, b2=b2); foto(arg('saida_'), lado=lado, cima=cima, vista='Khronos PBR Neutral', expo=float(arg('expo', '-.12')), folga=1.04, **q)
 def esmalte(c0, c1, forca=.35): m = Material('esmalte'); n = m.barulho(5, 5, .6); f = facing(m, .4); x = m.mistura(m.faixa(n, .3, .7), cor(c0), cor(c1)); return m.liga(m.no('BsdfPrincipled', {'Base Color': x, 'Roughness': .16, 'Coat Weight': 1.0, 'Coat Roughness': .05, 'Emission Color': cor(c1), 'Emission Strength': m.conta('MULTIPLY', m.conta('SUBTRACT', 1.05, f), forca)}).outputs[0])
 def lamina_(comp=1.30, larg=.115): return lamina_reta(comp, lambda t: larg * (1 - .20 * t) * (1 - max(0., (t - .80) / .20) ** 1.7) + .002, .085)
-def espada_(p, ang, esc=1.0, gema_=True, y=0.0, la=None):
-    g = lambda m: poe(m, (p[0], y, p[1]), (0, ang, 0), esc); objeto('lamina', g(poe(lamina_(), (0, 0, .05))), la or ACO()); objeto('guarda', solta([g(ponta((0, 0, .0), (l * .40, 0, .12), .080, .070, (0, 0, -.07))) for l in (-1, 1)] + [g(poe(bolota_(.095, 18, 12), q)) for q in ((0, 0, .02), (0, 0, -.52))]), OU()); objeto('punho', g(solta([tubo_([(0, 0, -.03), (0, 0, -.48)], [.058, .050], 12, 8)] + [poe(aro((0, 0, 0), .058, .014), (0, 0, z)) for z in np.linspace(-.10, -.42, 7)])), CO())
+def espada_(p, ang, esc=1.0, gema_=True, y=0.0, la=None, comp=1.30, larg=.115):
+    g = lambda m: poe(m, (p[0], y, p[1]), (0, ang, 0), esc); objeto('lamina', g(poe(lamina_(comp, larg), (0, 0, .05))), la or ACO()); objeto('guarda', solta([g(ponta((0, 0, .0), (l * .40, 0, .12), .080, .070, (0, 0, -.07))) for l in (-1, 1)] + [g(poe(bolota_(.095, 18, 12), q)) for q in ((0, 0, .02), (0, 0, -.52))]), OU()); objeto('punho', g(solta([tubo_([(0, 0, -.03), (0, 0, -.48)], [.058, .050], 12, 8)] + [poe(aro((0, 0, 0), .058, .014), (0, 0, z)) for z in np.linspace(-.10, -.42, 7)])), CO())
     if gema_: objeto('gema', g(poe(gema(.062, .8, 8, .5), (0, -.085, .02), (90, 0, 0))), RUBI())
 
 
 # ================================================================ armas, metal e sinais
 @ic
-def batalha(): espada_((-.60, -.62), 42, 1.0, y=.09); espada_((.60, -.62), -42, 1.0, y=-.09); fotos(0, 4)
+def batalha(): espada_((-.42, -.44), 42, 1.0, y=.10, comp=1.12, larg=.185); espada_((.42, -.44), -42, 1.0, y=-.10, comp=1.12, larg=.185); fotos(0, 4, 1.35)
 @ic
-def duelo(): espada_((-.60, -.62), 42, 1.0, y=.09); espada_((.60, -.62), -42, 1.0, y=-.09); objeto('aro', poe(aro((0, 0, 0), .27, .055, 'y'), (0, -.20, .06)), OU()); objeto('g', poe(gema(.25, .75, 10, .5), (0, -.16, .06), (90, 0, 0)), RUBI(), False); objeto('fa', solta([ponta((math.cos(a) * .30, -.20, .06 + math.sin(a) * .30), (math.cos(a) * (.56 + .10 * (k % 2)), -.24, .06 + math.sin(a) * (.56 + .10 * (k % 2))), .050, .03) for k, a in enumerate(np.linspace(0, 2 * PI, 10, endpoint=False) + .3)]), m_luz('#ff7a4a', 1.8)); fotos(0, 4)
+def duelo(): espada_((-.46, -.50), 42, 1.0, y=.09, comp=1.12, larg=.175); espada_((.46, -.50), -42, 1.0, y=-.09, comp=1.12, larg=.175); objeto('aro', poe(aro((0, 0, 0), .27, .055, 'y'), (0, -.20, .06)), OU()); objeto('g', poe(gema(.25, .75, 10, .5), (0, -.16, .06), (90, 0, 0)), RUBI(), False); objeto('fa', solta([ponta((math.cos(a) * .30, -.20, .06 + math.sin(a) * .30), (math.cos(a) * (.56 + .10 * (k % 2)), -.24, .06 + math.sin(a) * (.56 + .10 * (k % 2))), .050, .03) for k, a in enumerate(np.linspace(0, 2 * PI, 10, endpoint=False) + .3)]), m_luz('#ff7a4a', 1.8)); fotos(0, 4)
 @ic
 def espada(): espada_((-.52, -.52), 45, 1.15); objeto('racha', solta([tubo_([(-.18, -.075, -.22), (.0, -.085, .0), (.10, -.085, .06), (.24, -.085, .28), (.42, -.08, .40), (.52, -.075, .54)], [.004, .018, .012, .016, .010, .002], 7, 2)]), m_luz('#ff4a30', 2.4)); fotos(-6, 4)
 @ic
@@ -245,6 +245,17 @@ def eco_azul(): lu = eco_('#062a5a', '#5ac8ff', '#6ad0ff'); objeto('p', solta([p
 def eco_estelar(): objeto('e', solta(estrela_(1.0, 8, .16, .15, .50)), m_luz('#e8f0ff', 1.5)); objeto('n', solta(cristal2((0, -.12, 0), .34, .18, 5)), m_cristal('#1a2a7a', '#c8dcff', .95, .6, .4, .12), False); objeto('a', solta([poe(aro((0, 0, 0), .60, .026, 'y', 90, 8), (0, 0, 0), (24, 0, 20)), poe(aro((0, 0, 0), .74, .018, 'y', 90, 8), (0, 0, 0), (-30, 0, -14))]), m_prata('#5a6488', '#c8d4f4', '#ffffff')); fotos(-10, 6, 1.2)
 @ic
 def ecos(): objeto('n', solta(cristal2((0, 0, 0), .60, .30, 5)), m_cristal('#2c0a7a', '#c08aff', .95, .6, .4, .12), False); objeto('v', poe(gema(.14, 1.6, 6, .3), (0, 0, 0)), m_luz('#ffffff', 2.4)); objeto('a', solta([poe(aro((0, 0, 0), .84, .050, 'z', 100, 10), (0, 0, 0), (20, -18, 0)), poe(aro((0, 0, 0), .84, .034, 'z', 100, 8), (0, 0, 0), (-60, 22, 0))]), OU(0)); [bola_de_luz(p, (.13, .13, .13), m_luz(c, 1.8), (0, 0, 0)) for p, c in (((.80, -.28, .22), '#ff4a3a'), ((-.76, -.34, -.24), '#4aff9a'), ((-.42, .40, .66), '#ffd048'), ((.46, .34, -.70), '#5ac8ff'))]; fotos(-10, 8, 1.2)
+
+
+@ic
+def gorro():
+    """o gorro de Natal, rasgado pelos espinhos do Kravenox: veludo gasto, pelo sujo, pompom caído. A imagem tem 330 x 252 pontos, com a aba embaixo"""
+    a = np.linspace(0, 2 * PI, 200, endpoint=False); T = np.linspace(0, 1, 90); cx = np.interp(T, [0, .35, .62, .82, 1], [0, .05, .26, .62, .98]); cz = np.interp(T, [0, .35, .62, .82, 1], [.0, .62, .98, 1.02, .70]); R = np.interp(T, [0, .30, .60, .82, 1], [.92, .74, .46, .26, .10]); P = np.array([[(cx[i] + math.cos(q) * R[i] * (1 + .05 * math.sin(q * 5 + i * .12) + .03 * math.sin(q * 11 - i * .2)), math.sin(q) * R[i] * .92, cz[i] + .10 * math.sin(i * .35 + 2 * math.sin(q * 2)) * R[i] * .35) for q in a] for i in range(90)]); v, f, at = pano(np.concatenate([P, P[:, :1]], 1)); fu = np.zeros(len(v), bool)
+    for x, z, rx, rz in ((-.42, .52, .11, .17), (.18, .74, .10, .14), (.46, .42, .09, .13)): fu |= (((v[:, 0] - x) / rx) ** 2 + ((v[:, 2] - z) / rz) ** 2 < 1) & (v[:, 1] < 0)
+    f = np.asarray(f); objeto('pano', (v, f[~fu[f].any(1)], at), m_tecido('#3a0406', '#a8121a', '#ff6a5a')); objeto('dentro', pano(np.concatenate([P * .96, P[:, :1] * .96], 1)[:, ::-1]), m_breu()); es = m_espinho('#1c0a08', '#5a221a', '#f0b8a0'); objeto('esp', solta([espinho((x, y, z), (x2, y2, z2), .085, (0, 0, .04), 12, 10) for x, y, z, x2, y2, z2 in ((-.36, -.36, .36, -.56, -.86, .82), (.16, -.40, .58, .20, -.86, 1.06), (.42, -.44, .28, .66, -.90, .62))]), es); rs = np.random.RandomState(4); L = []
+    for k in range(260): q = rs.uniform(0, 2 * PI); h = rs.uniform(-.13, .15); b = np.array((math.cos(q) * .97, math.sin(q) * .90, h)); d = np.array((math.cos(q) * .9 + rs.uniform(-.4, .4), math.sin(q) * .9 + rs.uniform(-.4, .4), h * 3 + rs.uniform(-.5, .5))); d /= np.linalg.norm(d); L.append(poe(gema(rs.uniform(.085, .135), .9, 7, .4), tuple(b + d * .03), tuple(rs.uniform(0, 360, 3)))); L.append(espinho(tuple(b), tuple(b + d * rs.uniform(.16, .27)), .050, (0, 0, -.02), 6, 6))
+    c = np.array((1.02, -.02, .58)); [L.append(poe(gema(rs.uniform(.08, .12), .9, 7, .4), tuple(c + (d_ := rs.normal(0, 1, 3)) / np.linalg.norm(d_) * .11), tuple(rs.uniform(0, 360, 3)))) for _ in range(34)]; [L.append(espinho(tuple(c), tuple(c + (d_ := rs.normal(0, 1, 3)) / np.linalg.norm(d_) * rs.uniform(.20, .28)), .045, (0, 0, 0), 6, 6)) for _ in range(70)]
+    m = Material('pelo'); n = m.barulho(6, 6, .6); x = m.mistura(m.faixa(n, .35, .7), cor('#e8e2d8'), cor('#a8988a')); x = m.mistura(m.faixa(ao(m, .12), .3, .9, .9, 0), x, cor('#4a3a34')); objeto('pelo', solta(L), m.liga(m.no('BsdfPrincipled', {'Base Color': x, 'Roughness': .95}).outputs[0])); v_(1.2, b='#cfdcf6', b2='#ffb0a0'); foto(arg('saida_'), lado=0, cima=4, vista='Khronos PBR Neutral', expo=-.05, folga=1.02)
 SO = set((arg('qual') or '').split(',')) - {''}
 
 
