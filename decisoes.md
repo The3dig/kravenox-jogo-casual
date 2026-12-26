@@ -1402,7 +1402,7 @@ era horrível, vou pedir pra aproveitar essa evolução no mmo".
   aparecia como uma Sentinela; o botão Evento encostava no Baús nas telas curtas.
 - **Dificuldade:** medida com robô (`pressao.gd`), não com gente, e com poucas partidas por caso, então serve de guia e não de prova. Nível 1: venceu
   todas (Horda 8 de 8, Caçada 12 de 12, Refúgio 6 de 6). Nível 3: Horda 8 de 8, com a vida caindo até 30% numa delas; Caçada 12 de 12, por um
-  fio no capítulo 22 (de 3% a 12%); Refúgio 2 de 5, só com o capítulo 70. Caçada no nível 5: 3 de 8; no nível 8: nenhuma de 8, e uma delas parou no
+  fio no capítulo 22 (de 3% a 12%); Refúgio 2 de 5, só com o capítulo 70. Horda no nível 5: 5 de 6; no nível 7: nenhuma de 6. Caçada no nível 5: 3 de 8; no nível 8: nenhuma de 8, e uma delas parou no
   limite de 7 minutos do teste. Falta a opinião de quem joga no celular.
 - **Uma pista falsa:** um "impasse" na Caçada (ninguém ganhava nem perdia) era do robô, que fugia em roda e nunca parava para atacar. O jogo estava
   certo; o robô foi corrigido, e os números acima são dele já corrigido.
