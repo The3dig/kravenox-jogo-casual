@@ -20,7 +20,7 @@ const { chromium } = require('playwright'); const fs = require('fs'); const [, ,
   for (const m of quais.split(',')) {
     await toca(280, ALT - 40, 900); await mudou('lista de ' + m); await toca(200, 118 + 6 + ordem.indexOf(m) * 122 + 60, 800); await foto(m + '-0-janela'); await mudou('janela de ' + m); await toca(240, ALT / 2 + 180 - 48, 1800); await foto(m + '-1'); await mudou('modo ' + m);
     if (m === 'refugio') { for (let q = 0; q < 6; q++) { await toca(120 + (q % 3) * 120, (286 + (ALT - 820) * .42) + 84 + Math.floor(q / 3) * 98, 900); } } else await arrasta(5, t => [Math.cos(t * 2) * 45, Math.sin(t * 2) * 45]);
-    await foto(m + '-2'); await p.waitForTimeout(2500); await foto(m + '-3'); await toca(30, 26, 600); await foto(m + '-4-pausa'); await toca(240, ALT / 2 + 108, 1200); await foto(m + '-5-saida'); await mudou('saída de ' + m); await toca(240, ALT / 2 + 155, 1200); await conta();   // a tela de fim: botão Modos
+    await foto(m + '-2'); await p.waitForTimeout(2500); await foto(m + '-3'); await toca(30, 26, 600); await foto(m + '-4-pausa'); await toca(240, ALT / 2 + 108, 1200); await foto(m + '-5-saida'); await mudou('saída de ' + m); await toca(240, ALT / 2 + 185, 1200); await conta();   // a tela de fim: botão Modos (155 caía no vão entre os dois botões)
   }
   console.log(errs.length ? 'ERROS\n' + [...new Set(errs)].join('\n') : 'nenhum erro'); await b.close();
 })().catch(e => { console.log('FALHOU', String(e).slice(0, 300)); process.exit(1); });

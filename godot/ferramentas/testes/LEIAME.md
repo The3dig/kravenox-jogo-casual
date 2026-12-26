@@ -65,3 +65,19 @@ que rodaram: numa sessão nova, ajustar o caminho do Godot e das pastas.
   presa na janela da conta e dizia "nenhum erro" sem ter jogado nada. Olhe sempre as fotos.
 - `pressao.gd -- --modo=horda --caps=8,20 --niveis=1,3 --vezes=2`: monstros vivos por onda e a menor vida, para acertar a dificuldade.
 - `filme_modos.gd -- --modo=cacada --caps=30 --cada=2 --max=20 --saida=PASTA`: o robô joga e fotografa.
+
+## A segunda caça a defeitos (26/12/2026)
+
+Cada um destes achou defeito que as rondas de fotos não viam. Rodam sem tela (`--headless`), menos os marcados com **tela** (`xvfb-run`).
+
+- `dedos.gd`: eventos de toque do celular, com dois dedos, toque cancelado, toque sem querer na hora em que uma janela abre, app indo para o fundo.
+- `dedos_web.js URL PASTA`: o mesmo no navegador (anda com um dedo e bate com o outro). No `touchEnd` do emulador vai o dedo que **sai**.
+- `reabrir.gd`: salva, lê de novo e compara campo por campo.
+- `primeira.gd` (**tela** com `--saida=`): joga do zero como gente e fotografa cada tela na ordem em que aparece; `--guarda=PASTA` deixa o progresso de cada capítulo.
+- `mata.gd`: o mesmo jogador, com o app morto em momentos ao acaso; nada pode sumir nem dobrar, e a luta volta de onde estava.
+- `servidor_maluco.py PORTA` + `internet_ruim.gd`: respostas quebradas, trocadas, lentas e erro 500 nas telas on-line.
+- `fundo.gd` (**tela**): Abismo na onda 30, 75, 150, 400 com o personagem no máximo: tempo por quadro e foto.
+- `giro.gd` (**tela**): muda o tamanho da tela no meio de cada luta e modo.
+- `pisca.gd` (**tela**, `--fixed-fps 60`): procura piscadas de um quadro só. `vazamento.gd` (**tela**): a memória cresce numa sessão longa?
+- `olho.py` agora também confere o painel durante as lutas; `lutas_olho.gd` joga pedaços de lutas e modos na cópia dele.
+

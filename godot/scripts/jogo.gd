@@ -3225,8 +3225,8 @@ func atualizar(dt: float) -> void:
 		if fim_onda_t > 0.45:
 			dt *= 0.4   # câmera lenta: dá para ver o último monstro morrer
 	tempo += dt
-	if skin_ganha_t <= 0.0:
-		msg_t -= dt   # com a janela da skin nova aberta o aviso espera a vez
+	if skin_ganha_t <= 0.0 and fx_furia.is_empty():
+		msg_t -= dt   # com a janela da skin nova ou a faixa da Fúria na frente, o aviso espera a vez
 	for i in ANEL.size():
 		brilho[i] = maxf(0.0, brilho[i] - dt)
 	var vivos := []
@@ -4473,7 +4473,7 @@ func desenhar_jogo() -> void:
 
 # Faixa de aviso no alto do jogo.
 func desenhar_aviso() -> void:
-	if msg_t <= 0 or msg == "" or not escolha.is_empty() or (tela == "jogo" and skin_ganha_t > 0.0 and skin_ganha != ""):
+	if msg_t <= 0 or msg == "" or not escolha.is_empty() or (tela == "jogo" and (skin_ganha_t > 0.0 and skin_ganha != "" or not fx_furia.is_empty())):
 		return
 	var linhas := duas_linhas(tx(msg), 15, LARG - 70)
 	var tam := 18 if linhas.size() == 1 else 16
@@ -14041,7 +14041,7 @@ func chamar_api(metodo: String, caminho: String, corpo := {}) -> Dictionary:
 
 # 26/12: o que vem da internet entra no formato esperado. O campo que falta ou veio de outro tipo vira o valor do modelo, e uma
 # resposta torta não quebra a tela.
-const FORMATO_RANKING := {"semana": "", "top": [{"pos": 0, "nome": "", "valor": 0, "skin": "", "eu": false}], "minha_pos": 0, "total": 0,
+const FORMATO_RANKING := {"semana": "", "cat": "", "top": [{"pos": 0, "nome": "", "valor": 0, "skin": "", "eu": false}], "minha_pos": 0, "total": 0,
 	"campeoes": [{"pos": 0, "nome": "", "valor": 0, "eu": false}]}
 const FORMATO_ORDEM := {"codigo": "", "nome": "", "semana": "", "gigante_vida": 1, "gigante_golpes": 0, "derrubado": false,
 	"membros": [{"nome": "", "golpes": 0, "eu": false}]}

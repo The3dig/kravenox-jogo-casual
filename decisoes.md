@@ -1408,3 +1408,24 @@ era horrível, vou pedir pra aproveitar essa evolução no mmo".
   certo; o robô foi corrigido, e os números acima são dele já corrigido.
 - **Rumo dos outros jogos:** o RPG 2D nunca se mexe. A Plataforma foi liberada pelo Rone para esta conversa melhorar, depois do que o MMO pedir e
   de terminar a revisão do Quadros do Cisma.
+
+## 2026-12-26: a segunda caça a defeitos (versão 2026-12-26c)
+
+- **O pedido:** "terminar de revisar esse que ainda deve ter muito bug". Tinha. As rondas anteriores olhavam telas paradas; desta vez os robôs
+  usaram o jogo como gente usa um celular: dois dedos, app fechado no meio, internet ruim, dia virando, tela girando.
+- **O jogo só escutava um dedo.** Na Horda e no Duelo, quem andava com um polegar e batia com o outro não era atendido, e toques rápidos com as
+  duas mãos se perdiam nos menus. Agora todos os dedos valem. Conversa e página do livro continuam passando só com o primeiro, para não pular fala.
+- **O controle ficou mais vivo:** o círculo acompanha o dedo (virar para o outro lado responde na hora) e o Kravenox anda também no intervalo
+  entre as ondas da Horda, quando antes ficava travado.
+- **Toque sem querer:** as cartas de poder, o fim da partida e as janelas esperam uns décimos de segundo antes de aceitar toque, porque abrem com
+  o dedo do jogador ainda na tela. Toque cancelado pelo celular não vale como clique.
+- **Conversas:** o jogo esquecia, ao ser reaberto, até onde a pessoa tinha visto. A conversa do capítulo atual voltava, e o convite para ver a história
+  desde o começo aparecia para quem tinha acabado de vê-la.
+- **Nuvem:** uma cópia estragada na conta parecia "maior" que a boa e entrava no lugar dela (o jogo voltava ao capítulo 1). Agora é conferida antes de
+  comparar, as compras dos dois celulares se somam e o progresso de antes fica guardado em `antes-da-nuvem.json`.
+- **Risco:** o pote de quem arrisca mais uma onda sumia se o app fechasse na tela de vitória. Agora fica guardado. E sair pela pausa no meio da onda de
+  risco vale como cair (metade), que é o que o jogo promete; antes guardava o pote inteiro.
+- **Na tela:** a skin nova ficava escondida atrás das cartas; os monstros viravam manchas brancas na multidão; na Horda o Kravenox saía pela metade.
+- **Conferido:** 283 fechamentos ao acaso sem perder nada; a virada do ano (semana 53, festa, Passe) em dois fusos; Abismo até a onda 400; tela girando em
+  todos os modos; sessão longa sem a memória crescer. Continua valendo: nada disso foi num celular de verdade.
+
