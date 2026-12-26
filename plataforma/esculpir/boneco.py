@@ -190,5 +190,5 @@ def cena(q, H, U, AM, lado):
 if __name__ == '__main__':
     n = arg('fig'); q = ficha()[n]; SAI = arg('saida'); os.makedirs(SAI, exist_ok=True); OB, T, H = carrega(q); PX = float(arg('px', q.get('px', 100))); U = PX * q['alt'] / (q['tam'] if q.get('uni') else H); fi = cena(q, H, U, int(arg('am', '10')), float(arg('lado', q.get('lado', -52)))); fi['esc'] = round(1 / PX, 6); tot = 0
     for k in (arg('so').split(',') if arg('so') else q['mov']):
-        for i, g in enumerate(q['mov'][k]): posa(OB, T, g, chao=not q.get('voa')); bpy.context.scene.render.filepath = f'{SAI}/{k}-{i:02d}.png'; bpy.ops.render.render(write_still=True); tot += 1
+        for i, g in enumerate(q['mov'][k][:int(arg('n', '99'))]): posa(OB, T, g, chao=not q.get('voa')); bpy.context.scene.render.filepath = f'{SAI}/{k}-{i:02d}.png'; bpy.ops.render.render(write_still=True); tot += 1
     json.dump(fi, open(SAI + '/_ficha.json', 'w')); print('BONECO', n, tot, 'quadros', bpy.context.scene.render.resolution_x, bpy.context.scene.render.resolution_y, fi)

@@ -4,7 +4,7 @@
 import json, os, re, random
 AQ = os.path.dirname(os.path.abspath(__file__)); VOA = dict(eco=2.4, fragmento=2.2, servo=3.4); ARG = dict(ovo='d', memoria='n', encontro='id', cristal='g')
 class Obra:
-    def __init__(s, n, nome, W, H=30, cap=1, z=6, tema=None): s.n, s.nome, s.W, s.H, s.cap, s.z, s.x, s.x0, s.z0 = n, nome, W, H, cap, z, 0, 0, z; s.G = [['.'] * W for _ in range(H)]; s.E, s.D, s.L, s.R = [], [], [], random.Random(n * 77); s.t = s.cume = 0; s.plano = []
+    def __init__(s, n, nome, W, H=30, cap=1, z=6, tema=None): s.n, s.nome, s.W, s.H, s.cap, s.z, s.x, s.x0, s.z0 = n, nome, W, H, cap, z, 0, 0, z; s.G = [['.'] * W for _ in range(H)]; s.A, s.V, s.S = [], [], []; s.E, s.D, s.L, s.R = [], [], [], random.Random(n * 77); s.t = s.cume = 0; s.plano = []
     def poe(s, x0, z0, x1, z1, c='#'):
         for z in range(max(0, z0), min(s.H - 1, z1) + 1):
             for x in range(max(0, x0), min(s.W - 1, x1) + 1): s.G[z][x] = c
@@ -51,6 +51,21 @@ class Obra:
         s._base(1, t=5, cume=s.z + alt); s.poe(s.x0, 0, s.x - 1, s.z - 1); g = s.x0; s._base(w, t=0); s.poe(s.x0, 0, s.x - 1, s.z - 1); s.plano.append((s.x0, s.x, s.z)); s.coisas(c).dec(d); x1 = s.x
         for t, dx, z, *k in plats: s.e(t, s.x0 + dx, s.z + z, **(k[0] if k else dict(dx=0, dz=.08, v=1.0) if t == 'lousa' else {}))
         s.e('portao', g, s.z, h=5, x1=x1); s.e('chefe', s.x0 + (cx or w * .72), s.z, quem=quem); s._base(2, t=porta, cume=s.z + alt); s.poe(s.x0, 0, s.x - 1, s.z - 1); s.rachada(0, porta, 0, 1); s.rachada(1, porta, 0, 1); s.t = 0; return s
+    # ---- o que cada lugar tem de diferente (jogo/lugares.js); tudo conta do começo do último trecho
+    def _p(s, t, a_, b_, **k): return s.e(t, s.x0 + a_, s.z0 + b_, **k)
+    def pend(s, *L, l=4.2, a=1.0, v=1.9): [s._p('pendulo', dx, alt, l=l, a=a, v=v, f=round(i * 1.3, 2)) for i, (dx, alt) in enumerate(L)]; return s
+    def feixe(s, dx, alt, ax=0, az=0, p=3.0, n=1.2, f=0.0, id=0): return s._p('feixe', dx, alt, dx=ax, dz=az, p=p, n=n, f=f, **(dict(id=id) if id else {}))
+    def olho(s, dx, alt, cada=2.2, f=0.0, **k): return s._p('olho', dx, alt, cada=cada, f=f, **k)
+    def pedras(s, dx, l, alt, cada=1.0): return s._p('pedras', dx, alt, l=l, cada=cada)
+    def selo(s, dx, alt, id=1): return s._p('selo', dx, alt, id=id)
+    def porta(s, dx, id=1, h=3, alt=0, teto=1): x = int(s.x0 + dx); z = s.z0 + alt; s.poe(x, z, x, z + h - 1, 'Q'); (teto and s.poe(x, z + h, x, next((q for q in range(z + h, s.H) if s.G[q][x] == '#'), s.H) - 1)); return s.e('porta', x, z, h=h, id=id)
+    def cerco(s, dx, w, ondas): return s.e('cerco', int(s.x0 + dx) + .5, s.z0, x1=int(s.x0 + dx) + w + .5, ondas=ondas)
+    def fuga(s, dx, l, v=5.0, txt='Corra!'): return s._p('fuga', dx, 0, x1=round(s.x0 + dx + l, 2), v=v, txt=txt)
+    def aviso(s, dx, n): return s._p('aviso', dx, 0, n=n)
+    def agua(s, dx, w, z0, z1): s.A.append([s.x0 + dx, s.x0 + dx + w, z0, z1]); return s
+    def mare(s, ate, v=1.4, dx=0, sobe=None, i=None): return s._p('mare', dx, 0, i=len(s.A) - 1 if i is None else i, ate=ate, v=v, **(dict(sobe=sobe) if sobe else {}))
+    def vento(s, dx, w, z0, z1, vx=0, vy=0, p=0): s.V.append([s.x0 + dx, s.x0 + dx + w, z0, z1, vx, vy] + ([p] if p else [])); return s
+    def escuro(s, x0, x1, z0=0, z1=99, k=.93): s.S.append([x0, x1, z0, z1, k]); return s
     def saida(s, n=14, c='', d=''): s.chao(n, c, d); s.e('luz', s.x - 3, s.z + 2.2); s.e('saida', s.x - 3, s.z); return s
     # enfeites sorteados pelo chão livre: pecas = [(peso, texto)]
     def enfeita(s, pecas, passo=(3.2, 6.5), de=0, ate=1e9):
@@ -62,10 +77,10 @@ class Obra:
         return s
     def fim(s):
         s.poe(s.x, 0, s.W - 1, s.H - 1); assert s.x <= s.W, (s.x, s.W); s.W = min(s.W, (s.x + 15) // 16 * 16 if s.x + 1 < s.W else s.W); s.G = [l[:s.W] for l in s.G]
-        open(f'{AQ}/{s.n}.txt', 'w').write('\n'.join([s.nome, 'MAPA'] + [''.join(l) for l in s.G[::-1]]) + '\n'); json.dump(dict(nome=s.nome, cap=s.cap, W=s.W, H=s.H, coisas=s.E, decor=s.D, luzes=s.L), open(f'{AQ}/{s.n}.json', 'w'), ensure_ascii=False); return s
+        open(f'{AQ}/{s.n}.txt', 'w').write('\n'.join([s.nome, 'MAPA'] + [''.join(l) for l in s.G[::-1]]) + '\n'); json.dump(dict(nome=s.nome, cap=s.cap, W=s.W, H=s.H, coisas=s.E, decor=s.D, luzes=s.L, **{k: v for k, v in (('aguas', s.A), ('ventos', s.V), ('escuros', s.S)) if v}), open(f'{AQ}/{s.n}.json', 'w'), ensure_ascii=False); return s
     def mostra(s):
         M = [l[:] for l in s.G]
         for e in s.E:
             x, z = int(e['x']), int(e['z'])
-            if 0 <= z < s.H and 0 <= x < s.W and M[z][x] in '.~': M[z][x] = {'moeda': '*', 'cristal': 'c', 'ovo': '0', 'memoria': 'M', 'ponto': 'P', 'laje': '=', 'lousa': '-', 'tabua': '_', 'inicio': 'K', 'estaca': 'v', 'chefe': 'B', 'saida': 'S', 'portao': '|', 'encontro': '@', 'mola': 'm', 'luz': 'o'}.get(e['t'], e['t'][0])
+            if 0 <= z < s.H and 0 <= x < s.W and M[z][x] in '.~': M[z][x] = {'moeda': '*', 'pendulo': 'J', 'feixe': '+', 'olho': '@', 'selo': 'o', 'cerco': '(', 'fuga': 'F', 'pedras': ':', 'cristal': 'c', 'ovo': '0', 'memoria': 'M', 'ponto': 'P', 'laje': '=', 'lousa': '-', 'tabua': '_', 'inicio': 'K', 'estaca': 'v', 'chefe': 'B', 'saida': 'S', 'portao': '|', 'encontro': '@', 'mola': 'm', 'luz': 'o'}.get(e['t'], e['t'][0])
         for a in range(0, s.W, 160): print(''.join(str(x // 10 % 10) if x % 10 == 0 else ' ' for x in range(a, min(s.W, a + 160)))); print('\n'.join(''.join(l[a:a + 160]) for l in M[::-1] if set(''.join(l[a:a + 160])) != {'.'}))

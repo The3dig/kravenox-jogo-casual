@@ -88,3 +88,36 @@ CHEFES.guardiao = {
     some(b, dt, p, A) { b.etereo = b.tq < .55; b.q = 'conjura'; b.k = 2; b.vx = 0; cai(b, dt); if (!b.fez) { b.fez = 1; clarao(b.x, b.y + 1.1, 4, 0xffe8a0, .3); faiscas(b.x, b.y + 1, 16, 0, 0xffe8a0); Som.toca('escudo', .7, 1.4); } b.some = lim(b.tq < .3 ? b.tq / .3 : (.6 - b.tq) / .25, 0, 1); if (passou(b, .32, dt)) { const l = p.x > (A.x0 + A.x1) / 2 ? -1 : 1; b.x = lim(p.x + l * 3.4, A.x0 + 1, A.x1 - 1); olha(b); clarao(b.x, b.y + 1.1, 4, 0xffe8a0, .3); } if (b.tq > .62) { b.some = 0; b.etereo = false; vai(b, 'arma'); } }
   }
 };
+// ---- fase 4: a Raiz Negra. Mergulha na pedra, brota debaixo dele, chicoteia; o alto das colunas é seguro por um instante
+const embaixo = (b, v) => { b.fundo = lim(v, 0, 1); b.alvo = b.fundo > .6 ? 0 : undefined; b.etereo = b.fundo > .3; };
+CHEFES.raiznegra = {
+  nome: 'Raiz Negra', ini: () => ({ hw: 1.0, h: 3.9, vida: 74 }), cor: 0xa050ff, ruge: 'ruge', tonta: 'tonta', nt: 4, np: 8, folga: .7, pressa: 1.2, tom: .6,
+  menu: [[['chicote'], ['afunda'], ['corredor'], ['chicote', 'afunda'], ['teto']], [['afunda', 'afunda'], ['corredor', 'chicote'], ['teto', 'afunda'], ['cerca'], ['chicote', 'corredor']]], virou(b) { chuva(5); },
+  est: {
+    chicote(b, dt, p) { b.vx = 0; cai(b, dt); if (b.tq < .62) { b.q = 'arma'; b.k = Math.min(2, b.tq * 5); if (b.tq < .35) olha(b); b.aviso = b.tq / .62; return; } b.aviso = 0; const t = b.tq - .62; b.q = 'golpe'; b.k = Math.min(2, t * 14); if (!b.fez) { b.fez = 1; Som.toca('corte3', 1, .5); treme(.35); fx({ tx: 'rasgo', x: b.x, y: b.y, preso: b, dx: b.dir * 2.6, dy: 1.4, d: .24, e0: 4.2, e1: 5.2, vira: b.dir, cor: 0xb060ff, soma: .9 }); fileira(b, b.dir, b.fase === 1 ? 3 : 5, 1.3, .1, { w: 1.1 }); } if (t < .24) bate(b, 2.2, 1.2, 3.8, 2.2, 18); if (t > .8) vai(b, 'parado'); },
+    // some no chão, persegue por baixo e brota onde ele está
+    afunda(b, dt, p, A) { const t = b.tq, seg = b.fase === 1 ? 1.5 : 1.15; b.q = 'parado'; b.k = b.te * 9 % 8; if (t < .5) { embaixo(b, t / .5); treme(.12); if (Math.random() < .5) poeira(b.x + sorte(-1, 1), b.y, 2); return; } if (t < .5 + seg) { embaixo(b, 1); b.x = mist(b.x, lim(p.x + p.vx * .15, A.x0 + 1.2, A.x1 - 1.2), 1 - Math.pow(.02, dt)); J.tremor = Math.max(J.tremor, .08); if (Math.random() < .4) { poeira(b.x + sorte(-.8, .8), b.y, 1); lascas(b.x + sorte(-.6, .6), b.y + .1, 1, TEMA.lasca, .5); } return; } const u = t - .5 - seg; if (!b.fez) { b.fez = 1; zona({ x: b.x, y: A.y0, w: 1.9, h: 4.2, av: .5, du: .3, dano: 20 }); Som.toca('onda', .8, .6); } if (u < .5) return; embaixo(b, 1 - (u - .5) * 6); b.q = 'golpe'; b.k = 2; if (u - .5 < dt * 1.5) { treme(.7); Som.toca('esmagamento', 1, .7); lascas(b.x, b.y + .3, 20, TEMA.lasca, 1.3); poeira(b.x, b.y, 16); olha(b); } if (u > .75) { embaixo(b, 0); b.dt = b.fase === 1 ? 1.9 : 1.4; vai(b, 'tonta'); } },
+    // espinhos que saem dela para os dois lados
+    corredor(b, dt) { b.vx = 0; cai(b, dt); b.q = b.tq < .5 ? 'arma' : 'golpe'; b.k = Math.min(2, b.tq * 5); b.aviso = b.tq < .5 ? b.tq / .5 : 0; if (passou(b, .5, dt)) { for (const l of [-1, 1]) fileira(b, l, 14, 1.2, .1); Som.toca('esmagamento', 1, .8); treme(.5); } if (b.fase > 1 && passou(b, 1.5, dt)) for (const l of [-1, 1]) fileira(b, l, 14, 1.2, .1); if (b.tq > (b.fase > 1 ? 2.3 : 1.4)) vai(b, 'parado'); },
+    teto(b, dt) { b.vx = 0; cai(b, dt); b.q = 'ruge'; b.k = b.tq * 8 % 3; if (passou(b, .4, dt)) { chuva(b.fase === 1 ? 6 : 10); Som.toca('chefe', .7, .8); treme(.6); } if (b.tq > 1.3) vai(b, 'parado'); },
+    // o chão inteiro vira espinho: é hora de subir
+    cerca(b, dt, p, A) { b.vx = 0; cai(b, dt); b.q = 'ruge'; b.k = b.tq * 8 % 3; if (passou(b, .2, dt)) { diz('Suba!', 1.1); for (let x = A.x0 + .6; x < A.x1; x += 1.1) zona({ x, y: A.y0, w: 1.1, h: 1.9, av: 1.35, du: .7, dano: 18 }); Som.toca('chefe', .8, .5); treme(.5); } if (b.tq > 2.4) { b.dt = 1.6; vai(b, 'tonta'); } }
+  }
+};
+// ---- fase 5: a Coisa que Dormia. Pedra, sombra e raízes; apaga a luz da câmara e só o brilho dela aparece
+CHEFES.coisa = {
+  nome: 'A Coisa que Dormia', ini: () => ({ hw: 1.25, h: 3.1, vida: 92 }), cor: 0x60b0ff, ruge: 'ruge', tonta: 'tonta', nt: 4, folga: .75, pressa: 1.2, tom: .55, cortes: [.6, .3],
+  menu: [[['anda'], ['armaPulo'], ['colunas'], ['anda', 'corre']], [['anda', 'armaPulo'], ['colunas', 'corre'], ['bracos'], ['corre', 'anda']], [['bracos', 'corre'], ['colunas', 'armaPulo'], ['apaga', 'anda', 'corre'], ['armaPulo', 'armaPulo']]],
+  est: {
+    anda(b, dt, p) { olha(b); b.q = 'anda'; b.k = b.te * 9 % 8; b.vx = b.dir * 3.6 * b.ritmo; cai(b, dt); if (Math.abs(p.x - b.x) < 3.4 || b.tq > 2) vai(b, 'arma'); },
+    arma(b, dt) { b.q = 'arma'; b.k = Math.min(2, b.tq * 5); b.vx = 0; cai(b, dt); if (b.tq < .35) olha(b); b.aviso = b.tq / .66; if (b.tq > .66 / b.ritmo) vai(b, 'golpe'); },
+    golpe(b, dt) { b.q = 'golpe'; b.k = Math.min(2, b.tq * 13); b.vx = b.tq < .14 ? b.dir * 8 : 0; cai(b, dt); if (!b.fez) { b.fez = 1; Som.toca('corte3', 1, .55); treme(.3); fx({ tx: 'rasgo', x: b.x, y: b.y, preso: b, dx: b.dir * 1.9, dy: 1.5, d: .22, e0: 3.6, e1: 4.4, vira: b.dir, cor: 0x70c0ff, soma: .9 }); } if (b.tq < .24) bate(b, 2.0, 1.4, 3.2, 2.7, 19); if (b.tq > .75) vai(b, 'parado'); },
+    corre(b, dt) { if (b.tq < .55) { b.q = 'arma'; b.k = 1; olha(b); b.vx = 0; cai(b, dt); b.aviso = b.tq / .55; return; } b.aviso = 0; investe(b, dt, 12.5, 'corre', 6); },
+    armaPulo(b, dt) { preparaPulo(b, dt, 'salta', 0, 18.5); }, salta(b, dt) { noPulo(b, dt, 'salta'); }, pousa(b, dt) { pousa(b, dt, 'salta', 3); },
+    // colunas de luz que marcham de um lado para o outro
+    colunas(b, dt, p, A) { b.q = 'ruge'; b.k = b.tq * 7 % 4; b.vx = 0; cai(b, dt); if (!b.fez && b.tq > .3) { b.fez = 1; const l = p.x > b.x ? 1 : -1, n = Math.ceil((A.x1 - A.x0) / 2.1); for (let i = 0; i < n; i++) zona({ x: l > 0 ? A.x0 + 1 + i * 2.1 : A.x1 - 1 - i * 2.1, y: A.y0, w: 1.3, h: 11, av: .7 + i * .16, du: .2, dano: 15, tipo: 'luz', cor: 0x60c0ff }); Som.toca('raio2', .8, .5); } if (b.tq > 2.2) vai(b, 'parado'); },
+    // abre os braços e varre a câmara: duas ondas de cada lado, só pulando
+    bracos(b, dt) { b.q = b.tq < .7 ? 'arma' : 'ruge'; b.k = Math.min(3, b.tq * 4); b.vx = 0; cai(b, dt); b.aviso = b.tq < .7 ? b.tq / .7 : 0; for (const t of [.7, 1.35, 2.0].slice(0, b.fase)) if (passou(b, t, dt)) { for (const l of [-1, 1]) J.tiros.push({ x: b.x + l, y: b.y, vx: l * 8.2, vy: 0, g: 0, t: 0, tipo: 'onda', l }); treme(.5); Som.toca('onda', 1, .7); clarao(b.x, b.y + 1.6, 6, 0x60b0ff, .3); } if (b.tq > .9 + b.fase * .6) { b.dt = 1.3; vai(b, 'tonta'); } },
+    apaga(b, dt) { b.q = 'ruge'; b.k = b.tq * 7 % 4; b.vx = 0; cai(b, dt); if (passou(b, .4, dt)) { J.breu = 9; Som.toca('chefe', .8, .4); treme(.5); } if (b.tq > 1.2) vai(b, 'parado'); }
+  }
+};

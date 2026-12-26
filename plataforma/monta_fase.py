@@ -40,4 +40,6 @@ for m in {m for k in re.findall(r"musica(?:Chefe)?: '(\w+)'", F) for m in [k]}:
     s = f'{B}/som/mus-{m}.mp3'
     if not os.path.exists(s): subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', f'{MUS}/{m}.m4a', '-vn', '-ac', '2', '-b:a', '96k', s], check=True)
 for f in glob.glob(AQ + '/jogo/*'): shutil.copy(f, B)
+for f in glob.glob(AQ + '/icones/*.webp'): shutil.copy(f, B + '/arte/ui/')
+if 'tudo' not in sys.argv: s = open(B + '/textos.js').read(); s = re.sub(r'const FEITAS = \d+', f'const FEITAS = {int(os.environ.get("FEITAS", N))}', s); open(B + '/textos.js', 'w').write(s)
 print(f'fase {N}:', len(ped), 'pedaços ·', round(sum(os.path.getsize(q) for q in glob.glob(D + '/*')) / 1048576, 1), 'MB da fase · build', round(sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(B) for f in fs) / 1048576, 1), 'MB')

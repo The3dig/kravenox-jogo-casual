@@ -1,6 +1,7 @@
 'use strict';
 // Kravenox Plataforma · as palavras: formas, fases e loja. O texto das fases é do livro (Reino Quebrado, Livro I).
-const VERSAO = '2026-12-26 · fases 1 e 2 de 16';
+const FEITAS = 16;      // quantas fases vão para o ar (monta_fase.py acerta)
+const VERSAO = '2026-12-26 · ' + FEITAS + ' de 16 fases';
 // as dez formas do kit (folha do Rone); cada uma traz um poder
 const FORMAS = ['Despertar Frágil', 'Essência Retornando', 'Espinhos Aflorados', 'Sede de Poder', 'Corrupção Crescente', 'Vontade do Abismo', 'Forma Corrompida', 'Asas do Cisma', 'Poder Terrível', 'Soberano do Reino Quebrado'];
 const FORMA_N = ['Primeira forma', 'Segunda forma', 'Terceira forma', 'Quarta forma', 'Quinta forma', 'Sexta forma', 'Sétima forma', 'Oitava forma', 'Nona forma', 'Última forma'], FORMAS_PRONTAS = 9;
@@ -30,9 +31,29 @@ FASES[3] = {
   apos: [['n', 'Quando a poeira baixou, não havia corpo. Apenas a lança, cravada no chão. Uma palavra surgiu na lâmina: PRIMEIRA RAIZ.'], ['?', 'Agora você pode ir.'], ['K', 'Quem é você?'], ['L', 'Meu nome era Lira.'], ['K', 'Era?'], ['L', 'Eu morri há muito tempo.'], ['K', 'Então por que está aqui?'], ['L', 'Porque alguém precisa lembrar.']], dadiva: () => ganhaAliado('lira'),
   depois: 'O Grande Cisma não fora uma guerra entre dois irmãos. Havia algo por trás deles. Algo que esperava.', breve: 'Templo da Primeira Raiz (em construção)', mem: ['Numa pedra da estrada, dois espinhos entrelaçados. O símbolo dos irmãos.', 'O perigo nunca fica onde você está olhando.', 'Se ele voltar, não o mate. Porque ele ainda é meu irmão.']
 };
+FASES[4] = {
+  nome: 'Templo da Primeira Raiz', cap: 5, forma: 3, musica: 'masmorra', obj: 1, nevoa: [.030, .022, .026], folhas: ['soldado', 'raiz', 'fragmento', 'raiznegra', 'thornox'], tema: { fumo: 0x5a4030, fumoa: .30, meio: 0xb0a090, fumo2: 0x241828, poco: 0x6a30ff, poco2: 0xb090ff, brasa: 0xa060ff, cinza: 0xe0c8a0, cinza2: 0xb070ff, lasca: 0x5a4a3a, vivo: 0xa860ff, frente: 0x907868, clima: '' },
+  avisos: ['Somente os que carregam a ruptura podem entrar\nAcenda o selo com as garras'],
+  abre: [['n', 'Não havia templo, nem porta. Apenas uma parede de pedra e dois espinhos gravados, um claro e um escuro.'], ['n', 'Entre eles, uma inscrição: Somente os que carregam a ruptura podem entrar.'], ['K', 'Claro. Sempre existe uma porta que exige alguma coisa.']],
+  enc: { thornox: { fig: 'thornox', cor: 0x90b8ff, junta: 'thornox', perto: 3.4, fala: [['n', 'Na base da estátua, uma inscrição: ANTES DE HAVER DOIS, HOUVE UM.'], ['K', 'O que isso significa?'], ['T', 'Que a história que você conhece está errada.'], ['K', 'Você está vivo.'], ['T', 'E você voltou.'], ['K', 'Você sabe onde está a Fonte. Me leve até ela.'], ['T', 'A Fonte não é uma fonte de poder. É uma prisão.'], ['K', 'Então por que me traiu?'], ['T', 'Eu não traí você.'], ['K', 'Eu me lembro.'], ['T', 'Você lembra de uma mentira.'], ['K', 'Por que você não me matou?'], ['T', 'Porque ainda havia uma maneira de salvar você.'], ['n', 'Foi então que ouviram. Um som distante, como uma batida. Depois outra.'], ['T', 'Ele acordou.']] } },
+  antes: [['Z', 'Kravenox.'], ['T', 'Como ele sabe seu nome?'], ['Z', 'Porque eu o conheço.'], ['n', 'O chão rachou e uma enorme raiz negra brotou da pedra. Irmãos lado a lado, pela primeira vez em séculos.']], musicaChefe: 'guerra',
+  apos: [['n', 'A raiz começou a rir.'], ['Z', 'Finalmente.'], ['T', 'Corra!'], ['K', 'Para onde?'], ['T', 'Para qualquer lugar!']], dadiva: () => ganhaAliado('thornox'),
+  depois: 'Antes que o teto desabasse, Kravenox ouviu uma última frase: O Cisma não foi o fim.', breve: 'Câmara dos Cristais (em construção)', mem: ['Um cristal guardava uma voz: Não deixe que ele descubra.', 'Outro cristal: A Fonte não pode ser aberta.', 'O templo não guardava apenas conhecimento. Guardava testemunhas.']
+};
+FASES[5] = {
+  nome: 'Câmara dos Cristais', cap: '6 e 7', forma: 4, musica: 'memoria', junto: 'thornox', obj: 1, nevoa: [.014, .022, .050], folhas: ['fragmento', 'esfera', 'soldado', 'arauto', 'coisa', 'g_lira', 'thornox'], tema: { fumo: 0x203a7a, fumoa: .34, meio: 0x90a8d8, fumo2: 0x141a40, poco: 0x2090ff, poco2: 0x90d8ff, brasa: 0x60b0ff, cinza: 0xa0c8ff, cinza2: 0xb080ff, lasca: 0x4a5878, vivo: 0x50b8ff, frente: 0x7080a8, clima: '' },
+  avisos: ['Os feixes acendem e apagam\nPasse quando apagarem'],
+  abre: [['n', 'A queda pareceu durar uma eternidade. Então veio o impacto contra a pedra.'], ['K', 'Thornox.'], ['T', 'Estou vivo.'], ['K', 'Por pouco.'], ['T', 'Você continua falando comigo como o menino que corria atrás de mim.'], ['K', 'Esse menino morreu.'], ['T', 'Não. Está apenas enterrado.']],
+  enc: { arauto: { fig: 'arauto', cor: 0xff7060, some: 1, perto: 5, fala: [['T', 'Um Arauto.'], ['K', 'De quem?'], ['A', 'Irmãos. Finalmente estão juntos de novo.'], ['K', 'Quem mandou você?'], ['A', 'Aquele que vocês libertaram.'], ['T', 'À esquerda.']] },
+    lira: { fig: 'g_lira', cor: 0xffd070, some: 1, perto: 3.6, fala: [['n', 'Dentro dos cristais havia pessoas. Guerreiros, sacerdotes, crianças.'], ['K', 'Quem são eles?'], ['T', 'Os últimos sobreviventes do Cisma.'], ['K', 'Lira?'], ['L', 'Você está começando a lembrar.'], ['L', 'A Fonte não escolheu você porque você era o mais poderoso. Escolheu porque você era o único capaz de abrir a prisão.'], ['K', 'E o que está preso lá dentro?'], ['T', 'Algo que nunca deveria ter sido criado.'], ['K', 'Por quem?'], ['T', 'Por nós.']] } },
+  antes: [['n', 'Uma mão negra e longa agarrou a borda da fenda. A criatura não tinha rosto, apenas uma abertura vertical.'], ['C', 'Irmãos.'], ['T', 'Você não deveria ter despertado.'], ['C', 'Eu nunca dormi.'], ['K', 'Quem é você?'], ['C', 'Sou aquilo que vocês deixaram para trás.'], ['K', 'Então venha buscar.']], musicaChefe: 'batalha',
+  apos: [['C', 'Vocês ainda lutam como crianças.'], ['C', 'Você não é o portador do Vazio. Você é a porta.'], ['n', 'E desapareceu.'], ['K', 'Ela fugiu.'], ['T', 'Não. Está dentro de você.'], ['n', 'Ao longe, um sino tocou. Uma vez. Depois outra.'], ['T', 'O Templo caiu. Agora todos sabem que você voltou.']],
+  depois: 'E, pela primeira vez em séculos, os sinos do Reino Quebrado começaram a tocar.', breve: 'Vale dos Mortos (em construção)', mem: ['A marca é um círculo escuro atravessado por dois espinhos. A Fonte reconheceu você. Como uma chave.', 'Dentro de um cristal, um jovem guerreiro: treinos, risos, uma fogueira, uma promessa.', 'Você e eu somos as duas metades daquela ruptura.']
+};
 // a loja fica com a mulher das raízes (cap. 2). Cada preço é um nível
 const LOJA = [
   { id: 'vigor', ic: 'ic_vigor', nome: 'Vigor', diz: '+20 de vitalidade máxima', preco: [30, 50, 70] }, { id: 'garra', ic: 'ic_garra', nome: 'Garras afiadas', diz: 'O golpe fere mais', preco: [40, 75] }, { id: 'casca', ic: 'ic_casca', nome: 'Casca de espinhos', diz: 'Você apanha menos', preco: [45, 80] },
   { id: 'passo', ic: 'ic_passo', nome: 'Passo sombrio', diz: 'Pula mais alto e corre mais', preco: [35] }, { id: 'lamina', ic: 'ic_lamina', nome: 'Lâmina de sombra', diz: 'Já começa com ela na mão', preco: [50] }
 ];
 const VENDEDORA = { chega: 'Você demorou.', compra: ['Leve. Vai precisar.', 'Isso já foi de alguém.', 'As raízes não cobram barato.'], pobre: 'Ainda falta moeda. Volte com mais.' };
+for (const n in FASES) if (+n > FEITAS) delete FASES[n];

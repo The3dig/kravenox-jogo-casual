@@ -52,6 +52,16 @@ Object.assign(BICHOS, {
       else if (b.e === 'arma') { b.tq += dt; b.vx = 0; cai(b, dt); b.q = 'arma'; b.k = Math.min(2, b.tq * 5); b.aviso = b.tq / .65; if (b.tq > .65) { b.e = 'golpe'; b.tq = 0; b.aviso = 0; if (b.longe) { const t = .95; tiro_(b, { tipo: 'machado', x: b.x + b.dir * .7, y: b.y + 1.8, vx: (p.x - b.x) / t, vy: 9, g: 20, raio: .4 }); Som.toca('corte2', .7, .6); } else { Som.toca('esmagamento', .6, 1.2); treme(.25); } } } else { b.tq += dt; b.vx = 0; cai(b, dt); b.q = 'golpe'; b.k = Math.min(3, b.tq * 14); if (!b.longe && b.tq < .22) fere_(b, 1.1, .8, 1.9, 1.8); if (b.tq > .8) { b.e = 'anda'; b.esp = sorte(1, 1.8); } }
     }
   },
+  // o Arauto: quatro braços e placas de cristal; bate, solta três luzes e avança. É um chefe pequeno
+  arauto: {
+    f: 'arauto', hw: .8, h: 2.5, vida: 22, da: 9, dano: 20, firme: 2, pesado: 1, ini(b) { b.e = 'anda'; b.esp = .8; }, faz(b, dt) {
+      const p = J.p; b.esp -= dt; b.tonto = 0; if (b.e === 'anda') { b.dir = Math.sign(p.x - b.x) || 1; const d = Math.abs(p.x - b.x); b.vx = d > 1.8 ? b.dir * 2.3 : 0; cai(b, dt); b.q = 'parado'; b.k = b.te * 8 % 6; if (b.esp <= 0) { b.lance = d < 2.8 ? 'golpe' : Math.random() < .5 ? 'conjura' : 'corre'; b.e = 'arma'; b.tq = 0; } }
+      else if (b.e === 'arma') { b.tq += dt; b.vx = 0; cai(b, dt); b.q = b.lance === 'conjura' ? 'conjura' : 'arma'; b.k = Math.min(2, b.tq * 5); b.aviso = b.tq / .6; if (b.tq > .6) { b.e = b.lance; b.tq = 0; b.aviso = 0; b.fez = 0; b.dir = Math.sign(p.x - b.x) || 1; } }
+      else if (b.e === 'golpe') { b.tq += dt; b.q = 'golpe'; b.k = Math.min(2, b.tq * 12); b.vx = b.tq < .15 ? b.dir * 7 : 0; cai(b, dt); if (!b.fez) { b.fez = 1; Som.toca('corte3', .8, .7); fx({ tx: 'rasgo', x: b.x, y: b.y, preso: b, dx: b.dir * 1.5, dy: 1.2, d: .2, e0: 2.8, e1: 3.4, vira: b.dir, cor: 0xff7050, soma: .9 }); } if (b.tq < .24) fere_(b, 1.4, 1.1, 2.6, 2.2); if (b.tq > .8) { b.e = 'anda'; b.esp = sorte(.6, 1.1); } }
+      else if (b.e === 'conjura') { b.tq += dt; b.vx = 0; cai(b, dt); b.q = 'conjura'; b.k = 2; if (!b.fez) { b.fez = 1; for (const v of [-1, 0, 1]) { const a = Math.atan2(p.y + .6 - b.y - 1.6, p.x - b.x) + v * .3; tiro_(b, { vx: Math.cos(a) * 7.4, vy: Math.sin(a) * 7.4, y: b.y + 1.6, cor: 0xff6040, dano: 14 }); } Som.toca('raio2', .7, .8); } if (b.tq > .7) { b.e = 'anda'; b.esp = sorte(.8, 1.3); } }
+      else { b.tq += dt; b.q = 'golpe'; b.k = 1; b.vx = b.dir * 11; const bat = cai(b, dt); if (Math.random() < .5) poeira(b.x, b.y, 1, b.dir); fere_(b, .8, 1.1, 1.8, 2.2); if (bat || b.tq > .75) { b.e = 'cansa'; b.tq = 0; b.vx = 0; } } if (b.e === 'cansa') { b.tq += dt; b.vx = 0; cai(b, dt); b.q = 'tonta'; b.k = b.te * 6 % 4; if (b.tq > 1.1) { b.e = 'anda'; b.esp = .5; } }
+    }
+  },
   // o Servo do Primeiro: voa em onda e mergulha
   servo: {
     f: 'servo', hw: .7, h: .8, vida: 3, da: 4, dano: 16, voa: 1, ini(b) { b.bx = b.x; b.by = b.y; b.e = 'ronda'; b.esp = sorte(.5, 1.5); b.dir = -1; }, faz(b, dt) {
