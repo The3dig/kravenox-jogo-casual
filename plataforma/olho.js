@@ -11,7 +11,7 @@ async function liga(o = {}) {
     fetch: u => new Promise((s, n) => fs.readFile(path.join(RAIZ, u), (e, b) => e ? (erros.push('arquivo ' + u), n(e)) : s({ ok: true, status: 200, text: async () => b.toString(), json: async () => JSON.parse(b), arrayBuffer: async () => b }))),
     document: { hidden: false, fonts: { add: nada }, addEventListener: nada, createElement: () => createCanvas(4, 4), querySelector: q => q === '#c' || q === '#u' ? cvs[q] = cvs[q] || faz(q) : outros[q] = outros[q] || el() } };
   ctx.window = ctx; vm.createContext(ctx); const J = f => fs.readFileSync(RAIZ + f, 'utf8').replace("'use strict';", '');
-  ctx.__Tela2D = tela2D(createCanvas); vm.runInContext(J('textos.js') + J('base.js') + '\nTela = __Tela2D;\n' + ['ui.js', 'mundo.js', 'bichos.js', 'chefes.js', 'poderes.js', 'lugares.js', 'desenho.js', 'jogo.js'].map(J).join('\n') + '\nthis.X = { J, UI, Mando, S, Fala, F, get tela() { return tela; }, novoKx, solido, passo, comeca, menu, abreLoja, fimDaFase, Som, FASES, povoa };', ctx, { filename: 'jogo' });
+  ctx.__Tela2D = tela2D(createCanvas, RAIZ); vm.runInContext(J('textos.js') + J('base.js') + '\nTela = __Tela2D;\n' + ['ui.js', 'mundo.js', 'bichos.js', 'chefes.js', 'poderes.js', 'lugares.js', 'desenho.js', 'jogo.js'].map(J).join('\n') + '\nthis.X = { J, UI, Mando, S, Fala, F, get tela() { return tela; }, novoKx, solido, passo, comeca, menu, abreLoja, fimDaFase, Som, FASES, povoa };', ctx, { filename: 'jogo' });
   // imagens do canvas de cima: usa a imagem de verdade por baixo
   const di = cvs, X = ctx.X; ev.DOMContentLoaded.forEach(f => f()); const u = ctx.document.querySelector('#u').getContext('2d'), velho = u.drawImage.bind(u); u.drawImage = (i, ...a) => velho(i.nat || i, ...a);
   const g = {
@@ -25,9 +25,10 @@ async function liga(o = {}) {
   }; await g.espera(() => quadro || erros.length > 3); X.J.d = Math.min(2, dpr); for (let i = 0; i < 4; i++) g.tique(); return g;
 }
 // o mesmo desenho em lote do base.js, em 2D: tinge, soma luz, gira e vira
-function tela2D(createCanvas) { const tinta = new Map(); return class {
+function tela2D(createCanvas, RAIZ) { const tinta = new Map(); return class {
   constructor(cv) { this.cv = cv; this.x = cv.getContext('2d'); this.tx = {}; this.br = 1; this.lotes = 0; } luz(b) { this.br = b; } tamanho(w, h) { if (this.cv.width !== w || this.cv.height !== h) { this.cv.width = w; this.cv.height = h; } } solta_lote() { }
-  busca(t) { loadImage(path.join(t.raiz || __dirname + '/build/', t.url)).then(i => { t.id = i; t.w = i.width; t.h = i.height; t.ok = true; }).catch(() => { t.erro = 9; }); }
+  busca(t) { t.vindo = true; loadImage(path.join(RAIZ, t.url)).then(i => { t.vindo = false; t.id = i; t.w = i.width; t.h = i.height; t.ok = true; }).catch(() => { t.vindo = false; t.erro = (t.erro || 0) + 1; if (t.erro < 4) setTimeout(() => this.busca(t), 60 * t.erro); }); }
+  tenta(t) { if (!t.ok && !t.vindo) { t.erro = 0; this.busca(t); } }
   img(url, o) { let t = this.tx[url]; if (!t) { t = this.tx[url] = Object.assign({ url, ok: false, w: 1, h: 1 }, o); this.busca(t); } return t; } larga(u) { delete this.tx[u]; } pinta(n, w, h, f) { const c = createCanvas(w, h); f(c.getContext('2d'), w, h); return this.tx[n] = { id: c, w, h, ok: true, n }; }
   limpa(r, g, b) { this.x.setTransform(1, 0, 0, 1, 0, 0); this.x.globalAlpha = 1; this.x.globalCompositeOperation = 'source-over'; this.x.fillStyle = `rgb(${r * 255 | 0},${g * 255 | 0},${b * 255 | 0})`; this.x.fillRect(0, 0, this.cv.width, this.cv.height); }
   olha(cx, cy, l, a) { const kx = this.cv.width / l, ky = this.cv.height / a; this.v = [kx, ky, this.cv.width / 2 - cx * kx, this.cv.height / 2 + cy * ky]; }

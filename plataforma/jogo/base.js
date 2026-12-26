@@ -22,6 +22,7 @@ class Tela {
   tamanho(w, h) { if (this.cv.width !== w || this.cv.height !== h) { this.cv.width = w; this.cv.height = h; } this.g.viewport(0, 0, w, h); }
   sobe(t, im) { const g = this.g; this.solta_lote(); t.id = g.createTexture(); g.bindTexture(g.TEXTURE_2D, t.id); this.t = null; g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, im); t.w = im.width; t.h = im.height; for (const [k, v] of [[g.TEXTURE_WRAP_S, t.repete && this.v2 ? g.REPEAT : g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE], [g.TEXTURE_MAG_FILTER, g.LINEAR], [g.TEXTURE_MIN_FILTER, this.v2 && t.mip ? g.LINEAR_MIPMAP_LINEAR : g.LINEAR]]) g.texParameteri(g.TEXTURE_2D, k, v); if (this.v2 && t.mip) g.generateMipmap(g.TEXTURE_2D); t.ok = true; }
   busca(t) { t.vindo = true; const im = new Image(); im.decoding = 'async'; im.onload = () => { t.vindo = false; if (!t.fora) { if (this.perdeu) return; this.sobe(t, im); } (t.quando || []).forEach(f => f()); t.quando = null; }; im.onerror = () => { t.vindo = false; t.erro = (t.erro || 0) + 1; if (t.erro < 4) setTimeout(() => this.busca(t), 900 * t.erro); }; im.src = t.url; }
+  tenta(t) { if (!t.ok && !t.vindo) { t.erro = 0; this.busca(t); } }
   img(url, o) { let t = this.tx[url]; if (!t) { t = this.tx[url] = Object.assign({ url, ok: false, w: 1, h: 1, id: null }, o); this.busca(t); } return t; }
   larga(url) { const t = this.tx[url]; if (!t) return; this.solta_lote(); if (t.id) this.g.deleteTexture(t.id); t.fora = true; if (this.t === t) this.t = null; delete this.tx[url]; }
   pinta(nome, w, h, f) { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = this.tx[nome] = { cv: c, w, h, mip: true }; this.sobe(t, c); return t; }
@@ -43,7 +44,9 @@ class Tela {
 
 // ---- figuras: uma folha com todos os quadros, e um .json dizendo onde está cada um
 class Folha {
-  constructor(tela, url) { this.t = tela.img(url + '.webp', { mip: true }); this.m = null; this.url = url; const le = k => fetch(url + '.json').then(r => r.json()).then(j => { this.m = j; }).catch(() => { if (k < 6) setTimeout(() => le(k + 1), 900 * k); }); le(1); }
+  constructor(tela, url) { this.t = tela.img(url + '.webp', { mip: true }); this.m = null; this.url = url; this.tela = tela; this.le(1); }
+  le(k) { this.lendo = true; fetch(this.url + '.json').then(r => r.json()).then(j => { this.m = j; this.lendo = false; }).catch(() => { if (k < 6) setTimeout(() => this.le(k + 1), 900 * k); else this.lendo = false; }); }
+  tenta() { this.tela.tenta(this.t); if (!this.m && !this.lendo) this.le(1); }
   get ok() { return this.t.ok && !!this.m; }
   // quadro k do movimento n, com o pé em (x,y); esc = casas por ponto da folha
   faz(tela, n, k, x, y, esc, vira = 1, cor, a, claro, r = 0, soma = 0) { if (!this.ok) return; const l = this.m.q[n] || this.m.q[Object.keys(this.m.q)[0]], z = l[lim(k | 0, 0, l.length - 1)]; const [sx, sy, sw, sh, ox, oy] = z; tela.q(this.t, sx, sy, sw, sh, x, y, sw * esc, sh * esc, r, vira, cor, a, soma, claro, ox, oy); }
