@@ -1,6 +1,6 @@
 # Fase 1 · Abismo Carmesim (livro, cap. 1). Começa tudo pedra e o caminho é cavado. Grava fases/1.txt (o mapa) e fases/1.json (o que mora nele).
 # Pulo simples: 2,9 casas de altura e 5 de distância; com o segundo impulso: 5 de altura e 9 de distância.
-import json, os; AQ = os.path.dirname(os.path.abspath(__file__)); W, H = 178, 30; G = [['#'] * W for _ in range(H)]; E = []
+import json, os; AQ = os.path.dirname(os.path.abspath(__file__)); W, H = 192, 30; G = [['#'] * W for _ in range(H)]; E = []
 def cava(x0, z0, x1, z1, c='.'):
     for z in range(z0, z1 + 1):
         for x in range(x0, x1 + 1): G[z][x] = c
@@ -12,7 +12,7 @@ cava(3, 5, 21, 13); cava(5, 14, 16, 14); pedra(14, 5, 21, 5); pedra(3, 5, 4, 7);
 cava(22, 6, 36, 12); cava(25, 1, 27, 5); cava(25, 1, 27, 2, '~'); tem('gema', 26.5, 8.4, n=3, arco=1); tem('larva', 30, 6); pedra(33, 6, 36, 7); tem('larva', 35, 8)
 # 3 · a caverna das poças, com pedras soltas no ar
 cava(37, 4, 55, 19); pedra(37, 4, 39, 7); pedra(40, 4, 40, 5); cava(41, 1, 51, 3); cava(41, 1, 51, 2, '~'); pedra(43, 7, 45, 7); pedra(48, 9, 50, 9); pedra(52, 4, 55, 6); pedra(42, 13, 45, 13); pedra(37, 15, 39, 15)
-tem('gema', 44.5, 9.2, n=3); tem('eco', 47, 12); tem('memoria', 38.5, 16, n=1); tem('gema', 43.5, 15, n=2); tem('larva', 53.8, 7)
+tem('gema', 44.5, 9.2, n=3); tem('eco', 47, 12); tem('memoria', 38.5, 16, n=1); tem('gema', 43.5, 15, n=2); tem('longa', 53.8, 7)
 # 4 · o poço: escalar de um lado para o outro
 cava(56, 7, 67, 27); tem('ponto', 57.6, 7); pedra(64, 7, 67, 9); pedra(56, 12, 59, 12); pedra(63, 15, 67, 15); pedra(56, 18, 59, 18); pedra(63, 21, 67, 21); tem('larva', 65.5, 10); tem('gema', 58, 14, n=2); tem('eco', 61.5, 17); tem('gema', 65.5, 17, n=2); tem('longa', 65.5, 22)
 # 5 · a galeria alta: lajes que desabam, e embaixo um túnel com uma memória
@@ -25,11 +25,17 @@ cava(98, 20, 103, 27); cava(104, 17, 109, 25); cava(110, 14, 117, 23); tem('long
 cava(118, 3, 142, 24); cava(118, 1, 142, 2, '~'); pedra(118, 3, 119, 10); pedra(118, 11, 118, 12); pedra(126, 3, 127, 10); pedra(135, 3, 136, 12); tem('lousa', 122.5, 12, dx=2.0, dz=0, v=.9); tem('lousa', 131, 12, dx=0, dz=2.6, v=.8); tem('lousa', 139.4, 14, dx=1.5, dz=0, v=1.0); tem('eco', 124.5, 16); tem('eco', 132.5, 18); tem('gema', 131.5, 18, n=3); tem('ponto', 126.9, 11)
 pedra(128, 20, 129, 20); cava(143, 19, 148, 21); cava(143, 19, 143, 21, 'Q'); tem('rachada', 143, 19, h=3); tem('memoria', 147, 19, n=3); pedra(138, 17, 140, 17)
 # 8 · a antecâmara e a arena da Larva-Mãe
-cava(143, 13, 152, 17); tem('ponto', 146, 13); tem('gema', 149, 14.4, n=3); cava(153, 11, 176, 22); pedra(153, 11, 153, 12); tem('portao', 153, 13, h=5); tem('chefe', 170, 11, quem='larvamae'); tem('saida', 175.4, 11)
-open(AQ + '/1.txt', 'w').write('\n'.join(['Abismo Carmesim', 'MAPA'] + [''.join(l) for l in G[::-1]]) + '\n'); json.dump(dict(nome='Abismo Carmesim', cap=1, W=W, H=H, coisas=E), open(AQ + '/1.json', 'w'), ensure_ascii=False)
+cava(143, 13, 152, 17); tem('ponto', 146, 13); tem('gema', 149, 14.4, n=3); cava(153, 11, 176, 22); pedra(153, 11, 153, 12); tem('portao', 153, 13, h=5, x1=177); tem('chefe', 170, 11, quem='larvamae')
+# 9 · a fenda: quando a Larva-Mãe cai, a parede da arena se abre; já na segunda forma, ele sobe com as garras na pedra até a luz fria de fora
+cava(177, 11, 178, 13, 'Q'); tem('rachada', 177, 11, h=3, so=1); tem('rachada', 178, 11, h=3, so=1); cava(179, 11, 182, 27); cava(183, 22, 190, 27); pedra(183, 26, 190, 27)
+for x, z in ((182.3, 13.6), (179.7, 15.6), (182.3, 17.6), (179.7, 19.6), (182.3, 21.4)): tem('gema', x, z)
+tem('luz', 188, 24.2); tem('saida', 188.4, 22)
+# mais perigo nos trechos longos (o robô passava sem nenhuma morte)
+for q in (('eco', 29.5, 9.6), ('larva', 60.5, 7), ('eco', 79, 25), ('larva', 73, 22), ('longa', 107, 17), ('eco', 129.5, 14.5), ('longa', 149, 13), ('larva', 49, 10), ('eco', 62, 24.5), ('larva', 105, 17)): tem(*q)
+open(AQ + '/1.txt', 'w').write('\n'.join(['Abismo Carmesim', 'MAPA'] + [''.join(l) for l in G[::-1]]) + '\n'); json.dump(dict(nome='Abismo Carmesim', cap=1, W=W, H=H, coisas=E, luzes=[[189.6, 24.4, 1.2, '#9db8ff', 900, 3.0], [181, 26.5, .4, '#8fa8ff', 260, 1.6]]), open(AQ + '/1.json', 'w'), ensure_ascii=False)
 if __name__ == '__main__':
     M = [l[:] for l in G]
     for e in E:
         x, z = int(e['x']), int(e['z'])
-        if M[z][x] in '.~': M[z][x] = {'larva': 'l', 'longa': 'L', 'eco': 'e', 'gema': '*', 'memoria': 'M', 'ponto': 'P', 'laje': '=', 'lousa': '-', 'casulo': 'O', 'inicio': 'K', 'estaca': 'v', 'chefe': 'B', 'saida': 'S', 'portao': '|', 'rachada': 'x'}.get(e['t'], '?')
+        if M[z][x] in '.~': M[z][x] = {'larva': 'l', 'longa': 'L', 'eco': 'e', 'gema': '*', 'memoria': 'M', 'ponto': 'P', 'laje': '=', 'lousa': '-', 'casulo': 'O', 'inicio': 'K', 'estaca': 'v', 'chefe': 'B', 'saida': 'S', 'portao': '|', 'rachada': 'x', 'luz': 'o'}.get(e['t'], '?')
     print('\n'.join(''.join(l) for l in M[::-1]))

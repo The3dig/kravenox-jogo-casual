@@ -12,12 +12,13 @@ class Tela {
     const g = this.g, sh = (tipo, s) => { const x = g.createShader(tipo); g.shaderSource(x, s); g.compileShader(x); if (!g.getShaderParameter(x, g.COMPILE_STATUS)) throw new Error(g.getShaderInfoLog(x)); return x; };
     const p = this.p = g.createProgram(); g.attachShader(p, sh(g.VERTEX_SHADER, 'attribute vec2 a;attribute vec2 b;attribute vec4 c;attribute vec4 d;uniform vec4 v;varying vec2 uv;varying vec4 co;varying vec4 ex;void main(){uv=b;co=c;ex=d;gl_Position=vec4((a-v.xy)*v.zw,0.,1.);}'));
     // co = cor e força; ex.x = o quanto soma luz (em vez de cobrir); ex.y = o quanto clareia (golpe)
-    g.attachShader(p, sh(g.FRAGMENT_SHADER, 'precision mediump float;varying vec2 uv;varying vec4 co;varying vec4 ex;uniform sampler2D t;void main(){vec4 x=texture2D(t,uv);vec3 r=mix(x.rgb*co.rgb,vec3(1.,.9,.86)*x.a,ex.y);gl_FragColor=vec4(r*co.a,x.a*co.a*(1.-ex.x));}'));
-    ['a', 'b', 'c', 'd'].forEach((n, i) => g.bindAttribLocation(p, i, n)); g.linkProgram(p); g.useProgram(p); this.uv = g.getUniformLocation(p, 'v');
+    g.attachShader(p, sh(g.FRAGMENT_SHADER, 'precision mediump float;varying vec2 uv;varying vec4 co;varying vec4 ex;uniform sampler2D t;uniform float m;void main(){vec4 x=texture2D(t,uv);vec3 r=mix(x.rgb*co.rgb,vec3(1.,.9,.86)*x.a,ex.y);gl_FragColor=vec4(r*co.a*m,x.a*co.a*(1.-ex.x));}'));
+    ['a', 'b', 'c', 'd'].forEach((n, i) => g.bindAttribLocation(p, i, n)); g.linkProgram(p); g.useProgram(p); this.uv = g.getUniformLocation(p, 'v'); this.um = g.getUniformLocation(p, 'm'); this.luz(this.br || 1);
     this.vb = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, this.vb); g.bufferData(g.ARRAY_BUFFER, this.buf.byteLength, g.DYNAMIC_DRAW); const ix = new Uint16Array(this.N * 6); for (let i = 0; i < this.N; i++) ix.set([i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3], i * 6);
     g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ELEMENT_ARRAY_BUFFER, ix, g.STATIC_DRAW); [[0, 2, g.FLOAT, false, 0], [1, 2, g.FLOAT, false, 8], [2, 4, g.UNSIGNED_BYTE, true, 16], [3, 4, g.UNSIGNED_BYTE, true, 20]].forEach(([l, n, t, z, o]) => { g.enableVertexAttribArray(l); g.vertexAttribPointer(l, n, t, z, 24, o); });
     g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); g.disable(g.DEPTH_TEST); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
   }
+  luz(b) { this.br = b; this.g.uniform1f(this.um, b); }
   tamanho(w, h) { if (this.cv.width !== w || this.cv.height !== h) { this.cv.width = w; this.cv.height = h; } this.g.viewport(0, 0, w, h); }
   sobe(t, im) { const g = this.g; this.solta_lote(); t.id = g.createTexture(); g.bindTexture(g.TEXTURE_2D, t.id); this.t = null; g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, im); t.w = im.width; t.h = im.height; for (const [k, v] of [[g.TEXTURE_WRAP_S, t.repete && this.v2 ? g.REPEAT : g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE], [g.TEXTURE_MAG_FILTER, g.LINEAR], [g.TEXTURE_MIN_FILTER, this.v2 && t.mip ? g.LINEAR_MIPMAP_LINEAR : g.LINEAR]]) g.texParameteri(g.TEXTURE_2D, k, v); if (this.v2 && t.mip) g.generateMipmap(g.TEXTURE_2D); t.ok = true; }
   busca(t) { t.vindo = true; const im = new Image(); im.decoding = 'async'; im.onload = () => { t.vindo = false; if (!t.fora) { if (this.perdeu) return; this.sobe(t, im); } (t.quando || []).forEach(f => f()); t.quando = null; }; im.onerror = () => { t.vindo = false; t.erro = (t.erro || 0) + 1; if (t.erro < 4) setTimeout(() => this.busca(t), 900 * t.erro); }; im.src = t.url; }
@@ -40,7 +41,7 @@ class Tela {
 
 // ---- figuras: uma folha com todos os quadros, e um .json dizendo onde está cada um
 class Folha {
-  constructor(tela, url) { this.t = tela.img(url + '.webp', { mip: true }); this.m = null; this.url = url; fetch(url + '.json').then(r => r.json()).then(j => this.m = j); }
+  constructor(tela, url) { this.t = tela.img(url + '.webp', { mip: true }); this.m = null; this.url = url; const le = k => fetch(url + '.json').then(r => r.json()).then(j => { this.m = j; }).catch(() => { if (k < 6) setTimeout(() => le(k + 1), 900 * k); }); le(1); }
   get ok() { return this.t.ok && !!this.m; }
   // quadro k do movimento n, com o pé em (x,y); esc = casas por ponto da folha
   faz(tela, n, k, x, y, esc, vira = 1, cor, a, claro, r = 0, soma = 0) { if (!this.ok) return; const l = this.m.q[n] || this.m.q[Object.keys(this.m.q)[0]], z = l[lim(k | 0, 0, l.length - 1)]; const [sx, sy, sw, sh, ox, oy] = z; tela.q(this.t, sx, sy, sw, sh, x, y, sw * esc, sh * esc, r, vira, cor, a, soma, claro, ox, oy); }
@@ -57,7 +58,7 @@ const Som = {
   toca(n, vol = 1, tom = 1, folga = .05) { if (!this.ac || this.mudo) return; const e = EFEITOS[n], t = this.ac.currentTime; if (!e || t - (this.ult[n] || -9) < folga) return; this.ult[n] = t; this.pega('som/' + n + '.m4a').then(b => { if (!b) return; const s = this.ac.createBufferSource(), g = this.ac.createGain(); s.buffer = b; s.playbackRate.value = tom * sorte(.94, 1.06); g.gain.value = e * vol; s.connect(g); g.connect(this.ge); s.start(); }); },
   musica(n, ja) { if (this.quer === n && !ja) return; this.quer = n; if (!this.ac) return; const a = this.ac, velha = this.faixa, ficha = this.faixa = { n }; if (velha && velha.s) { velha.g.gain.setTargetAtTime(0, a.currentTime, .35); velha.s.stop(a.currentTime + 1.6); } if (!n) return; this.pega('som/mus-' + n + '.m4a').then(b => { if (!b || this.faixa !== ficha) return; ficha.s = a.createBufferSource(); ficha.g = a.createGain(); ficha.s.buffer = b; ficha.s.loop = true; ficha.g.gain.value = 0; ficha.g.gain.setTargetAtTime(1, a.currentTime, .6); ficha.s.connect(ficha.g); ficha.g.connect(this.gm); ficha.s.start(); }); }
 };
-const EFEITOS = { corte1: .55, corte2: .55, corte3: .6, acerto1: .6, acerto2: .6, acerto3: .65, dano: .8, esmagamento: .9, estouro: .8, gema: .35, cura: .6, nivel: .8, chefe: .9, batida: .6, colocar: .5, escudo: .6 };
+const EFEITOS = { corte1: .55, corte2: .55, corte3: .6, acerto1: .6, acerto2: .6, acerto3: .65, dano: .8, esmagamento: .9, estouro: .8, gema: .35, cura: .6, nivel: .8, chefe: .9, batida: .6, colocar: .5, escudo: .6, onda: .6, raio1: .5, raio2: .5 };
 
 // ---- comandos: teclado, controle e dedos (quantos forem)
 const Mando = {

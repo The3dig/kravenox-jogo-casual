@@ -2,13 +2,13 @@
 #   $PY fundo3d.py --fase=1 --camada=a|b --px=64 --am=24 --saida=/tmp/f.png      a = longe, sem buraco; b = no meio, com o vazio transparente
 import time; T0 = time.time()
 from rocha import *
-CAM, PX, AM = arg('camada', 'a'), int(arg('px', '64')), int(arg('am', '24')); limpa(); LG, AL = (32, 18) if CAM == 'a' else (36, 18); rs = np.random.RandomState({'a': 7, 'b': 21}[CAM]); esc = 2.4 if CAM == 'a' else 1.5
+CAM, PX, AM = arg('camada', 'a'), int(arg('px', '64')), int(arg('am', '24')); limpa(); LG, AL = (32, 18) if CAM == 'a' else (36, 18); rs = np.random.RandomState({'a': 7, 'b': 21, 'c': 5}[CAM]); esc = 2.4 if CAM == 'a' else 1.5
 class Falso:      # um "mapa" sorteado de colunas, estalagmites e estalactites, que se repete a cada LG casas
     def __init__(s):
-        x = np.arange(LG * 4) / 4; onda = lambda n, a, f: a * sum(np.sin(2 * np.pi * (k * x / LG + f0)) / k for k, f0 in zip(range(1, n + 1), rs.uniform(0, 1, n))); s.c = 2.6 + onda(7, 1.0, 0); s.t = AL - 2.6 + onda(7, .9, 0)
-        for _ in range(9 if CAM == 'a' else 7): c, l, h = rs.uniform(0, LG), rs.uniform(.35, 1.3), rs.uniform(2, 9); d = np.abs((x - c + LG / 2) % LG - LG / 2); s.c = np.maximum(s.c, s.c + h * np.clip(1 - d / l, 0, 1) ** 1.3)
-        for _ in range(12 if CAM == 'a' else 9): c, l, h = rs.uniform(0, LG), rs.uniform(.3, 1.2), rs.uniform(2, 8); d = np.abs((x - c + LG / 2) % LG - LG / 2); s.t = np.minimum(s.t, s.t - h * np.clip(1 - d / l, 0, 1) ** 1.2)
-        for _ in range(2 if CAM == 'a' else 2): c, l = rs.uniform(0, LG), rs.uniform(.7, 1.3); d = np.abs((x - c + LG / 2) % LG - LG / 2); s.c = np.where(d < l, 30, s.c)
+        x = np.arange(LG * 4) / 4; onda = lambda n, a, f: a * sum(np.sin(2 * np.pi * (k * x / LG + f0)) / k for k, f0 in zip(range(1, n + 1), rs.uniform(0, 1, n))); s.c = (2.6 if CAM != 'c' else 1.5) + onda(7, 1.0 if CAM != 'c' else .55, 0); s.t = AL - (2.6 if CAM != 'c' else 1.5) + onda(7, .9 if CAM != 'c' else .5, 0)
+        for _ in range({'a': 9, 'b': 7, 'c': 8}[CAM]): c, l, h = rs.uniform(0, LG), rs.uniform(.35, 1.3), rs.uniform(2, 9) if CAM != 'c' else rs.uniform(.6, 1.9); d = np.abs((x - c + LG / 2) % LG - LG / 2); s.c = np.maximum(s.c, s.c + h * np.clip(1 - d / l, 0, 1) ** 1.3)
+        for _ in range({'a': 12, 'b': 9, 'c': 12}[CAM]): c, l, h = rs.uniform(0, LG), rs.uniform(.3, 1.2), rs.uniform(2, 8) if CAM != 'c' else rs.uniform(.6, 2.2); d = np.abs((x - c + LG / 2) % LG - LG / 2); s.t = np.minimum(s.t, s.t - h * np.clip(1 - d / l, 0, 1) ** 1.2)
+        for _ in range(2 if CAM != 'c' else 0): c, l = rs.uniform(0, LG), rs.uniform(.7, 1.3); d = np.abs((x - c + LG / 2) % LG - LG / 2); s.c = np.where(d < l, 30, s.c)
     def fino(s, ex, ez): i = (np.floor(ex * 4).astype(int)) % (LG * 4); return (ez[None] < s.c[i][:, None]) | (ez[None] > s.t[i][:, None])
 fa = Falso()
 class Liso:
@@ -24,8 +24,8 @@ mr = lambda x, a, b, c, d: m.no('MapRange', {'Value': x, 'From Min': a, 'From Ma
 mx = m.no('Mix', data_type='RGBA'); m.t.links.new(mu(mr(n, .3, .7, .2, 1), mr(ao, .3, .95, 0, 1)), mx.inputs[0]); mx.inputs[6].default_value, mx.inputs[7].default_value = cor('#0c0709'), cor('#4a3230'); br = mu(mu(mr(at('fenda'), .0, .05, 1, 0), mr(at('viva'), .3, .8, 0, 1)), 5.0); bp = m.no('Bump', {'Height': n, 'Strength': .5, 'Distance': .08}).outputs[0]; s = m.no('BsdfPrincipled', {'Base Color': mx.outputs[2], 'Roughness': .85, 'Normal': bp, 'Emission Color': cor('#ff2a10'), 'Emission Strength': br}); m.t.links.new(s.outputs[0], m.sai.inputs[0]); objeto('fundo', inclina(M), m.m)
 # cristais negros enormes, o que restou de onde ele caiu
 C = []
-for _ in range(9 if CAM == 'a' else 6):
-    x, h = rs.uniform(0, LG), rs.uniform(2.5, 7.5) if CAM == 'a' else rs.uniform(1.5, 4.0); z = fa.c[int(x * 4) % (LG * 4)]; z = 2.5 if z > 20 else z; d = np.array((rs.uniform(-.35, .35), 0, 1.0))
+for _ in range({'a': 9, 'b': 6, 'c': 5}[CAM]):
+    x, h = rs.uniform(0, LG), rs.uniform(2.5, 7.5) if CAM == 'a' else rs.uniform(1.5, 4.0) if CAM == 'b' else rs.uniform(.8, 1.8); z = fa.c[int(x * 4) % (LG * 4)]; z = 2.5 if z > 20 else z; d = np.array((rs.uniform(-.35, .35), 0, 1.0))
     for ox in (-LG, 0, LG): C.append(cristal((x + ox, 1.0, z - .8), tuple(np.array((x + ox, 1.0, z)) + d * h), .22 + .10 * h, 6, int(x * 100)))
 mc = Material('c'); f = mc.no('LayerWeight', {'Blend': .3}).outputs['Facing']; q = mc.no('BsdfPrincipled', {'Base Color': cor('#060309'), 'Roughness': .14, 'Coat Weight': .7, 'Emission Color': cor('#ff2814'), 'Emission Strength': mc.no('Math', {0: mc.no('Math', {0: f, 1: 3.0}, operation='POWER').outputs[0], 1: 1.6}, operation='MULTIPLY').outputs[0]}); mc.t.links.new(q.outputs[0], mc.sai.inputs[0]); objeto('cristais', inclina(junta(C)), mc.m, False)
 s = bpy.context.scene; w = bpy.data.worlds.new('w'); s.world = w; w.use_nodes = True; b = w.node_tree.nodes['Background']; b.inputs[0].default_value, b.inputs[1].default_value = cor('#3a2030'), .35
