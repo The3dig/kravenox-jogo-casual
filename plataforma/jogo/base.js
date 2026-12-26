@@ -35,6 +35,8 @@ class Tela {
     f[k] = x + x0 * c - y1 * s; f[k + 1] = y + x0 * s + y1 * c; f[k + 2] = u0; f[k + 3] = v0; u[k + 4] = co; u[k + 5] = ex; f[k + 6] = x + x1 * c - y1 * s; f[k + 7] = y + x1 * s + y1 * c; f[k + 8] = u1; f[k + 9] = v0; u[k + 10] = co; u[k + 11] = ex;
     f[k + 12] = x + x1 * c - y0 * s; f[k + 13] = y + x1 * s + y0 * c; f[k + 14] = u1; f[k + 15] = v1; u[k + 16] = co; u[k + 17] = ex; f[k + 18] = x + x0 * c - y0 * s; f[k + 19] = y + x0 * s + y0 * c; f[k + 20] = u0; f[k + 21] = v1; u[k + 22] = co; u[k + 23] = ex; this.n++;
   }
+  // um quadrado liso com uma força em cada canto (alto esq., alto dir., baixo dir., baixo esq.): o escuro sem degraus
+  rampa(t, x, y, w, h, cor, a1, a2, a3, a4) { if (!t || !t.ok || Math.max(a1, a2, a3, a4) <= .004) return; this.q(t, 0, 0, t.w, t.h, x, y, w, h, 0, 1, cor, 1); const B = this.b8 = this.b8 || new Uint8Array(this.buf), k = (this.n - 1) * 96 + 19; B[k] = lim(a1, 0, 1) * 255; B[k + 24] = lim(a2, 0, 1) * 255; B[k + 48] = lim(a3, 0, 1) * 255; B[k + 72] = lim(a4, 0, 1) * 255; }
   tudo(t, x, y, w, h, r, vira, cor, a, soma, claro) { if (t && t.ok) this.q(t, 0, 0, t.w, t.h, x, y, w, h, r, vira, cor, a, soma, claro); }
   limpa(r, g_, b) { this.lotes = 0; this.g.clearColor(r, g_, b, 1); this.g.clear(this.g.COLOR_BUFFER_BIT); }
 }
