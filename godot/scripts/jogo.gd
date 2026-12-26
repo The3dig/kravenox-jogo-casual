@@ -9604,7 +9604,6 @@ func comecar_modo(id: String) -> void:
 			esp["t_relampago"] = 3.0
 			for _i in 36:
 				esp["brasas"].append({"p": Vector2(randf_range(0, LARG), randf_range(150, 700)), "v": randf_range(12, 40), "f": randf() * TAU, "tam": randf_range(1.0, 2.6)})
-			aviso("Arraste para os lados para desviar!", 3.0)
 		"refugio":
 			k_vis = Vector2(240, 780)
 			essencia = 40
@@ -11240,6 +11239,12 @@ func desenhar_colosso() -> void:
 			"col":
 				brilho_suave(c, a["w"] * 0.8, Color8(170, 80, 255), 0.9 * f)
 				decalque("impacto_a", c, a["w"] * 0.56, -0.5 * f, Color(0.62, 0.42, 1.9, 0.45 + 0.55 * f))
+				var wc: float = a["w"]
+				degrade(Rect2(a["x"] - wc / 2, 120, wc, 544), Color(0.45, 0.10, 0.85, 0.02), Color(0.62, 0.22, 1.0, 0.12 + 0.34 * f))
+				var fc := sala_tex("feixe")
+				var hc := wc * 2.25
+				for q in 3:
+					draw_texture_rect(fc, Rect2(a["x"] - wc / 2, 664.0 - hc * (q + 1) + fposmod(tempo * 240.0, 12.0), wc, hc), false, Color(0.9, 0.7, 1.3, (0.05 + 0.26 * f * f) * (0.65 + 0.35 * pisca)))
 				for xx in [a["x"] - a["w"] / 2, a["x"] + a["w"] / 2]:
 					degrade(Rect2(xx - 1.5, 150, 3, 514), Color(0.8, 0.5, 1, 0.0), Color(0.9, 0.6, 1, (0.35 + 0.55 * f) * (0.6 + 0.4 * pisca)))
 				for k in 5:
@@ -13652,9 +13657,12 @@ func cena_da_ordem(topo: float) -> void:
 	var h := minf(base - topo, 340.0)
 	var g := Vector2(LARG / 2, base - h * 0.06)
 	brilho_suave(g + Vector2(0, -h * 0.55), h * 0.85, ROXO, 0.9 + 0.15 * sin(tempo * 1.6))
-	contorno("sentinela", g, h, false, Color(0.72, 0.48, 1.0, 0.8))
-	desenhar_arte("sentinela", g, h, false, Color(0.86, 0.78, 1.0))
-	brilho_suave(g + Vector2(-h * 0.03, -h * 0.885), h * 0.10, Color8(255, 230, 150), 0.9)
+	contorno("gigante", g, h * 1.02, false, Color(0.72, 0.48, 1.0, 0.7))
+	desenhar_arte("gigante", g, h * 1.02, false)
+	var nu := g + Vector2(0, -h * 0.485)   # o núcleo aceso, no peito
+	brilho_suave(nu, h * 0.20, Color8(190, 120, 255), 1.3 + 0.2 * sin(tempo * 3.0))
+	for q in [[0.050, Color8(150, 80, 230, 170)], [0.034, Color8(214, 170, 255, 220)], [0.018, Color.WHITE]]:
+		draw_circle(nu, h * float(q[0]) * (1.0 + 0.06 * sin(tempo * 5.0)), q[1])
 	degrade(Rect2(0, base - h * 0.42, LARG, h * 0.42 + 8), Color(0.06, 0.03, 0.10, 0.0), Color(0.06, 0.03, 0.10, 0.94))
 	var alto := h * 0.40
 	var cla := ["magma", "gelo", skin_atual(), "galaxia", "ouro"]
@@ -14146,20 +14154,24 @@ func desenhar_ordem() -> void:
 		# o Gigante da semana
 		var vida := float(d["gigante_vida"])
 		var feito := float(d["gigante_golpes"])
-		brilho_suave(Vector2(LARG / 2, 260), 80, ROXO, 0.6)
-		desenhar_arte("sentinela", Vector2(LARG / 2, 300), 96, false, Color(0.55, 0.38, 0.85) if not d["derrubado"] else Color(0.3, 0.3, 0.35))
-		var barra := Rect2(40, 312, LARG - 80, 18)
-		caixa(barra, Color8(20, 16, 26), 6, 1, Color(ROXO, 0.7))
-		degrade(Rect2(barra.position + Vector2(2, 2), Vector2((barra.size.x - 4) * clampf(1.0 - feito / vida, 0, 1), 14)), Color8(170, 90, 255), Color8(80, 30, 140))
-		escrever(tx("Gigante da semana: %d / %d golpes") % [int(feito), int(vida)] if not d["derrubado"] else tx("GIGANTE DERRUBADO!"), Vector2(LARG / 2, 346), 15, OURO if d["derrubado"] else BRANCO, true)
+		var rg := Rect2(14, 192, LARG - 28, 122)
+		caixa(rg, Color(0.06, 0.05, 0.08, 0.95), 12, 1, Color(OURO, 0.75), true, 6)
+		cobrir(cartaz_do_modo("colosso"), rg.grow(-5), Color.WHITE if not d["derrubado"] else Color(0.42, 0.42, 0.46))
+		escrever_esq("GIGANTE DO VAZIO", rg.position + Vector2(18, 40), 18, Color8(255, 222, 150), fonte_titulo)
+		var falta := maxi(0, int(vida - feito))
+		texto_quebrado(tx("GIGANTE DERRUBADO!") if d["derrubado"] else tx("faltam %s golpes para cair") % num_grande(falta), rg.position + Vector2(18, 50), 176, 14, OURO if d["derrubado"] else Color8(236, 230, 242), 3)
+		var barra := Rect2(24, 322, LARG - 48, 24)
+		barra_cheia(barra, clampf(1.0 - feito / vida, 0, 1), Color8(190, 130, 255), Color8(84, 36, 150))
+		escrever("%s / %s" % [num_grande(falta), num_grande(vida)], barra.get_center(), 14, BRANCO, true)
 		var membros: Array = d["membros"]
 		var cabem := int((ALT - 214 - 366) / 30)
 		for k in mini(membros.size(), cabem):
 			var m: Dictionary = membros[k]
 			var y := 366 + k * 30
-			escrever_esq(("➤ " if m.get("eu", false) else "") + str(m["nome"]), Vector2(48, y + 20), 15, OURO if m.get("eu", false) else BRANCO)
+			placa9("barra", Rect2(24, y - 1, LARG - 48, 28), 9, Color.WHITE if m.get("eu", false) else Color(0.75, 0.73, 0.80))
+			escrever_esq(("➤ " if m.get("eu", false) else "") + str(m["nome"]), Vector2(40, y + 18), 15, OURO if m.get("eu", false) else BRANCO)
 			var g := tx("%d golpes") % int(m["golpes"])
-			escrever_esq(g, Vector2(LARG - 48 - fonte.get_string_size(g, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x, y + 20), 14, CINZA)
+			escrever_esq(g, Vector2(LARG - 40 - fonte.get_string_size(g, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x, y + 18), 14, Color8(206, 198, 216))
 		if membros.size() > cabem:
 			escrever(tx("+ %d membros") % (membros.size() - cabem), Vector2(LARG / 2, ALT - 208), 13, CINZA, false)
 		if d["derrubado"] and prog.get("ordem_premio", "") != str(d["semana"]):
