@@ -850,7 +850,7 @@ func tamanho_save(d: Dictionary) -> int:
 # tipo errado sai, e o resto do progresso continua valendo.
 const TIPOS_SAVE := {"feitos": {}, "feitos_p": {}, "melhorias": {}, "vistos": {}, "bonus": {}, "baus": {}, "compras": {}, "total": {}, "conquistas": {},
 	"grimorio": {}, "obras": {}, "pactos": {}, "modos": {}, "abates": {}, "estrelas": {}, "estrelas_p": {}, "novidades": {}, "partida": {}, "missoes": {}, "passe": {},
-	"evento": {}, "festa": {}, "modo_nv": {}, "irmaos": {}, "irmaos_dia": {}, "irmaos_aviso": [], "perfil_env": {}, "poder_env": {}, "pacto_rec": {}, "paginas": {}, "cena_ate": 0, "cenas": true, "pendentes_online": []}
+	"evento": {}, "festa": {}, "modo_nv": {}, "irmaos": {}, "irmaos_dia": {}, "irmaos_aviso": [], "perfil_env": {}, "poder_env": {}, "pacto_rec": {}, "paginas": {}, "cenas": true, "pendentes_online": []}
 
 
 func consertar_save(d: Dictionary) -> void:
@@ -858,7 +858,7 @@ func consertar_save(d: Dictionary) -> void:
 		if d.has(k) and typeof(d[k]) != typeof(TIPOS_SAVE[k]):
 			d.erase(k)
 	for k in ["liberado", "liberado_p", "fragmentos", "seq", "chance_skin", "baus_est", "abismo_rec", "abismo_dano", "coleta_fora", "salvo_em",
-			"vol_musica", "vol_efeitos", "furia_presente", "cine"]:
+			"vol_musica", "vol_efeitos", "furia_presente", "cine", "cena_ate"]:   # número: o arquivo devolve decimal, então não pode ir em TIPOS_SAVE
 		if d.has(k) and not (d[k] is float or d[k] is int):
 			d.erase(k)
 	for k in ["presente", "bau_loja", "desafio_dia", "desafio_tentado", "conta", "token", "nome_duelo", "skin", "aura", "moldura", "eco", "titulo", "idioma", "modo", "irmao",
@@ -903,6 +903,11 @@ func carregar_progresso() -> void:
 			prog[k] = d[k]
 	prog["liberado"] = clampi(int(prog["liberado"]), 1, TOTAL_CAPITULOS)
 	prog["fragmentos"] = int(prog["fragmentos"])
+	if prog.has("pote"):
+		var pote = prog["pote"]   # o app fechou com o pote ganho e ainda não recolhido
+		prog.erase("pote")
+		if pote is int or pote is float:
+			prog["fragmentos"] += clampi(int(pote), 0, 5000)
 	modo = str(prog.get("modo", "normal"))
 	vibracao_ligada = bool(prog.get("vibracao", true))
 	vol_musica = clampi(int(prog.get("vol_musica", 80)), 0, 100)
@@ -1793,6 +1798,7 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST:
 		salvar_partida()
 		subir_save(true)
+		soltar_dedos()
 		if pode_pausar():
 			pausado = true
 	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
@@ -1890,6 +1896,8 @@ func sair_da_luta() -> void:
 		else:
 			terminar_modo(false)   # sair no meio conta o que já fez
 		return
+	if em_risco and estado == "onda":
+		risco_pote /= 2   # desistir no meio da onda de risco é o mesmo que cair
 	guardar_pote()
 	if tipo_partida == "irmaos":
 		ir_para("irmaos")
@@ -2115,6 +2123,7 @@ func novo_jogo() -> void:
 	em_risco = false
 	risco_n = 0
 	risco_pote = 0
+	prog.erase("pote")
 	pendentes = []
 	golpe = {}
 	tremor = 0.0
@@ -2365,6 +2374,9 @@ func iniciar_onda() -> void:
 		gap = maxf(0.3, 1.2 - onda * 0.03)
 		return
 	if em_risco:
+		if risco_pote > 0:
+			prog["pote"] = risco_pote / 2   # fechar o app no meio da onda de risco também
+			salvar()
 		for _i in 6 + risco_n * 4:
 			fila.append(tipos.pick_random())
 		if risco_n % 2 == 0:
@@ -2888,7 +2900,9 @@ func ferir(m: Dictionary, dano: float, critico_ok := true) -> void:
 	if tipo_partida == "abismo":
 		dano_partida += dano
 		dano_evento += dano
-	m["flash"] = 0.1
+	# inteiro no primeiro golpe; em golpes seguidos só clareia (na multidão os monstros viravam manchas brancas)
+	m["flash"] = 0.1 if tempo - float(m.get("t_golpe", -9.0)) > 0.3 else maxf(m["flash"], 0.045)
+	m["t_golpe"] = tempo
 	if golpe.has("sangra"):
 		m["sangra"] = 3.0
 		m["sangra_dps"] = maxf(m["sangra_dps"], dano * 0.3)
@@ -3074,6 +3088,11 @@ func medidas(alt: float) -> void:
 # Coisas só de enfeite que andam em qualquer tela.
 func atualizar_enfeites(dt: float) -> void:
 	dedo_t += dt
+	for i in outros:
+		outros[i]["t"] += dt
+	escolha_t = 0.0 if escolha.is_empty() else escolha_t + dt
+	if tela == "especial" and str(esp.get("fim", "")) != "":
+		esp["t_fim"] = float(esp.get("t_fim", 0.0)) + dt
 	if estado != "derrota" and estado != "vitoria":
 		t_fim = 0.0
 	hp_vis = hp if hp_vis < hp else move_toward(hp_vis, hp, hp_max * 0.6 * dt)
@@ -3206,7 +3225,8 @@ func atualizar(dt: float) -> void:
 		if fim_onda_t > 0.45:
 			dt *= 0.4   # câmera lenta: dá para ver o último monstro morrer
 	tempo += dt
-	msg_t -= dt
+	if skin_ganha_t <= 0.0:
+		msg_t -= dt   # com a janela da skin nova aberta o aviso espera a vez
 	for i in ANEL.size():
 		brilho[i] = maxf(0.0, brilho[i] - dt)
 	var vivos := []
@@ -3396,6 +3416,7 @@ func atualizar(dt: float) -> void:
 		prog["fragmentos"] = int(prog["fragmentos"]) + metade
 		premio_fim += metade
 		risco_pote = 0
+		prog.erase("pote")
 		bonus_res = "risco_caiu"
 		monstros.clear()
 		fila.clear()
@@ -3426,6 +3447,8 @@ func atualizar(dt: float) -> void:
 			risco_pote += (3 + mundo_de(capitulo)) * risco_n * (2 if pesadelo_ativo() else 1)
 			bonus_res = "risco"
 			estado = "vitoria"
+			prog["pote"] = risco_pote   # se o app fechar agora, o pote entra na próxima abertura
+			salvar()
 		elif bonus_ativo():
 			bonus_res = "ok"
 			bau_de_fase()
@@ -3517,6 +3540,9 @@ func botoes() -> Dictionary:
 
 
 func _unhandled_input(ev: InputEvent) -> void:
+	if ev is InputEventScreenTouch or ev is InputEventScreenDrag:
+		outro_dedo(ev)
+		return
 	anotar_dedo(ev)
 	if pausado and (tela == "jogo" or tela == "especial"):
 		if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT and ev.pressed:
@@ -3552,14 +3578,21 @@ func _unhandled_input(ev: InputEvent) -> void:
 			return
 		if tela == "jogo":
 			if ev.pressed:
-				if not comecar_arrasto(p):
+				if not arrasto.is_empty() and int(arrasto.get("dedo", -1)) != -1:
+					if not toca_peca(p):
+						clique(p)   # outro dedo está carregando um poder: este só aperta botão
+				elif not comecar_arrasto(p):
 					clique(p)
-			elif not arrasto.is_empty():
-				soltar_arrasto(p)
+			elif not arrasto.is_empty() and int(arrasto.get("dedo", -1)) == -1:
+				if ev.canceled:
+					arrasto = {}
+				else:
+					soltar_arrasto(p)
 			return
 		# nos menus o toque vale ao soltar, para o mapa poder rolar com o dedo
 		if ev.pressed:
 			toque_ini = p
+			toque_onde = onde_toca()
 			toque_rola = rol_ver()
 			rol_vel = 0.0
 			arrastou = false
@@ -3568,12 +3601,14 @@ func _unhandled_input(ev: InputEvent) -> void:
 			cron_fita_v = 0.0
 		elif not arrastou:
 			cron_pega = false
-			clique_menu(p)
+			# o celular cancelou o toque (gesto de sair, aviso por cima) ou a tela mudou debaixo do dedo: não é um clique
+			if not ev.canceled and toque_onde == onde_toca():
+				clique_menu(p)
 		elif tela == "ajustes":
 			guardar_volumes()
 		elif tela == "cronicas":
 			soltar_cronica(p)
-	elif ev is InputEventMouseMotion and tela == "jogo" and not arrasto.is_empty():
+	elif ev is InputEventMouseMotion and tela == "jogo" and not arrasto.is_empty() and int(arrasto.get("dedo", -1)) == -1:
 		var p: Vector2 = make_input_local(ev).position
 		if p.distance_to(toque_ini) > 10:
 			arrasto["moveu"] = true
@@ -3598,6 +3633,110 @@ func _unhandled_input(ev: InputEvent) -> void:
 				rol_por(novo)
 	elif ev is InputEventKey and ev.pressed and ev.keycode == KEY_SPACE and tela == "jogo" and estado == "loja":
 		iniciar_onda()
+
+
+# ------------------------------------------------------------ mais de um dedo (26/12)
+# O motor só transforma em "mouse" o primeiro dedo; os outros chegam aqui. Sem isto, quem andava com um polegar na Horda e batia
+# com o outro não era atendido, e toques rápidos com as duas mãos se perdiam nos menus.
+var dedo_novo := false    # acabou de chegar um toque em forma de mouse: o evento de dedo que vem logo atrás, no mesmo lugar, é ele mesmo
+var outros := {}          # os outros dedos na tela: {índice: {"ini", "p", "t", "moveu", "onde"}}
+var quem_toca := -1       # de quem é o toque atendido agora (-1: o primeiro dedo, ou o mouse). No iPhone os outros números podem ser negativos: compare só com -1
+var toque_onde := ""      # em que tela (ou janela) o dedo encostou
+
+
+# Onde um toque cairia agora: se mudar entre encostar e soltar, o toque não vale (era para a tela de antes).
+func onde_toca() -> String:
+	return "%s|%s|%s|%s" % [tela, str(popup.get("titulo", "")) if not popup.is_empty() else "-", modo_aberto, not ficha.is_empty()]
+
+
+func outro_dedo(ev: InputEvent) -> void:
+	t_parado = 0.0
+	var i: int = ev.index
+	var p: Vector2 = make_input_local(ev).position
+	if ev is InputEventScreenDrag:
+		if not outros.has(i):
+			return
+		var d: Dictionary = outros[i]
+		d["p"] = p
+		if p.distance_to(d["ini"]) > 10.0:
+			d["moveu"] = true
+		if tela == "especial":
+			if esp.get("joy_ini") != null and int(esp.get("joy_dedo", -1)) == i:
+				esp["joy"] = p
+			if str(esp.get("id", "")) == "colosso":
+				esp["alvo_x"] = p.x
+		elif tela == "jogo" and not arrasto.is_empty() and int(arrasto.get("dedo", -1)) == i:
+			arrasto["p"] = p
+			if d["moveu"]:
+				arrasto["moveu"] = true
+		return
+	if ev.pressed:
+		if dedo_novo and p.distance_to(dedo) < 3.0:
+			dedo_novo = false   # é o primeiro dedo, que já foi atendido como mouse
+			return
+		if dedo_baixo and dedo_t < 0.25 and p.distance_to(dedo) < 40.0:
+			return   # o mesmo polegar encostando em dois pontos não vale por dois
+		outros[i] = {"ini": p, "p": p, "t": 0.0, "moveu": false, "onde": onde_toca()}
+		quem_toca = i
+		if pausado and (tela == "jogo" or tela == "especial"):
+			toque_pausa(p)
+		elif tela == "especial":
+			toque_esp(p)
+		elif tela == "jogo":
+			if cena.is_empty() and pagina.is_empty():   # conversa e página do livro passam só com o primeiro dedo
+				if arrasto.is_empty() and comecar_arrasto(p):
+					arrasto["dedo"] = i
+				elif arrasto.is_empty() or not toca_peca(p):
+					clique(p)
+		elif cena.is_empty():
+			som("toque")
+		quem_toca = -1
+		return
+	if not outros.has(i):
+		return
+	var o: Dictionary = outros[i]
+	outros.erase(i)
+	if tela == "especial":
+		if int(esp.get("joy_dedo", -1)) == i:
+			esp["joy_ini"] = null
+			esp["joy_dedo"] = -1
+	elif tela == "jogo":
+		if not arrasto.is_empty() and int(arrasto.get("dedo", -1)) == i:
+			if ev.canceled:
+				arrasto = {}
+			else:
+				soltar_arrasto(p)
+	elif not ev.canceled and not o["moveu"] and not (arrastou and dedo_baixo) and o["onde"] == onde_toca() and cena.is_empty():
+		clique_menu(p)
+
+
+# O ponto está em cima de um poder (na loja da fase ou num quadro)?
+func toca_peca(p: Vector2) -> bool:
+	var b := botoes()
+	for i in 3:
+		if b["loja%d" % i].has_point(p):
+			return true
+	return quadro_em(p) >= 0
+
+
+# O controle virtual está livre para este dedo?
+func livre_para_andar() -> bool:
+	if esp.get("joy_ini") == null:
+		return true
+	var d := int(esp.get("joy_dedo", -1))
+	return d == quem_toca or (d == -1 and not dedo_baixo) or (d != -1 and not outros.has(d))
+
+
+# O app saiu da frente: nenhum dedo continua valendo.
+func soltar_dedos() -> void:
+	outros = {}
+	dedo_baixo = false
+	dedo_novo = false
+	arrasto = {}
+	arrastou = true   # se o dedo ainda estiver na tela quando voltar, soltar não é um clique
+	if tela == "especial":
+		esp["joy_ini"] = null
+		esp["joy_dedo"] = -1
 
 
 # ------------------------------------------------------------ rolagem das listas (22/12)
@@ -3671,6 +3810,8 @@ func clique_jogo(p: Vector2) -> void:
 		skin_ganha_t = 0.3   # tocar fecha a janela da skin nova
 		return
 	if estado == "derrota" or estado == "vitoria":
+		if t_fim > 0.0 and t_fim < 0.5:
+			return
 		if estado == "vitoria" and pode_arriscar() and b["arriscar"].has_point(p):
 			arriscar()
 		elif estado == "vitoria" and nova_cronica and tipo_partida == "capitulo" and ret_cronica_nova().has_point(p):
@@ -3705,6 +3846,8 @@ func clique_jogo(p: Vector2) -> void:
 		return
 	if not escolha.is_empty() and estado == "loja":
 		for i in escolha["opcoes"].size():
+			if b["esc%d" % i].has_point(p) and escolha_t < ESPERA_ESCOLHA:
+				return   # as cartas acabaram de abrir: este toque era para outra coisa
 			if b["esc%d" % i].has_point(p):
 				escolher(i)
 				return
@@ -4043,6 +4186,7 @@ func anotar_dedo(ev: InputEvent) -> void:
 	if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT:
 		dedo = make_input_local(ev).position
 		dedo_baixo = ev.pressed
+		dedo_novo = ev.pressed
 		dedo_t = 0.0
 		if ev.pressed and tela != "jogo" and tela != "especial":
 			som("toque")
@@ -4051,7 +4195,12 @@ func anotar_dedo(ev: InputEvent) -> void:
 
 
 func apertado(r: Rect2) -> bool:
-	return dedo_baixo and dedo_t < 1.2 and r.has_point(dedo)
+	if dedo_baixo and dedo_t < 1.2 and r.has_point(dedo):
+		return true
+	for i in outros:
+		if outros[i]["t"] < 1.2 and r.has_point(outros[i]["p"]):
+			return true
+	return false
 
 
 # Texto que encolhe para caber na largura (o inglês às vezes é mais comprido).
@@ -4305,13 +4454,13 @@ func desenhar_jogo() -> void:
 	desenhar_topo()   # por cima dos monstros que entram pelo alto
 	desenhar_loja()
 	desenhar_tutorial()
-	if not (estado in ["vitoria", "derrota"]):
-		desenhar_skin_ganha()
 	desenhar_arrasto()
 	desenhar_aviso()
 	desenhar_faixa_furia()
 	if not escolha.is_empty() and estado == "loja":
 		desenhar_escolha()
+	if not (estado in ["vitoria", "derrota"]) and pagina.is_empty() and cena.is_empty():
+		desenhar_skin_ganha()   # por cima das cartas: o primeiro toque fecha esta janela, então ela tem de estar à vista
 	if (estado == "derrota" or estado == "vitoria") and pagina.is_empty():
 		desenhar_fim()
 		if t_fim > 1.4:
@@ -4324,7 +4473,7 @@ func desenhar_jogo() -> void:
 
 # Faixa de aviso no alto do jogo.
 func desenhar_aviso() -> void:
-	if msg_t <= 0 or msg == "" or not escolha.is_empty():
+	if msg_t <= 0 or msg == "" or not escolha.is_empty() or (tela == "jogo" and skin_ganha_t > 0.0 and skin_ganha != ""):
 		return
 	var linhas := duas_linhas(tx(msg), 15, LARG - 70)
 	var tam := 18 if linhas.size() == 1 else 16
@@ -4357,7 +4506,7 @@ func desenhar_fim() -> void:
 	var venceu := estado == "vitoria"
 	var bom := venceu or (tipo_partida == "abismo" and abismo_novo_rec)   # recorde no Abismo também é festa
 	var final := venceu and capitulo >= TOTAL_CAPITULOS and tipo_partida == "capitulo"
-	t_fim += 0.016
+	t_fim += minf(get_process_delta_time(), 0.05)
 	var meio := ALT / 2
 	var base := Vector2(LARG / 2, meio - 118)
 	if bom:
@@ -5338,7 +5487,7 @@ func desenhar_monstro(m: Dictionary, k: Vector2) -> void:
 	contorno(img, base - Vector2(0, sobe), alt, virar, Color(luz, 0.8 if m["traco"] != "" else (0.5 if m["chefe"] else 0.36)), giro, esmaga)
 	var r := desenhar_arte(img, base - Vector2(0, sobe), alt, virar, mod, false, giro, esmaga)
 	if m["flash"] > 0:
-		desenhar_arte(img, base - Vector2(0, sobe), alt, virar, Color(1, 1, 1, 0.85), true, giro, esmaga)
+		desenhar_arte(img, base - Vector2(0, sobe), alt, virar, Color(1.0, 0.95, 0.93, 0.66 * clampf(m["flash"] / 0.1, 0.0, 1.0)), true, giro, esmaga)
 	if m["sangra"] > 0:
 		for j in 2:
 			var f := fmod(tempo * 2 + j * 0.5, 1.0)
@@ -5774,6 +5923,8 @@ func clique_menu(p: Vector2) -> void:
 		return
 	var b := botoes_menu()
 	if not popup.is_empty():
+		if popup.has("t") and float(popup["t"]) < 0.25:
+			return   # a janela acabou de aparecer: este toque era para o que estava embaixo
 		var ac: Array = popup.get("acao", [])
 		var ra: Rect2 = popup.get("ra", Rect2())
 		fechar_popup()
@@ -6483,7 +6634,7 @@ func desenhar_popup() -> void:
 	if popup.is_empty():
 		desenhar_skin_ganha()   # skin ganha no Passe, num evento ou numa conquista: mostra o desenho
 		return
-	popup["t"] = float(popup.get("t", 0.0)) + 0.016
+	popup["t"] = float(popup.get("t", 0.0)) + minf(get_process_delta_time(), 0.05)
 	var t := float(popup["t"])
 	draw_rect(TELA, Color(0, 0, 0, 0.68 * clampf(t * 6, 0, 1)))
 	# a janela cresce ao abrir, passando um pouquinho do tamanho
@@ -7680,7 +7831,7 @@ func desenhar_dica(t: String, c: Vector2, largura: float) -> void:
 # rápido, sem arrastar, continua valendo como antes: toca no item e depois no
 # quadro.
 func comecar_arrasto(p: Vector2) -> bool:
-	if estado != "loja" or vender:
+	if estado != "loja" or vender or not escolha.is_empty() or skin_ganha_t > 0.3:
 		return false
 	var b := botoes()
 	for i in 3:
@@ -8417,7 +8568,12 @@ func trecho(c: int) -> String:
 	return str(trechos.get(str(c), ""))
 
 
+const ESPERA_ESCOLHA := 0.4   # as cartas abrem com o dedo do jogador ainda na tela: um toque nesse instante não escolhe
+var escolha_t := 9.0
+
+
 func escolher(i: int) -> void:
+	escolha_t = 0.0
 	var op: Dictionary = escolha["opcoes"][i]
 	var tipo: String = escolha["tipo"]
 	escolha = {}
@@ -8612,6 +8768,7 @@ func guardar_pote() -> void:
 		prog["fragmentos"] = int(prog["fragmentos"]) + risco_pote
 		premio_fim += risco_pote
 		risco_pote = 0
+		prog.erase("pote")
 		salvar()
 	em_risco = false
 
@@ -10664,19 +10821,29 @@ func entrada_esp(ev: InputEvent) -> void:
 		if ev.pressed:
 			toque_esp(p)
 		else:
-			esp["joy_ini"] = null
+			if int(esp.get("joy_dedo", -1)) == -1:
+				esp["joy_ini"] = null
 			esp["alvo"] = null
 	elif ev is InputEventMouseMotion and (ev.button_mask & MOUSE_BUTTON_MASK_LEFT):
 		var p: Vector2 = make_input_local(ev).position
-		if esp.get("joy_ini") != null:
+		if esp.get("joy_ini") != null and int(esp.get("joy_dedo", -1)) == -1:
 			esp["joy"] = p
 		if esp.get("id", "") == "colosso":
 			esp["alvo_x"] = p.x
 
 
+func comecar_a_andar(p: Vector2) -> void:
+	if livre_para_andar():
+		esp["joy_ini"] = p
+		esp["joy"] = p
+		esp["joy_dedo"] = quem_toca
+
+
 func toque_esp(p: Vector2) -> void:
 	var b := botoes()
 	if esp["fim"] != "":
+		if float(esp.get("t_fim", 9.0)) < 0.7:
+			return   # quem estava jogando ainda está com o dedo na tela: não sai nem recomeça sem ver o resultado
 		if b["voltar"].has_point(p) and esp["id"] != "duelo":
 			ir_para("modos")
 			return
@@ -10697,6 +10864,8 @@ func toque_esp(p: Vector2) -> void:
 			ir_para("modos")
 		return
 	if not escolha.is_empty():
+		if escolha_t < ESPERA_ESCOLHA:
+			return
 		for i in escolha["opcoes"].size():
 			if b["esc%d" % i].has_point(p):
 				escolher(i)
@@ -10726,11 +10895,9 @@ func toque_esp(p: Vector2) -> void:
 				if botao_golpe(g).has_point(p):
 					usar_golpe(g)
 					return
-			esp["joy_ini"] = p
-			esp["joy"] = p
+			comecar_a_andar(p)
 		"cacada":
-			esp["joy_ini"] = p
-			esp["joy"] = p
+			comecar_a_andar(p)
 		"colosso":
 			esp["alvo_x"] = p.x
 		"refugio":
