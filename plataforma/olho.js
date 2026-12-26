@@ -11,7 +11,7 @@ async function liga(o = {}) {
     fetch: u => new Promise((s, n) => fs.readFile(path.join(RAIZ, u), (e, b) => e ? (erros.push('arquivo ' + u), n(e)) : s({ ok: true, status: 200, text: async () => b.toString(), json: async () => JSON.parse(b), arrayBuffer: async () => b }))),
     document: { hidden: false, fonts: { add: nada }, addEventListener: nada, createElement: () => createCanvas(4, 4), querySelector: q => q === '#c' || q === '#u' ? cvs[q] = cvs[q] || faz(q) : outros[q] = outros[q] || el() } };
   ctx.window = ctx; vm.createContext(ctx); const J = f => fs.readFileSync(RAIZ + f, 'utf8').replace("'use strict';", '');
-  ctx.__Tela2D = tela2D(createCanvas); vm.runInContext(J('textos.js') + J('base.js') + '\nTela = __Tela2D;\n' + ['ui.js', 'mundo.js', 'desenho.js', 'jogo.js'].map(J).join('\n') + '\nthis.X = { J, UI, Mando, S, Fala, F, get tela() { return tela; }, novoKx, solido, passo, comeca, menu, abreLoja, fimDaFase, Som, FASES, povoa };', ctx, { filename: 'jogo' });
+  ctx.__Tela2D = tela2D(createCanvas); vm.runInContext(J('textos.js') + J('base.js') + '\nTela = __Tela2D;\n' + ['ui.js', 'mundo.js', 'bichos.js', 'chefes.js', 'poderes.js', 'desenho.js', 'jogo.js'].map(J).join('\n') + '\nthis.X = { J, UI, Mando, S, Fala, F, get tela() { return tela; }, novoKx, solido, passo, comeca, menu, abreLoja, fimDaFase, Som, FASES, povoa };', ctx, { filename: 'jogo' });
   // imagens do canvas de cima: usa a imagem de verdade por baixo
   const di = cvs, X = ctx.X; ev.DOMContentLoaded.forEach(f => f()); const u = ctx.document.querySelector('#u').getContext('2d'), velho = u.drawImage.bind(u); u.drawImage = (i, ...a) => velho(i.nat || i, ...a);
   const g = {

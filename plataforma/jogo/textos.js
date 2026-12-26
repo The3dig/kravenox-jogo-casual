@@ -1,13 +1,34 @@
 'use strict';
 // Kravenox Plataforma · as palavras: formas, fases e loja. O texto das fases é do livro (Reino Quebrado, Livro I).
-const VERSAO = '2026-12-26 · prévia 2';
-// as formas são as primeiras das dez do kit (folha do Rone); cada uma traz um poder
-const FORMAS = ['Despertar Frágil', 'Essência Retornando', 'Espinhos Aflorados', 'Sede de Poder', 'Corrupção Crescente'], FORMA_N = ['Primeira forma', 'Segunda forma', 'Terceira forma', 'Quarta forma', 'Quinta forma'];
-const PODERES = { 1: ['Garras na pedra', 'Encoste na parede e pule'] }, FORMAS_PRONTAS = 1;      // até que forma já existe a folha de figuras
+const VERSAO = '2026-12-26 · fases 1 e 2 de 16';
+// as dez formas do kit (folha do Rone); cada uma traz um poder
+const FORMAS = ['Despertar Frágil', 'Essência Retornando', 'Espinhos Aflorados', 'Sede de Poder', 'Corrupção Crescente', 'Vontade do Abismo', 'Forma Corrompida', 'Asas do Cisma', 'Poder Terrível', 'Soberano do Reino Quebrado'];
+const FORMA_N = ['Primeira forma', 'Segunda forma', 'Terceira forma', 'Quarta forma', 'Quinta forma', 'Sexta forma', 'Sétima forma', 'Oitava forma', 'Nona forma', 'Última forma'], FORMAS_PRONTAS = 9;
+const PODERES = { 1: ['Garras na pedra', 'Encoste na parede e pule'], 2: ['Espinhos Vorazes', 'O botão novo faz espinhos brotarem do chão'], 3: ['Avanço', 'O botão novo atravessa golpes e monstros'], 4: ['Esmagamento', 'No ar, para baixo e garras'], 5: ['Garra carregada', 'Segure as garras e solte'], 6: ['Fome saciada', 'Cada golpe devolve vitalidade'], 7: ['Asas do Cisma', 'Segure o pulo para planar'], 8: ['Poder terrível', 'Os espinhos brotam dos dois lados'], 9: ['Soberano', 'Tudo o que ele é, de uma vez'] };
+// o caminho inteiro do Livro I, na ordem
+const NOMES = ['Abismo Carmesim', 'Vila Sem Nome', 'Floresta Morta', 'Templo da Primeira Raiz', 'Câmara dos Cristais', 'Vale dos Mortos', 'Cidade Submersa', 'A Fonte', 'Valdora', 'Coração do Primeiro', 'Ponte dos Céus', 'Fortaleza dos Guardiões', 'O Último Caminho', 'Primeira Cidade', 'Torre Negra', 'A Invasão'];
 const FASES = {
-  1: { nome: 'Abismo Carmesim', cap: 1, forma: 1, musica: 'abismo', nevoa: [.020, .007, .012], breve: 'Próximo lugar: Vila Sem Nome (em construção)', depois: 'A vila parecia morta, mas Kravenox sabia que lugares verdadeiramente mortos não guardavam luz.',
+  1: {
+    nome: 'Abismo Carmesim', cap: 1, forma: 1, musica: 'abismo', nevoa: [.020, .007, .012], folhas: ['larva', 'longa', 'eco', 'larvamae'], breve: 'Vila Sem Nome (em construção)', depois: 'A vila parecia morta, mas Kravenox sabia que lugares verdadeiramente mortos não guardavam luz.',
     abre: [['n', 'Nas profundezas do Abismo Carmesim, um cristal negro pulsava. Devagar.'], ['n', 'Então rachou. Uma linha vermelha atravessou sua superfície, depois outra.'], ['n', 'Do interior, uma silhueta espinhosa caiu de joelhos.'], ['K', 'A Essência... ainda vive...'], ['K', 'Ainda está fraca. É hora de terminar o que comecei.'], ['n', 'Pequenas criaturas saíam das rachaduras do chão.']],
-    mem: ['Quando sua mão tocou o chão, espinhos negros brotaram entre os dedos e penetraram a pedra.', 'Uma floresta. Uma torre. Uma voz. Thornox.', 'Numa das paredes, duas marcas: dois espinhos entrelaçados.'] }
+    mem: ['Quando sua mão tocou o chão, espinhos negros brotaram entre os dedos e penetraram a pedra.', 'Uma floresta. Uma torre. Uma voz. Thornox.', 'Numa das paredes, duas marcas: dois espinhos entrelaçados.']
+  },
+  2: {
+    nome: 'Vila Sem Nome', cap: '2 e 3', forma: 2, musica: 'vila', obj: 1, nevoa: [.016, .020, .045], folhas: ['sentinela', 'esfera', 'raiz', 'verme', 'fragmento', 'g_raizes', 'semrosto'], tema: { fumo: 0x2a2c5a, fumoa: .34, meio: 0x9098b8, fumo2: 0x181c38, poco: 0x7a30ff, poco2: 0xc090ff, brasa: 0x9a50ff, cinza: 0xb0b8e0, cinza2: 0xffb060, lasca: 0x4a4854, vivo: 0xa060ff, frente: 0x8088b0, clima: 'chuva raio' },
+    abre: [['n', 'As casas estavam cobertas por raízes negras. Em algumas paredes, símbolos apagados da Ordem da Essência.'], ['n', 'A vila parecia morta, mas lugares verdadeiramente mortos não guardam luz.'], ['K', 'Alguém deixou uma luz acesa.']],
+    enc: { raizes: { fig: 'g_raizes', cor: 0xb090ff, loja: 1, perto: 2.4, fala: [['R', 'Você demorou.'], ['K', 'Quem é você?'], ['R', 'Alguém que esperou muito mais do que você.'], ['K', 'Onde está Thornox?'], ['R', 'Se eu soubesse onde ele está, talvez estivesse morta.'], ['n', 'Do lado de fora, um grito cortou a noite. Depois outro.'], ['R', 'Eles encontraram você. Aqueles que nunca esqueceram o Cisma.'], ['K', 'Então venham.'], ['R', 'Leve o que puder pagar. As raízes não cobram barato.']], da: () => abreLoja() } },
+    antes: [['n', 'O último Sentinela não atacava. Apenas observava. Então levou a mão ao elmo e o retirou.'], ['n', 'Não havia rosto. Apenas uma massa escura e cristalizada, pulsando como um coração.'], ['S', 'Você lembra.'], ['K', 'Então me diga o que aconteceu.'], ['S', 'Não. Você ainda não está pronto.'], ['K', 'Não decida isso por mim.'], ['S', 'Você sempre teve esse problema.']],
+    apos: [['S', 'O Cisma não começou entre vocês. Vocês foram apenas os primeiros a perceber.'], ['n', 'O Sentinela explodiu em energia violeta. A vila voltou ao silêncio.'], ['R', 'Procure o Templo da Primeira Raiz, além da Floresta Morta.'], ['K', 'E lá encontrarei Thornox?'], ['R', 'Talvez.']], musicaChefe: 'batalha',
+    depois: 'Não. Agora eu tenho perguntas.', breve: 'Floresta Morta (em construção)', mem: ['No centro da praça, dois irmãos de pedra: um segurando uma lâmina, o outro um cajado. Os rostos tinham sido destruídos.', 'Na base da estátua, uma única palavra ainda gravada: ESPINHOS.', 'Thornox não estava tentando destruí-lo. Estava tentando salvá-lo.']
+  }
+};
+FASES[3] = {
+  nome: 'Floresta Morta', cap: 4, forma: 3, musica: 'floresta', obj: 1, nevoa: [.014, .032, .030], folhas: ['larva', 'longa', 'eco', 'raiz', 'verme', 'g_lira', 'guardiao'], tema: { fumo: 0x2a5a48, fumoa: .36, meio: 0x90b0a0, fumo2: 0x10302a, poco: 0x20c060, poco2: 0x90ffb0, brasa: 0x50e080, cinza: 0xa0d8c0, cinza2: 0x60ffb0, lasca: 0x4a4034, vivo: 0x50ffa0, frente: 0x607a68, clima: 'nevoa folha', nevoac: 0x90b8a8, folhac: 0x5a5038 },
+  abre: [['n', 'As árvores eram enormes e sem folhas. As raízes atravessavam o solo como ossos expostos.'], ['n', 'Quando Kravenox entrou, o vento se calou. A floresta prendia a respiração.'], ['?', 'Não deveria ter vindo.']],
+  enc: { lira: { fig: 'g_lira', cor: 0x80ffe0, some: 1, perto: 2.6, fala: [['K', 'Quem é você?'], ['?', 'Essa pergunta é engraçada vindo de você.'], ['K', 'Você conhece meu nome. Quem contou?'], ['?', 'As árvores.'], ['K', 'As árvores estão mortas.'], ['?', 'Algumas coisas continuam falando depois de morrer.'], ['K', 'O que você sabe sobre Thornox?'], ['?', 'Que ele ainda procura você. No Templo da Primeira Raiz.'], ['n', 'Um estalo atravessou a floresta, depois outro. A criatura olhou para cima.'], ['?', 'Eles chegaram.'], ['K', 'Finalmente alguma coisa interessante.']] } },
+  antes: [['n', 'Entre os galhos havia uma figura alta, numa armadura branca rachada, com uma lança na mão e o rosto oculto por uma máscara.'], ['G', 'Você não deveria existir.'], ['K', 'Ouço isso bastante.'], ['G', 'Seu retorno despertou aquilo que deveria permanecer adormecido.'], ['K', 'Então talvez seja hora de acordá-lo.']], musicaChefe: 'guerra',
+  apos: [['n', 'Quando a poeira baixou, não havia corpo. Apenas a lança, cravada no chão. Uma palavra surgiu na lâmina: PRIMEIRA RAIZ.'], ['?', 'Agora você pode ir.'], ['K', 'Quem é você?'], ['L', 'Meu nome era Lira.'], ['K', 'Era?'], ['L', 'Eu morri há muito tempo.'], ['K', 'Então por que está aqui?'], ['L', 'Porque alguém precisa lembrar.']], dadiva: () => ganhaAliado('lira'),
+  depois: 'O Grande Cisma não fora uma guerra entre dois irmãos. Havia algo por trás deles. Algo que esperava.', breve: 'Templo da Primeira Raiz (em construção)', mem: ['Numa pedra da estrada, dois espinhos entrelaçados. O símbolo dos irmãos.', 'O perigo nunca fica onde você está olhando.', 'Se ele voltar, não o mate. Porque ele ainda é meu irmão.']
 };
 // a loja fica com a mulher das raízes (cap. 2). Cada preço é um nível
 const LOJA = [

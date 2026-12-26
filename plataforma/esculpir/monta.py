@@ -12,4 +12,4 @@ for n, k, im, b, t in L2:
     pos[n, k] = (x, y); x += im.width + 2; h = max(h, im.height)
 A = Image.new('RGBA', (W, y + h)); J = {}
 for n, k, im, b, (cw, ch) in L: px, py = pos[n, k]; A.paste(im, (px, py)); fx, fy = cw * ex, ch * (1 - ey); J.setdefault(n, []).append([px, py, im.width, im.height, round((fx - b[0]) / im.width, 4), round(1 - (fy - b[1]) / im.height, 4)])
-A.save(S + '.webp', quality=int(K.get('q', 86)), method=5, alpha_quality=92); json.dump(dict(q=J), open(S + '.json', 'w'), separators=(',', ':')); print(os.path.basename(S), A.size, len(L), 'quadros', os.path.getsize(S + '.webp') // 1024, 'KB')
+A.save(S + '.webp', quality=int(K.get('q', 86)), method=5, alpha_quality=92); json.dump(dict(q=J, **(dict(e=float(K['esc'])) if 'esc' in K else {})), open(S + '.json', 'w'), separators=(',', ':')); print(os.path.basename(S), A.size, len(L), 'quadros', os.path.getsize(S + '.webp') // 1024, 'KB')

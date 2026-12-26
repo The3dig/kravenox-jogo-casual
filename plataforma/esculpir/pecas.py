@@ -3,7 +3,7 @@
 from rocha import *
 import glob as _glob
 KITS = os.environ.get('KITS', '/home/claude/the3dig/kit/kit-kravenox')
-RS = np.random.RandomState
+RS = lambda n=0: np.random.RandomState(abs(int(n)) % 2 ** 31)
 
 
 # ---------------------------------------------------------------- malhas simples
@@ -70,7 +70,7 @@ def casa(P, x, z, y=1.5, w=4.2, h=2.5, sem=0, luz=1, raizes=5, rota=.0):
     for m, L in Q.items():
         for v, f, a in L: v = np.array(v); v[:, 0] += t * v[:, 2]; P.setdefault(m, []).append((v + (x, 0, z), f, a))
 def arvore(P, x, z, y=1.7, h=6.0, sem=0, grossa=1.0, cristais=0):
-    r = RS(sem * 13 + 1); L = P.setdefault('casca', []); inc = r.uniform(-.8, .8); tr = [(x, y, z - .3), (x + inc * .15, y, z + h * .22), (x + inc * .4 + r.uniform(-.25, .25), y, z + h * .5), (x + inc, y + .1, z + h * .78)]; L.append(raiz(tr, [.42 * grossa, .30 * grossa, .22 * grossa, .10 * grossa], sem, 6, .20, 5, .16, 10, 16, .5))
+    r = RS(sem * 13 + 1); L = P.setdefault('casca', []); inc = r.uniform(-.8, .8); tr = [(x, y, z - .3), (x + inc * .15, y, z + h * .22), (x + inc * .4 + r.uniform(-.25, .25), y, z + h * .5), (x + inc, y + .1, z + h * .78), (x + inc * 1.5 + r.uniform(-.3, .3), y + .1, z + h * 1.02)]; L.append(raiz(tr, [.42 * grossa, .30 * grossa, .22 * grossa, .10 * grossa, .012], sem, 6, .20, 5, .16, 12, 16, .5))
     def galho(p, d, c, g, n):
         d = d / np.linalg.norm(d); q = p + d * c * .5 + r.uniform(-.16, .16, 3) * c; e = p + d * c + np.array((0, 0, r.uniform(-.1, .22) * c)); L.append(tubo_([tuple(p), tuple(q), tuple(e)], g, g * .35, int(r.randint(999)), 5, 7))
         if n:
@@ -173,6 +173,8 @@ def tintas(t):
 def _casca(a, b, c):
     m = Material('casca'); n = m.barulho(9, 7, .7, .6); x = m.mistura(m.faixa(n, .3, .7), cor(a), cor(b)); s = m.atributo('sulco'); x = m.mistura(m.faixa(m.conta('ADD', s, m.conta('MULTIPLY', n, .8)), .6, 1.7), x, cor(c)); p = m.no('BsdfPrincipled', {'Base Color': x, 'Roughness': .6, 'Normal': m.relevo(m.barulho(38, 6, .7, 1.0), .8, .02)}); return m.liga(p.outputs[0])
 def _osso(a, b): m = Material('osso'); n = m.barulho(14, 7, .65, .4); o = m.no('AmbientOcclusion', {'Distance': .35}, samples=4).outputs['AO']; x = m.mistura(m.faixa(n, .3, .75), cor(a), cor(b)); x = m.mistura(m.faixa(o, .2, .9, .8, 0), x, (.006, .004, .004, 1)); return m.liga(m.no('BsdfPrincipled', {'Base Color': x, 'Roughness': .55, 'Normal': m.relevo(n, .5, .03)}).outputs[0])
+def pinta(nome, tema):
+    c = tema.get('pecas', {}); return dict(capim=lambda: _simples('capim', *c.get('capim', ('#1c1a16', '#6a6048')), .9, 6, .3, tom=False), cogumelo=lambda: _vidro(*c.get('cogumelo', ('#1a2420', '#70ffb0', 1.6)), 1.0), ponta=lambda: _simples('ponta', *c.get('ponta', ('#0c080c', '#4a3440')), .42, 8, .4, claro=c.get('ponta2', '#c8a0a0')))[nome]()
 def poe(P, tema, tinta_=None):
     T = tintas(tema.get('pecas', {}))
     for k, L in P.items():
