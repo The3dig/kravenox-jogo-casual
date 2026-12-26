@@ -1,5 +1,5 @@
 # Os cartazes da tela Modos (26/12/2026), montados com a arte do próprio jogo: assets/modos/NOME.jpg, 912 x 232. O texto fica por cima, à esquerda.
-#   python3 ferramentas/loja/cartazes_modos.py [--so=horda,colosso] [--folha=/tmp/x.jpg]
+#   python3 ferramentas/loja/cartazes_modos.py [--so=horda,colosso|nada] [--jogos=todos] [--folha=/tmp/x.jpg]
 import os, sys
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter
@@ -49,7 +49,28 @@ def desafio():
     s = fundo('fundos/mundo-06.jpg', .30, 1.0, .5, .55, (90, 20, 10, .35)); s = luz(s, 660, 116, 330, (255, 150, 50), .9); poe(s, fig('ui/ic_desafio.png', 300), 660, 268, (255, 190, 80), False)
     for f, x, h, v in (('reivazio', 470, 200, 0), ('devorador', 842, 190, 1)): poe(s, fig(f'arte/{f}.png', h, v), x, 244, (255, 90, 40), False, .15)
     poe(s, fig('arte/kravenox.png', 128), 660, 248, (255, 60, 40), False); return s
+# ---- Mais jogos: cada cartaz usa a imagem do próprio jogo (ferramentas/loja/fontes): a capa e os bonecos do RPG 2D, a tela da Plataforma, o dragão do MMO. Vão para assets/jogos.
+FT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fontes', '')
+def faixa(f, y, zoom=1.0, x=.5, dentro=None): a = Image.open(FT + f).convert('RGB'); a = a.crop(dentro) if dentro else a; w = a.width / zoom; h = w * H / W; x0, y0 = (a.width - w) * x, (a.height - h) * y; return a.crop((int(x0), int(y0), int(x0 + w), int(y0 + h))).resize((W * K, H * K), Image.LANCZOS)
+def pixel(f, alto): a = Image.open(FT + f'rpg-{f}.png').convert('RGBA'); a = a.crop(a.getbbox()); k = max(1, round(alto * K / a.height)); return a.resize((a.width * k, a.height * k), Image.NEAREST)
+def j_cratera():
+    s = fundo('arte/cratera.png', .62, 1.15, .5, .95); s = luz(s, 650, 120, 320, (150, 70, 255), .5)
+    for f, x, y, h, v in (('esfera', 836, 208, 150, 1), ('larva', 470, 226, 96, 0), ('fragmento', 748, 110, 40, 0), ('fragmento', 556, 78, 30, 0)): poe(s, fig(f'arte/{f}.png', h, v), x, y, (150, 60, 255), f != 'fragmento')
+    poe(s, fig('arte/kravenox.png', 196), 648, 230, (255, 40, 40)); return s
+def j_rpg():
+    c = Image.open(FT + 'rpg-capa.png').convert('RGB'); q = c.resize((W * K, W * K), Image.LANCZOS).filter(ImageFilter.GaussianBlur(14 * K)); s = ImageEnhance.Brightness(q.crop((0, int(W * K * .30), W * K, int(W * K * .30) + H * K))).enhance(.8); w = 470 * K; g = c.resize((w, w), Image.LANCZOS); g = g.crop((0, int(w * .13), w, int(w * .13) + H * K)); m = np.ones((H * K, w), np.float32); xx = np.linspace(0, 1, w)[None]; m *= np.clip(np.minimum(xx, 1 - xx) / .16, 0, 1); s.paste(g, (426 * K, 0), Image.fromarray((m * 255).astype(np.uint8)))
+    s = ImageEnhance.Contrast(ImageEnhance.Brightness(s).enhance(1.45)).enhance(1.08); s = luz(s, 660, 90, 260, (255, 60, 30), .15)
+    for f, x, h in (('t_down_0', 452, 62), ('s_lira_down_0', 520, 56), ('k_down_0', 660, 62), ('s_mae_down_0', 800, 60), ('s_erya_down_0', 866, 48)): poe(s, pixel(f, h), x, 224, (255, 190, 90) if f != 'k_down_0' else (255, 60, 40))
+    return s
+def j_plataforma(): a = Image.open(FT + 'plataforma-tela.jpg').convert('RGB').transpose(Image.FLIP_LEFT_RIGHT); w = a.width / 1.55; h = w * H / W; x0, y0 = a.width * .345, a.height * .345; s = a.crop((int(x0), int(y0), int(x0 + w), int(y0 + h))).resize((W * K, H * K), Image.LANCZOS); return ImageEnhance.Brightness(s).enhance(1.12)
+def j_mmo():
+    a = Image.open(FT + 'bichos-do-ceu.jpg'); s = faixa('bichos-do-ceu.jpg', .34, 1.0, .5, (6, 6, 896, 560)); s = Image.blend(s, Image.new('RGB', s.size, (30, 8, 20)), .10)
+    for q, x, pe, h, c in (('seraphyne-5', 474, 262, 214, (190, 120, 255)), ('thornox-5', 846, 268, 224, (255, 210, 90)), ('lyra-4', 562, 262, 166, (120, 210, 255)), ('erya-3', 760, 262, 158, (90, 255, 170))): poe(s, fig(f'irmaos/{q}.png', h), x, pe, c, False)
+    poe(s, fig('arte/kravenox.png', 128), 662, 250, (255, 60, 40), False); return s
+J = dict(cratera=j_cratera, rpg=j_rpg, plataforma=j_plataforma, mmo=j_mmo)
 M = dict(horda=horda, colosso=colosso, refugio=refugio, cacada=cacada, duelo=duelo, irmaos=irmaos, abismo=abismo, desafio=desafio)
-for n in (op['so'].split(',') if 'so' in op else M): fecha(M[n](), n); print(n, os.path.getsize(G + f'modos/{n}.jpg') // 1024, 'KB')
+for n in ([] if op.get('so') == 'nada' else op['so'].split(',') if 'so' in op else M): fecha(M[n](), n); print(n, os.path.getsize(G + f'modos/{n}.jpg') // 1024, 'KB')
+if 'jogos' in op:      # --jogos=todos ou --jogos=rpg,mmo
+    for n in (J if op['jogos'] == 'todos' else op['jogos'].split(',')): fecha(J[n](), '../jogos/cartaz-' + n); print(n, os.path.getsize(G + f'jogos/cartaz-{n}.jpg') // 1024, 'KB')
 if 'folha' in op:
     f = Image.new('RGB', (2 * (W + 8), 4 * (H + 8)), (30, 24, 40)); [f.paste(Image.open(G + f'modos/{n}.jpg'), (i % 2 * (W + 8), i // 2 * (H + 8))) for i, n in enumerate(M) if os.path.exists(G + f'modos/{n}.jpg')]; f.save(op['folha'], quality=88)

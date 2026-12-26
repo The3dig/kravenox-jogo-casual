@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dxf3vefehml3r"
-path="res://.godot/imported/mmo.png-f7645bdc983128eeee25c974dfa3f231.ctex"
+uid="uid://ufhy037oy5yx"
+path="res://.godot/imported/cartaz-cratera.jpg-125ba83de7a1036b49ccce2db8ffdbf5.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/jogos/mmo.png"
-dest_files=["res://.godot/imported/mmo.png-f7645bdc983128eeee25c974dfa3f231.ctex"]
+source_file="res://assets/jogos/cartaz-cratera.jpg"
+dest_files=["res://.godot/imported/cartaz-cratera.jpg-125ba83de7a1036b49ccce2db8ffdbf5.ctex"]
 
 [params]
 

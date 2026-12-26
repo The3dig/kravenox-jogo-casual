@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d3baj54cgioba"
-path="res://.godot/imported/cratera.png-76de38b38e1aea4787a933f90a7d60a7.ctex"
+uid="uid://dg3hdii2acyvq"
+path="res://.godot/imported/ic_jogos.png-22c89bf5cc247978b76ff7edb2f6fd2e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/jogos/cratera.png"
-dest_files=["res://.godot/imported/cratera.png-76de38b38e1aea4787a933f90a7d60a7.ctex"]
+source_file="res://assets/ui/ic_jogos.png"
+dest_files=["res://.godot/imported/ic_jogos.png-22c89bf5cc247978b76ff7edb2f6fd2e.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

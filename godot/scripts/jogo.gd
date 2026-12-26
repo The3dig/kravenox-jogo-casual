@@ -192,6 +192,7 @@ const PACTOS := [
 	{"id": "fragil", "nome": "Kravenox Frágil", "desc": "−30% de vida máxima", "pts": 3},
 	{"id": "furiosos", "nome": "Monstros Furiosos", "desc": "+30% de dano dos monstros", "pts": 3},
 ]
+const ICONE_PACTO := {"velozes": "passo", "cara": "loja", "robustos": "peledepedra", "sem_cura": "fogueira", "elites": "horda", "fragil": "coracao", "furiosos": "olhosdebrasa"}
 const REGRAS_DESAFIO := [
 	{"id": "duas_armas", "nome": "Só Dois Poderes", "desc": "a loja só vende dois poderes"},
 	{"id": "chefe_duplo", "nome": "Chefe Duplo", "desc": "a fase 4 tem dois chefes"},
@@ -5661,10 +5662,9 @@ func botoes_menu() -> Dictionary:
 	# 16/11: coluna da direita mais junta, para não encostar na seta dos capítulos
 	# 22/12: nos celulares compridos as colunas abrem um pouco
 	var vao := 78.0 + minf(16.0, sobra * 0.07)
-	b["presente"] = Rect2(LARG - 86, 142, 74, 74)
-	b["missoes"] = Rect2(LARG - 86, 142 + vao, 74, 74)
-	b["baus"] = Rect2(LARG - 86, 142 + vao * 2, 74, 74)
-	b["evento"] = Rect2(LARG - 86, 142 + vao * 3 if sobra > 40 else 372.0, 74, 74)
+	var vao_d := vao if sobra > 40 else 76.6   # na tela curta as quatro cabem juntas, sem encostar na seta
+	for k in 4:
+		b[["presente", "missoes", "baus", "evento"][k]] = Rect2(LARG - 86, 142 + vao_d * k, 74, 74)
 	b["kx_colecao"] = Rect2(12, 128 + 80 * 3 if sobra > 50 else 366.0, 74, 74)
 	b["fora"] = Rect2(12, ALT - 292, 80, 74)
 	b["irmaos"] = Rect2(LARG - 92, ALT - 292, 80, 74)
@@ -6043,7 +6043,7 @@ func clique_menu(p: Vector2) -> void:
 			clique_passe(p)
 		"jogos":
 			for i in JOGOS_NOSSOS.size():
-				if Rect2(14, 152 + i * 132, LARG - 28, 122).has_point(p):
+				if ret_jogo(i).has_point(p):
 					som("gema")
 					abrir_link(JOGOS_NOSSOS[i]["url"])
 					return
@@ -6387,10 +6387,12 @@ func botao_icone(r: Rect2, tipo: String, rotulo: String, alerta := false) -> voi
 		"evento":
 			var ev := evento_atual()
 			brilho_suave(c, 30, ev["cor"], 0.9)
-			icone_ui("evento", c, tam, mod)
+			# quanto falta: um aro de ouro por trás da ampulheta
 			var fr := clampf(float(progresso_evento()) / float(ev["meta"]), 0, 1)
 			if fr > 0:
-				draw_arc(c, tam * 0.37, -PI / 2, -PI / 2 + TAU * fr, 28, ev["cor"], 4, true)
+				draw_arc(c, tam * 0.53, 0, TAU, 36, Color(0.0, 0.0, 0.0, 0.55), 5, true)
+				draw_arc(c, tam * 0.53, -PI / 2, -PI / 2 + TAU * fr, 36, Color8(255, 196, 96), 3, true)
+			icone_ui("evento", c, tam * 0.86, mod)
 		"colecao":
 			var sk := skin_atual()
 			brilho_suave(c, 30, item_loja("skin_" + sk)["cor"] if sk != "" else VERMELHO, 0.8)
@@ -6453,6 +6455,22 @@ func transicao() -> void:
 		draw_rect(TELA, Color(0.02, 0.01, 0.03, 1.0 - t_tela / 0.16))
 
 
+# O desenho que vai no alto de cada aviso (antes eram caixas quase vazias, só com uma linha). Quando o aviso dá uma coisa da
+# loja, ele traz "item" e mostra a própria coisa; quando dá fragmentos, "valor".
+const ICONE_AVISO := {"A HISTÓRIA ATÉ AQUI": "cronicas", "A HISTÓRIA DO LIVRO": "livro", "SAIR": "voltar", "ACAMPAMENTO": "acampamento", "MODOS": "modos", "PESADELO": "caveira", "PRESENTE DO DIA": "presente",
+	"BAÚS": "baus", "VIGÍLIA DO KRAVENOX": "fora", "MODO DE TESTE DA LOJA": "loja", "TESTE DA LOJA": "loja", "PERSONAGEM DE TESTE": "engrenagem", "PERSONAGEM APAGADO": "recomecar", "PROGRESSO APAGADO": "recomecar",
+	"DESAFIO DO DIA": "desafio", "FESTA DE FIM DE ANO": "presente", "BAÚ DO DIA": "baus", "COMPRA DE TESTE": "loja", "TRILHA PAGA LIBERADA": "passe", "COMPRA": "loja", "RESTAURAR COMPRAS": "loja",
+	"CÓDIGO INVÁLIDO": "fechar", "PROGRESSO CARREGADO": "celular", "CÓDIGO DE PRESENTE": "presente", "DUELO AO VIVO": "duelo", "ORDEM": "ordem", "CONTA": "internet", "SUGESTÃO": "livro", "PASSARAM VOCÊ!": "trofeu",
+	"PROGRESSO RECUPERADO": "celular", "PROGRESSO DE VOLTA!": "celular", "TRILHA PAGA": "passe", "EXCLUIR CONTA": "internet", "CONTA EXCLUÍDA": "certo", "INSTALADO": "certo"}
+
+
+func icone_do_aviso() -> String:
+	for k in ["valor", "lista", "bicho", "forma", "irmao", "item"]:
+		if popup.has(k):
+			return ""
+	return str(popup.get("ic", ICONE_AVISO.get(str(popup["titulo"]), "")))
+
+
 func desenhar_popup() -> void:
 	if popup.is_empty():
 		desenhar_skin_ganha()   # skin ganha no Passe, num evento ou numa conquista: mostra o desenho
@@ -6471,7 +6489,10 @@ func desenhar_popup() -> void:
 	if not premio:
 		linhas = altura_texto(str(popup["texto"]), LARG - 124, 16)
 	var lista: Array = popup.get("lista", [])
-	var alt := 236.0 if premio else clampf(linhas + 142, 200, 430)
+	var ic_a := icone_do_aviso()
+	var alt := 236.0 if premio else clampf(linhas + 138, 164, 430) + (70.0 if ic_a != "" else 0.0)
+	if popup.has("item"):
+		alt = linhas + 138 + 166
 	if not lista.is_empty():
 		alt = 112.0
 		for l in lista:
@@ -6483,7 +6504,7 @@ func desenhar_popup() -> void:
 	if popup.has("irmao"):
 		alt = 432.0
 	var r := Rect2(36, ALT / 2 - alt / 2, LARG - 72, alt)
-	if premio or popup.has("forma") or popup.has("irmao"):
+	if premio or popup.has("forma") or popup.has("irmao") or popup.has("item"):
 		# raios de luz girando atrás do prêmio
 		for k in 10:
 			var a := tempo * 0.5 + k * TAU / 10
@@ -6546,7 +6567,19 @@ func desenhar_popup() -> void:
 		barra_cheia(Rect2(LARG / 2 - 130, yb + 20, 260, 24), 1.0 if nv_c >= 3 else float(popup["abates"]) / int(popup["meta"]), Color8(190, 130, 255), Color8(84, 36, 150))
 		escrever(tx("%s espantados") % num_grande(popup["abates"]) if nv_c >= 3 else "%s / %s" % [num_grande(popup["abates"]), num_grande(popup["meta"])], Vector2(LARG / 2, yb + 31), 14, BRANCO, true)
 	else:
-		texto_quebrado(popup["texto"], Vector2(r.position.x + 26, r.position.y + 46), r.size.x - 52, 16, Color8(238, 230, 220), 14, true)
+		var desce := 0.0
+		if popup.has("item"):
+			var cx := Vector2(LARG / 2, r.position.y + 116)
+			var it_a := item_loja(str(popup["item"]))
+			brilho_suave(cx, 120, it_a.get("cor", OURO), 1.0 + 0.2 * sin(tempo * 3))
+			arte_do_item(it_a, cx, 150.0 * clampf(t * 5.0, 0.4, 1.0))
+			desce = 158
+		elif ic_a != "":
+			var ci := Vector2(LARG / 2, r.position.y + 72)
+			brilho_suave(ci, 62, OURO, 0.55 + 0.1 * sin(tempo * 2.4))
+			icone_ui(ic_a, ci, 66 * clampf(t * 5.0, 0.5, 1.0))
+			desce = 68
+		texto_quebrado(popup["texto"], Vector2(r.position.x + 26, r.position.y + 44 + desce), r.size.x - 52, 16, Color8(238, 230, 220), 14, true)
 	var bo := Rect2(LARG / 2 - 76, r.end.y - 60, 152, 42)
 	if popup.has("acao"):
 		popup["ra"] = Rect2(LARG / 2 + 6, r.end.y - 62, 160, 46)
@@ -6667,7 +6700,7 @@ func desenhar_inicio() -> void:
 		if bau_loja_pronto():
 			selo(b["loja"].position + Vector2(b["loja"].size.x - 4, 3), 20)
 	if aparece("jogos"):
-		botao_ic(b["jogos"], "Mais jogos", ROXO, "modos")
+		botao_ic(b["jogos"], "Mais jogos", ROXO, "jogos")
 	if online_disponivel() and aparece("online"):
 		botao_ic(b["online"], "Online", VERDE, "internet")
 	if aparece("passe"):
@@ -9003,8 +9036,11 @@ func desenhar_pactos() -> void:
 		var lig := pacto(pc["id"])
 		var r := Rect2(16, 176 + i * 66, LARG - 32, 60)
 		caixa(r, Color(0.12, 0.03, 0.05, 0.93) if lig else Color(0.06, 0.05, 0.08, 0.93), 10, 2 if lig else 1, VERMELHO if lig else Color(PEDRA_BORDA, 0.9), true, 4)
-		escrever_esq("%s  ·  %d pt%s" % [pc["nome"], int(pc["pts"]), "s" if int(pc["pts"]) > 1 else ""], r.position + Vector2(14, 26), 15, Color8(255, 150, 150) if lig else OURO, fonte_titulo)
-		escrever_esq(pc["desc"], r.position + Vector2(14, 48), 13, CINZA)
+		var ci := r.position + Vector2(33, 30)
+		brilho_suave(ci, 30, VERMELHO, 0.8 if lig else 0.2)
+		icone_ui(ICONE_PACTO[pc["id"]], ci, 40, Color.WHITE if lig else Color(0.62, 0.58, 0.66))
+		escrever_esq(encurtar(tx("%s  ·  %d pt%s") % [tx(pc["nome"]), int(pc["pts"]), "s" if int(pc["pts"]) > 1 else ""], fonte_titulo, 15, 242), r.position + Vector2(62, 26), 15, Color8(255, 150, 150) if lig else OURO, fonte_titulo)
+		escrever_esq(encurtar(pc["desc"], fonte, 13, 242), r.position + Vector2(62, 47), 13, Color8(200, 190, 208))
 		botao(b["pacto%d" % i], "Ligado" if lig else "Desligado", VERMELHO if lig else CINZA, true, lig)
 	desenhar_abas()
 
@@ -9047,13 +9083,15 @@ func linha_grimorio(y: float, a: String, b: String, nome: String, desc: String, 
 	for k in 2:
 		var ic := a if k == 0 else b
 		var c := r.position + Vector2(30 + k * 42, 27)
-		if ic == "" or ic == "*":
-			escrever("?" if ic == "" else "=", c, 24, Color(CINZA, 0.8) if ic == "" else OURO, true, fonte_titulo)
+		if ic == "*":   # dois poderes iguais, quaisquer: o par vai trocando
+			ic = ["garras", "espinhos", "raio", "cristal", "esmagamento", "rasgo", "fonte", "escudo"][int(tempo / 1.3) % 8]
+		if ic == "":
+			escrever("?", c, 24, Color(CINZA, 0.8), true, fonte_titulo)
 		else:
 			icone_ui(ic, c, 36, Color.WHITE if achou else Color(0.5, 0.47, 0.55))
 	escrever("+", r.position + Vector2(51, 27), 16, OURO, true)
-	escrever_esq(encurtar(nome, fonte_titulo, 15, r.size.x - 116), r.position + Vector2(100, 22), 15, Color8(255, 224, 150) if achou else CINZA, fonte_titulo)
-	texto_quebrado(desc, r.position + Vector2(100, 24), r.size.x - 112, 12, Color8(214, 206, 224) if achou else Color8(160, 152, 172), 2)
+	escrever_esq(encurtar(nome, fonte_titulo, 15, r.size.x - 116), r.position + Vector2(100, 19), 15, Color8(255, 224, 150) if achou else CINZA, fonte_titulo)
+	texto_quebrado(desc, r.position + Vector2(100, 20), r.size.x - 110, 12, Color8(214, 206, 224) if achou else Color8(160, 152, 172), 2)
 
 
 func cronicas() -> Array:
@@ -11866,7 +11904,7 @@ func abrir_bau_loja() -> void:
 		prog["compras"] = c
 		salvar()
 		som("chefe")
-		popup = {"titulo": "BAÚ DO DIA: RARO!", "texto": "Você ganhou %s! Use na Loja." % it["nome"]}
+		popup = {"titulo": "BAÚ DO DIA: RARO!", "texto": tx("Você ganhou %s! Use na Loja.") % tx(it["nome"]), "item": it["id"]}
 	elif sorte < 0.15:
 		ganhar(3 * (6 + w), "BAÚ DO DIA: MONTE GRANDE!")
 	elif sorte < 0.40:
@@ -12270,10 +12308,7 @@ func arte_do_item(it: Dictionary, c: Vector2, lado: float) -> void:
 			icone_ui("tempo2", c - Vector2(0, lado * 0.10), lado * 0.56)
 			escrever("4×", c + Vector2(0, lado * 0.34), int(lado * 0.24), OURO, true, fonte_titulo)
 		"eco":
-			brilho_suave(c, lado * 0.5, Color8(255, 240, 200), 1.6)
-			for j in 4:
-				draw_line(c, c + Vector2.from_angle(tempo * 1.4 + j * TAU / 4) * lado * 0.32, Color(1, 1, 1, 0.9), 2, true)
-			draw_circle(c, lado * 0.09, Color.WHITE)
+			desenhar_eco("estelar", c, lado * 0.9)
 		"pacote":
 			var m := miolo_do_pacote(it)
 			arte_do_item(m[0], c, lado)
@@ -12717,7 +12752,7 @@ func entregar(id: String) -> void:
 			skin_ganha = it["skin"]
 			skin_ganha_t = 4.5
 		else:
-			popup = {"titulo": "É SEU!", "texto": tx("%s já está em uso. Obrigado por apoiar o jogo!") % tx(it["nome"])}
+			popup = {"titulo": "É SEU!", "texto": tx("%s já está em uso. Obrigado por apoiar o jogo!") % tx(it["nome"]), "item": it["id"]}
 	salvar()
 	subir_save(true, true)
 
@@ -13180,22 +13215,30 @@ func abrir_link(url: String) -> void:
 		OS.shell_open(url)
 
 
+func ret_jogo(i: int) -> Rect2:
+	return Rect2(12, TOPO_MUNDOS + 22 + i * 138, LARG - 24, 130)
+
+
+# Cada jogo com o cartaz dele, feito com a imagem do próprio jogo (ferramentas/loja/cartazes_modos.py --jogos=todos)
 func desenhar_jogos() -> void:
 	desenhar_fundo(0.7)
 	cabecalho("MAIS JOGOS", "Outros jogos do universo Kravenox. Todos grátis.")
 	for i in JOGOS_NOSSOS.size():
 		var jg: Dictionary = JOGOS_NOSSOS[i]
-		var r := Rect2(14, 152 + i * 132, LARG - 28, 122)
-		caixa(r, Color(0.06, 0.05, 0.08, 0.93), 12, 1, Color(OURO, 0.6), true, 6)
+		var r := ret_jogo(i)
 		if not tex_jogos.has(jg["img"]):
-			tex_jogos[jg["img"]] = load("res://assets/jogos/%s.png" % jg["img"])
-		var ri := Rect2(r.position + Vector2(12, 13), Vector2(96, 96))
-		brilho_suave(ri.get_center(), 70, VERMELHO, 0.35)
-		draw_texture_rect(tex_jogos[jg["img"]], ri, false)
-		caixa(ri, Color(0, 0, 0, 0), 10, 2, Color(OURO, 0.7), false)
-		escrever_esq(jg["nome"], r.position + Vector2(122, 32), 17, OURO, fonte_titulo)
-		texto_quebrado(jg["desc"], r.position + Vector2(122, 40), r.size.x - 136, 14, Color8(220, 210, 230), 2)
-		botao(Rect2(r.end.x - 120, r.end.y - 50, 108, 40), "Jogar", VERMELHO, true, true)
+			tex_jogos[jg["img"]] = load("res://assets/jogos/cartaz-%s.jpg" % jg["img"])
+		caixa(r, Color(0.06, 0.05, 0.08, 0.95), 12, 1, Color(OURO, 0.75), true, 6)
+		var ri := r.grow(-5)
+		cobrir(tex_jogos[jg["img"]], ri)
+		draw_polygon(PackedVector2Array([ri.position, ri.position + Vector2(ri.size.x * 0.66, 0), Vector2(ri.position.x + ri.size.x * 0.66, ri.end.y), Vector2(ri.position.x, ri.end.y)]),
+			PackedColorArray([Color(0.03, 0.02, 0.05, 0.86), Color(0.03, 0.02, 0.05, 0.0), Color(0.03, 0.02, 0.05, 0.0), Color(0.03, 0.02, 0.05, 0.86)]))
+		var tn := 18
+		while tn > 13 and fonte_titulo.get_string_size(tx(jg["nome"]), HORIZONTAL_ALIGNMENT_LEFT, -1, tn).x > 246:
+			tn -= 1
+		escrever_esq(jg["nome"], ri.position + Vector2(13, 26), tn, Color8(255, 222, 150), fonte_titulo)
+		texto_quebrado(jg["desc"], ri.position + Vector2(13, 32), ri.size.x * 0.52, 13, Color8(236, 230, 242), 3)
+		botao(Rect2(ri.position.x + 12, ri.end.y - 44, 104, 38), "Jogar", VERMELHO, true, true)
 	desenhar_abas()
 
 
@@ -14540,7 +14583,8 @@ func checar_conquistas_skin() -> void:
 		if c[1] and not prog.get("compras", {}).has("skin_" + c[0]):
 			dar_skin(c[0])
 			var it := item_loja("skin_" + c[0])
-			avisar({"titulo": "SKIN NOVA!", "texto": tx("Você ganhou o %s: %s.") % [tx(it["nome"]), tx(it["desc"])]})
+			skin_ganha_t = 0.0   # o aviso já mostra a skin
+			avisar({"titulo": "SKIN NOVA!", "texto": tx("Você ganhou o %s: %s.") % [tx(it["nome"]), tx(it["desc"])], "item": it["id"]})
 			mudou = true
 	var e := estado_evento()
 	var ev := evento_atual()
@@ -14553,7 +14597,10 @@ func checar_conquistas_skin() -> void:
 		prog["fragmentos"] = int(prog["fragmentos"]) + frag
 		if not tinha:
 			dar_skin(str(ev["skin"]))
-		avisar({"titulo": "EVENTO CUMPRIDO!", "texto": (tx("%s: +%d fragmentos.") % [tx(ev["nome"]), frag]) + ("" if tinha else " " + tx("Skin nova: %s!") % tx(it2["nome"]))})
+		avisar({"titulo": "EVENTO CUMPRIDO!", "texto": "+%d fragmentos" % frag, "valor": frag, "extra": tx(ev["nome"])})
+		if not tinha:
+			skin_ganha_t = 0.0
+			avisar({"titulo": "SKIN NOVA!", "texto": tx("Você ganhou o %s: %s.") % [tx(it2["nome"]), tx(it2["desc"])], "item": it2["id"]})
 		mudou = true
 	if mudou:
 		salvar()
@@ -15081,7 +15128,11 @@ func pegar_passe(trilha: String, n: int) -> void:
 	salvar()
 	som("nivel")
 	if not (pr.has("item") and item_loja(pr["item"])["tipo"] == "skin"):
-		popup = {"titulo": tx("PASSE · NÍVEL %d") % n, "texto": texto}
+		popup = {"titulo": tx("PASSE · NÍVEL %d") % n, "texto": texto, "ic": "trofeu" if pr.has("titulo") else ("tempo2" if pr.has("conforto") else "passe")}
+		if pr.has("item"):
+			popup["item"] = pr["item"]
+		elif pr.has("frag"):
+			popup["valor"] = int(pr["frag"])
 
 
 func rol_passe_max() -> float:
@@ -15225,8 +15276,12 @@ func clique_passe(p: Vector2) -> void:
 					pegar_passe(trilha, n)
 				elif trilha == "pago" and not passe_pago():
 					popup = {"titulo": "TRILHA PAGA", "texto": tx("Este prêmio é da trilha paga: %s") % texto_premio(pr)}
+					if pr.has("item"):
+						popup["item"] = pr["item"]
 				elif n > nivel_passe():
-					popup = {"titulo": tx("NÍVEL %d") % n, "texto": tx("Chegue ao nível %d do passe para pegar: %s") % [n, texto_premio(pr)]}
+					popup = {"titulo": tx("NÍVEL %d") % n, "texto": tx("Chegue ao nível %d do passe para pegar: %s") % [n, texto_premio(pr)], "ic": "passe"}
+					if pr.has("item"):
+						popup["item"] = pr["item"]
 				return
 
 

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://0v56nrjmtgcm"
-path="res://.godot/imported/plataforma.png-a6522f2142b4b908ce8d259d7083acd7.ctex"
+uid="uid://bbmo0wcbe330d"
+path="res://.godot/imported/cartaz-rpg.jpg-097eb750fbc9e109d019fa6e9bf40fa5.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/jogos/plataforma.png"
-dest_files=["res://.godot/imported/plataforma.png-a6522f2142b4b908ce8d259d7083acd7.ctex"]
+source_file="res://assets/jogos/cartaz-rpg.jpg"
+dest_files=["res://.godot/imported/cartaz-rpg.jpg-097eb750fbc9e109d019fa6e9bf40fa5.ctex"]
 
 [params]
 

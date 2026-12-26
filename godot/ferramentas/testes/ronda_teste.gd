@@ -101,6 +101,14 @@ func _initialize() -> void:
 		j.prog["obras"]["forja"] = 1; j.prog["fragmentos"] = 900; j.clique_menu(j.botoes_menu()["obra2"].get_center())
 		for q in 8: await process_frame
 		await foto("camp-compra")
+	elif parte == "avisos":
+		# os avisos: com prêmio, com assunto e com coisa da loja
+		var A := [{"titulo": "EVENTO CUMPRIDO!", "texto": "+80 fragmentos", "valor": 80, "extra": "Semana da Caçada", "t": 1.0}, {"titulo": "BAÚ DO DIA", "texto": "Já aberto hoje. Volte amanhã para outro!"}, {"titulo": "DESAFIO DO DIA", "texto": "Você já usou a tentativa de hoje. Um novo desafio chega amanhã!"},
+			{"titulo": "PERSONAGEM DE TESTE", "texto": "Tudo aberto e no nível máximo. O seu progresso de verdade está guardado, e nada daqui vai para a conta nem para o ranking. Para voltar: Ajustes, Apagar o personagem de teste."}, {"titulo": "MODOS", "texto": "Vença o capítulo 4 para liberar os modos"}]
+		for k in ["skin_lenda", "aura_sol", "moldura_espinhos", "mascote_corvo"]:
+			var it: Dictionary = j.item_loja(k)
+			if not it.is_empty(): A.append({"titulo": "É SEU!", "texto": "Você ganhou o %s: %s." % [it["nome"], it["desc"]], "item": it["id"]})
+		for q in A.size(): limpa(); j.ir_para("inicio"); limpa(); j.popup = A[q]; j.popup["t"] = 1.0; await foto("aviso-%d" % q)
 	elif parte == "familia":
 		for h in j.IRMAOS: limpa(); j.comecar_irmaos(h["id"]); limpa(); monta(5); j.onda = 3; j.iniciar_onda(); limpa(); await anda(8.0); await foto("mapa-" + h["id"]); j.ir_para("irmaos"); limpa()
 	elif parte == "fins":
