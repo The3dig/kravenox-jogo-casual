@@ -1378,4 +1378,6 @@ era horrível, vou pedir pra aproveitar essa evolução no mmo".
 - **O corvo do Rei das Asas** (mascote da temporada 4) foi refeito com penas: a asa esquerda saía cortada na imagem. O antigo está em
   `godot/ferramentas/esculpir/antes/mascotes/`. Os mascotes ficaram maiores na luta e, na tela inicial, saíram de cima do botão Pactos.
 - **Da mesma revisão:** o nome da forma ficava escondido atrás das asas (foi para o alto da tela Kravenox) e o "COMBO" saía cortado na beirada.
+- **Avisos:** um aviso de prêmio podia apagar outro que chegasse junto (o do evento da semana passava por cima do "Nova forma"). Agora cada um
+  espera a vez (`avisar()` e `fila_avisos`).
 - **Como:** `godot/ferramentas/esculpir/auras3d.py` e `auras3d_acabamento.py`; no jogo, `AURAS`, `desenhar_aura()` e `desenhar_moldura()`.

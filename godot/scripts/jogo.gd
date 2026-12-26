@@ -11152,7 +11152,7 @@ func desenhar_aura(id: String, base: Vector2, alto: float, frente: bool, forca :
 	var d: Dictionary = AURAS.get(id, {})
 	if d.is_empty():
 		return
-	var t := tex_de("res://assets/auras/%s.png" % id)
+	var t := arte_aos_poucos("res://assets/auras/%s.png" % id)
 	if t == null:
 		return
 	var raio := alto * 0.50
@@ -11214,7 +11214,7 @@ func moldura_atual() -> String:
 
 
 func desenhar_moldura(id: String, r: Rect2, claro := 1.0) -> void:
-	var t := tex_de("res://assets/molduras/%s.png" % id)
+	var t := arte_aos_poucos("res://assets/molduras/%s.png" % id)
 	if t == null:
 		return
 	var l := r.size * (176.0 / 149.0)
@@ -11325,6 +11325,16 @@ func tex_de(caminho: String) -> Texture2D:
 		img.generate_mipmaps()
 		tex_enfeite[caminho] = ImageTexture.create_from_image(img)
 	return tex_enfeite[caminho]
+
+
+# Auras e molduras: no máximo uma arte nova por quadro, para a aba da loja que mostra muitas abrir sem engasgo (null = ainda não chegou).
+var arte_quadro := -1
+func arte_aos_poucos(caminho: String) -> Texture2D:
+	if not tex_enfeite.has(caminho):
+		if arte_quadro == Engine.get_process_frames():
+			return null
+		arte_quadro = Engine.get_process_frames()
+	return tex_de(caminho)
 
 
 # De quem são os passos na luta: cada skin esculpida tem os seus, e sem skin valem os do Kravenox original (25/12: até então, quem
@@ -11461,7 +11471,7 @@ func icone_moldura(c: Vector2, lado: float, cor: Color, id := "", poder := "garr
 	var m := Vector2(lado, lado)
 	brilho_suave(c, lado * 0.8, cor, 0.9)
 	draw_texture_rect(textura_laje(false), Rect2(c - m / 2, m), false)
-	if id != "" and tex_de("res://assets/molduras/%s.png" % id) != null:
+	if id != "" and arte_aos_poucos("res://assets/molduras/%s.png" % id) != null:
 		icone(poder, c + Vector2(0, -lado * 0.02), lado / 96.0)
 		desenhar_moldura(id, Rect2(c - m / 2, m).grow(1))
 	else:
