@@ -84,11 +84,22 @@ func pensar(dt: float) -> void:
 				var d: Vector2 = j.k_vis - x["p"]
 				if d.length() < 60:
 					fuga += x["v"].orthogonal().normalized() * 40
+			for m in j.monstros:
+				# quem vai saltar: sai de lado, com o atraso de quem reage (0,2 s depois do aviso)
+				if float(m.get("prep", 0.0)) > 0.0 and float(m["prep"]) < 0.35 or float(m.get("arr", 0.0)) > 0.0:
+					var lado: Vector2 = m["dir_b"].orthogonal()
+					fuga += lado * (60.0 if lado.dot(j.k_vis - m["pos"]) >= 0.0 else -60.0)
 			fuga += (j.SALA.get_center() - j.k_vis) * 0.12 if fuga != Vector2.ZERO else Vector2.ZERO
-			var alvo_c = perto(j.k_vis)
-			if fuga.length() > 6:
+			var de: Vector2 = j.k_vis + Vector2(0, -20)   # de onde sai o golpe, no jogo
+			var alvo_c = null
+			for m in j.monstros:
+				if not j.tapado(de, m["pos"]) and (alvo_c == null or m["pos"].distance_to(de) < alvo_c["pos"].distance_to(de)): alvo_c = m
+			var limpo := alvo_c != null
+			if alvo_c == null: alvo_c = perto(j.k_vis)
+			# ninguém corre para sempre: a cada 2,5 s ele para meio segundo para atacar (sem isto o robô girava em roda sem nunca bater)
+			if fuga.length() > 6 and fmod(t, 3.0) < 2.5:
 				andar(fuga.normalized())
-			elif alvo_c != null and j.tapado(j.k_vis, alvo_c["pos"]):
+			elif alvo_c != null and not limpo:
 				andar((alvo_c["pos"] - j.k_vis).normalized().rotated(0.9 if int(t) % 4 < 2 else -0.9))   # dá a volta na coluna
 			else:
 				j.esp["joy_ini"] = null

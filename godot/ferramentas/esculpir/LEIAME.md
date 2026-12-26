@@ -152,3 +152,8 @@ $PY $KIT/../../criaturas/fonte/ceu.py corvo --saida=/tmp/k/mascotes/corvo.png --
 - O corvo saiu de `kit-kravenox/criaturas/fonte/ceu.py corvo` (o de `mascotes.py` tinha a asa cortada e está em `antes/`). Depois do acabamento, `corvo_luar.py`
   põe o contorno de luar, sem o qual ele some no fundo escuro.
 - `pintar_skins.py` fazia as skins de pontos. Todas foram esculpidas em 25/12/2026; ele fica como registro.
+- `interface3d.py` e `interface3d_acabamento.py PASTA [nomes]`: os ícones da interface e os Ecos (26/12/2026), em `assets/ui/ic_*.png` e `assets/ecos/`. Ícone
+  novo: a função com `@ic`, rodar com `--qual=nome --saida=PASTA --px=768 --am=20` e o acabamento.
+- `salas3d.py` com `salas3d_acabamento.py PASTA`: os chãos, colunas, portas e torres dos modos, em `assets/salas/`. Com `camp_acabamento.py PASTA`: a clareira
+  e as construções do Acampamento, em `assets/camp/`; ele imprime `CAIXA_OBRA`, que se cola no `jogo.gd`.
+- Depois de arte nova: `--import`, `python3 ferramentas/ajustar_imports.py`, `--import` de novo.

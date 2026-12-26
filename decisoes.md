@@ -1381,3 +1381,30 @@ era horrível, vou pedir pra aproveitar essa evolução no mmo".
 - **Avisos:** um aviso de prêmio podia apagar outro que chegasse junto (o do evento da semana passava por cima do "Nova forma"). Agora cada um
   espera a vez (`avisar()` e `fila_avisos`).
 - **Como:** `godot/ferramentas/esculpir/auras3d.py` e `auras3d_acabamento.py`; no jogo, `AURAS`, `desenhar_aura()` e `desenhar_moldura()`.
+
+## 2026-12-26: os modos e o Acampamento refeitos (versão 2026-12-26b)
+
+- **O pedido:** o Rone mandou entrar nos módulos novos e dizer com sinceridade se estavam bons de verdade. Não estavam todos. Bons: Família e os
+  mapas dela, Crônicas e conversas, Loja, Passe. Fracos: Horda e Refúgio (chão e paredes lisos, metade da tela preta, sem perigo no começo),
+  Caçada repetitiva, Acampamento e Ecos eram listas com bolinhas de luz.
+- **Modos, o desenho:** as salas foram esculpidas (`salas3d.py`): a praça da torre, três ambientes na Caçada (masmorra, cripta e templo), o quarto
+  do Refúgio com a noite que clareia, o campo e o céu do Colosso. A tela Modos ganhou cartazes (`ferramentas/loja/cartazes_modos.py`).
+- **Horda:** antes os monstros vinham um a um e a vida nunca caía. Agora vêm em bandos, quase metade vai atrás do Kravenox, setas avisam o lado, e
+  espantar muitos em seguida recarrega os dois golpes.
+- **Caçada:** antes era andar em roda e atirar. Agora há colunas que param tiros, estacas que ferem os dois lados, monstros que brilham em
+  vermelho e saltam (bater numa coluna deixa eles tontos) e reforços pelo portão da sala 3 em diante.
+- **Refúgio:** quando a porta caía, os monstros paravam na soleira (defeito antigo). Agora entram.
+- **Acampamento:** era uma lista. Virou uma clareira na beira da Cratera: cada construção aparece nela, com um canteiro enquanto não existe e
+  três tamanhos, um por nível. Preços e efeitos não mudaram.
+- **Ecos, ícones e avisos:** esculpidos. Os avisos mostram o prêmio (antes eram caixas quase vazias), Mais jogos tem um cartaz por jogo, e cada
+  Pacto tem o seu ícone. O gorro de Natal ficou rasgado pelos espinhos. Os desenhos antigos estão em `godot/ferramentas/esculpir/antes/`.
+- **Defeitos corrigidos na revisão:** o texto da compra saía da tela (o "+3% de chance de crítico", por exemplo); na Ordem, o Gigante da semana
+  aparecia como uma Sentinela; o botão Evento encostava no Baús nas telas curtas.
+- **Dificuldade:** medida com robô (`pressao.gd`), não com gente, e com poucas partidas por caso, então serve de guia e não de prova. Nível 1: venceu
+  todas (Horda 8 de 8, Caçada 12 de 12, Refúgio 6 de 6). Nível 3: Horda 8 de 8, com a vida caindo até 30% numa delas; Caçada 12 de 12, por um
+  fio no capítulo 22 (de 3% a 12%); Refúgio 2 de 5, só com o capítulo 70. Caçada no nível 5: 3 de 8; no nível 8: nenhuma de 8, e uma delas parou no
+  limite de 7 minutos do teste. Falta a opinião de quem joga no celular.
+- **Uma pista falsa:** um "impasse" na Caçada (ninguém ganhava nem perdia) era do robô, que fugia em roda e nunca parava para atacar. O jogo estava
+  certo; o robô foi corrigido, e os números acima são dele já corrigido.
+- **Rumo dos outros jogos:** o RPG 2D nunca se mexe. A Plataforma foi liberada pelo Rone para esta conversa melhorar, depois do que o MMO pedir e
+  de terminar a revisão do Quadros do Cisma.

@@ -56,3 +56,12 @@ que rodaram: numa sessão nova, ajustar o caminho do Godot e das pastas.
 - `ronda_teste.gd`: liga o personagem de teste dos Ajustes e fotografa o jogo inteiro. `--parte=telas|lutas|modos|janelas|familia|fins|auras|vendas`,
   `--idioma=pt|en`, `--saida=PASTA`. Precisa de tela (`xvfb-run`), em 540 x 960 ou 540 x 1168.
 - `macaco.gd` aceita `--perfil=teste` (o macaco com tudo aberto), e `cronicas.gd -- --parte=teste` confere ligar, usar e apagar o personagem de teste.
+
+## O olho e os modos (26/12/2026)
+
+- `olho.py DESTINO`: faz uma cópia do projeto em que cada quadro é conferido: texto fora da tela, texto que passa da caixa, um em cima do outro, botão em
+  cima de botão. Qualquer teste rodado na cópia imprime linhas `OLHO`. Não olha as lutas, onde os números voam de propósito.
+- `modos_web.js URL PASTA [pt|en] [modos]`: joga os modos por toque na versão web. Acusa `NÃO ANDOU` quando um toque não muda a tela: a primeira versão ficou
+  presa na janela da conta e dizia "nenhum erro" sem ter jogado nada. Olhe sempre as fotos.
+- `pressao.gd -- --modo=horda --caps=8,20 --niveis=1,3 --vezes=2`: monstros vivos por onda e a menor vida, para acertar a dificuldade.
+- `filme_modos.gd -- --modo=cacada --caps=30 --cada=2 --max=20 --saida=PASTA`: o robô joga e fotografa.
