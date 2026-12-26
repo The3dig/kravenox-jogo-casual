@@ -13,7 +13,7 @@ func foto(nome: String) -> void:
 	n += 1
 	root.get_texture().get_image().save_jpg("%s/%03d-%s.jpg" % [S, n, nome], 0.86)
 func limpa() -> void:
-	j.popup = {}; j.pausado = false; j.skin_ganha_t = 0.0; j.escolha = {}; j.perfil_aberto = {}; j.cena = {}; j.pagina = {}; j.ficha = {}; j.conta_pedida = true; j.ultrapassagem_vista = true
+	j.popup = {}; j.fila_avisos = []; j.pausado = false; j.skin_ganha_t = 0.0; j.escolha = {}; j.perfil_aberto = {}; j.cena = {}; j.pagina = {}; j.ficha = {}; j.conta_pedida = true; j.ultrapassagem_vista = true
 func anda(seg: float) -> void:
 	for q in int(seg * 60):
 		j.hp = maxf(j.hp, j.hp_max * 0.6)

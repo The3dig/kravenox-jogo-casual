@@ -2980,6 +2980,8 @@ func _process(delta: float) -> void:
 		andar_cena(minf(delta, 0.05))
 	position = pos_tela + (Vector2(randf_range(-1, 1), randf_range(-1, 1)) * tremor * 7.0 if tremor > 0 else Vector2.ZERO)
 	atualizar_enfeites(delta)
+	if popup.is_empty() and not fila_avisos.is_empty() and pagina.is_empty() and cena.is_empty() and not janela_aberta:
+		popup = fila_avisos.pop_front()
 	# 22/12: nos menus parados, 30 quadros por segundo (gasta metade da bateria)
 	t_parado += delta
 	var vivo := tela in ["jogo", "especial", "abertura", "cine"] or not cena.is_empty() or t_parado < 2.5 or t_tela < 1.0 or not voos.is_empty()
@@ -3081,6 +3083,14 @@ func atualizar_enfeites(dt: float) -> void:
 			compra = {}
 	if voos.is_empty() and not popup.has("valor"):
 		frag_vis = move_toward(frag_vis, alvo, maxf(4.0, absf(alvo - frag_vis) * 6.0) * dt * 2.0)
+
+
+# Um aviso de prêmio nunca passa por cima de outro (26/12: o evento da semana apagava o "Nova forma" que chegava junto).
+func avisar(p: Dictionary) -> void:
+	if popup.is_empty() and fila_avisos.is_empty():
+		popup = p
+	else:
+		fila_avisos.append(p)
 
 
 # Fecha a janela; se ela dava fragmentos, eles voam até o contador lá em cima.
@@ -5491,6 +5501,7 @@ var tex_mundo := {}
 var tex_cartaz := {}
 var cap_sel := 0          # capítulo escolhido na tela inicial (0 = o próximo)
 var popup := {}           # {"titulo", "texto", "valor", "acao"}
+var fila_avisos := []     # prêmios que chegaram com outro aviso na tela: cada um aparece quando o anterior fecha
 
 
 var mapa_quadro := -1   # no mapa, no máximo uma ilustração carregada por quadro
@@ -6308,6 +6319,7 @@ func voltar_do_teste() -> void:
 
 
 func depois_de_trocar_progresso() -> void:
+	fila_avisos = []   # os avisos eram do progresso que saiu
 	cap_sel = 0
 	modo = "normal"
 	cache_menu = {}
@@ -6330,6 +6342,7 @@ func apagar_progresso() -> void:
 		return
 	var manter := {"conta": prog.get("conta", ""), "token": prog.get("token", ""), "id_jogador": prog.get("id_jogador", ""), "admin": prog.get("admin", false)}
 	apagar_saves()
+	fila_avisos = []
 	carregar_progresso()
 	for k in manter:
 		if str(manter[k]) != "":
@@ -11303,6 +11316,9 @@ func tex_de(caminho: String) -> Texture2D:
 		var arte := load(caminho) as Texture2D if ResourceLoader.exists(caminho) else null
 		if arte == null:
 			return null   # arte faltando: quem chama desenha de outro jeito
+		if caminho.begins_with("res://assets/auras/") or caminho.begins_with("res://assets/molduras/"):
+			tex_enfeite[caminho] = arte   # estas já vêm com os tamanhos menores prontos: a aba da loja abre sem engasgo
+			return arte
 		var img := arte.get_image()
 		if img.is_compressed():
 			img.decompress()
@@ -14103,7 +14119,7 @@ func checar_conquistas_skin() -> void:
 		if c[1] and not prog.get("compras", {}).has("skin_" + c[0]):
 			dar_skin(c[0])
 			var it := item_loja("skin_" + c[0])
-			popup = {"titulo": "SKIN NOVA!", "texto": tx("Você ganhou o %s: %s.") % [tx(it["nome"]), tx(it["desc"])]}
+			avisar({"titulo": "SKIN NOVA!", "texto": tx("Você ganhou o %s: %s.") % [tx(it["nome"]), tx(it["desc"])]})
 			mudou = true
 	var e := estado_evento()
 	var ev := evento_atual()
@@ -14116,7 +14132,7 @@ func checar_conquistas_skin() -> void:
 		prog["fragmentos"] = int(prog["fragmentos"]) + frag
 		if not tinha:
 			dar_skin(str(ev["skin"]))
-		popup = {"titulo": "EVENTO CUMPRIDO!", "texto": (tx("%s: +%d fragmentos.") % [tx(ev["nome"]), frag]) + ("" if tinha else " " + tx("Skin nova: %s!") % tx(it2["nome"]))}
+		avisar({"titulo": "EVENTO CUMPRIDO!", "texto": (tx("%s: +%d fragmentos.") % [tx(ev["nome"]), frag]) + ("" if tinha else " " + tx("Skin nova: %s!") % tx(it2["nome"]))})
 		mudou = true
 	if mudou:
 		salvar()

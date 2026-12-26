@@ -108,8 +108,12 @@ func corrida() -> void:
 	j.ir_para("inicio"); j.popup = {}
 func teste() -> void:
 	zera(23); j.prog["fragmentos"] = 145; j.prog["melhorias"] = {"vida": 3.0, "forca": 2.0}; j.prog["conta"] = ""; j.prog["admin"] = true; j.prog["irmao"] = "lyra"; j.salvar(); var antes := JSON.stringify(limpa(j.prog)); var velho: Dictionary = j.prog.duplicate(true)
-	ve("código do dono só como impressão digital", str(j.CODIGO_TESTE).length() == 64); j.ligar_teste(); ve("ligou", j.em_teste() and j.popup.get("titulo", "") == "PERSONAGEM DE TESTE"); j.popup = {}
-	ve("tudo aberto", j.cronicas().size() == 76 and j.forma_atual() == j.FORMAS_KX.size() - 1 and int(j.prog["fragmentos"]) == 99999 and j.maestria() >= 20)
+	ve("código do dono só como impressão digital", str(j.CODIGO_TESTE).length() == 64); j.ligar_teste(); ve("ligou", j.em_teste() and j.popup.get("titulo", "") == "PERSONAGEM DE TESTE")
+	await process_frame; await process_frame; ve("o aviso do teste não some", j.popup.get("titulo", "") == "PERSONAGEM DE TESTE", j.popup); ve("o do evento espera a vez", j.fila_avisos.size() == 1, j.fila_avisos); j.ir_para("ajustes"); j.fechar_popup(); j._process(0.016); ve("e aparece quando o outro fecha", j.popup.get("titulo", "") == "EVENTO CUMPRIDO!" and j.fila_avisos.is_empty(), j.popup); j.popup = {}
+	j.avisar({"titulo": "A", "texto": ""}); j.avisar({"titulo": "B", "texto": ""}); j.avisar({"titulo": "C", "texto": ""})
+	for x in ["A", "B", "C"]: ve("fila de avisos %s" % x, j.popup.get("titulo", "") == x, j.popup); j.fechar_popup(); j._process(0.016)
+	ve("fila vazia", j.popup.is_empty() and j.fila_avisos.is_empty()); j.popup = {"titulo": "X", "texto": ""}; j.avisar({"titulo": "Y", "texto": ""}); j.depois_de_trocar_progresso(); ve("trocar de progresso limpa a fila", j.fila_avisos.is_empty()); await process_frame; j.popup = {}; j.fila_avisos = []
+	ve("tudo aberto", j.cronicas().size() == 76 and j.forma_atual() == j.FORMAS_KX.size() - 1 and int(j.prog["fragmentos"]) >= 99999 and j.maestria() >= 20)
 	for n in j.NOVIDADES: ve("liberado %s" % n["id"], j.liberou(n["id"]))
 	for h in j.IRMAOS: ve("família %s" % h["id"], j.irmao_livre(h) and j.forma_irmao(h["id"]) == 10)
 	for it in j.LOJA_ITENS: ve("tem %s" % it["id"], str(it["id"]) == "" or j.tem(it["id"]))
