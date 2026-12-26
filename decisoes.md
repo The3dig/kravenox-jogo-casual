@@ -1429,3 +1429,13 @@ era horrível, vou pedir pra aproveitar essa evolução no mmo".
 - **Conferido:** 283 fechamentos ao acaso sem perder nada; a virada do ano (semana 53, festa, Passe) em dois fusos; Abismo até a onda 400; tela girando em
   todos os modos; sessão longa sem a memória crescer. Continua valendo: nada disso foi num celular de verdade.
 
+
+## 2026-12-26: a Plataforma é refeita do zero (a antiga continua guardada)
+
+- **Era:** o Kravenox Plataforma publicado em `kravenox-jogar/plataforma/` (novembro de 2026): blocos de brinquedo, letra de desenho, ovo, fada, lobo e maldição.
+- **Passou a ser:** um jogo de ação de lado, sombrio, com a história do livro na ordem (Abismo Carmesim, Vila Sem Nome, Templo da Primeira Raiz, Câmara dos Cristais,
+  Vale dos Mortos). As fases são esculpidas inteiras em 3D a partir de um mapa e fotografadas; o Kravenox evolui a cada chefe, pelas formas da folha do Rone, e ganha um
+  poder de cada vez. A vida escorre (a fome) e quem alimenta é o que ele derruba. Fonte em `plataforma/`.
+- **Por quê:** o Rone: "se quiser mexer no plataforma fique a vontade ele e todo seu depois que acabar as demandas do mmo e terminar de revisar esse". O jeito antigo tinha a
+  cara e as regras parecidas demais com as de um jogo antigo conhecido, e a cara que ele rejeita nos outros jogos (infantil).
+- **O que não muda:** a versão antiga fica no ar até as cinco fases novas ficarem prontas, e depois continua guardada em `plataforma/antiga/`. O RPG 2D não se mexe.

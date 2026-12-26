@@ -8,7 +8,8 @@ letra de desenho, ovo, fada e lobo) continua guardada e no ar até esta ficar co
 - **Ação de lado, sombria, com a história do livro.** Cada fase é um lugar do livro, na ordem: Abismo Carmesim (cap. 1), Vila Sem Nome (2 e 3), Templo da
   Primeira Raiz (4 a 6), Câmara dos Cristais (7), Vale dos Mortos (8). A abertura e as falas são do livro.
 - **A fome:** a vida escorre devagar até um terço (nunca mata sozinha). Quem alimenta o Kravenox é o que ele derruba: a Essência solta voa para ele e cura.
-- **Ele evolui:** a cada chefe, uma das dez formas do kit, com um golpe novo (garra na parede, espinhos, avanço, esmagamento). Ainda a fazer.
+- **Ele evolui:** a cada chefe, uma das dez formas do kit, com um poder novo (garra na parede, espinhos, avanço, esmagamento). Pronto: a segunda forma, depois da
+  Larva-Mãe. A parede da arena se abre e ele sobe a fenda com as garras; é assim que o jogador aprende o poder, sem tutorial.
 - **Memórias:** três por fase, escondidas; cada uma mostra um pedaço do texto do livro.
 - **Nada é copiado de outro jogo**, nada é vendido.
 
