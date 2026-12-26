@@ -30,7 +30,7 @@ for f in glob.glob(P+'assets/lajes/mundo-*.import'): n+=muda(f,{'compress/mode':
 for f in glob.glob(P+'assets/auras/*.import')+glob.glob(P+'assets/molduras/*.import'): n+=muda(f,{'compress/mode':'1','compress/lossy_quality':'0.82','mipmaps/generate':'true'})
 # 26/12: ícones da interface e Ecos esculpidos; salas dos modos (os chãos grandes sem os tamanhos menores)
 for f in glob.glob(P+'assets/ui/ic_*.import')+glob.glob(P+'assets/ecos/*.import')+[P+'assets/ui/gorro.png.import']: n+=muda(f,{'compress/mode':'1','compress/lossy_quality':'0.88','mipmaps/generate':'true'})
-for f in glob.glob(P+'assets/salas/*.import'): n+=muda(f,{'compress/mode':'1','compress/lossy_quality':'0.84','mipmaps/generate':'false' if os.path.basename(f).split('.')[0] in ('horda','clareira','masmorra','cripta','templo','quarto','campo','ceu') else 'true'})
+for f in glob.glob(P+'assets/salas/*.import')+glob.glob(P+'assets/camp/*.import'): n+=muda(f,{'compress/mode':'1','compress/lossy_quality':'0.84','mipmaps/generate':'false' if os.path.basename(f).split('.')[0] in ('horda','clareira','masmorra','cripta','templo','quarto','campo','ceu','camp') else 'true'})
 # 25/12: passos das skins esculpidas, trajes e mascotes da loja
 for f in glob.glob(P+'assets/skins/*/anda.png.import')+glob.glob(P+'assets/trajes/*.import')+glob.glob(P+'assets/mascotes/*.import'): n+=muda(f,{'compress/mode':'1','compress/lossy_quality':'0.72' if 'anda' in f else '0.8','mipmaps/generate':'false'})
 for f in glob.glob(P+'assets/irmaos/*.import'): n+=muda(f,{'compress/mode':'1','compress/lossy_quality':'0.78' if f.endswith('-p.png.import') else '0.72','mipmaps/generate':'true' if f.endswith('-p.png.import') else 'false','process/fix_alpha_border':'true'})

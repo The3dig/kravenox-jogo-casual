@@ -1962,6 +1962,8 @@ func ir_para(t: String) -> void:
 	tela = t
 	if t != "modos":
 		tex_modos = {}
+	if t != "acampamento":
+		tex_camp = {}
 	tex_salas = {}
 	cena = {}   # nenhuma conversa atravessa de uma tela para outra
 	ficha = {}
@@ -5677,7 +5679,8 @@ func botoes_menu() -> Dictionary:
 	b["kx_cronicas"] = Rect2(LARG - 86, 204, 74, 74)
 	b["kx_ecos"] = Rect2(LARG - 86, 284, 74, 74)
 	for i in CONSTRUCOES.size():
-		b["obra%d" % i] = Rect2(346, TOPO_MUNDOS + 24 + i * vao_da_lista(7, 85.0), 112, 44)
+		var ro := ret_linha_obra(i)
+		b["obra%d" % i] = Rect2(ro.end.x - 112, ro.get_center().y - 21, 104, 42)
 	for i in PACTOS.size():
 		b["pacto%d" % i] = Rect2(LARG - 142, 176 + i * 66 + 11, 112, 40)
 	for i in ECOS.size():
@@ -6071,10 +6074,24 @@ func clique_menu(p: Vector2) -> void:
 			for i in CONSTRUCOES.size():
 				if b["obra%d" % i].has_point(p):
 					if comprar_obra(i):
-						festejar_compra(Rect2(12, b["obra%d" % i].position.y - 18, LARG - 24, 80), "%s · nível %d" % [CONSTRUCOES[i]["nome"], nivel_obra(CONSTRUCOES[i]["id"])])
+						obra_foco = i
+						t_foco_obra = tempo
+						obra_nova = true
+						var po := no_camp(LUGAR_OBRA[CONSTRUCOES[i]["id"]])
+						festejar_compra(Rect2(clampf(po.x - 95, 10, LARG - 200), po.y - 92, 190, 84), "%s · nível %d" % [CONSTRUCOES[i]["nome"], nivel_obra(CONSTRUCOES[i]["id"])])
 					else:
 						som("dano")
 					return
+			var qual := obra_em(p)
+			if qual < 0:
+				for i in CONSTRUCOES.size():
+					if ret_linha_obra(i).has_point(p):
+						qual = i
+			if qual >= 0:
+				obra_foco = qual
+				t_foco_obra = tempo
+				obra_nova = false
+				som("toque")
 		"pactos":
 			for i in PACTOS.size():
 				if b["pacto%d" % i].has_point(p):
@@ -8805,17 +8822,167 @@ func pode_construir() -> bool:
 	return false
 
 
+# ---- a cena do acampamento (26/12)
+# Antes era só uma lista. Agora a clareira na beira da Cratera ocupa o alto da tela, e cada construção aparece nela: um
+# canteiro com estacas enquanto não existe e três figuras diferentes, uma por nível (ferramentas/esculpir/salas3d.py,
+# obra_*). O lugar cresce com o jogador. Medida do chão: x para o lado, y para o fundo (1 = 42 pontos na tela pequena).
+const LUGAR_OBRA := {"vigia": Vector2(-3.75, 1.75), "altar": Vector2(0.0, 2.45), "biblioteca": Vector2(3.70, 1.75), "poco": Vector2(-3.55, -2.05), "fogueira": Vector2(0.0, -0.95), "forja": Vector2(3.45, -2.05)}
+# a caixa de cada figura dentro do quadro (0 a 1), medida por camp_acabamento.py
+const CAIXA_OBRA := {"altar1": Rect2(0.269, 0.469, 0.466, 0.425), "altar2": Rect2(0.172, 0.447, 0.656, 0.484), "altar3": Rect2(0.172, 0.237, 0.656, 0.694), "base": Rect2(0.166, 0.541, 0.672, 0.381), "biblioteca1": Rect2(0.188, 0.634, 0.566, 0.316), "biblioteca2": Rect2(0.194, 0.356, 0.566, 0.591), "biblioteca3": Rect2(0.134, 0.197, 0.728, 0.750), "fogueira1": Rect2(0.263, 0.600, 0.478, 0.319), "fogueira2": Rect2(0.222, 0.287, 0.566, 0.647), "fogueira3": Rect2(0.044, 0.287, 0.891, 0.662), "forja1": Rect2(0.200, 0.594, 0.725, 0.303), "forja2": Rect2(0.200, 0.416, 0.728, 0.481), "forja3": Rect2(0.069, 0.194, 0.859, 0.734), "poco1": Rect2(0.253, 0.544, 0.553, 0.378), "poco2": Rect2(0.175, 0.269, 0.647, 0.653), "poco3": Rect2(0.175, 0.200, 0.647, 0.722), "vigia1": Rect2(0.284, 0.506, 0.431, 0.403), "vigia2": Rect2(0.284, 0.388, 0.431, 0.522), "vigia3": Rect2(0.256, 0.153, 0.481, 0.756)}
+var obra_foco := -1
+var obra_nova := false      # a que está em foco acabou de ser comprada: ela cresce e levanta poeira
+var t_foco_obra := -9.0
+var tex_camp := {}
+
+
+func camp_tex(nome: String) -> Texture2D:
+	if not tex_camp.has(nome):
+		tex_camp[nome] = load("res://assets/camp/%s.webp" % nome)
+	return tex_camp[nome]
+
+
+func alto_linha_obra() -> float:
+	return clampf(62.0 + (ALT - 820.0) * 0.045, 62.0, 72.0)
+
+
+func ret_cena_camp() -> Rect2:
+	var y0 := TOPO_MUNDOS - 6
+	return Rect2(0, y0, LARG, ALT - 86 - CONSTRUCOES.size() * alto_linha_obra() - 8 - y0)
+
+
+func ret_linha_obra(i: int) -> Rect2:
+	var a := alto_linha_obra()
+	return Rect2(12, ret_cena_camp().end.y + 5 + i * a, LARG - 24, a - 4)
+
+
+func escala_camp() -> float:
+	return maxf(0.7, (0.8 * ret_cena_camp().size.y + 56.0) / 505.0)   # a imagem sempre alcança o alto da cena
+
+
+# Onde um ponto do chão da clareira aparece na tela.
+func no_camp(p: Vector2) -> Vector2:
+	var r := ret_cena_camp()
+	var s := escala_camp()
+	var pe := (412.0 - 30.0 * -3.1) * s + (r.size.y - 250.0) * 0.20   # a parte da imagem que encosta no pé da cena
+	return Vector2(LARG / 2 + 60.0 * s * p.x, r.end.y - pe + (412.0 - 30.0 * p.y) * s)
+
+
+func desenhar_cena_camp() -> void:
+	var r := ret_cena_camp()
+	var s := escala_camp()
+	var fogo := nivel_obra("fogueira")
+	var topo := no_camp(Vector2(0, 412.0 / 30.0)).y
+	degrade(Rect2(TELA.position.x, r.position.y, TELA.size.x, r.size.y), Color8(20, 12, 34), Color8(16, 11, 20))
+	# só a parte da imagem que cabe na cena
+	var y0 := maxf(topo, r.position.y)
+	draw_texture_rect_region(camp_tex("camp"), Rect2(LARG / 2 - 360 * s, y0, 720 * s, r.end.y - y0), Rect2(0, (y0 - topo) / s * 1.5, 1080, (r.end.y - y0) / s * 1.5), Color.WHITE if fogo > 0 else Color(0.60, 0.66, 0.92))
+	# a fogueira ilumina a clareira, e a luz dela treme
+	var pf := no_camp(LUGAR_OBRA["fogueira"])
+	if fogo > 0:
+		brilho_suave(pf + Vector2(0, -18), (120 + 34 * fogo) * s / 0.7, Color8(255, 130, 50), 0.34 + 0.10 * fogo + 0.05 * sin(tempo * 11.0) + 0.04 * sin(tempo * 17.3))
+	if nivel_obra("poco") > 0:
+		brilho_suave(no_camp(LUGAR_OBRA["poco"]) + Vector2(0, -30), 62, ROXO, 0.30 + 0.16 * nivel_obra("poco") + 0.08 * sin(tempo * 2.1))
+	if nivel_obra("altar") > 0:
+		brilho_suave(no_camp(LUGAR_OBRA["altar"]) + Vector2(0, -50), 70, ROXO, 0.24 + 0.16 * nivel_obra("altar") + 0.08 * sin(tempo * 1.7 + 1.0))
+	for fila in [["vigia", "altar", "biblioteca"], ["fogueira"], ["kravenox"], ["poco", "forja"]]:
+		for id in fila:
+			if id == "kravenox":
+				var k := no_camp(Vector2(-1.72, -2.65))
+				var ir_h := irmao_atual()
+				if not ir_h.is_empty():
+					var bi := no_camp(Vector2(1.62, -2.65))
+					sombra_chao(bi, 20, 0.5)
+					figura_da_familia(ir_h["id"], forma_irmao(ir_h["id"]), bi, 7.4 * s / 0.7 * float(ir_h["u"]) / 11.0, Color(0.92, 0.88, 0.90), true)
+				sombra_chao(k, 24, 0.55)
+				desenhar_kx(k + Vector2(0, -sin(tempo * 1.4) * 1.5), 72 * s / 0.7, Color(1.0, 0.94, 0.90))
+			else:
+				desenhar_obra(id, s)
+	# fagulhas que sobem do fogo
+	if fogo > 0:
+		for k in 3 + 4 * fogo:
+			var u := fposmod(tempo * (0.30 + 0.05 * (k % 4)) + k * 0.371, 1.0)
+			var pp := pf + Vector2(sin(k * 2.4 + tempo * 1.3 + u * 4.0) * (8.0 + 24.0 * u), -26 - 120 * u * s / 0.7)
+			draw_circle(pp, 1.9 * (1.0 - u * 0.6), Color(1.0, 0.66 - 0.3 * u, 0.22, 0.95 * (1.0 - u)))
+	degrade(Rect2(TELA.position.x, r.position.y, TELA.size.x, 26), Color(0, 0, 0, 0.55), Color(0, 0, 0, 0))
+	degrade(Rect2(TELA.position.x, r.end.y - 34, TELA.size.x, 34), Color(0, 0, 0, 0), Color(0.03, 0.02, 0.05, 0.94))
+
+
+func desenhar_obra(id: String, s: float) -> void:
+	var i := 0
+	while str(CONSTRUCOES[i]["id"]) != id:
+		i += 1
+	var o: Dictionary = CONSTRUCOES[i]
+	var lv := nivel_obra(id)
+	var p := no_camp(LUGAR_OBRA[id])
+	var lado := 232.0 * s
+	var foco := clampf(1.0 - (tempo - t_foco_obra - 1.6) / 0.5, 0, 1) if obra_foco == i else 0.0
+	var novo := clampf((tempo - t_foco_obra) / 0.45, 0, 1) if obra_foco == i and obra_nova else 1.0
+	if foco > 0.0:
+		brilho_suave(p + Vector2(0, -24), 74 * s / 0.7, OURO, 0.9 * foco)
+	sombra_chao(p + Vector2(0, 3), 44 * s / 0.7, 0.45)
+	var cresce := 1.0 + 0.16 * sin(novo * PI) if novo < 1.0 else 1.0
+	var t := camp_tex("base" if lv == 0 else "%s%d" % [id, mini(lv, 3)])
+	draw_texture_rect(t, Rect2(p.x - lado * cresce / 2, p.y - lado * 0.80 * cresce, lado * cresce, lado * cresce), false, Color(0.80, 0.80, 0.92) if lv == 0 else Color.WHITE)
+	if novo < 1.0:
+		# a poeira de quem acabou de construir
+		for k in 9:
+			var a := PI + PI * k / 8.0
+			draw_circle(p + Vector2(cos(a) * (30 + 46 * novo), sin(a) * (8 + 14 * novo) - 4), 9 * (1.0 - novo) + 2, Color(0.72, 0.62, 0.52, 0.55 * (1.0 - novo)))
+	if lv < int(o["max"]) and int(prog["fragmentos"]) >= custo_obra(o):
+		var ya := p.y - (lado * (0.34 if lv == 0 else 0.52)) - 4 * sin(tempo * 3.2 + i)
+		icone_ui("melhorias", Vector2(p.x, ya), 25)
+	if foco > 0.0 and not obra_nova:
+		var nome := tx(o["nome"]) + ("" if lv == 0 else " · " + tx("nível %d") % lv)
+		var w := fonte.get_string_size(nome, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 24
+		var rn := Rect2(clampf(p.x - w / 2, 6, LARG - 6 - w), minf(p.y + 8, ret_cena_camp().end.y - 30), w, 26)
+		placa9("barra", rn, 10, Color(1, 1, 1, foco))
+		escrever(nome, rn.get_center(), 14, Color(1.0, 0.90, 0.66, foco), true)
+
+
+# Qual construção está embaixo do dedo (-1 = nenhuma).
+func obra_em(p: Vector2) -> int:
+	if not ret_cena_camp().has_point(p):
+		return -1
+	var melhor := -1
+	var perto := 62.0
+	for i in CONSTRUCOES.size():
+		var d := (no_camp(LUGAR_OBRA[CONSTRUCOES[i]["id"]]) + Vector2(0, -26)).distance_to(p)
+		if d < perto:
+			perto = d
+			melhor = i
+	return melhor
+
+
 func desenhar_acampamento() -> void:
-	desenhar_fundo(0.62)
+	pintar_fundo()
+	draw_rect(TELA, Color(0.03, 0.02, 0.05, 0.80))
+	desenhar_cena_camp()
 	cabecalho("ACAMPAMENTO", "Construções que valem para todas as partidas.")
 	var b := botoes_menu()
 	for i in CONSTRUCOES.size():
 		var o: Dictionary = CONSTRUCOES[i]
-		var bb: Rect2 = b["obra%d" % i]
-		var r := Rect2(12, bb.position.y - 18, LARG - 24, 80)
+		var r := ret_linha_obra(i)
 		var lv := nivel_obra(o["id"])
 		var mx := int(o["max"])
-		linha_de_lista(r, ICONE_MELHORIA.get(o["id"], "estrela"), o["nome"], o["desc"], lv, mx, Color8(255, 150, 60))
+		var foco := clampf(1.0 - (tempo - t_foco_obra - 1.2) / 0.5, 0, 1) if obra_foco == i else 0.0
+		placa9("cartao_ouro" if lv >= mx else "cartao", r, 14)
+		if foco > 0.0:
+			brilho_suave(r.get_center(), 210, OURO, 0.20 * foco)
+		# a figura do nível de agora (apagada, se ainda não foi construída)
+		var nf := "%s%d" % [o["id"], maxi(1, lv)]
+		var cx: Rect2 = CAIXA_OBRA[nf]
+		var ef := minf(62.0 / cx.size.x, (r.size.y - 9) / cx.size.y)
+		var cf := Vector2(r.position.x + 41, r.get_center().y)
+		draw_texture_rect_region(camp_tex(nf), Rect2(cf - cx.size * ef / 2, cx.size * ef), Rect2(cx.position * 320, cx.size * 320), Color.WHITE if lv > 0 else Color(0.36, 0.35, 0.44))
+		var my := r.get_center().y
+		escrever_esq(encurtar(o["nome"], fonte_titulo, 15, 170), Vector2(r.position.x + 80, my - 8), 15, Color8(250, 214, 140), fonte_titulo)
+		var nx := r.position.x + 80 + fonte_titulo.get_string_size(encurtar(tx(o["nome"]), fonte_titulo, 15, 170), HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x + 16
+		for k in mx:
+			var p := Vector2(nx + k * 14, my - 13)
+			for q in [[5.4, Color(0, 0, 0, 0.8)], [4.3, Color8(255, 172, 82) if k < lv else Color8(62, 54, 74)]]:
+				draw_colored_polygon(PackedVector2Array([p + Vector2(0, -q[0]), p + Vector2(q[0], 0), p + Vector2(0, q[0]), p + Vector2(-q[0], 0)]), q[1])
+		escrever_esq(encurtar(o["desc"], fonte, 14, 252), Vector2(r.position.x + 80, my + 15), 14, Color8(206, 198, 216))
+		var bb: Rect2 = b["obra%d" % i]
 		if lv >= mx:
 			botao(bb, "PRONTA", CINZA, false)
 		else:

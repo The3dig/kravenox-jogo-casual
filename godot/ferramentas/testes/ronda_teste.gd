@@ -91,6 +91,16 @@ func _initialize() -> void:
 			j.ir_para("inicio"); j.t_tela = 9.0; limpa(); await foto("inicio-" + m)
 	elif parte == "modojan":
 		for x in ["horda", "colosso", "refugio", "cacada"]: limpa(); j.ir_para("modos"); j.t_tela = 9.0; limpa(); j.modo_aberto = x; await foto("janela-" + x)
+	elif parte == "camp":
+		# o acampamento vazio, no meio e pronto; e o momento de uma compra
+		var N := [[0, 0, 0, 0, 0, 0], [1, 0, 1, 0, 0, 0], [2, 1, 1, 2, 0, 1], [3, 2, 2, 1, 3, 2], [3, 3, 3, 3, 3, 3]]
+		for q in N.size():
+			var ob := {}
+			for i in j.CONSTRUCOES.size(): ob[j.CONSTRUCOES[i]["id"]] = N[q][i]
+			j.prog["obras"] = ob; j.prog["fragmentos"] = 60 if q < 3 else 900; limpa(); j.ir_para("acampamento"); j.t_tela = 9.0; j.obra_foco = -1; limpa(); await foto("camp-%d" % q)
+		j.prog["obras"]["forja"] = 1; j.prog["fragmentos"] = 900; j.clique_menu(j.botoes_menu()["obra2"].get_center())
+		for q in 8: await process_frame
+		await foto("camp-compra")
 	elif parte == "familia":
 		for h in j.IRMAOS: limpa(); j.comecar_irmaos(h["id"]); limpa(); monta(5); j.onda = 3; j.iniciar_onda(); limpa(); await anda(8.0); await foto("mapa-" + h["id"]); j.ir_para("irmaos"); limpa()
 	elif parte == "fins":
