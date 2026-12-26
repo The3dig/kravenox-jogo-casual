@@ -69,6 +69,26 @@ func _initialize() -> void:
 		limpa(); j.ir_para("loja"); j.aba_loja = "mais" if "aba_loja" in j else ""; limpa()
 		for q in 40: await process_frame
 		await foto("loja-mais")
+	elif parte == "vendas":
+		for ab in j.ABAS_LOJA:
+			limpa(); j.ir_para("loja"); j.aba_loja = ab[0]; j.rol_loja = 0.0; limpa()
+			for q in 30: await process_frame
+			var mx: float = j.rol_max(); var np: int = clampi(int(ceil(mx / 560.0)), 0, 7)
+			for k in np + 1:
+				j.rol_vel = 0.0; j.rol_loja = mx * k / maxi(1, np); await foto("loja-%s-%d" % [ab[0], k])
+		for so_gratis in [false]:
+			limpa(); j.ir_para("passe"); j.t_tela = 9.0; limpa()
+			var mx: float = j.rol_max(); var np: int = clampi(int(ceil(mx / 480.0)), 1, 9)
+			for k in np + 1:
+				limpa(); j.rol_vel = 0.0; j.rol_passe = mx * k / np; await foto("passe-%d" % k)
+		for id in ["apoiador", "pacote_silencio", "pacote_familia", "aura_ouro", "aura_aurora", "aura_marca", "aura_corte", "moldura_cisma", "moldura_estrelas", "moldura_corte"]:
+			if j.item_loja(id).is_empty(): print("SEM ITEM ", id); continue
+			limpa(); j.ir_para("loja"); limpa(); j.ficha = {"id": id, "t": 3.0}
+			for q in 14: await process_frame
+			await foto("ficha-" + id)
+		for m in ["mascote_corvo", "mascote_chama"]:
+			limpa(); j.prog["mascote"] = m; j.modo = "normal"; j.comecar_capitulo(30 if m == "mascote_corvo" else 12); limpa(); monta(4); j.onda = 1; j.iniciar_onda(); limpa(); await anda(5.0); await foto("luta-" + m)
+			j.ir_para("inicio"); j.t_tela = 9.0; limpa(); await foto("inicio-" + m)
 	elif parte == "familia":
 		for h in j.IRMAOS: limpa(); j.comecar_irmaos(h["id"]); limpa(); monta(5); j.onda = 3; j.iniciar_onda(); limpa(); await anda(8.0); await foto("mapa-" + h["id"]); j.ir_para("irmaos"); limpa()
 	elif parte == "fins":

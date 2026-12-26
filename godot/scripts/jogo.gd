@@ -5239,11 +5239,11 @@ func desenhar_kravenox(k: Vector2) -> void:
 	var masc := mascote_atual()
 	if masc != "":
 		# flutua atrás do ombro, um pouco atrasado, como quem segue
-		var alvo_m := k + Vector2(-k_dir * 37, -50 + sin(tempo * 2.3) * 5)
+		var alvo_m := k + Vector2(-k_dir * 41, -53 + sin(tempo * 2.3) * 5)
 		if masc_p == Vector2.INF or masc_p.distance_to(alvo_m) > 160:
 			masc_p = alvo_m
 		masc_p = masc_p.lerp(alvo_m, 1.0 - exp(-get_process_delta_time() * 6.0))
-		desenhar_mascote(masc, masc_p, 38)
+		desenhar_mascote(masc, masc_p, 47)
 	var e := eco_atual()
 	if not e.is_empty():
 		var pe := pos_eco()
@@ -6614,7 +6614,7 @@ func desenhar_inicio() -> void:
 	if aura_atual() != "":
 		desenhar_aura(aura_atual(), base + Vector2(0, -6), alto, true)
 	if mascote_atual() != "":
-		desenhar_mascote(mascote_atual(), pe + Vector2(-140, -alto * 0.70 + sin(tempo * 1.6) * 5), 74)
+		desenhar_mascote(mascote_atual(), pe + Vector2(-116, -alto * 0.70 + sin(tempo * 1.6) * 5), 74)
 	if festa():
 		if not skin_atual() in SKINS_COM_COROA:   # coroa e gorro não combinam
 			gorro(pe, alt_kx(alto))
@@ -11441,12 +11441,12 @@ func abrir_bau_loja() -> void:
 		ganhar(6 + w, "BAÚ DO DIA")
 
 
-func icone_moldura(c: Vector2, lado: float, cor: Color, id := "") -> void:
+func icone_moldura(c: Vector2, lado: float, cor: Color, id := "", poder := "garras") -> void:
 	var m := Vector2(lado, lado)
 	brilho_suave(c, lado * 0.8, cor, 0.9)
 	draw_texture_rect(textura_laje(false), Rect2(c - m / 2, m), false)
 	if id != "" and tex_de("res://assets/molduras/%s.png" % id) != null:
-		icone("garras", c + Vector2(0, -lado * 0.02), lado / 96.0)
+		icone(poder, c + Vector2(0, -lado * 0.02), lado / 96.0)
 		desenhar_moldura(id, Rect2(c - m / 2, m).grow(1))
 	else:
 		caixa(Rect2(c - m / 2 + Vector2(1, 1), m - Vector2(2, 2)), Color(0, 0, 0, 0), 5, 3, cor, false)
@@ -12098,7 +12098,7 @@ func previa_na_luta(it: Dictionary, r: Rect2) -> void:
 	if au != "":
 		desenhar_aura(au, p + Vector2(0, 27), 78, true)
 	if it["tipo"] == "mascote":
-		desenhar_mascote(it["id"], p + Vector2(37 if vira else -37, -46 + sin(tempo * 2.3) * 5), 38)
+		desenhar_mascote(it["id"], p + Vector2(41 if vira else -41, -48 + sin(tempo * 2.3) * 5), 47)
 
 
 func desenhar_ficha() -> void:
@@ -12147,6 +12147,9 @@ func desenhar_ficha() -> void:
 				draw_texture_rect_region(tex_do_caminho(it["id"]), Rect2(pc - Vector2(lado, lado) * 0.669, Vector2(lado, lado) * 1.339), Rect2((k % 3) * 320, 0, 320, 320))
 			for k in 4:
 				icone(["garras", "raio", "escudo", "esmagamento"][k], base + Vector2((k % 2 - 0.5) * lado, -alto * 0.74 + (k / 2) * lado), lado / 78.0)
+		"moldura":
+			for k in 4:
+				icone_moldura(base + Vector2((k % 2 - 0.5) * alto * 0.47, -alto * 0.73 + (k / 2) * alto * 0.47), alto * 0.39, cor, str(it["id"]).trim_prefix("moldura_"), ["garras", "raio", "escudo", "esmagamento"][k])
 		"pacote":
 			var m := miolo_do_pacote(it)
 			for k in m.size():

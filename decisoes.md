@@ -1364,3 +1364,18 @@ era horrível, vou pedir pra aproveitar essa evolução no mmo".
   continua na conta. Com o teste ligado, nada é mandado para a conta, para os rankings nem para a Ordem. "Apagar o personagem de teste" traz o
   progresso de volta como estava. "Apagar progresso", com o teste ligado, faz a mesma coisa.
 - Se ele não estiver na conta, um código pessoal em "Código de presente" também liga. No repositório fica só a impressão digital.
+
+## 2026-12-26: auras e molduras esculpidas de verdade (versão 2026-12-26a)
+
+- **Era:** a aura só trocava a cor de um brilho fraco atrás do Kravenox, e na luta quase não se via. A moldura era uma linha fina em volta dos
+  quadros com poder. As duas são vendidas (R$ 2,90 e R$ 1,90), saem na trilha do Passe e no Pacote do Apoiador.
+- **Passou a ser:** cada uma das 16 auras tem um círculo que gira no chão, peças em pé em volta dele (as de trás passam por trás) e coisas que
+  voam: neve e cristais no gelo, redemoinho no Vazio, cortinas de luz na aurora, pedras com runas, a tinta que sobe do chão, um eclipse
+  debaixo dos pés. As 6 molduras são bordas esculpidas: ouro com rubis, rocha em brasa, ferro com cristal do Cisma, céu com estrelas, vitral e
+  prata com safiras. Aparecem na luta, na tela inicial, na do Kravenox, na loja e no Passe. Preços e forma de ganhar não mudaram, e
+  continuam sem dar vantagem nenhuma.
+- **Por quê:** revisando a loja com tudo aberto, ficou claro que a pessoa pagava e quase não via o que comprou.
+- **O corvo do Rei das Asas** (mascote da temporada 4) foi refeito com penas: a asa esquerda saía cortada na imagem. O antigo está em
+  `godot/ferramentas/esculpir/antes/mascotes/`. Os mascotes ficaram maiores na luta e, na tela inicial, saíram de cima do botão Pactos.
+- **Da mesma revisão:** o nome da forma ficava escondido atrás das asas (foi para o alto da tela Kravenox) e o "COMBO" saía cortado na beirada.
+- **Como:** `godot/ferramentas/esculpir/auras3d.py` e `auras3d_acabamento.py`; no jogo, `AURAS`, `desenhar_aura()` e `desenhar_moldura()`.

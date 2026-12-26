@@ -138,8 +138,17 @@ $PY familia_corre.py --quem=thornox --forma=0 --saida=/tmp/k/corre/thornox-0 --p
 python3 familia_corre_acabamento.py /tmp/k/corre
 $PY mascotes.py --quem=corvo --saida=/tmp/k/mascotes/corvo.png --tam=420
 python3 skins3d_acabamento.py /tmp/k && python3 ../ajustar_imports.py       # e importar de novo no Godot
+$PY auras3d.py --aura=gelo,ouro --saida=/tmp/a && $PY auras3d.py --moldura=vitral --saida=/tmp/a                # uns 20 s por aura
+python3 auras3d_acabamento.py /tmp/a && python3 ../ajustar_imports.py
+$PY $KIT/../../criaturas/fonte/ceu.py corvo --saida=/tmp/k/mascotes/corvo.png --passo=0.012 --w=720 --h=720 --am=20 --lado=-34 --cima=2 --vista=2.66 --alvo=0,-.06,.50 --luz=0.8
 ```
 
 - Skin nova: a função aqui, o nome em `SKINS_3D` (e em `SKINS_COM_COROA`, se tiver coroa) e a linha em `LOJA_ITENS`, no `jogo.gd`. O teste `testes/loja.gd` acusa o
   que faltar.
+- `auras3d.py` e `auras3d_acabamento.py`: as 16 auras e as 6 molduras (26/12/2026). Cada aura é uma função que esculpe quatro partes: `sigilo` (o círculo do
+  chão, visto de cima), `a` (a peça em pé, em volta dele), `b` e `c` (as que voam). O acabamento junta as quatro numa imagem de 384 x 256 em `assets/auras/`, e as
+  molduras saem em `assets/molduras/` (176 x 176, com o quadro no miolo de 149). No `jogo.gd`: `AURAS` diz quantas peças, como voam e para que lado gira;
+  `desenhar_aura()` é chamada antes e depois do Kravenox, e `desenhar_moldura()` nos quadros com poder. Aura nova: a função, a linha em `AURAS` e a de `LOJA_ITENS`.
+- O corvo saiu de `kit-kravenox/criaturas/fonte/ceu.py corvo` (o de `mascotes.py` tinha a asa cortada e está em `antes/`). Depois do acabamento, `corvo_luar.py`
+  põe o contorno de luar, sem o qual ele some no fundo escuro.
 - `pintar_skins.py` fazia as skins de pontos. Todas foram esculpidas em 25/12/2026; ele fica como registro.

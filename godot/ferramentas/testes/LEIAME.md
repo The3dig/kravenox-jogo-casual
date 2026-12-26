@@ -51,3 +51,8 @@ que rodaram: numa sessão nova, ajustar o caminho do Godot e das pastas.
 - `fotos_mundos.gd` e `fotos_irmaos.gd`: fotos da luta em cada mundo e das telas dos irmãos.
 - `macaco.gd` e `saves.gd` já passam pela tela, pelos mapas e por dados estragados dos irmãos.
 
+## A ronda com tudo no máximo (26/12/2026)
+
+- `ronda_teste.gd`: liga o personagem de teste dos Ajustes e fotografa o jogo inteiro. `--parte=telas|lutas|modos|janelas|familia|fins|auras|vendas`,
+  `--idioma=pt|en`, `--saida=PASTA`. Precisa de tela (`xvfb-run`), em 540 x 960 ou 540 x 1168.
+- `macaco.gd` aceita `--perfil=teste` (o macaco com tudo aberto), e `cronicas.gd -- --parte=teste` confere ligar, usar e apagar o personagem de teste.
