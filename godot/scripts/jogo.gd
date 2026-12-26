@@ -20,7 +20,7 @@ var OX := 57.0
 var OY := 200.0
 var LOJA_Y := 600.0      # onde começa o painel da loja: ALT - 220
 const NIVEL_MAX := 5
-const VERSAO := "2026-12-26b"   # aparece em Ajustes: diz qual versão está no aparelho
+const VERSAO := "2026-12-26c"   # aparece em Ajustes: diz qual versão está no aparelho
 const FASES := 4             # ondas por capítulo; a 4ª tem chefe
 const DANO_MONSTROS := 1.12
 const ABISMO_VIDA := 2.05   # 14/11: o Abismo estava fácil (ficou fora do reforço dos capítulos)
@@ -850,7 +850,7 @@ func tamanho_save(d: Dictionary) -> int:
 # tipo errado sai, e o resto do progresso continua valendo.
 const TIPOS_SAVE := {"feitos": {}, "feitos_p": {}, "melhorias": {}, "vistos": {}, "bonus": {}, "baus": {}, "compras": {}, "total": {}, "conquistas": {},
 	"grimorio": {}, "obras": {}, "pactos": {}, "modos": {}, "abates": {}, "estrelas": {}, "estrelas_p": {}, "novidades": {}, "partida": {}, "missoes": {}, "passe": {},
-	"evento": {}, "festa": {}, "modo_nv": {}, "irmaos": {}, "irmaos_dia": {}, "irmaos_aviso": [], "perfil_env": {}, "poder_env": {}, "pacto_rec": {}, "paginas": {}, "cenas": true, "pendentes_online": []}
+	"evento": {}, "festa": {}, "modo_nv": {}, "irmaos": {}, "irmaos_dia": {}, "irmaos_aviso": [], "perfil_env": {}, "poder_env": {}, "pacto_rec": {}, "paginas": {}, "cenas": true, "pendentes_online": [], "rank_pos": {}, "recuperacoes": {}}
 
 
 func consertar_save(d: Dictionary) -> void:
@@ -8877,8 +8877,10 @@ func ontem() -> String:
 # Ao chegar à tela inicial: presente de quem voltou depois de muito tempo e
 # o aviso de cada novidade liberada (uma por vez).
 # Uma vez por versão grande, quem já jogava vê a lista do que mudou.
-const NOTAS_VERSAO := "2026-12-26b"
+const NOTAS_VERSAO := "2026-12-26c"
 const NOTAS := [   # [versão em que entrou, ícone, texto], da mais nova para a mais velha
+	["2026-12-26c", "modos", "Os dois polegares valem: ande com um e bata com o outro na Horda e no Duelo"],
+	["2026-12-26c", "cronicas", "Consertos: a conversa que você já viu não volta mais ao reabrir o jogo, e o pote de quem arrisca fica guardado"],
 	["2026-12-26b", "acampamento", "O Acampamento virou um lugar de verdade: cada construção aparece na clareira e cresce em três tamanhos"],
 	["2026-12-26b", "modos", "Modos refeitos: salas esculpidas, a Horda vem em bandos, a Caçada tem saltos e reforços, e no Refúgio eles entram se a porta cair"],
 	["2026-12-26b", "ecos", "Ecos, ícones e avisos esculpidos, e cartazes novos em Modos e em Mais jogos"],
@@ -10055,8 +10057,28 @@ func atualizar_esp(dt: float) -> void:
 
 
 # ------------------------------------------------------------ Horda
+func andar_na_horda(dt: float) -> void:
+	# o Kravenox vai até onde o dedo está
+	# controle virtual: o dedo arrasta a partir de onde tocou (como na Caçada)
+	var desejada := Vector2.ZERO
+	if esp.get("joy_ini") != null:
+		var mov := rumo_do_dedo()
+		if mov.length() > 0.15:
+			desejada = mov * 195.0 * (1.0 + 0.06 * nivel_melhoria("passo"))
+	elif esp.get("alvo") != null:
+		# (teste automático) ir até um ponto
+		var d: Vector2 = esp["alvo"] - Vector2(0, 40) - k_vis
+		desejada = d.normalized() * 230.0 * clampf(d.length() / 60.0, 0.0, 1.0)
+	andar_kx(desejada, dt)
+	k_vis.x = clampf(k_vis.x, 36, LARG - 36)   # com 20 ele saía pela metade da tela
+	k_vis.y = clampf(k_vis.y, 150, ALT - 140)
+	for g in esp["cd"]:
+		esp["cd"][g] = maxf(0.0, esp["cd"][g] - dt)
+
+
 func atualizar_horda(dt: float) -> void:
 	var w: int = esp["onda"]
+	andar_na_horda(dt)   # antes de tudo: entre uma onda e outra o dedo também manda (até 26/12 ele ficava travado no intervalo)
 	if esp["fila"].is_empty() and monstros.all(func(m): return m.get("extra", false)):
 		if not esp["limpa"]:
 			esp["limpa"] = true
@@ -10138,22 +10160,6 @@ func atualizar_horda(dt: float) -> void:
 			torre_flash = 0.15
 			som("esmagamento")
 			texto_voa(CENTRO + Vector2(0, -70), "-%d" % int(m["dano"]), VERMELHO)
-	# o Kravenox vai até onde o dedo está
-	# controle virtual: o dedo arrasta a partir de onde tocou (como na Caçada)
-	var desejada := Vector2.ZERO
-	if esp.get("joy_ini") != null:
-		var mov: Vector2 = ((esp["joy"] - esp["joy_ini"]) / 50.0).limit_length(1.0)
-		if mov.length() > 0.15:
-			desejada = mov * 195.0 * (1.0 + 0.06 * nivel_melhoria("passo"))
-	elif esp.get("alvo") != null:
-		# (teste automático) ir até um ponto
-		var d: Vector2 = esp["alvo"] - Vector2(0, 40) - k_vis
-		desejada = d.normalized() * 230.0 * clampf(d.length() / 60.0, 0.0, 1.0)
-	andar_kx(desejada, dt)
-	k_vis.x = clampf(k_vis.x, 20, LARG - 20)
-	k_vis.y = clampf(k_vis.y, 150, ALT - 140)
-	for g in esp["cd"]:
-		esp["cd"][g] = maxf(0.0, esp["cd"][g] - dt)
 	var de := k_vis + Vector2(0, -22)
 	esp["t_tiro"] -= dt
 	if esp["t_tiro"] <= 0:
@@ -10436,7 +10442,7 @@ func atualizar_cacada(dt: float) -> void:
 	esp["t_sala"] = float(esp.get("t_sala", 0.0)) + dt
 	var mov := Vector2.ZERO
 	if esp.get("joy_ini") != null:
-		mov = ((esp["joy"] - esp["joy_ini"]) / 50.0).limit_length(1.0)
+		mov = rumo_do_dedo()
 	andar_kx(mov * 195.0 * (1.0 + 0.06 * nivel_melhoria("passo")) if mov.length() > 0.15 else Vector2.ZERO, dt)
 	k_vis = fora_dos_pilares(k_vis + Vector2(0, 20), 12.0, mov.x) - Vector2(0, 20)
 	k_vis.x = clampf(k_vis.x, SALA.position.x + 22, SALA.end.x - 22)
@@ -10830,6 +10836,18 @@ func entrada_esp(ev: InputEvent) -> void:
 			esp["joy"] = p
 		if esp.get("id", "") == "colosso":
 			esp["alvo_x"] = p.x
+
+
+const RAIO_JOY := 50.0
+
+
+# Para onde o dedo empurra (0 a 1). Quando ele passa do raio, o controle vem junto: antes o meio ficava parado, e para virar para o
+# outro lado o dedo tinha de voltar o caminho todo ("demora pra responder").
+func rumo_do_dedo() -> Vector2:
+	var d: Vector2 = esp["joy"] - esp["joy_ini"]
+	if d.length() > RAIO_JOY:
+		esp["joy_ini"] = esp["joy"] - d.normalized() * RAIO_JOY
+	return (d / RAIO_JOY).limit_length(1.0)
 
 
 func comecar_a_andar(p: Vector2) -> void:
@@ -13744,8 +13762,10 @@ func atualizar_duelo(dt: float) -> void:
 func mensagem_duelo(m: Dictionary) -> void:
 	match str(m.get("t", "")):
 		"sala":
-			duelo["nomes"] = m["nomes"]
-			duelo["voce"] = int(m["voce"])
+			var fs: Dictionary = no_formato(m, {"nomes": [""], "voce": 0})
+			m["nomes"] = fs["nomes"]
+			duelo["nomes"] = fs["nomes"]
+			duelo["voce"] = fs["voce"]
 			if duelo.get("fase", "") in ["conectando", "esperando", "dois"]:
 				duelo["fase"] = "dois" if Array(m["nomes"]).size() == 2 else "esperando"
 				if duelo["fase"] == "dois":
@@ -14009,10 +14029,48 @@ func chamar_api(metodo: String, caminho: String, corpo := {}) -> Dictionary:
 		return {"erro": "sem internet"}
 	var r = await h.request_completed
 	h.queue_free()
-	if r[0] != HTTPRequest.RESULT_SUCCESS:
+	if r[0] != HTTPRequest.RESULT_SUCCESS or int(r[1]) >= 500:   # servidor fora do ar: o recorde fica na fila e vai depois
 		return {"erro": "sem internet"}
 	var d = JSON.parse_string(PackedByteArray(r[3]).get_string_from_utf8())
-	return d if d is Dictionary else {"erro": "resposta inválida"}
+	if not (d is Dictionary):
+		return {"erro": "resposta inválida"}
+	if d.has("erro"):
+		d["erro"] = str(d["erro"]).left(300)
+	return d
+
+
+# 26/12: o que vem da internet entra no formato esperado. O campo que falta ou veio de outro tipo vira o valor do modelo, e uma
+# resposta torta não quebra a tela.
+const FORMATO_RANKING := {"semana": "", "top": [{"pos": 0, "nome": "", "valor": 0, "skin": "", "eu": false}], "minha_pos": 0, "total": 0,
+	"campeoes": [{"pos": 0, "nome": "", "valor": 0, "eu": false}]}
+const FORMATO_ORDEM := {"codigo": "", "nome": "", "semana": "", "gigante_vida": 1, "gigante_golpes": 0, "derrubado": false,
+	"membros": [{"nome": "", "golpes": 0, "eu": false}]}
+const FORMATO_PERFIL := {"nome": "", "titulo": "", "skin": "", "poder": 0, "abismo": 0, "capitulos": 0, "pesadelo": 0, "skins": 0}
+const FORMATO_SUGESTOES := {"lista": [{"nome": "", "texto": "", "t": 0}]}
+
+
+func no_formato(v, modelo):
+	match typeof(modelo):
+		TYPE_DICTIONARY:
+			var d: Dictionary = v if v is Dictionary else {}
+			var r := {}
+			for k in modelo:
+				r[k] = no_formato(d.get(k), modelo[k])
+			return r
+		TYPE_ARRAY:
+			var l := []
+			if v is Array:
+				for x in v:
+					if typeof(x) == typeof(modelo[0]):
+						l.append(no_formato(x, modelo[0]))
+			return l
+		TYPE_INT:
+			return int(clampf(float(v), -9e15, 9e15)) if (v is float or v is int) and not is_nan(float(v)) else modelo
+		TYPE_BOOL:
+			return v if v is bool else modelo
+		TYPE_STRING:
+			return (v as String).left(600) if v is String else modelo
+	return v
 
 
 func enviar_online(item: Dictionary) -> void:
@@ -14024,7 +14082,7 @@ func enviar_online(item: Dictionary) -> void:
 	else:
 		r = await chamar_api("POST", "/ordem/%s/dano" % item["codigo"], {"id": id_jogador(), "dano": item["golpes"]})
 		if not r.has("erro") and tela == "ordem":
-			ordem_dados = r
+			ordem_dados = no_formato(r, FORMATO_ORDEM)
 	if str(r.get("erro", "")) == "sem internet":
 		var pend: Array = prog.get("pendentes_online", [])
 		if pend.size() < 50:
@@ -14070,9 +14128,10 @@ func carregar_ranking() -> void:
 	if r.has("erro"):
 		rank["erro"] = "Sem internet: o ranking precisa de internet." if r["erro"] == "sem internet" else str(r["erro"])
 		return
+	r = no_formato(r, FORMATO_RANKING)
 	rank["dados"] = r
-	for c in r.get("campeoes", []):
-		if c.get("eu", false) and int(c["pos"]) == 1:
+	for c in r["campeoes"]:
+		if c["eu"] and int(c["pos"]) == 1:
 			prog["titulo"] = tx("Soberano da Semana") + " (" + tx(nome_cat(rank["cat"])) + ")"
 			prog["soberano"] = true
 			salvar()
@@ -14100,7 +14159,7 @@ func carregar_ordem() -> void:
 			salvar()
 		ordem_estado["erro"] = "Sem internet: a Ordem precisa de internet." if r["erro"] == "sem internet" else str(r["erro"])
 		return
-	ordem_dados = r
+	ordem_dados = no_formato(r, FORMATO_ORDEM)
 
 
 func criar_ordem() -> void:
@@ -14116,9 +14175,9 @@ func criar_ordem() -> void:
 	if r.has("erro"):
 		ordem_estado["erro"] = "Sem internet: a Ordem precisa de internet." if r["erro"] == "sem internet" else str(r["erro"])
 		return
-	prog["ordem"] = r["codigo"]
+	prog["ordem"] = str(r.get("codigo", ""))
 	salvar()
-	ordem_dados = r
+	ordem_dados = no_formato(r, FORMATO_ORDEM)
 	som("nivel")
 
 
@@ -14140,7 +14199,7 @@ func entrar_ordem() -> void:
 		return
 	prog["ordem"] = c
 	salvar()
-	ordem_dados = r
+	ordem_dados = no_formato(r, FORMATO_ORDEM)
 	som("nivel")
 
 
@@ -14263,7 +14322,7 @@ func desenhar_ranking() -> void:
 			var y := 192 + k * 36
 			var eu: bool = l.get("eu", false)
 			caixa(Rect2(16, y, LARG - 32, 32), Color8(50, 36, 20) if eu else Color(0.06, 0.05, 0.08, 0.9), 6, 1, OURO if eu else Color(PEDRA_BORDA, 0.8))
-			var cor_pos: Color = [OURO, Color8(200, 200, 215), Color8(205, 130, 70)][int(l["pos"]) - 1] if int(l["pos"]) <= 3 else CINZA
+			var cor_pos: Color = [OURO, Color8(200, 200, 215), Color8(205, 130, 70)][int(l["pos"]) - 1] if int(l["pos"]) in [1, 2, 3] else CINZA
 			escrever_esq(lugar(int(l["pos"])), Vector2(28, y + 22), 16, cor_pos, fonte_titulo)
 			var sk_l := str(l.get("skin", ""))
 			var tk_l: Texture2D = skin_mini(sk_l) if sk_l != "" and item_loja("skin_" + sk_l).size() > 0 else tex["kravenox"]
@@ -14335,7 +14394,7 @@ func desenhar_ordem() -> void:
 		escrever(str(d["nome"]), Vector2(LARG / 2, 140), 24, OURO, true, fonte_titulo)
 		escrever(tx("Código para convidar: %s") % str(d["codigo"]), Vector2(LARG / 2, 172), 16, BRANCO, true)
 		# o Gigante da semana
-		var vida := float(d["gigante_vida"])
+		var vida := maxf(1.0, float(d["gigante_vida"]))
 		var feito := float(d["gigante_golpes"])
 		var rg := Rect2(14, 192, LARG - 28, 122)
 		caixa(rg, Color(0.06, 0.05, 0.08, 0.95), 12, 1, Color(OURO, 0.75), true, 6)
@@ -14955,8 +15014,9 @@ func abrir_perfil(nome: String) -> void:
 	if r.has("erro"):
 		perfil_aberto = {"nome": nome, "erro": "Sem internet." if r["erro"] == "sem internet" else str(r["erro"])}
 	else:
-		perfil_aberto = r
-		perfil_aberto["nome"] = str(r.get("nome", nome))
+		perfil_aberto = no_formato(r, FORMATO_PERFIL)
+		if perfil_aberto["nome"] == "":
+			perfil_aberto["nome"] = nome
 
 
 func desenhar_perfil() -> void:
@@ -15016,7 +15076,7 @@ func enviar_sugestao() -> void:
 func carregar_sugestoes() -> void:
 	sugestoes = {"carregando": true}
 	var r := await chamar_api("POST", "/sugestoes", {"id": id_jogador(), "token": str(prog.get("token", ""))})
-	sugestoes = r
+	sugestoes = r if r.has("erro") else no_formato(r, FORMATO_SUGESTOES)
 
 
 func desenhar_sugestoes() -> void:
@@ -15052,6 +15112,7 @@ func verificar_ultrapassagem() -> void:
 		var r := await chamar_api("GET", "/ranking?cat=%s&id=%s" % [cat, id_jogador()])
 		if r.has("erro"):
 			return
+		r = no_formato(r, FORMATO_RANKING)
 		var pos := int(r.get("minha_pos", 0))
 		var rp: Dictionary = prog.get("rank_pos", {})
 		var ant: Dictionary = rp.get(cat, {})
@@ -15120,11 +15181,26 @@ func baixar_save(depois_de_entrar: bool) -> void:
 	if robo or conta() == "" or str(prog.get("token", "")) == "":
 		return
 	var r := await chamar_api("POST", "/save/carregar", {"id": id_jogador(), "token": str(prog["token"])})
-	if r.has("erro") or r.get("save", null) == null:
+	if r.has("erro") or not (r.get("save", null) is String):
 		return
-	var d = JSON.parse_string(str(r["save"]))
-	if not (d is Dictionary) or tamanho_save(d) <= tamanho_save(prog):
+	var d = JSON.parse_string(r["save"])
+	if not (d is Dictionary):
 		return
+	# conferir ANTES de comparar: uma cópia estragada na nuvem parecia "maior", entrava no lugar da boa e o jogo voltava ao capítulo 1
+	consertar_save(d)
+	d["liberado"] = clampi(int(d.get("liberado", 1)), 1, TOTAL_CAPITULOS)
+	if tamanho_save(d) <= tamanho_save(prog):
+		return
+	# o que foi comprado neste celular não se perde, e o progresso de antes fica guardado à parte
+	var cp: Dictionary = d.get("compras", {})
+	for k in prog.get("compras", {}):
+		if not cp.has(k):
+			cp[k] = prog["compras"][k]
+	d["compras"] = cp
+	var antes := FileAccess.open("user://antes-da-nuvem.json", FileAccess.WRITE)
+	if antes:
+		antes.store_string(JSON.stringify(prog))
+		antes.close()
 	for k in ["conta", "token", "id_jogador", "admin"]:
 		if prog.has(k):
 			d[k] = prog[k]

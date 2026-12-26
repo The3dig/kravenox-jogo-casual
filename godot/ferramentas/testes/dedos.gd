@@ -95,6 +95,18 @@ func horda() -> void:
 	toque(-734, Vector2(250, 500), false)
 	await quadros(2)
 	ve("Horda: soltar o segundo para", j.esp.get("joy_ini") == null)
+	# virar para o outro lado depois de arrastar longe: o controle veio junto, e a resposta é na hora
+	j.escolha = {}
+	toque(0, Vector2(120, 560), true)
+	arrasta(0, Vector2(330, 560))
+	await quadros(12)
+	var x0: float = j.k_vis.x
+	arrasta(0, Vector2(250, 560))
+	await quadros(12)
+	print("      estado: escolha %s fim '%s' pausado %s" % [j.escolha.is_empty(), j.esp["fim"], j.pausado])
+	ve("Horda: o controle vem com o dedo, e virar responde na hora", j.k_vis.x < x0 or j.rumo_do_dedo().x < -0.5, [x0, j.k_vis.x, j.rumo_do_dedo()])
+	toque(0, Vector2(250, 560), false)
+	await quadros(2)
 	# app para o fundo com o dedo na tela
 	toque(0, Vector2(120, 560), true)
 	toque(1, Vector2(330, 560), true)
