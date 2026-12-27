@@ -33,6 +33,16 @@ folha(f'obj{N}', OBJ, 'ey=.38', 'ex=.5'); T = open(AQ + '/jogo/textos.js').read(
 for n in L:
     p = f'{FIG}/{n}'
     if os.path.exists(p + '/_ficha.json'): f = json.load(open(p + '/_ficha.json')); folha(n, p, f"ex={f['ex']}", f"ey={f['ey']}", f"esc={f['esc']}", 'q=84')
+if 'vultos' in L:      # uma folha só com os poucos quadros de quem volta como sombra na última luta: as folhas inteiras deles pesariam 58 MB na memória do celular
+    QV = [('semrosto', 'golpe', [1], 'semrosto'), ('guardiao', 'estoca', [2], 'guardiao'), ('kfuturo', 'corre', [3], 'kfuturo'), ('caos', 'golpe', [1], 'caos'), ('kfuturo', 'parado', range(6), 'parado')]; R = []; e = 0
+    for f, q, ks, nome in QV: d = json.load(open(f'{B}/arte/{f}.json')); im = Image.open(f'{B}/arte/{f}.webp').convert('RGBA'); e = e or d['e']; assert d['e'] == e; R += [(nome, im.crop((c[0], c[1], c[0] + c[2], c[1] + c[3])), c[4:]) for c in (d['q'][q][k] for k in ks)]
+    x = y = hl = 0; W = 1024; P = []
+    for nome, im, o in R:
+        if x + im.width > W: x = 0; y += hl + 4; hl = 0
+        P.append((nome, im, o, x, y)); x += im.width + 4; hl = max(hl, im.height)
+    FV = Image.new('RGBA', (W, y + hl)); Q = {}
+    for nome, im, o, x, y in P: FV.paste(im, (x, y)); Q.setdefault(nome, []).append([x, y, im.width, im.height, *o])
+    FV.save(f'{B}/arte/vultos.webp', quality=84, method=5, alpha_quality=88); json.dump({'e': e, 'q': Q}, open(f'{B}/arte/vultos.json', 'w')); print('vultos', FV.size)
 for i in range(2, 10):
     if os.path.isdir(f'{FIG}/kx{i}') and len(glob.glob(f'{FIG}/kx{i}/*.png')) >= 60 and int(re.search(r'forma: (\d)', F)[1]) >= i: folha(f'kx{i}', f'{FIG}/kx{i}', 'ey=.1223', 'ex=.5')
 # ---- retratos de quem fala e dos aliados
