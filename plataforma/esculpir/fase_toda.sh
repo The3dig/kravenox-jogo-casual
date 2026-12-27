@@ -7,7 +7,7 @@ for cz in range(0,H,15):
     for cx in range(0,W,16):
         R=[L[z][x] for z in range(max(0,cz-1),min(H,cz+16)) for x in range(max(0,cx-1),min(W,cx+17))]
         if set(R)=={'#'}: continue      # pedra maciça
-        if set(R)=={'.'} and not any(cx-5<d[1][0]<cx+21 and d[1][-1]<cz+15 and d[1][-1]+(9 if d[0] in ('casa','arvore','torre','campanario','arvorec','arco') else 5)>cz for d in D): continue      # céu vazio
+        if set(R)=={'.'} and not any(cx-5<d[1][0]<cx+21 and d[1][-1]<cz+15 and d[1][-1]+(9 if d[0] in ('casa','arvore','torre','campanario','arvorec','arvoref','arco') else 5)>cz for d in D): continue      # céu vazio
         print(cx,cz)
 PY
 [ -n "$SO_LISTA" ] && exit 0

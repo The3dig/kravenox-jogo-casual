@@ -25,7 +25,7 @@ class Obra:
     def dec(s, txt):
         for q in txt.split():
             a, *k = q.split('/'); nome, p = a.split('@'); p = [float(v) for v in p.split(',')]; k = {i.split('=')[0]: float(i.split('=')[1]) if '.' in i else int(i.split('=')[1]) for i in k}; x, z = s.x0 + p[0], s.z0 + (p[1] if len(p) > 1 else 0)
-            if nome in ('casa', 'arvore', 'raizona', 'cipo', 'coluna', 'arco', 'cristalzao', 'tumulo', 'sino', 'campanario', 'estandarte', 'costelas', 'cranio', 'torre', 'entulho', 'poco', 'arvorec'): k.setdefault('sem', int(x * 3) % 97)
+            if nome in ('casa', 'arvore', 'raizona', 'cipo', 'coluna', 'arco', 'cristalzao', 'tumulo', 'sino', 'campanario', 'estandarte', 'costelas', 'cranio', 'torre', 'entulho', 'poco', 'arvorec', 'arvoref'): k.setdefault('sem', int(x * 3) % 97)
             xy = [x, z] if nome not in ('cerca', 'ponte') else [x, x + k.pop('l', 4), z]; s.D.append([nome, [round(v, 2) for v in xy], k])
         return s
     # ---- trechos

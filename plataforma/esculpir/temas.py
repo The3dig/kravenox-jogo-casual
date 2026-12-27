@@ -34,7 +34,9 @@ T = {1: {},
   15: dict(modo='tijolo', pedra=('#09080d', '#27232f', '#7c7496'), mancha='#38103a', brasa='#ff2050', forca=6.0, ess='#ff1840', ess_f=5.5, fossa='#b00828', luz_fossa='#ff2850', vivo=('#14020a', '#ff3060', 6.0), topo=dict(pedra=1.4, cristal=.18, capim=0, osso=.30, cogumelo=0), teto='espinho', mundo=('#2c2438', .50),
       sois=[((.45, .70, -.75), 4.0, '#e0c8ff', 12), ((-.75, -.62, -.60), 5.6, '#8060ff', 6), ((.8, -.5, -.35), 2.8, '#ff3058', 8)]),
   16: dict(modo='terra', pedra=('#160f0f', '#4c3432', '#b48c7c'), mancha='#30184c', brasa='#ff7a28', forca=7.0, ess='#9030ff', ess_f=5.5, fossa='#5810c0', luz_fossa='#a040ff', vivo=('#10041c', '#b050ff', 6.0), topo=dict(pedra=2.8, cristal=.22, capim=.8, osso=.16, cogumelo=0), teto='espinho', mundo=('#44304c', .55),
-      sois=[((.50, .70, -.65), 4.4, '#ffc8a0', 14), ((-.75, -.62, -.60), 5.6, '#9a50ff', 6), ((.8, -.5, -.30), 2.8, '#ff7a30', 8)])}
+      sois=[((.50, .70, -.65), 4.4, '#ffc8a0', 14), ((-.75, -.62, -.60), 5.6, '#9a50ff', 6), ((.8, -.5, -.30), 2.8, '#ff7a30', 8)]),
+  17: dict(modo='terra', pedra=('#1a1726', '#5a5272', '#d2c0a4'), mancha='#2c5240', brasa='#90b8ff', forca=0.0, ess='#40a0ff', ess_f=2.0, fossa='#2060a8', luz_fossa='#60a0ff', vivo=('#08142a', '#a8d0ff', 5.0), topo=dict(pedra=1.2, cristal=.26, capim=4.4, osso=0, cogumelo=.2), teto='raiz', mundo=('#5a64a0', .80), pecas=dict(capim=('#16301e', '#86b06a'), folha=('#1c4a34', '#9affc8', 2.6), casca=('#120f12', '#4a3c38', '#a08c78'), cogumelo=('#1a2430', '#90c8ff', 1.8)),
+      sois=[((.45, .70, -.75), 5.2, '#ffe6cc', 16), ((-.75, -.62, -.60), 5.2, '#8a96ff', 8), ((.8, -.5, -.35), 1.8, '#ffb4e4', 8)])}
 PECAS = {2: dict(bloco=('#1c1b22', '#57535c'), telha=('#17131c', '#3c3444')), 3: dict(casca=('#0e0b0a', '#3c332a', '#8a7a64'), bloco=('#1a1a16', '#4c4a40')), 4: dict(bloco=('#241e18', '#6a5c48'))}
 def tema(n):
     n = int(n); d = {**BASE, **T.get(n, {})}; d['topo'] = {**BASE['topo'], **T.get(n, {}).get('topo', {})}; d['pecas'] = T.get(n, {}).get('pecas', PECAS.get(n, {})); return d
