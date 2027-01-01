@@ -16,7 +16,7 @@ Várias conversas do Rone trabalham ao mesmo tempo. Ele pediu os três jogos "al
 | RPG 2D | `rpg/` | | ninguém: não se mexe |
 
 - **Publicar em `kravenox-jogar`:** partir sempre da `main` recém-buscada e trocar só a pasta do seu jogo. O `mmo/` muda várias vezes por dia.
-- **Já entregue ao MMO, não refazer:** 42 peças do nível 20 dos seis heróis e os capacetes em 3D. Faixas 40, 60 e 85: só se o Rone pedir.
+- **Já entregue ao MMO, não refazer:** 42 peças do nível 20 dos seis heróis, os capacetes em 3D, as 27 peças das regiões, do Abismo Carmesim e do Rei do Vazio (passadas em 1/1/2027) e os dez ícones da janela de chefes (1/1/2027, `kit-kravenox/icones-chefes/`). Faixas 40, 60 e 85: só se o Rone pedir.
 
 ## Quem é o Rone e como ele trabalha
 
