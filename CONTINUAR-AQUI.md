@@ -3,6 +3,21 @@
 Resumo de tudo o que foi feito até 7/11/2026, para continuar o trabalho numa
 conversa nova sem perder nada. Leia inteiro antes de mexer.
 
+## Onde está a ponta de cada coisa (1/1/2027)
+
+Várias conversas do Rone trabalham ao mesmo tempo. Ele pediu os três jogos "alinhados" (28/12) e que as conversas do MMO e do jogo casual continuem daqui (1/1).
+
+| O quê | No ar | Código | Quem cuida |
+|---|---|---|---|
+| Quadros do Cisma | `quadros/`, versão 2026-12-26c | este repositório, `godot/`, ramo `claude/new-session-7fm2ni` | esta conversa |
+| Kravenox: Irmãos Espinhos (a Plataforma) | `plataforma/`, 16 fases, completo | este repositório, `plataforma/` (o ramo `claude/plataforma-refeita` já está junto aqui) | feita no canal "plataforma", sobre o começo desta conversa |
+| Reino Quebrado Online (MMO) | `mmo/` | `The3dig/Dancer-ragnarok-`; o ramo certo está no alto do `ESTADO.md` de lá | a conversa "Mundo Quebrado MMO" |
+| Desenhos para o MMO | | `The3dig/kravenox-jogar`, ramo `claude/new-session-7fm2ni`, `kit-kravenox/` | esta conversa esculpe; a do MMO põe no jogo |
+| RPG 2D | `rpg/` | | ninguém: não se mexe |
+
+- **Publicar em `kravenox-jogar`:** partir sempre da `main` recém-buscada e trocar só a pasta do seu jogo. O `mmo/` muda várias vezes por dia.
+- **Já entregue ao MMO, não refazer:** 42 peças do nível 20 dos seis heróis e os capacetes em 3D. Faixas 40, 60 e 85: só se o Rone pedir.
+
 ## Quem é o Rone e como ele trabalha
 
 - Projeto pessoal do Rone (fora do trabalho). Tudo em **português**: texto,

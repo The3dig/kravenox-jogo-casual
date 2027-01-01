@@ -1439,3 +1439,11 @@ era horrível, vou pedir pra aproveitar essa evolução no mmo".
 - **Por quê:** o Rone: "se quiser mexer no plataforma fique a vontade ele e todo seu depois que acabar as demandas do mmo e terminar de revisar esse". O jeito antigo tinha a
   cara e as regras parecidas demais com as de um jogo antigo conhecido, e a cara que ele rejeita nos outros jogos (infantil).
 - **O que não muda:** a versão antiga fica no ar até as cinco fases novas ficarem prontas, e depois continua guardada em `plataforma/antiga/`. O RPG 2D não se mexe.
+
+## 2027-01-01: a Plataforma virou "Kravenox: Irmãos Espinhos", e quem cuida de quê
+
+- **Era:** a Plataforma nova, começada aqui em 26/12, com cinco fases planejadas.
+- **Passou a ser:** um jogo completo de 16 fases, com todo o Livro I, feito em outra conversa do Rone (canal "plataforma") a partir do commit `159cd6f` desta. O nome foi escolhido por
+  ele. O código veio do ramo `claude/plataforma-refeita` e agora está junto neste ramo.
+- **Por quê:** o Rone pediu lá, com as palavras dele, o jogo inteiro; e em 28/12 pediu para as conversas dos três jogos ficarem alinhadas.
+- **Divisão:** esta conversa cuida do Quadros do Cisma e esculpe os desenhos que o MMO pedir; a do MMO cuida do jogo on-line. O RPG 2D não se mexe.
