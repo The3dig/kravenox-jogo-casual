@@ -21,6 +21,7 @@ Várias conversas do Rone trabalham ao mesmo tempo. Ele pediu os três jogos "al
 - **Montarias:** a amostra esculpida é o Corcel de Cinzas (1/1/2027, `kit-kravenox/montarias/`). As outras oito só depois do sim do Rone.
 - **Chefes do kit `mvps`:** dez figuras entregues em 2/1/2027 (`kravenox-jogar/kit-kravenox/mvps/`, com `LEIA-ME.md` e `fonte/`). Quem encaixa no MMO é a conversa dele. Para fazer outra figura em pé, partir de `mvps/fonte/figura.py`.
 - **Capas da história:** dez, em 2/1/2027, só no repositório privado (`kravenox/arte/capas-historia/`). O que elas mostram não se descreve em lugar público.
+- **Páginas do livro do MMO:** vinte pinturas, em 2/1/2027, na mesma pasta privada das capas, com a oficina (`fonte/pecas.py`) e uma cena por arquivo. Também não se descrevem em lugar público.
 
 ## Quem é o Rone e como ele trabalha
 
