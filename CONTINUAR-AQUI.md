@@ -19,6 +19,8 @@ Várias conversas do Rone trabalham ao mesmo tempo. Ele pediu os três jogos "al
 - **Já entregue ao MMO, não refazer:** 42 peças do nível 20 dos seis heróis, os capacetes em 3D e os dez ícones da janela de chefes (1/1/2027, `kit-kravenox/icones-chefes/`, no ar desde a versão 507). Equipamento por herói das faixas 40, 60 e 85: só se o Rone pedir.
 - **27 peças fora do jogo de propósito:** as das regiões, do Abismo Carmesim e do Rei do Vazio, de 26/12. O `ESTADO.md` do MMO registra o motivo, nas palavras do Rone: "equipamento não pode ser genérico senão perde a graça". Não são esquecimento, e não se faz mais peça que sirva a qualquer herói.
 - **Montarias:** a amostra esculpida é o Corcel de Cinzas (1/1/2027, `kit-kravenox/montarias/`). As outras oito só depois do sim do Rone.
+- **Chefes do kit `mvps`:** dez figuras entregues em 2/1/2027 (`kravenox-jogar/kit-kravenox/mvps/`, com `LEIA-ME.md` e `fonte/`). Quem encaixa no MMO é a conversa dele. Para fazer outra figura em pé, partir de `mvps/fonte/figura.py`.
+- **Capas da história:** dez, em 2/1/2027, só no repositório privado (`kravenox/arte/capas-historia/`). O que elas mostram não se descreve em lugar público.
 
 ## Quem é o Rone e como ele trabalha
 
